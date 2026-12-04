@@ -1,0 +1,72 @@
+/* رموز الهوية البصرية — المرجع: prototype/docs/ui-design-principles.md §3
+   مأخوذة من موقع المركز. لا يُضاف لون أو خط خارجها دون تحديث الوثيقة. */
+
+@font-face {
+  font-family: "Messiri";
+  src: url("../assets/fonts/el-messiri.woff2") format("woff2");
+  font-weight: 400 700;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Plex Arabic";
+  src: url("../assets/fonts/plex-arabic-regular.woff2") format("woff2");
+  font-weight: 400;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Plex Arabic";
+  src: url("../assets/fonts/plex-arabic-semibold.woff2") format("woff2");
+  font-weight: 600;
+  font-display: swap;
+}
+
+:root {
+  /* الورق والحبر */
+  --paper: #FBF8F2;
+  --cream: #F7F1E6;
+  --cream-2: #EFE6D4;
+  --line: #E3D6BD;
+  --ink: #241A12;
+  --muted: #6B5A4A;
+  --brown-900: #1C140D;
+  --brown-700: #463324;
+
+  /* الذهب: للعلامة والتحديد فقط، لا للنص (2.2:1) */
+  --gold: #C9A55A;
+  --gold-2: #E4CC8E;
+  --gold-deep: #7A5C1F;
+
+  /* الحالة (وظيفية فقط، ومعها نص دائماً) */
+  --ok: #2F6B4F;
+  --ok-soft: #E4EFE8;
+  --warn: #7A5C1F;
+  --warn-soft: #F6EDD6;
+  --error: #B3261E;
+  --error-soft: #F9E3E1;
+
+  /* الخطوط */
+  --font-display: "Messiri", "Plex Arabic", "Segoe UI", Tahoma, sans-serif;
+  --font-body: "Plex Arabic", "Segoe UI", Tahoma, sans-serif;
+
+  /* السلّم */
+  --fs-xs: 13px;
+  --fs-sm: 15px;
+  --fs-md: 16px;
+  --fs-lg: 18px;
+  --fs-xl: 22px;
+  --fs-2xl: 28px;
+  --fs-3xl: 36px;
+
+  /* المسافات: وحدة 4 */
+  --s1: 4px;  --s2: 8px;  --s3: 12px; --s4: 16px;
+  --s5: 24px; --s6: 32px; --s7: 48px;
+
+  /* الأشكال */
+  --r-lg: 18px;
+  --r-sm: 10px;
+  --r-pill: 999px;
+  --shadow-float: 0 -6px 24px -12px rgba(28, 20, 13, .25);
+  --touch: 48px;
+
+  --ease: cubic-bezier(.2, .7, .2, 1);
+}

@@ -1,0 +1,208 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1360 960" width="1360" height="960">
+  <title>مخطط السياق: نظام متابعة الحلقات</title>
+  <defs>
+    <style>
+      @font-face { font-family: "Plex Arabic"; font-weight: 400; src: local("IBM Plex Sans Arabic"), url("../../_visual-system/fonts/IBMPlexSansArabic-Regular.ttf"); }
+      @font-face { font-family: "Plex Arabic"; font-weight: 500; src: local("IBM Plex Sans Arabic Medium"), url("../../_visual-system/fonts/IBMPlexSansArabic-Medium.ttf"); }
+      @font-face { font-family: "Plex Arabic"; font-weight: 600; src: local("IBM Plex Sans Arabic SemiBold"), url("../../_visual-system/fonts/IBMPlexSansArabic-SemiBold.ttf"); }
+      @font-face { font-family: "Plex Arabic"; font-weight: 700; src: local("IBM Plex Sans Arabic Bold"), url("../../_visual-system/fonts/IBMPlexSansArabic-Bold.ttf"); }
+      text { font-family: "Plex Arabic", "IBM Plex Sans Arabic", "Noto Sans Arabic", "Segoe UI", Tahoma, sans-serif; direction: rtl; unicode-bidi: plaintext; }
+      .title  { font-size: 30px; font-weight: 700; fill: #0F172A; }
+      .sub    { font-size: 16px; font-weight: 400; fill: #64748B; }
+      .name   { font-size: 19px; font-weight: 600; fill: #0F172A; }
+      .meta   { font-size: 13.5px; font-weight: 400; fill: #64748B; }
+      .chip   { font-size: 12.5px; font-weight: 500; }
+      .lbl    { font-size: 13.5px; font-weight: 500; fill: #334155; }
+      .lbl-x  { font-size: 13.5px; font-weight: 400; fill: #857E74; }
+      .systitle { font-size: 25px; font-weight: 700; fill: #FFFFFF; }
+      .sysver { font-size: 14px; font-weight: 500; fill: #A9BEDB; }
+      .sys    { font-size: 15px; font-weight: 400; fill: #DCE6F4; }
+      .bnd    { font-size: 13.5px; font-weight: 600; fill: #B45309; }
+      .bnd-2  { font-size: 12.5px; font-weight: 400; fill: #B45309; }
+      .lg-h   { font-size: 14px; font-weight: 600; fill: #0F172A; }
+      .lg     { font-size: 13px; font-weight: 400; fill: #334155; }
+      .foot   { font-size: 12px; font-weight: 400; fill: #94A3B8; }
+      .ico    { fill: none; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+    </style>
+
+    <marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="9" markerHeight="9" orient="auto-start-reverse">
+      <path d="M0,1 L9,5 L0,9 Z" fill="#475569"/>
+    </marker>
+    <marker id="arr-x" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="9" markerHeight="9" orient="auto-start-reverse">
+      <path d="M0,1 L9,5 L0,9 Z" fill="#A39C92"/>
+    </marker>
+
+    <!-- أيقونات Lucide (ISC) على شبكة 24 -->
+    <g id="i-user"><path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></g>
+    <g id="i-users"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></g>
+    <g id="i-wrench"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/></g>
+    <g id="i-book"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></g>
+    <g id="i-house"><path d="M15 21v-8a1 1 0 0 0-1-1h-4a1 1 0 0 0-1 1v8"/><path d="M3 10a2 2 0 0 1 .709-1.528l7-5.999a2 2 0 0 1 2.582 0l7 5.999A2 2 0 0 1 21 10v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></g>
+    <g id="i-landmark"><line x1="3" x2="21" y1="22" y2="22"/><line x1="6" x2="6" y1="18" y2="11"/><line x1="10" x2="10" y1="18" y2="11"/><line x1="14" x2="14" y1="18" y2="11"/><line x1="18" x2="18" y1="18" y2="11"/><polygon points="12 2 20 7 4 7"/></g>
+    <g id="i-layers"><path d="M12.83 2.18a2 2 0 0 0-1.66 0L2.6 6.08a1 1 0 0 0 0 1.83l8.58 3.91a2 2 0 0 0 1.66 0l8.58-3.9a1 1 0 0 0 0-1.83Z"/><path d="m22 17.65-9.17 4.16a2 2 0 0 1-1.66 0L2 17.65"/><path d="m22 12.65-9.17 4.16a2 2 0 0 1-1.66 0L2 12.65"/></g>
+    <g id="i-phone"><rect width="14" height="20" x="5" y="2" rx="2" ry="2"/><path d="M12 18h.01"/></g>
+    <g id="i-monitor"><rect width="20" height="14" x="2" y="3" rx="2"/><line x1="8" x2="16" y1="21" y2="21"/><line x1="12" x2="12" y1="17" y2="21"/></g>
+    <g id="i-wifi-off"><path d="M12 20h.01"/><path d="M8.5 16.429a5 5 0 0 1 7 0"/><path d="M5 12.859a10 10 0 0 1 5.17-2.69"/><path d="M19 12.859a10 10 0 0 0-2.007-1.523"/><path d="M2 8.82a15 15 0 0 1 4.177-2.643"/><path d="M22 8.82a15 15 0 0 0-11.288-3.764"/><path d="m2 2 20 20"/></g>
+    <g id="i-shield"><path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z"/><path d="m9 12 2 2 4-4"/></g>
+
+    <filter id="lift" x="-10%" y="-10%" width="120%" height="130%">
+      <feDropShadow dx="0" dy="2" stdDeviation="3" flood-color="#0F172A" flood-opacity="0.07"/>
+    </filter>
+  </defs>
+
+  <rect width="1360" height="960" fill="#FFFFFF"/>
+
+  <!-- ═══ الرأس ═══ -->
+  <text class="title" x="1310" y="66" text-anchor="start">مخطط السياق: نظام متابعة الحلقات</text>
+  <text class="sub" x="1310" y="98" text-anchor="start">من يتعامل مع النظام، وما الذي يعبر حدوده؟</text>
+  <g transform="translate(50,46)">
+    <rect width="150" height="30" rx="15" fill="#E8EEF7"/>
+    <text class="chip" x="75" y="20" text-anchor="middle" fill="#1E3A5F" style="direction:ltr">C4 · Level 1 · Context</text>
+  </g>
+
+  <g transform="translate(-280,0)">
+  <!-- ═══ الموصلات (تُرسم أولاً لتكون تحت البطاقات) ═══ -->
+  <!-- مسؤول النظام ← النظام -->
+  <path d="M960,252 V336" stroke="#475569" stroke-width="2" fill="none" marker-end="url(#arr)"/>
+  <text class="lbl" x="946" y="278" text-anchor="start">إعداد الفروع والحلقات والحسابات</text>
+  <text class="lbl" x="946" y="298" text-anchor="start">رفع الكشوف الأولى (Excel)</text>
+  <text class="lbl" x="946" y="318" text-anchor="start">الإعدادات والنسخ الاحتياطي</text>
+
+  <!-- المديرة ⇄ النظام -->
+  <path d="M600,460 H756" stroke="#475569" stroke-width="2" fill="none" marker-end="url(#arr)"/>
+  <text class="lbl" x="680" y="425" text-anchor="middle">اعتماد الشهري أو إرجاعه</text>
+  <text class="lbl" x="680" y="445" text-anchor="middle">طلب تقرير الداعمين</text>
+  <path d="M760,504 H604" stroke="#475569" stroke-width="2" fill="none" marker-end="url(#arr)"/>
+  <text class="lbl" x="680" y="529" text-anchor="middle">اللوحة والإشعارات</text>
+  <text class="lbl" x="680" y="549" text-anchor="middle">التقارير: PDF و Excel</text>
+
+  <!-- المشرف ⇄ النظام -->
+  <path d="M1320,460 H1164" stroke="#475569" stroke-width="2" fill="none" marker-end="url(#arr)"/>
+  <text class="lbl" x="1240" y="405" text-anchor="middle">إدخال الأسبوع</text>
+  <text class="lbl" x="1240" y="425" text-anchor="middle">من الواجهة أو قالب Excel</text>
+  <text class="lbl" x="1240" y="445" text-anchor="middle">نقل الطلاب · الاعتماد</text>
+  <path d="M1160,504 H1316" stroke="#475569" stroke-width="2" fill="none" marker-end="url(#arr)"/>
+  <text class="lbl" x="1240" y="529" text-anchor="middle">أسبوع معبأ مسبقاً</text>
+  <text class="lbl" x="1240" y="549" text-anchor="middle">ملخص الاستثناءات</text>
+  <text class="lbl" x="1240" y="569" text-anchor="middle">تنبيه المنقطع</text>
+
+  <!-- المعلم ⇢ المشرف (خارج النظام) -->
+  <path d="M1440,256 V426" stroke="#A39C92" stroke-width="2" stroke-dasharray="7 6" fill="none" marker-end="url(#arr-x)"/>
+  <text class="lbl-x" x="1428" y="332" text-anchor="start">الدفتر الورقي</text>
+  <text class="lbl-x" x="1428" y="352" text-anchor="start">أو الورقة الأسبوعية</text>
+
+  <!-- المشرف ⇢ ولي الأمر (خارج النظام) -->
+  <path d="M1440,538 V734" stroke="#A39C92" stroke-width="2" stroke-dasharray="7 6" fill="none" marker-end="url(#arr-x)"/>
+  <text class="lbl-x" x="1428" y="632" text-anchor="start">تواصل هاتفي</text>
+  <text class="lbl-x" x="1428" y="652" text-anchor="start">عند تنبيه المنقطع</text>
+
+  <!-- المديرة ⇢ الداعمون (خارج النظام، عبر حدّ الخصوصية) -->
+  <path d="M480,538 V734" stroke="#A39C92" stroke-width="2" stroke-dasharray="7 6" fill="none" marker-end="url(#arr-x)"/>
+  <text class="lbl-x" x="468" y="690" text-anchor="start">تقرير PDF</text>
+  <text class="lbl-x" x="468" y="710" text-anchor="start">أرقام مجمعة فقط</text>
+
+  <!-- حدّ الخصوصية -->
+  <path d="M330,640 H640" stroke="#B45309" stroke-width="2" stroke-dasharray="3 5" stroke-linecap="round" fill="none"/>
+  <g transform="translate(616,606) scale(0.75)"><use href="#i-shield" class="ico" stroke="#B45309"/></g>
+  <text class="bnd" x="604" y="624" text-anchor="start">حدّ الخصوصية</text>
+  <text class="bnd-2" x="640" y="662" text-anchor="start">لا أسماء ولا صور</text>
+
+  <!-- ═══ النظام ═══ -->
+  <g filter="url(#lift)">
+    <rect x="760" y="340" width="400" height="290" rx="20" fill="#1E3A5F"/>
+  </g>
+  <circle cx="960" cy="392" r="26" fill="#2B4C77"/>
+  <g transform="translate(946,378) scale(1.17)"><use href="#i-layers" class="ico" stroke="#FFFFFF"/></g>
+  <text class="systitle" x="960" y="452" text-anchor="middle">نظام متابعة الحلقات</text>
+  <text class="sysver" x="960" y="477" text-anchor="middle">الإصدار الأول · MVP</text>
+  <line x1="800" x2="1120" y1="498" y2="498" stroke="#35587F" stroke-width="1"/>
+  <text class="sys" x="960" y="530" text-anchor="middle">سجل موحد للطلاب برقم فريد</text>
+  <text class="sys" x="960" y="558" text-anchor="middle">حضور وحفظ ومراجعة أسبوعياً</text>
+  <text class="sys" x="960" y="586" text-anchor="middle">تقارير شهرية وللداعمين مستنبطة</text>
+
+  <!-- ═══ المستخدمون بحسابات (حدّ أزرق) ═══ -->
+  <!-- مسؤول النظام -->
+  <g filter="url(#lift)"><rect x="830" y="140" width="260" height="112" rx="14" fill="#FFFFFF" stroke="#1E3A5F" stroke-width="1.6"/></g>
+  <circle cx="1052" cy="180" r="22" fill="#E8EEF7"/>
+  <g transform="translate(1040,168)"><use href="#i-wrench" class="ico" stroke="#1E3A5F"/></g>
+  <text class="name" x="1018" y="178" text-anchor="start">مسؤول النظام</text>
+  <text class="meta" x="1018" y="201" text-anchor="start">المهندس عماد · حساب واحد</text>
+  <g transform="translate(850,216)">
+    <rect width="104" height="24" rx="12" fill="#E8EEF7"/>
+    <g transform="translate(80,5) scale(0.58)"><use href="#i-monitor" class="ico" stroke="#1E3A5F"/></g>
+    <text class="chip" x="74" y="17" text-anchor="start" fill="#1E3A5F">متصفح</text>
+  </g>
+
+  <!-- المديرة -->
+  <g filter="url(#lift)"><rect x="340" y="426" width="260" height="112" rx="14" fill="#FFFFFF" stroke="#1E3A5F" stroke-width="1.6"/></g>
+  <circle cx="562" cy="466" r="22" fill="#E8EEF7"/>
+  <g transform="translate(550,454)"><use href="#i-user" class="ico" stroke="#1E3A5F"/></g>
+  <text class="name" x="528" y="464" text-anchor="start">مديرة المركز</text>
+  <text class="meta" x="528" y="487" text-anchor="start">كل الفروع · صاحبة الاعتماد</text>
+  <g transform="translate(360,502)">
+    <rect width="168" height="24" rx="12" fill="#E8EEF7"/>
+    <g transform="translate(144,5) scale(0.58)"><use href="#i-monitor" class="ico" stroke="#1E3A5F"/></g>
+    <text class="chip" x="138" y="17" text-anchor="start" fill="#1E3A5F">متصفح حاسوب أو جوال</text>
+  </g>
+
+  <!-- مشرف الفرع -->
+  <g filter="url(#lift)"><rect x="1320" y="426" width="260" height="112" rx="14" fill="#FFFFFF" stroke="#1E3A5F" stroke-width="1.6"/></g>
+  <circle cx="1542" cy="466" r="22" fill="#E8EEF7"/>
+  <g transform="translate(1530,454)"><use href="#i-users" class="ico" stroke="#1E3A5F"/></g>
+  <text class="name" x="1508" y="464" text-anchor="start">مشرفو الفروع</text>
+  <text class="meta" x="1508" y="487" text-anchor="start">5 مشرفين · 8 فروع · فروعه فقط</text>
+  <g transform="translate(1340,502)">
+    <rect width="184" height="24" rx="12" fill="#FEF6E7"/>
+    <g transform="translate(160,5) scale(0.58)"><use href="#i-wifi-off" class="ico" stroke="#B45309"/></g>
+    <text class="chip" x="154" y="17" text-anchor="start" fill="#B45309">أندرويد · يعمل دون اتصال</text>
+  </g>
+
+  <!-- ═══ أطراف خارجية بلا حساب (رمادي) ═══ -->
+  <!-- المعلمون -->
+  <rect x="1320" y="144" width="260" height="112" rx="14" fill="#F5F3F0" stroke="#857E74" stroke-width="1.4" stroke-dasharray="0"/>
+  <circle cx="1542" cy="184" r="22" fill="#EAE6E0"/>
+  <g transform="translate(1530,172)"><use href="#i-book" class="ico" stroke="#857E74"/></g>
+  <text class="name" x="1508" y="182" text-anchor="start">المعلمون</text>
+  <text class="meta" x="1508" y="205" text-anchor="start">نحو 53 · بلا حساب</text>
+  <text class="meta" x="1508" y="228" text-anchor="start">يستمرون بالدفتر الورقي</text>
+
+  <!-- أولياء الأمور -->
+  <rect x="1320" y="738" width="260" height="104" rx="14" fill="#F5F3F0" stroke="#857E74" stroke-width="1.4"/>
+  <circle cx="1542" cy="778" r="22" fill="#EAE6E0"/>
+  <g transform="translate(1530,766)"><use href="#i-house" class="ico" stroke="#857E74"/></g>
+  <text class="name" x="1508" y="776" text-anchor="start">أولياء الأمور</text>
+  <text class="meta" x="1508" y="799" text-anchor="start">بلا حساب · جوالهم مسجّل</text>
+
+  <!-- الداعمون -->
+  <rect x="340" y="738" width="260" height="104" rx="14" fill="#F5F3F0" stroke="#857E74" stroke-width="1.4"/>
+  <circle cx="562" cy="778" r="22" fill="#EAE6E0"/>
+  <g transform="translate(550,766)"><use href="#i-landmark" class="ico" stroke="#857E74"/></g>
+  <text class="name" x="528" y="776" text-anchor="start">الداعمون</text>
+  <text class="meta" x="528" y="799" text-anchor="start">بلا حساب · خارج النظام</text>
+
+  <!-- ═══ المفتاح ═══ -->
+  <g transform="translate(700,700)">
+    <rect width="520" height="176" rx="14" fill="#F8FAFC" stroke="#E2E8F0"/>
+    <text class="lg-h" x="496" y="32" text-anchor="start">المفتاح</text>
+
+    <rect x="466" y="50" width="30" height="20" rx="5" fill="#1E3A5F"/>
+    <text class="lg" x="454" y="65" text-anchor="start">النظام موضوع التصميم</text>
+    <rect x="466" y="86" width="30" height="20" rx="5" fill="#FFFFFF" stroke="#1E3A5F" stroke-width="1.6"/>
+    <text class="lg" x="454" y="101" text-anchor="start">مستخدم له حساب</text>
+    <rect x="466" y="122" width="30" height="20" rx="5" fill="#F5F3F0" stroke="#857E74" stroke-width="1.4"/>
+    <text class="lg" x="454" y="137" text-anchor="start">طرف بلا حساب</text>
+
+    <path d="M238,60 H190" stroke="#475569" stroke-width="2" marker-end="url(#arr)"/>
+    <text class="lg" x="176" y="65" text-anchor="start">تفاعل عبر النظام</text>
+    <path d="M238,96 H190" stroke="#A39C92" stroke-width="2" stroke-dasharray="7 6" marker-end="url(#arr-x)"/>
+    <text class="lg" x="176" y="101" text-anchor="start">تفاعل خارج النظام</text>
+    <path d="M238,132 H192" stroke="#B45309" stroke-width="2" stroke-dasharray="3 5" stroke-linecap="round"/>
+    <text class="lg" x="176" y="137" text-anchor="start">حدّ الخصوصية</text>
+  </g>
+
+  </g>
+
+  <!-- ═══ التذييل ═══ -->
+  <text class="foot" x="1310" y="930" text-anchor="start">المصدر: وثيقة المتطلبات §2، §3، أ-9، م غ-03 · الافتراض ف-5: تقرير الداعمين يُسلَّم خارج النظام</text>
+  <text class="foot" x="50" y="930" text-anchor="start" style="direction:ltr">HLD-01 · v0.1 · 2026-12-05</text>
+</svg>

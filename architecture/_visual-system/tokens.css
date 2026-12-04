@@ -1,0 +1,41 @@
+/* الهوية البصرية الموحدة لمخططات المعمارية — مرجع diagram-style-guide.md
+   كل مخطط SVG يستعمل هذه القيم نفسها. لا يُضاف لون خارجها دون تحديث الدليل. */
+
+@font-face { font-family: "Plex Arabic"; font-weight: 400; src: url("fonts/IBMPlexSansArabic-Regular.ttf"); }
+@font-face { font-family: "Plex Arabic"; font-weight: 500; src: url("fonts/IBMPlexSansArabic-Medium.ttf"); }
+@font-face { font-family: "Plex Arabic"; font-weight: 600; src: url("fonts/IBMPlexSansArabic-SemiBold.ttf"); }
+@font-face { font-family: "Plex Arabic"; font-weight: 700; src: url("fonts/IBMPlexSansArabic-Bold.ttf"); }
+
+:root {
+  /* نص */
+  --ink:          #0F172A;  /* العناوين */
+  --ink-2:        #334155;  /* تسميات الموصلات */
+  --muted:        #64748B;  /* بيانات ثانوية */
+  --canvas:       #FFFFFF;
+  --grid:         #F1F5F9;
+
+  /* دلالي: النظام ومكوناته */
+  --sys:          #1E3A5F;
+  --sys-soft:     #E8EEF7;
+  --sys-on:       #DCE6F4;  /* نص ثانوي فوق --sys */
+
+  /* دلالي: البيانات والتخزين */
+  --data:         #0F766E;
+  --data-soft:    #E6F4F1;
+
+  /* دلالي: أشخاص وأنظمة خارجية بلا حساب */
+  --ext:          #857E74;
+  --ext-soft:     #F5F3F0;
+
+  /* دلالي: حدود الثقة والخصوصية */
+  --bound:        #B45309;
+  --bound-soft:   #FEF6E7;
+
+  /* دلالي: مخاطر وأخطاء فقط */
+  --risk:         #B42318;
+  --risk-soft:    #FDECEA;
+
+  /* الموصلات */
+  --wire:         #475569;
+  --wire-ext:     #A39C92;
+}

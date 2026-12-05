@@ -7,7 +7,8 @@ pg.types.setTypeParser(1082, (v: string) => v);
 export function createPgDb(connectionString: string): Db {
   const pool = new pg.Pool({
     connectionString,
-    max: 5,
+    // على Vercel كل نسخة من الدالة تفتح اتصالاتها، والمجمّع (6543) يوزّعها.
+    max: process.env.VERCEL ? 2 : 5,
     // Supabase وأغلب المزوّدين يتطلبون TLS. [يُراجع في LLD عند ربط المشروع]
     ssl: /localhost|127\.0\.0\.1/.test(connectionString) ? undefined : { rejectUnauthorized: false },
   });

@@ -79,5 +79,7 @@ export async function deliverPush(q: Queryable, created: Created[]): Promise<voi
 /** يُرسل في الخلفية دون أن ينتظره الطلب. */
 export function deliverPushLater(q: Queryable, created: Created[]): void {
   if (!pushEnabled() || !created.length) return;
-  void deliverPush(q, created).catch((e) => console.error("push:", (e as Error).message));
+  const job = deliverPush(q, created).catch((e) => console.error("push:", (e as Error).message));
+  // على Vercel تتوقف الدالة بعد الرد، فنطلب منها إكمال الإرسال أولاً.
+  if (process.env.VERCEL) void import("@vercel/functions").then((m) => m.waitUntil(job)).catch(() => undefined);
 }

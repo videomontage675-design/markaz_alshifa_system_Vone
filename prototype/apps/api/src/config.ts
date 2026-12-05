@@ -1,6 +1,5 @@
 // الإعدادات من متغيرات البيئة فقط (ADR-0015): لا قيم سرية في الشيفرة.
 import { createPgDb } from "./db/pg";
-import { createPgliteDb } from "./db/pglite";
 import type { Db } from "./db/db";
 
 // يقرأ apps/api/.env إن وُجد (Node ≥ 21.7). في التشغيل تأتي المتغيرات من بيئة Render.
@@ -17,5 +16,11 @@ export const env = {
 
 export async function openDb(): Promise<{ db: Db; kind: "postgres" | "pglite" }> {
   if (env.databaseUrl) return { db: createPgDb(env.databaseUrl), kind: "postgres" };
+  // في الاستضافة القرص مؤقت: قاعدة محلية هناك تضيع بياناتها، فالأفضل أن يتوقف الخادم.
+  if (process.env.VERCEL || process.env.RENDER || process.env.NODE_ENV === "production") {
+    throw new Error("DATABASE_URL غير مضبوط في بيئة التشغيل. أضفه في إعدادات الخادم.");
+  }
+  // تحميل كسول: PGlite للتطوير المحلي فقط، فلا يدخل حزمة الاستضافة.
+  const { createPgliteDb } = await import("./db/pglite");
   return { db: await createPgliteDb(env.localDataDir), kind: "pglite" };
 }

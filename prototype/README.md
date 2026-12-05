@@ -109,3 +109,24 @@ npm run dev:web          # الواجهة على http://localhost:5173
 | 1 | إنشاء **مستودع خاص** على GitHub | أرفع إليه الشيفرة حين تطلبون ذلك صراحة |
 | 2 | إنشاء **مشروع Supabase** | تحفظون سلسلة الاتصال في ملف `.env` على جهازكم فقط، ولا تُرسَل في المحادثة |
 | 3 | إنشاء حساب على **Render** وربطه بالمستودع | يلزم عند النشر الأول (نهاية م1) |
+
+## 6. النشر (ADR-0015، معدّل)
+
+| الجزء | المكان | الإعداد |
+|---|---|---|
+| الخادم | Vercel المجاني (Hobby)، منطقة `dub1` | [`vercel.json`](vercel.json) و[`apps/api/scripts/build-vercel.mjs`](apps/api/scripts/build-vercel.mjs). ينشر تلقائياً عند كل دمج في `main` |
+| الواجهة | GitHub Pages | [`.github/workflows/pages.yml`](../.github/workflows/pages.yml). يقرأ عنوان الخادم من متغير المستودع `API_URL` |
+| قاعدة البيانات | Supabase المجاني (eu-west-1) | سلسلة الاتصال عبر المنفذ 6543 |
+
+**قيم تُدخل في لوحة Vercel فقط** (Settings ← Environment Variables)، ولا تُكتب في المستودع ولا في المحادثة:
+
+| المتغير | القيمة |
+|---|---|
+| `DATABASE_URL` | السطر نفسه في `apps/api/.env` |
+| `VAPID_PUBLIC_KEY`، `VAPID_PRIVATE_KEY` | السطران نفساهما في `apps/api/.env` |
+| `ALLOWED_ORIGINS` | `https://videomontage675-design.github.io` |
+| `VAPID_SUBJECT` | `https://videomontage675-design.github.io/markaz_alshifa_system_Vone/` |
+
+- إن غاب `DATABASE_URL` يرفض الخادم العمل، ولا يعمل بقاعدة مؤقتة تضيع بياناتها.
+- **الترحيلات:** لا تُطبَّق عند التشغيل على Vercel. قبل دمج ترحيل جديد، شغّل `npm run db:migrate` من جهازك.
+- تجربة بناء Vercel محلياً: `npm run build:vercel -w @alshifa/api` ينتج `.vercel/output`.

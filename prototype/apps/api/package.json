@@ -9,12 +9,14 @@
     "build": "tsup",
     "typecheck": "tsc -p tsconfig.json",
     "migrate": "tsx src/scripts/migrate.ts",
-    "seed": "tsx src/scripts/seed.ts"
+    "seed": "tsx src/scripts/seed.ts",
+    "build:vercel": "node scripts/build-vercel.mjs"
   },
   "dependencies": {
     "@alshifa/domain": "0.1.0",
     "@electric-sql/pglite": "^0.6.1",
     "@hono/node-server": "^2.1.11",
+    "@vercel/functions": "^3.12.1",
     "exceljs": "^4.4.0",
     "hono": "^4.13.23",
     "pg": "^8.23.1",

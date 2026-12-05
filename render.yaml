@@ -1,0 +1,33 @@
+# خادم مركز الشفاء على Render المجاني (ADR-0015).
+# القيم السرية (sync: false) لا تُكتب هنا أبداً: يُدخلها صاحب الحساب في لوحة Render عند الإنشاء.
+services:
+  - type: web
+    name: alshifa-api
+    runtime: node
+    plan: free
+    region: frankfurt
+    rootDir: prototype
+    buildCommand: npm ci && npm run build -w @alshifa/api
+    startCommand: npm start -w @alshifa/api
+    healthCheckPath: /health
+    autoDeploy: true
+    buildFilter:
+      paths:
+        - prototype/apps/api/**
+        - prototype/packages/**
+        - prototype/db/**
+        - prototype/package.json
+        - prototype/package-lock.json
+    envVars:
+      - key: NODE_VERSION
+        value: "22"
+      - key: ALLOWED_ORIGINS
+        value: https://videomontage675-design.github.io
+      - key: DATABASE_URL
+        sync: false
+      - key: VAPID_PUBLIC_KEY
+        sync: false
+      - key: VAPID_PRIVATE_KEY
+        sync: false
+      - key: VAPID_SUBJECT
+        value: https://videomontage675-design.github.io/markaz_alshifa_system_Vone/

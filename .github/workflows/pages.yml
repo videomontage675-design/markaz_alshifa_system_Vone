@@ -1,0 +1,60 @@
+# نشر الواجهة على GitHub Pages (ADR-0015).
+# عنوان الخادم يأتي من متغير المستودع API_URL (ليس سراً: يراه كل متصفح).
+name: Deploy web to Pages
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - prototype/apps/web/**
+      - prototype/packages/**
+      - prototype/package-lock.json
+      - .github/workflows/pages.yml
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: prototype
+    steps:
+      - uses: actions/checkout@v4
+      - name: Require API_URL
+        run: |
+          if [ -z "${{ vars.API_URL }}" ]; then
+            echo "::error::Set the repository variable API_URL to the Render server address first."
+            exit 1
+          fi
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: prototype/package-lock.json
+      - run: npm ci
+      - run: npm run build -w @alshifa/web
+        env:
+          VITE_BASE: /${{ github.event.repository.name }}/
+          VITE_API_URL: ${{ vars.API_URL }}
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: prototype/apps/web/dist
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4

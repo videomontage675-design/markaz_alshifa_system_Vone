@@ -17,5 +17,9 @@ export const env = {
 
 export async function openDb(): Promise<{ db: Db; kind: "postgres" | "pglite" }> {
   if (env.databaseUrl) return { db: createPgDb(env.databaseUrl), kind: "postgres" };
+  // على Render القرص مؤقت: قاعدة محلية هناك تضيع بياناتها عند كل إعادة تشغيل، فالأفضل أن يتوقف الخادم.
+  if (process.env.RENDER || process.env.NODE_ENV === "production") {
+    throw new Error("DATABASE_URL غير مضبوط في بيئة التشغيل. أضفه في إعدادات الخادم.");
+  }
   return { db: await createPgliteDb(env.localDataDir), kind: "pglite" };
 }

@@ -1,5 +1,6 @@
-/* رموز الهوية البصرية — المرجع: prototype/docs/ui-design-principles.md §3
-   مأخوذة من موقع المركز. لا يُضاف لون أو خط خارجها دون تحديث الوثيقة. */
+/* رموز الهوية البصرية — المرجع: prototype/docs/design-system.md
+   طبقتان: «الأساس» (قيم الهوية من موقع المركز) ثم «الدلالة» (ما تستعمله الشاشات).
+   الشاشات تستعمل رموز الدلالة فقط. لا يُضاف لون أو خط دون تحديث الوثيقة. */
 
 @font-face {
   font-family: "Messiri";
@@ -69,4 +70,48 @@
   --touch: 48px;
 
   --ease: cubic-bezier(.2, .7, .2, 1);
+
+  /* ═══ رموز الدلالة: ما تستعمله الشاشات ═══ */
+  /* الأسطح: ثلاث طبقات فقط */
+  --surface-page: var(--paper);     /* خلفية التطبيق */
+  --surface-sunken: var(--cream);   /* الأشرطة ورؤوس الجداول */
+  --surface: #FFFFFF;               /* البطاقات والخانات والجداول */
+  --surface-selected: var(--cream-2);
+
+  /* النص */
+  --text: var(--ink);               /* 16.1:1 على الورق */
+  --text-muted: var(--muted);       /* 6.2:1 */
+  --text-heading: var(--brown-700); /* 11.3:1 */
+  --text-link: var(--gold-deep);    /* 5.9:1 */
+
+  /* الحدود: الفاصل للزخرفة، والحد القوي لحواف الخانات والأزرار (WCAG 1.4.11: 3:1) */
+  --border: var(--line);            /* 1.4:1 — فواصل فقط، لا حواف عناصر تفاعلية */
+  --border-strong: #9C8462;         /* 3.4:1 على الورق، 3.6:1 على الأبيض */
+  --focus: var(--gold-deep);        /* 5.9:1 */
+
+  /* التمييز (الفعل الرئيسي والاختيار) */
+  --accent: var(--brown-900);
+  --accent-hover: var(--brown-700);
+  --on-accent: var(--cream);        /* 16.2:1 */
+  --mark: var(--gold);              /* النجمة والمؤشرات فقط، لا نص */
+
+  /* الحالات الأربع: كل واحدة لون نص + خلفية لينة، ومعها نص أو شكل دائماً */
+  --tone-ok: var(--ok);         --tone-ok-bg: var(--ok-soft);
+  --tone-warn: var(--warn);     --tone-warn-bg: var(--warn-soft);
+  --tone-error: var(--error);   --tone-error-bg: var(--error-soft);
+  --tone-info: var(--brown-700); --tone-info-bg: var(--cream-2);
+
+  /* الارتفاع: مستويان فقط */
+  --elev-1: 0 1px 2px rgba(28, 20, 13, .06);
+  --elev-2: var(--shadow-float);
+
+  /* الحركة: تجيب عن فعل المستخدم فقط */
+  --dur-fast: .15s;
+  --dur: .25s;
+
+  /* التخطيط */
+  --nav-w: 228px;
+  --content-max: 1200px;
+  --lh-body: 1.6;
+  --lh-tight: 1.25;
 }

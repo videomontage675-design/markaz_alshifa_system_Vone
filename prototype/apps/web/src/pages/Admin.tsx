@@ -5,7 +5,8 @@ import { api, ApiFailure, download, errorText, uploadFile } from "../lib/api";
 import { refresh, useSync } from "../lib/sync";
 import { href } from "../lib/router";
 import { rangeText } from "../lib/format";
-import { Badge, Field, Notice, NumberChips, PageHead, Segmented, Sheet } from "../components/ui";
+import { AttentionList, Badge, Field, Notice, NumberChips, PageHead, Segmented, SectionHead, Sheet } from "../components/ui";
+import type { AttentionItem } from "../lib/insights";
 import { RangeEditor } from "../components/RangePicker";
 
 const TABS = [
@@ -35,6 +36,7 @@ export function Admin({ tab }: { tab?: string }) {
   return (
     <>
       <PageHead title="الإعداد" />
+      <SetupGaps />
       <nav className="tabs" aria-label="أقسام الإعداد">
         {TABS.map(([k, label]) => <a key={k} href={href(`admin/${k}`)} aria-current={k === current ? "page" : undefined}>{label}</a>)}
       </nav>
@@ -46,6 +48,35 @@ export function Admin({ tab }: { tab?: string }) {
       {current === "settings" && <Settings />}
       {current === "roster" && <Roster />}
     </>
+  );
+}
+
+/** جاهزية الإعداد: ما ينقص ليعمل المشرفون، وكل بند يفتح التبويب الذي يُصلح فيه. */
+function SetupGaps() {
+  const { data } = useSync();
+  const [users, setUsers] = useState<UserDTO[] | null>(null);
+  useEffect(() => { api<{ users: UserDTO[] }>("/admin/users").then((r) => setUsers(r.users)).catch(() => undefined); }, []);
+  if (!data) return null;
+  const items: AttentionItem[] = [];
+  const branches = data.branches.filter((b) => b.status === "active");
+  const circles = data.circles.filter((c) => c.status === "active");
+  if (users) {
+    const covered = new Set(users.filter((u) => u.isActive && u.role === "supervisor").flatMap((u) => u.branchIds));
+    for (const b of branches.filter((x) => !covered.has(x.id)))
+      items.push({ id: `sup-${b.id}`, tone: "error", title: `فرع ${b.name} بلا مشرف`, detail: "لن يُرفع أسبوع لحلقاته حتى يُربط بمشرف.", href: href("admin/users"), action: "الحسابات" });
+  }
+  for (const b of branches.filter((x) => !circles.some((c) => c.branchId === x.id)))
+    items.push({ id: `cir-${b.id}`, tone: "warn", title: `فرع ${b.name} بلا حلقات`, href: href("admin/circles"), action: "الحلقات" });
+  for (const c of circles.filter((x) => !data.teachers.find((t) => t.id === x.teacherId)?.isActive))
+    items.push({ id: `tch-${c.id}`, tone: "warn", title: `معلم ${c.name} موقوف`, detail: "اختر للحلقة معلماً على رأس العمل.", href: href("admin/circles"), action: "الحلقات" });
+  for (const c of circles.filter((x) => !data.students.some((s) => s.circleId === x.id)))
+    items.push({ id: `std-${c.id}`, tone: "info", title: `${c.name} بلا طلاب`, detail: "ارفع كشفها الأول من Excel.", href: href("admin/roster"), action: "الكشوف الأولى" });
+  if (!items.length) return null;
+  return (
+    <section className="group">
+      <SectionHead title="ما ينقص الإعداد" count={items.length} />
+      <AttentionList items={items} empty="" />
+    </section>
   );
 }
 

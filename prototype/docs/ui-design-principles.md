@@ -6,6 +6,7 @@
 | ينطبق على | كل شاشات النظام (المشرف على الجوال، والإدارة على الحاسوب) |
 | مصدر الهوية | موقع المركز: [Al-Shifa-Quran-Education](https://videomontage675-design.github.io/Al-Shifa-Quran-Education/) |
 | الرموز في الشيفرة | [apps/web/src/styles/tokens.css](../apps/web/src/styles/tokens.css) |
+| تفصيل الهوية والمكونات | [design-system.md](design-system.md) هو المرجع للألوان والخطوط والمكونات ونبرة الخطاب؛ و§3 هنا ملخصها الأول. وقرارات المستخدمين وهندسة المعلومات في [ux-research-and-ia.md](ux-research-and-ia.md) |
 
 ---
 

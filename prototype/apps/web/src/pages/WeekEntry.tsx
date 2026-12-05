@@ -203,7 +203,7 @@ export function WeekEntry({ circleId, week }: { circleId: number; week: string }
           <section className="sum-block" data-tone="warn"><h3>لم يتقدم حفظهم منذ 3 أسابيع <span className="num">({sum.stalled.length})</span></h3>
             {sum.stalled.length ? <List ids={sum.stalled} detail={(id) => rangeText(draft.entries[id]!.hifz)} /> : <p className="sub">لا أحد.</p>}</section>
         </div>
-        {submission && <Notice>رُفع هذا الأسبوع من قبل. الرفع الآن يحل محل السابق ولا يكرره.</Notice>}
+        {submission && <Notice tone="warn">رُفع هذا الأسبوع من قبل. الرفع الآن يحل محل السابق ولا يكرره.</Notice>}
         <div className="actionbar">
           <button className="btn btn-quiet" onClick={() => setStep("entry")}>رجوع للتعديل</button>
           <button className="btn btn-primary" disabled={blocked} onClick={async () => {
@@ -229,7 +229,7 @@ export function WeekEntry({ circleId, week }: { circleId: number; week: string }
           <button className="btn btn-quiet btn-sm" onClick={() => dismissFailed(queued.cmd.idempotencyKey)}>فهمت</button>
         </Notice>
       )}
-      {queued && !queued.failed && <Notice>رُفع هذا الأسبوع وهو بانتظار الإرسال. أي تعديل الآن يُرفع بدلاً منه.</Notice>}
+      {queued && !queued.failed && <Notice tone="warn">رُفع هذا الأسبوع وهو بانتظار الإرسال. أي تعديل الآن يُرفع بدلاً منه.</Notice>}
       {submission && !queued && <Notice tone="ok">رُفع هذا الأسبوع ({pct(submission.attendanceRate)} حضور). يمكنك التعديل وإعادة الرفع حتى يُعتمد تقرير الشهر.</Notice>}
 
       <ol className="notebook" aria-label="طلاب الحلقة بترتيب الدفتر">

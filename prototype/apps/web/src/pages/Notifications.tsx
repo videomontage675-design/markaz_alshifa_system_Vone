@@ -6,7 +6,7 @@ import { useFetch } from "../lib/useFetch";
 import { updateData } from "../lib/sync";
 import { dateTime } from "../lib/format";
 import { disablePush, enablePush, pushStatus } from "../lib/push";
-import { Empty, Notice, PageHead } from "../components/ui";
+import { Empty, Notice, PageHead, SectionHead } from "../components/ui";
 
 const KIND: Record<NotificationDTO["kind"], string> = {
   week_submitted: "رفع أسبوع",
@@ -45,17 +45,31 @@ export function Notifications() {
       {staleAt && <Notice>دون اتصال: هذه آخر إشعارات محفوظة.</Notice>}
       {error && !data && <Notice tone="error">{error}</Notice>}
       {data && (data.items.length === 0 ? <Empty>لا إشعارات بعد. يصلك هنا كل رفع أسبوع وكل تنبيه منقطع.</Empty> : (
-        <ul className="rows notes">
-          {data.items.map((n) => (
-            <li key={n.id} className="row note" data-unread={!n.readAt} data-kind={n.kind}>
-              <span className="kind">{KIND[n.kind]}</span>
-              {n.link ? <a className="row-main" href={n.link}><span className="title">{n.title}</span><span className="sub">{n.body}</span></a>
-                : <div className="row-main"><span className="title">{n.title}</span><span className="sub">{n.body}</span></div>}
-              <time className="state" dateTime={n.createdAt}>{dateTime(n.createdAt)}</time>
-            </li>
-          ))}
-        </ul>
+        <>
+          {[["جديدة", data.items.filter((n) => !n.readAt)], ["سابقة", data.items.filter((n) => n.readAt)]].map(([title, list]) =>
+            (list as NotificationDTO[]).length > 0 && (
+              <section key={title as string} className="group">
+                <SectionHead title={title as string} count={(list as NotificationDTO[]).length} />
+                <NoteRows items={list as NotificationDTO[]} />
+              </section>
+            ))}
+        </>
       ))}
     </>
+  );
+}
+
+function NoteRows({ items }: { items: NotificationDTO[] }) {
+  return (
+    <ul className="rows notes">
+      {items.map((n) => (
+        <li key={n.id} className="row note" data-unread={!n.readAt} data-kind={n.kind}>
+          <span className="kind">{KIND[n.kind]}</span>
+          {n.link ? <a className="row-main" href={n.link}><span className="title">{n.title}</span><span className="sub">{n.body}</span></a>
+            : <div className="row-main"><span className="title">{n.title}</span><span className="sub">{n.body}</span></div>}
+          <time className="state" dateTime={n.createdAt}>{dateTime(n.createdAt)}</time>
+        </li>
+      ))}
+    </ul>
   );
 }

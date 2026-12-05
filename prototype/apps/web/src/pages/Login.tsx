@@ -1,8 +1,8 @@
 import { useState, type FormEvent } from "react";
 import { api, ApiFailure, Offline, type User } from "../lib/api";
 
-export function Login({ onLogin }: { onLogin: (token: string, user: User) => void }) {
-  const [username, setUsername] = useState("");
+export function Login({ onLogin, expired, username: known }: { onLogin: (token: string, user: User) => void; expired?: boolean; username?: string }) {
+  const [username, setUsername] = useState(known ?? "");
   const [password, setPassword] = useState("");
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
@@ -35,6 +35,7 @@ export function Login({ onLogin }: { onLogin: (token: string, user: User) => voi
         </div>
 
         <form className="login-form" onSubmit={submit} noValidate>
+          {expired && !error && <div className="notice notice-info" role="status">انتهت الجلسة. سجّل الدخول من جديد، وكل ما في الجهاز من مسودات وأسابيع باقٍ.</div>}
           {error && <div className="notice notice-error" role="alert">{error}</div>}
           <div className="field">
             <label htmlFor="username">اسم المستخدم</label>

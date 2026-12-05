@@ -1,21 +1,59 @@
 // التخزين المحلي الدائم على الجهاز (ADR-0002): IndexedDB، مع طلب «التخزين الدائم» من المتصفح.
-import { get, set, del } from "idb-keyval";
-import type { Bootstrap, User } from "./api";
+// ما يُحفظ هنا يبقى إن انقطع الاتصال أو الكهرباء أو أُغلق التطبيق (ق-05، §6: «حفظ تلقائي للمسودة»).
+import { createStore, del, get, keys, set } from "idb-keyval";
+import type { Bootstrap, WeekCommand, WeeklyEntry, WeekErrorDetail } from "@alshifa/domain";
+import type { User } from "./api";
 
-const K = { session: "session", bootstrap: "bootstrap" } as const;
+const db = createStore("alshifa", "kv");
+const K = { session: "session", bootstrap: "bootstrap", outbox: "outbox" } as const;
 
 export interface Session {
   token: string;
   user: User;
 }
 
-export const loadSession = () => get<Session>(K.session);
-export const saveSession = (s: Session) => set(K.session, s);
-export const loadBootstrap = () => get<Bootstrap>(K.bootstrap);
-export const saveBootstrap = (b: Bootstrap) => set(K.bootstrap, b);
+export const loadSession = () => get<Session>(K.session, db);
+export const saveSession = (s: Session) => set(K.session, s, db);
+export const loadBootstrap = () => get<Bootstrap>(K.bootstrap, db);
+export const saveBootstrap = (b: Bootstrap) => set(K.bootstrap, b, db);
 
-export async function clearLocal() {
-  await Promise.all([del(K.session), del(K.bootstrap)]);
+// ─── المسودات: كل أسبوع حلقة مسودة واحدة ─────────────────────────
+export interface Draft {
+  circleId: number;
+  weekStart: string;
+  entries: Record<number, WeeklyEntry>;
+  /** الطلاب الذين عدّلهم المشرف بيده (لتمييزهم في القائمة) */
+  touched: number[];
+  updatedAt: string;
+}
+const draftKey = (circleId: number, week: string) => `draft:${circleId}:${week}`;
+export const loadDraft = (circleId: number, week: string) => get<Draft>(draftKey(circleId, week), db);
+export const saveDraft = (d: Draft) => set(draftKey(d.circleId, d.weekStart), d, db);
+export const deleteDraft = (circleId: number, week: string) => del(draftKey(circleId, week), db);
+export async function draftKeys(): Promise<string[]> {
+  return (await keys(db)).map(String).filter((k) => k.startsWith("draft:"));
+}
+
+// ─── طابور الإرسال (ADR-0003) ────────────────────────────────────
+export interface OutboxItem {
+  cmd: WeekCommand;
+  queuedAt: string;
+  /** صاحب الأمر: لا يُرسل بجلسة مستخدم آخر على الجهاز نفسه */
+  userId?: number;
+  /** رفضه الخادم: يبقى ظاهراً حتى يصحّح المشرف الأسبوع ويعيد رفعه */
+  failed?: { message: string; details: WeekErrorDetail[] };
+}
+export const loadOutbox = async () => (await get<OutboxItem[]>(K.outbox, db)) ?? [];
+export const saveOutbox = (items: OutboxItem[]) => set(K.outbox, items, db);
+
+// ─── نسخ مخبأة للقراءة دون اتصال (ق-08) ───────────────────────────
+export const loadCached = <T>(key: string) => get<{ at: string; value: T }>(`cache:${key}`, db);
+export const saveCached = <T>(key: string, value: T) => set(`cache:${key}`, { at: new Date().toISOString(), value }, db);
+
+/** الخروج: لا يمس الطابور ولا المسودات إن بقي فيها ما لم يُرسل (لا شيء يضيع). */
+export async function clearSession() {
+  await Promise.all([del(K.session, db), del(K.bootstrap, db)]);
+  for (const k of await keys(db)) if (String(k).startsWith("cache:")) await del(k, db);
 }
 
 /** يطلب من المتصفح ألا يمسح البيانات عند امتلاء الجهاز (خطر ADR-0002 الرئيسي). */

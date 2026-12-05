@@ -74,13 +74,37 @@ export function WeekReport({ circleId, week }: { circleId: number; week: string 
 
 const STATUS_TONE = { draft: "neutral", supervisor_approved: "warn", approved: "ok", returned: "error" } as const;
 
-export function MonthlyList({ month: m }: { month?: string }) {
+// ما ينتظر إجراء صاحب الدور يظهر أولاً، والبقية تحته مجمّعة بالفرع.
+const MY_TURN: Record<User["role"], MonthlyListItem["status"][]> = {
+  supervisor: ["draft", "returned"],
+  manager: ["supervisor_approved"],
+  admin: [],
+};
+
+export function MonthlyList({ month: m, user }: { month?: string; user: User }) {
   const month = m ?? previousMonth(currentMonth());
   const { data, error, staleAt } = useFetch<{ items: MonthlyListItem[] }>(`/monthly?month=${month}`);
-  const branches = [...new Map((data?.items ?? []).map((i) => [i.branchId, i.branchName])).entries()];
+  const items = data?.items ?? [];
+  const mine = items.filter((i) => MY_TURN[user.role].includes(i.status));
+  const rest = items.filter((i) => !mine.includes(i));
+  const branches = [...new Map(rest.map((i) => [i.branchId, i.branchName])).entries()];
+  const many = new Set(items.map((i) => i.branchId)).size > 1;
+  const row = (i: MonthlyListItem, withBranch: boolean) => (
+    <li key={i.circleId}>
+      <a className="circle-card" href={href(`month/${i.circleId}/${month}`)}>
+        <span className="row-main">
+          <span className="title">{i.circleName}</span>
+          <span className="sub">{withBranch && many ? `فرع ${i.branchName} · ` : ""}{i.missingWeeks ? `${i.missingWeeks} أسبوع لم يُرفع` : "كل الأسابيع مرفوعة"}</span>
+        </span>
+        <span className="pill" data-tone={mine.includes(i) ? "action" : STATUS_TONE[i.status] === "ok" ? "done" : STATUS_TONE[i.status] === "error" ? "error" : undefined}>
+          {mine.includes(i) ? (i.status === "returned" ? "أُرجع إليك" : "راجِع واعتمد") : MONTHLY_STATUS_LABELS[i.status]}
+        </span>
+      </a>
+    </li>
+  );
   return (
     <>
-      <PageHead title="التقارير الشهرية" sub="تُستنبط من الأسابيع المرفوعة دون أي إدخال. يعتمدها المشرف ثم المديرة." />
+      <PageHead title="التقارير الشهرية" />
       <div className="week-picker" role="radiogroup" aria-label="الشهر">
         {months(4).map((x) => (
           <a key={x} role="radio" aria-checked={x === month} data-on={x === month} href={href(`monthly/${x}`)}>{monthLabel(x)}</a>
@@ -88,22 +112,24 @@ export function MonthlyList({ month: m }: { month?: string }) {
       </div>
       <Stale at={staleAt} />
       {error && !data && <Notice tone="error">{error}</Notice>}
-      {branches.map(([id, name]) => (
-        <section key={id} className="group">
-          <h2 className="group-title">فرع {name}</h2>
-          <ul className="rows">
-            {data!.items.filter((i) => i.branchId === id).map((i) => (
-              <li key={i.circleId} className="row row-link">
-                <a className="row-main" href={href(`month/${i.circleId}/${month}`)}>
-                  <span className="title">{i.circleName}</span>
-                  <span className="sub">{i.missingWeeks ? `${i.missingWeeks} أسبوع لم يُرفع` : "كل الأسابيع مرفوعة"}</span>
-                </a>
-                <Badge tone={STATUS_TONE[i.status]}>{MONTHLY_STATUS_LABELS[i.status]}</Badge>
-              </li>
-            ))}
-          </ul>
+      {data && MY_TURN[user.role].length > 0 && (
+        <section className="group">
+          <h2 className="group-title">بانتظارك <span className="num">({mine.length})</span></h2>
+          {mine.length ? <ul className="cards">{mine.map((i) => row(i, true))}</ul>
+            : <p className="sub">لا شيء ينتظر اعتمادك لهذا الشهر.</p>}
         </section>
-      ))}
+      )}
+      {branches.length > 0 && (
+        <details className="others" open={mine.length === 0 || items.length <= 6}>
+          <summary>بقية الحلقات{" "}<span className="num">({rest.length})</span></summary>
+          {branches.map(([id, name]) => (
+            <section key={id} className="group">
+              {many && <h3 className="group-title">فرع {name}</h3>}
+              <ul className="cards">{rest.filter((i) => i.branchId === id).map((i) => row(i, false))}</ul>
+            </section>
+          ))}
+        </details>
+      )}
     </>
   );
 }

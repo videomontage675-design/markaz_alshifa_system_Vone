@@ -32,7 +32,7 @@ jobs:
       - name: Require API_URL
         run: |
           if [ -z "${{ vars.API_URL }}" ]; then
-            echo "::error::Set the repository variable API_URL to the Render server address first."
+            echo "::error::Set the repository variable API_URL to the Vercel server address first."
             exit 1
           fi
       - uses: actions/setup-node@v4

@@ -21,14 +21,16 @@ function WeekPicker({ value, onChange, weeks }: { value: string; onChange: (w: s
     <div className="week-picker" role="radiogroup" aria-label="الأسبوع">
       {weeks.map((w, i) => (
         <button key={w} type="button" role="radio" aria-checked={w === value} data-on={w === value} onClick={() => onChange(w)}>
-          {i === 0 ? "هذا الأسبوع" : i === 1 ? "الأسبوع الماضي" : weekLabel(w)}
+          {i === 0 ? "هذا الأسبوع" : i === 1 ? "الأسبوع الماضي" : weekLabel(w).replace("أسبوع ", "")}
         </button>
       ))}
     </div>
   );
 }
 
-function SupervisorHome({ user }: { user: User }) {
+type RowState = { label: string; tone: "action" | "ok" | "warn" | "error" | "done" };
+
+function SupervisorHome({ user: _user }: { user: User }) {
   const { data, outbox } = useSync();
   const cw = currentWeekStart();
   const weeks = [0, -1, -2, -3].map((n) => addWeeks(cw, n));
@@ -38,40 +40,52 @@ function SupervisorHome({ user }: { user: User }) {
   if (!data) return null;
   const deadline = data.settings.upload_deadline;
   const dl = deadlineOf(week, deadline);
+  const active = data.circles.filter((c) => c.status === "active");
+  const done = active.filter((c) => data.submissions.some((s) => s.circleId === c.id && s.weekStart === week)
+    || outbox.some((i) => !i.failed && i.cmd.circleId === c.id && i.cmd.weekStart === week)).length;
+  const many = data.branches.length > 1;
+
+  const stateOf = (circleId: number): RowState => {
+    const sub = data.submissions.find((s) => s.circleId === circleId && s.weekStart === week);
+    const q = outbox.find((i) => i.cmd.circleId === circleId && i.cmd.weekStart === week);
+    if (q?.failed) return { label: "يحتاج تصحيحاً", tone: "error" };
+    if (q) return { label: "بانتظار الإرسال", tone: "warn" };
+    if (sub?.locked) return { label: "معتمد", tone: "done" };
+    if (sub) return { label: `رُفع · ${pct(sub.attendanceRate)}`, tone: "ok" };
+    if (drafts.has(`draft:${circleId}:${week}`)) return { label: "أكمل", tone: "action" };
+    return { label: "ابدأ", tone: "action" };
+  };
 
   return (
     <>
-      <PageHead title="حلقاتي" sub={<>{user.displayName} · موعد الرفع {WEEKDAYS[deadline.weekday]} <span className="num">{deadline.time}</span></>} />
+      <PageHead title="حلقاتي" sub={
+        <>رفعتَ <b className="num">{done}</b> من <b className="num">{active.length}</b> · آخر موعد {WEEKDAYS[deadline.weekday]} <span className="num">{Number(dl.slice(8, 10))}/{Number(dl.slice(5, 7))}</span> الساعة <span className="num">{deadline.time}</span></>
+      } />
       <WeekPicker value={week} onChange={setWeek} weeks={weeks} />
-      {outbox.some((i) => i.failed) && <Notice tone="error">في الطابور أسبوع رفضه الخادم. افتح الحلقة المعلَّمة لتصحيحه.</Notice>}
+      {outbox.some((i) => i.failed) && <Notice tone="error">رفض الخادم أسبوعاً أرسلته. افتح الحلقة المعلَّمة بالأحمر لتصحيحه.</Notice>}
       {data.branches.map((b) => {
-        const circles = data.circles.filter((c) => c.branchId === b.id && c.status === "active");
+        const circles = active.filter((c) => c.branchId === b.id);
         return (
-          <section key={b.id} className="group" aria-labelledby={`b-${b.id}`}>
-            <h2 id={`b-${b.id}`} className="group-title">فرع {b.name}</h2>
+          <section key={b.id} className="group" aria-label={`فرع ${b.name}`}>
+            {many && <h2 className="group-title">فرع {b.name}</h2>}
             {circles.length === 0 ? (
-              <p className="sub">لا حلقات في هذا الفرع بعد. يضيفها مسؤول النظام من الإعداد.</p>
+              <p className="sub">لا حلقات في هذا الفرع بعد.</p>
             ) : (
-              <ul className="rows">
+              <ul className="cards">
                 {circles.map((c) => {
-                  const sub = data.submissions.find((s) => s.circleId === c.id && s.weekStart === week);
-                  const q = outbox.find((i) => i.cmd.circleId === c.id && i.cmd.weekStart === week);
+                  const st = stateOf(c.id);
                   const n = data.students.filter((s) => s.circleId === c.id && (s.status === "regular" || s.status === "dropout")).length;
-                  const star: StarState = sub?.locked ? "approved" : sub ? "submitted" : "pending";
-                  const state = q?.failed ? { t: "رُفض: يحتاج تصحيحاً", tone: "error" }
-                    : q ? { t: "بانتظار الإرسال", tone: "warn" }
-                      : sub ? { t: `رُفع · ${pct(sub.attendanceRate)}`, tone: "ok" }
-                        : drafts.has(`draft:${c.id}:${week}`) ? { t: "مسودة محفوظة", tone: "warn" }
-                          : { t: "لم ترفع", tone: "" };
+                  const star: StarState = st.tone === "done" ? "approved" : st.tone === "ok" ? "submitted" : "pending";
                   return (
-                    <li key={c.id} className="row row-link">
-                      <Star state={star} />
-                      <a className="row-main" href={href(`week/${c.id}/${week}`)}>
-                        <span className="title">{c.name}</span>
-                        <span className="sub">{data.teachers.find((t) => t.id === c.teacherId)?.fullName}، {studentsWord(n, c.gender)}</span>
+                    <li key={c.id}>
+                      <a className="circle-card" href={href(`week/${c.id}/${week}`)} data-tone={st.tone}>
+                        <Star state={star} />
+                        <span className="row-main">
+                          <span className="title">{c.name}</span>
+                          <span className="sub">{data.teachers.find((t) => t.id === c.teacherId)?.fullName} · {studentsWord(n, c.gender)}</span>
+                        </span>
+                        <span className="pill" data-tone={st.tone}>{st.label}</span>
                       </a>
-                      <span className="state" data-tone={state.tone}>{state.t}</span>
-                      <a className="row-aside" href={href(`circle/${c.id}`)} aria-label={`طلاب ${c.name}`}>الطلاب</a>
                     </li>
                   );
                 })}
@@ -80,7 +94,6 @@ function SupervisorHome({ user }: { user: User }) {
           </section>
         );
       })}
-      <p className="sub">موعد رفع {weekLabel(week)}: {WEEKDAYS[deadline.weekday]} <span className="num">{Number(dl.slice(8, 10))}/{Number(dl.slice(5, 7))}</span> الساعة <span className="num">{deadline.time}</span>.</p>
     </>
   );
 }
@@ -119,7 +132,7 @@ function Dashboard({ user }: { user: User }) {
 
   return (
     <>
-      <PageHead title="لوحة الفروع" sub={user.displayName} />
+      <PageHead title="لوحة الفروع" />
       <WeekPicker value={week ?? d?.weekStart ?? cw} onChange={setWeek} weeks={weeks} />
       {stale && <Notice>دون اتصال: تعرض اللوحة آخر بيانات محفوظة ({shortStamp(stale)}).</Notice>}
       {error && !d && <Notice tone="error">{error}</Notice>}
@@ -128,7 +141,7 @@ function Dashboard({ user }: { user: User }) {
           <dl className="totals">
             <div><dt>الطلاب</dt><dd className="num">{total.students}</dd></div>
             <div><dt>الحلقات التي رفعت</dt><dd className="num">{total.circles - total.missing}<small>/{total.circles}</small></dd></div>
-            <div><dt>المنبَّه عنهم</dt><dd className="num" data-tone={total.flagged ? "warn" : undefined}>{total.flagged}</dd></div>
+            <div><dt>يحتاجون متابعة</dt><dd className="num" data-tone={total.flagged ? "warn" : undefined}>{total.flagged}</dd></div>
           </dl>
           <div className="branches">
             {d.branches.map((b) => (
@@ -137,7 +150,7 @@ function Dashboard({ user }: { user: User }) {
                 <div className="figure num" data-empty={b.attendanceRate === null}>{pct(b.attendanceRate)}</div>
                 <div className="caption">{b.attendanceRate === null ? "لم ترفع أي حلقة هذا الأسبوع" : "نسبة الحضور"}</div>
                 <ul className="facts">
-                  <li data-tone={b.flagged ? "warn" : undefined}>منبَّه عنهم: <b className="num">{b.flagged}</b></li>
+                  <li data-tone={b.flagged ? "warn" : undefined}>يحتاجون متابعة: <b className="num">{b.flagged}</b></li>
                   <li data-tone={b.notUploaded.length ? "warn" : "ok"}>
                     {b.notUploaded.length ? <>لم ترفع: {b.notUploaded.map((c) => c.name).join("، ")}</> : "كل الحلقات رفعت"}
                   </li>
@@ -145,7 +158,6 @@ function Dashboard({ user }: { user: User }) {
               </article>
             ))}
           </div>
-          {data && user.role !== "admin" && <p className="sub">التقارير الشهرية بانتظارك في <a href={href("monthly")}>التقارير الشهرية</a>.</p>}
         </>
       )}
     </>

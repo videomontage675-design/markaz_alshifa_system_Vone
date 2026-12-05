@@ -34,7 +34,7 @@ export function Admin({ tab }: { tab?: string }) {
   const { online } = useSync();
   return (
     <>
-      <PageHead title="الإعداد" sub="الفروع والحلقات والحسابات والإعدادات. كل تعديل يحتاج اتصالاً." />
+      <PageHead title="الإعداد" />
       <nav className="tabs" aria-label="أقسام الإعداد">
         {TABS.map(([k, label]) => <a key={k} href={href(`admin/${k}`)} aria-current={k === current ? "page" : undefined}>{label}</a>)}
       </nav>

@@ -42,6 +42,7 @@ export function WeekEntry({ circleId, week }: { circleId: number; week: string }
   const [step, setStep] = useState<Step>("entry");
   const [open, setOpen] = useState<number | null>(null);
   const [excel, setExcel] = useState(false);
+  const [more, setMore] = useState(false);
   const [confirmAll, setConfirmAll] = useState(false);
   const saveTimer = useRef<number>(0);
 
@@ -85,7 +86,8 @@ export function WeekEntry({ circleId, week }: { circleId: number; week: string }
         const prev = history.get(s.id)?.[0];
         if (prev) entries[s.id] = noChangeEntry(prev);
       }
-      const next = { ...d, entries, updatedAt: new Date().toISOString() };
+      const touched = [...new Set([...d.touched, ...students.filter((s) => history.get(s.id)?.[0]).map((s) => s.id)])];
+      const next = { ...d, entries, touched, updatedAt: new Date().toISOString() };
       persist(next);
       return next;
     });
@@ -108,12 +110,13 @@ export function WeekEntry({ circleId, week }: { circleId: number; week: string }
 
   const locked = Boolean(submission?.locked);
   const errorCount = [...issues.values()].filter((l) => l.some((i) => i.severity === "error" || i.code === "HIFZ_REGRESSED")).length;
+  const reviewed = students.filter((s) => draft.touched.includes(s.id)).length;
   const head = (
     <PageHead
       back={href("")}
       title={circle.name}
-      sub={<>{weekLabel(week)} · فرع {branch?.name} · {teacher?.fullName} · <span className="num">{meetingDays}</span> أيام انعقاد</>}
-      actions={step === "entry" && !locked && <button className="btn btn-quiet btn-sm" onClick={() => setExcel(true)}>قالب Excel</button>}
+      sub={<>{weekLabel(week)} · {teacher?.fullName}</>}
+      actions={step === "entry" && !locked && <button className="btn btn-quiet btn-sm" onClick={() => setMore(true)} aria-haspopup="dialog">المزيد</button>}
     />
   );
 
@@ -253,15 +256,15 @@ export function WeekEntry({ circleId, week }: { circleId: number; week: string }
                   {err && <span className="line-msg error">{err.message}</span>}
                   {!err && warn && <span className="line-msg warn">{warn.message}</span>}
                 </button>
-                {!isOpen && prev && !sameAsPrev && (
-                  <button type="button" className="btn btn-quiet btn-sm nochange" onClick={() => update(s.id, noChangeEntry(prev))}>لا تغيير</button>
-                )}
+                {!isOpen && (draft.touched.includes(s.id)
+                  ? <span className="done-mark" aria-label="رُوجع">✓</span>
+                  : prev && <button type="button" className="btn btn-quiet btn-sm nochange" onClick={() => update(s.id, sameAsPrev ? e : noChangeEntry(prev))}>لا تغيير</button>)}
                 {isOpen && (
                   <StudentEditor
                     entry={e} meetingDays={meetingDays} grades={data.grades} direction={s.direction} prev={prev}
                     issues={list}
                     onChange={(x) => update(s.id, x)}
-                    onNext={() => setOpen(students[i + 1]?.id ?? null)}
+                    onNext={() => { update(s.id, e); setOpen(students[i + 1]?.id ?? null); }}
                     isLast={i === students.length - 1}
                   />
                 )}
@@ -273,6 +276,10 @@ export function WeekEntry({ circleId, week }: { circleId: number; week: string }
       {!students.length && <Notice>لا طلاب منتظمين في هذه الحلقة. أضف الطلاب من صفحة الحلقة.</Notice>}
 
       <div className="actionbar">
+        <div className="progress" role="status">
+          <span>رُوجع <b className="num">{reviewed}</b> من <b className="num">{students.length}</b></span>
+          <span className="bar" aria-hidden><span style={{ width: `${students.length ? (reviewed / students.length) * 100 : 0}%` }} /></span>
+        </div>
         <button className="btn btn-quiet" onClick={() => setConfirmAll(true)} disabled={!students.some((s) => history.get(s.id)?.[0])}>لا تغيير للحلقة</button>
         <button className="btn btn-primary" onClick={() => { setOpen(null); setStep("review"); }} disabled={!students.length}>
           مراجعة ورفع{errorCount > 0 && <span className="count num">{errorCount}</span>}
@@ -283,6 +290,14 @@ export function WeekEntry({ circleId, week }: { circleId: number; week: string }
         footer={<><button className="btn btn-quiet" onClick={() => setConfirmAll(false)}>إلغاء</button>
           <button className="btn btn-primary" onClick={noChangeAll}>انسخ الأسبوع السابق</button></>}>
         <p>ينسخ الأسبوع السابق لكل طالب كما هو: الغياب والعذر والحفظ والمراجعة والتقدير. وما عدّلته في هذا الأسبوع يُستبدل.</p>
+      </Sheet>
+      <Sheet open={more} title="المزيد" onClose={() => setMore(false)}>
+        <ul className="menu">
+          <li><button type="button" onClick={() => { setMore(false); setExcel(true); }}>
+            <b>الإدخال بملف Excel</b><span className="sub">نزّل القالب واملأه على الحاسوب ثم ارفعه</span></button></li>
+          <li><a href={href(`circle/${circleId}`)}>
+            <b>طلاب الحلقة</b><span className="sub">إضافة طالب أو نقله أو تغيير الترتيب</span></a></li>
+        </ul>
       </Sheet>
       <ExcelPanel open={excel} onClose={() => setExcel(false)} circleId={circleId} week={week}
         onDone={async () => { await deleteDraft(circleId, week); setExcel(false); setStep("done"); }} />

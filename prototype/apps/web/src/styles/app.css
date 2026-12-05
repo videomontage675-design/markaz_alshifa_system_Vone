@@ -132,28 +132,41 @@ input[type="checkbox"] { width: 20px; height: 20px; accent-color: var(--brown-90
 .sync[data-state="offline"] .dot, .sync[data-state="busy"] .dot { background: var(--warn); }
 .sync[data-state="offline"] { color: var(--warn); }
 
+.logout { color: var(--muted); font-size: var(--fs-sm); text-decoration: none; padding: 0 var(--s2); min-height: 40px; }
+
+/* الجوال: شريط تنقل سفلي بأيقونات (النمط المألوف في تطبيقات أندرويد)، ويختفي أثناء الإدخال ليبقى الانتباه على المهمة */
 .nav {
-  display: flex; gap: var(--s1); overflow-x: auto; scrollbar-width: none;
-  padding: var(--s2) var(--s3); border-bottom: 1px solid var(--line); background: var(--paper);
+  position: fixed; inset-inline: 0; bottom: 0; z-index: 15;
+  display: grid; grid-auto-flow: column; grid-auto-columns: 1fr;
+  padding: var(--s1) var(--s2) calc(var(--s1) + env(safe-area-inset-bottom));
+  background: var(--cream); border-top: 1px solid var(--line);
 }
 .nav a {
-  flex: none; display: inline-flex; align-items: center; gap: var(--s2);
-  min-height: 40px; padding: 0 var(--s4); border-radius: var(--r-pill);
-  color: var(--ink); text-decoration: none; font-weight: 600; font-size: var(--fs-sm);
+  position: relative; display: grid; justify-items: center; align-content: center; gap: 2px;
+  min-height: 56px; padding: var(--s1) 0; border-radius: var(--r-sm);
+  color: var(--muted); text-decoration: none; font-weight: 600; font-size: var(--fs-xs);
 }
-.nav a[aria-current="page"] { background: var(--cream-2); box-shadow: inset 0 -2px 0 var(--gold); }
+.nav-icon { width: 24px; height: 24px; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
+.nav a[aria-current="page"] { color: var(--ink); }
+.nav a[aria-current="page"] .nav-icon { stroke: var(--brown-900); stroke-width: 2.2; }
+.nav a[aria-current="page"]::after { content: ""; position: absolute; top: 0; width: 28px; height: 3px; border-radius: 0 0 3px 3px; background: var(--gold); }
+.nav .count { position: absolute; top: 4px; inset-inline-start: calc(50% + 6px); min-width: 18px; height: 18px; font-size: 11px; }
+.shell[data-task="entry"] .nav { display: none; }
 
-.content { min-width: 0; width: 100%; max-width: 1200px; margin: 0 auto; padding: var(--s5) var(--s4) 120px; display: grid; gap: var(--s5); align-content: start; }
+.content { min-width: 0; width: 100%; max-width: 1200px; margin: 0 auto; padding: var(--s5) var(--s4) 104px; display: grid; gap: var(--s5); align-content: start; }
 
 @media (min-width: 1024px) {
   .shell { grid-template-columns: 228px minmax(0, 1fr); grid-template-rows: auto 1fr; grid-template-areas: "top top" "nav main"; }
   .top { grid-area: top; }
-  .nav {
-    grid-area: nav; flex-direction: column; align-self: start; position: sticky; top: 90px;
-    border-bottom: 0; border-inline-end: 1px solid var(--line); min-height: calc(100dvh - 90px); padding: var(--s4) var(--s3);
+  .nav, .shell[data-task="entry"] .nav {
+    grid-area: nav; display: flex; flex-direction: column; gap: var(--s1); align-self: start; position: sticky; top: 90px; inset: auto;
+    border-top: 0; border-inline-end: 1px solid var(--line); background: var(--paper);
+    min-height: calc(100dvh - 90px); padding: var(--s4) var(--s3);
   }
-  .nav a { border-radius: var(--r-sm); min-height: var(--touch); }
-  .nav a[aria-current="page"] { box-shadow: inset -3px 0 0 var(--gold); }
+  .nav a { display: flex; align-items: center; justify-items: start; gap: var(--s3); min-height: var(--touch); padding: 0 var(--s4); font-size: var(--fs-sm); color: var(--ink); }
+  .nav a[aria-current="page"] { background: var(--cream-2); }
+  .nav a[aria-current="page"]::after { top: 10px; bottom: 10px; inset-inline-start: 0; width: 3px; height: auto; border-radius: 3px; }
+  .nav .count { position: static; margin-inline-start: auto; }
   .content { grid-area: main; padding: var(--s6) var(--s6) 120px; }
 }
 
@@ -213,7 +226,7 @@ a.row-main:hover .title { text-decoration: underline; text-decoration-color: var
 }
 .week-picker > [data-on="true"] { background: var(--brown-900); border-color: var(--brown-900); color: var(--cream); }
 
-.badge {
+.badge { justify-self: end; width: max-content;
   display: inline-flex; align-items: center; min-height: 26px; padding: 0 var(--s3); border-radius: var(--r-pill);
   font-size: var(--fs-xs); font-weight: 600; white-space: nowrap; background: var(--cream-2); color: var(--muted);
 }
@@ -415,3 +428,68 @@ a.row-main:hover .title { text-decoration: underline; text-decoration-color: var
   .report tr { break-inside: avoid; }
   .totals > div { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
 }
+
+/* ═══ حلقاتي: بطاقة واحدة = نقرة واحدة، وفعل واضح في نهايتها ═══ */
+.cards { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--s2); }
+.circle-card {
+  display: grid; grid-template-columns: auto 1fr auto; align-items: center; gap: var(--s3);
+  min-height: 72px; padding: var(--s3) var(--s4);
+  background: #fff; border: 1px solid var(--line); border-radius: var(--r-lg);
+  color: inherit; text-decoration: none;
+  transition: border-color .2s var(--ease);
+}
+.circle-card:hover { border-color: var(--gold); }
+.circle-card .title { font-weight: 700; font-size: var(--fs-lg); }
+.circle-card[data-tone="error"] { border-color: var(--error); }
+.pill {
+  display: inline-flex; align-items: center; gap: var(--s1); white-space: nowrap;
+  min-height: 40px; padding: 0 var(--s4); border-radius: var(--r-pill);
+  font-weight: 600; font-size: var(--fs-sm); background: var(--cream-2); color: var(--muted);
+}
+.pill[data-tone="action"] { background: var(--brown-900); color: var(--cream); }
+.pill[data-tone="action"]::after { content: "‹"; font-size: 1.2em; line-height: 1; }
+.pill[data-tone="ok"] { background: var(--ok-soft); color: var(--ok); }
+.pill[data-tone="done"] { background: var(--cream-2); color: var(--brown-700); }
+.pill[data-tone="warn"] { background: var(--warn-soft); color: var(--warn); }
+.pill[data-tone="error"] { background: var(--error-soft); color: var(--error); }
+
+/* ═══ الإدخال الأسبوعي: الإحساس بالتقدم ═══ */
+.actionbar .progress { flex: 1 1 100%; display: flex; align-items: center; gap: var(--s3); font-size: var(--fs-sm); color: var(--muted); max-width: 652px; }
+.actionbar .progress b { color: var(--ink); }
+.progress .bar { flex: 1; height: 6px; border-radius: 3px; background: var(--cream-2); overflow: hidden; }
+.progress .bar span { display: block; height: 100%; background: var(--gold); border-radius: 3px; transition: width .3s var(--ease); }
+.done-mark {
+  align-self: center; width: 36px; height: 36px; border-radius: 50%; display: grid; place-items: center;
+  background: var(--ok-soft); color: var(--ok); font-weight: 700;
+}
+
+/* قائمة «المزيد»: خيارات قليلة بوصف واضح */
+.menu { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--s2); }
+.menu a, .menu button {
+  width: 100%; display: grid; gap: 2px; text-align: start; padding: var(--s3) var(--s4); min-height: 64px;
+  background: #fff; border: 1px solid var(--line); border-radius: var(--r-sm);
+  font: inherit; color: inherit; text-decoration: none; cursor: pointer;
+}
+.menu a:hover, .menu button:hover { border-color: var(--gold); }
+
+/* لوحة الفروع على الجوال: صف مضغوط لكل فرع بدل بطاقة طويلة */
+@media (max-width: 640px) {
+  .totals { grid-template-columns: repeat(3, 1fr); gap: var(--s2); }
+  .totals > div { padding: var(--s2) var(--s3); }
+  .totals dd { font-size: var(--fs-xl); }
+  .totals dt { font-size: var(--fs-xs); }
+  .branches { grid-template-columns: 1fr; gap: var(--s2); }
+  .branch { grid-template-columns: 1fr auto; align-items: center; column-gap: var(--s3); padding: var(--s3) var(--s4); }
+  .branch header { grid-column: 1; }
+  .branch .figure { grid-column: 2; grid-row: 1 / span 2; margin: 0; font-size: var(--fs-2xl); }
+  .branch .caption { display: none; }
+  .branch .facts { grid-column: 1; margin: 0; padding: 0; border: 0; }
+  .branch .facts li[data-tone="ok"] { display: none; }
+}
+
+.others > summary { font: 700 var(--fs-lg) var(--font-display); color: var(--brown-700); padding: var(--s2) 0; }
+.others > summary::before { content: "▾ "; color: var(--gold-deep); }
+.others:not([open]) > summary::before { content: "◂ "; }
+.others[open] { display: grid; gap: var(--s4); }
+.circle-card > .row-main { grid-column: 2; }
+.circle-card > .pill { grid-column: 3; justify-self: end; }

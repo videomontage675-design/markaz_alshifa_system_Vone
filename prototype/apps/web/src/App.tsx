@@ -1,90 +1,122 @@
-import { useCallback, useEffect, useState } from "react";
-import { api, ApiFailure, Offline, type Bootstrap, type User } from "./lib/api";
-import { clearLocal, loadBootstrap, loadSession, requestPersistence, saveBootstrap, saveSession, type Session } from "./lib/store";
+import { useEffect, useState } from "react";
+import { api, setToken, type User } from "./lib/api";
+import { clearSession, loadSession, requestPersistence, saveSession, type Session } from "./lib/store";
+import { setOnline, start, stop, useSync } from "./lib/sync";
+import { useRoute, href } from "./lib/router";
+import { shortStamp } from "./lib/format";
 import { Login } from "./pages/Login";
 import { Home } from "./pages/Home";
-import { shortStamp } from "./lib/format";
+import { WeekEntry } from "./pages/WeekEntry";
+import { CirclePage } from "./pages/CirclePage";
+import { MonthlyList, MonthlyReport, Supporters, WeekReport } from "./pages/Reports";
+import { Notifications } from "./pages/Notifications";
+import { Admin } from "./pages/Admin";
+import { Notice, Sheet } from "./components/ui";
 
-type SyncState = { online: boolean; syncedAt?: string };
-
+const NAV: Record<User["role"], [string, string][]> = {
+  supervisor: [["", "حلقاتي"], ["monthly", "التقارير الشهرية"], ["notifications", "الإشعارات"]],
+  manager: [["", "لوحة الفروع"], ["monthly", "التقارير الشهرية"], ["supporters", "تقرير الداعمين"], ["notifications", "الإشعارات"]],
+  admin: [["", "لوحة الفروع"], ["admin", "الإعداد"], ["monthly", "التقارير الشهرية"], ["notifications", "الإشعارات"]],
+};
 
 export function App() {
   const [session, setSession] = useState<Session | null | undefined>(undefined);
-  const [data, setData] = useState<Bootstrap | null>(null);
-  const [sync, setSync] = useState<SyncState>({ online: navigator.onLine });
+  const sync = useSync();
+  const route = useRoute();
+  const [leaving, setLeaving] = useState(false);
 
-  // البداية: من الجهاز أولاً، فيعمل التطبيق فوراً ودون اتصال (ق-08)
   useEffect(() => {
-    (async () => {
-      const [s, b] = await Promise.all([loadSession(), loadBootstrap()]);
+    void loadSession().then((s) => {
       setSession(s ?? null);
-      if (b) { setData(b); setSync((x) => ({ ...x, syncedAt: b.syncedAt })); }
-    })();
-  }, []);
-
-  const refresh = useCallback(async (s: Session) => {
-    try {
-      const b = await api<Bootstrap>("/sync/bootstrap", { token: s.token });
-      await saveBootstrap(b);
-      setData(b);
-      setSync({ online: true, syncedAt: b.syncedAt });
-    } catch (e) {
-      if (e instanceof Offline) return setSync((x) => ({ ...x, online: false }));
-      if (e instanceof ApiFailure && e.status === 401) {
-        // الجلسة انتهت: نطلب الدخول، ولا نمس بيانات الإدخال (ADR-0006)
-        setSession(null);
-      }
-    }
-  }, []);
-
-  useEffect(() => {
-    if (!session) return;
-    void refresh(session);
-    const on = () => refresh(session);
-    const off = () => setSync((x) => ({ ...x, online: false }));
+      if (s) void start(s);
+    });
+    const on = () => setOnline(true);
+    const off = () => setOnline(false);
     window.addEventListener("online", on);
     window.addEventListener("offline", off);
     return () => { window.removeEventListener("online", on); window.removeEventListener("offline", off); };
-  }, [session, refresh]);
+  }, []);
 
   async function handleLogin(token: string, user: User) {
     const s = { token, user };
     await saveSession(s);
     void requestPersistence();
     setSession(s);
+    await start(s);
   }
 
   async function logout() {
-    if (session) await api("/auth/logout", { token: session.token, method: "POST" }).catch(() => undefined);
-    await clearLocal();
-    setData(null);
+    await api("/auth/logout", { method: "POST" }).catch(() => undefined);
+    await clearSession();
+    stop();
+    setToken(undefined);
     setSession(null);
+    setLeaving(false);
+    location.hash = "";
   }
 
   if (session === undefined) return null;
-  if (!session) return <Login onLogin={handleLogin} />;
+  if (!session || sync.authExpired) {
+    return <Login onLogin={handleLogin} expired={sync.authExpired} username={session?.user.username} />;
+  }
+
+  const user = session.user;
+  const pending = sync.outbox.filter((i) => !i.failed && (!i.userId || i.userId === user.id)).length;
+  const status = !sync.online
+    ? { state: "offline", text: pending ? `دون اتصال · ${pending} بانتظار الإرسال` : "دون اتصال · عملك محفوظ على الجهاز" }
+    : sync.flushing ? { state: "busy", text: "جارٍ الإرسال…" }
+      : pending ? { state: "offline", text: `بانتظار الإرسال (${pending})` }
+        : { state: "online", text: sync.data ? `محدّث ${shortStamp(sync.data.syncedAt)}` : "جارٍ التحديث…" };
+  const section = route[0] === "month" || route[0] === "monthly" ? "monthly" : route[0] === "week" || route[0] === "circle" || route[0] === "report" ? "" : (route[0] ?? "");
 
   return (
     <div className="shell">
-      <div>
+      <div className="top">
         <div className="demo-ribbon">نسخة العرض: البيانات كلها تجريبية</div>
         <header className="statusbar">
-          <div className="who">
+          <a className="who" href={href("")}>
             <img src={`${import.meta.env.BASE_URL}logo-96.webp`} alt="" width={32} height={32} />
-            <strong>{session.user.displayName}</strong>
-          </div>
-          <span className="sync" data-state={sync.online ? "online" : "offline"} role="status">
-            <span className="dot" aria-hidden />
-            {sync.online
-              ? (sync.syncedAt ? `محدّث ${shortStamp(sync.syncedAt)}` : "جارٍ التحديث…")
-              : `دون اتصال${sync.syncedAt ? `، آخر تحديث ${shortStamp(sync.syncedAt)}` : ""}`}
-          </span>
-          <button className="btn btn-quiet btn-sm" onClick={logout}>خروج</button>
+            <strong>{user.displayName}</strong>
+          </a>
+          <span className="sync" data-state={status.state} role="status"><span className="dot" aria-hidden />{status.text}</span>
+          <button className="btn btn-quiet btn-sm" onClick={() => (pending ? setLeaving(true) : logout())}>خروج</button>
         </header>
       </div>
+      <nav className="nav" aria-label="الأقسام">
+          {NAV[user.role].map(([path, label]) => (
+            <a key={path} href={href(path)} aria-current={section === path ? "page" : undefined}>
+              {label}
+              {path === "notifications" && (sync.data?.unreadNotifications ?? 0) > 0 && <span className="count num">{sync.data!.unreadNotifications}</span>}
+            </a>
+          ))}
+      </nav>
       <main className="content">
-        {data ? <Home user={session.user} data={data} /> : <p className="sub">جارٍ تحميل بياناتك لأول مرة…</p>}
+        {!sync.data ? <p className="sub">جارٍ تحميل بياناتك لأول مرة…</p> : <Page route={route} user={user} />}
       </main>
+      <Sheet open={leaving} title="في الجهاز أسابيع لم تُرسل" onClose={() => setLeaving(false)}
+        footer={<><button className="btn btn-quiet" onClick={() => setLeaving(false)}>البقاء</button>
+          <button className="btn btn-primary" onClick={logout}>خروج على أي حال</button></>}>
+        <p>{pending} أسبوع بانتظار الإرسال. تبقى محفوظة على هذا الجهاز وتُرسل حين تعود وتدخل بحسابك، لكن الأفضل أن تنتظر الاتصال قبل الخروج.</p>
+      </Sheet>
     </div>
   );
 }
+
+function Page({ route, user }: { route: string[]; user: User }) {
+  const [a, b, c, d] = route;
+  const n = (x?: string) => Number(x);
+  switch (a) {
+    case undefined: return <Home user={user} />;
+    case "week": return user.role === "supervisor" && b && c ? <WeekEntry key={`${b}/${c}`} circleId={n(b)} week={c} /> : <NotFound />;
+    case "report": return b === "week" && c && d ? <WeekReport circleId={n(c)} week={d} /> : <NotFound />;
+    case "circle": return b ? <CirclePage circleId={n(b)} canEdit={user.role !== "manager"} /> : <NotFound />;
+    case "monthly": return <MonthlyList key={b} month={b} />;
+    case "month": return b && c ? <MonthlyReport user={user} circleId={n(b)} month={c} /> : <NotFound />;
+    case "supporters": return user.role === "manager" ? <Supporters /> : <NotFound />;
+    case "notifications": return <Notifications />;
+    case "admin": return user.role === "admin" ? <Admin tab={b} /> : <NotFound />;
+    default: return <NotFound />;
+  }
+}
+
+const NotFound = () => <Notice>هذه الصفحة غير موجودة أو ليست من صلاحيتك. <a href={href("")}>العودة إلى البداية</a></Notice>;

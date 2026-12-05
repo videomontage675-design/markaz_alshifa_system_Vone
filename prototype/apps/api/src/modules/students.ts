@@ -1,0 +1,170 @@
+// الطلاب (ق-02، ق-10، R1–R4): إضافة مع كشف التكرار، ونقل بسجله، وتغيير الحالة، وترتيب الدفتر.
+import { isFourPartName, message, nameKey, type Direction, type Range, type StudentStatus } from "@alshifa/domain";
+import type { Db, Queryable } from "../db/db";
+import { one } from "../db/db";
+import type { AuthUser } from "../auth/sessions";
+import { badRequest, conflict, forbidden, int, isoDate, notFound, oneOf, optStr, str } from "../http";
+import { circleInScope } from "./common";
+
+const STATUSES = ["regular", "dropout", "transferred", "khatim", "left"] as const;
+const DIRECTIONS = ["forward", "backward"] as const;
+
+export interface NewStudent {
+  circleId: number;
+  fullName: string;
+  birthYear: number | null;
+  guardianPhone: string | null;
+  enrolledOn: string | null;
+  direction: Direction;
+  baseline: Range | null;
+}
+
+export function parseRange(v: unknown, what: string): Range | null {
+  if (v === null || v === undefined) return null;
+  const r = v as Range;
+  const max = r?.unit === "surah" ? 114 : r?.unit === "juz" ? 30 : 0;
+  if (!max || !Number.isInteger(r.from) || !Number.isInteger(r.to) || r.from < 1 || r.from > r.to || r.to > max) {
+    throw badRequest(`${what} غير صحيح.`);
+  }
+  return { unit: r.unit, from: r.from, to: r.to };
+}
+
+export function parseNewStudent(b: Record<string, unknown>): NewStudent {
+  const fullName = str(b.fullName, "اسم الطالب", 120).replace(/\s+/g, " ");
+  if (!isFourPartName(fullName)) throw badRequest(message("ROSTER_NAME_SHORT"));
+  return {
+    circleId: int(b.circleId, "الحلقة", 1),
+    fullName,
+    birthYear: b.birthYear === null || b.birthYear === undefined || b.birthYear === "" ? null : int(b.birthYear, "سنة الميلاد", 1940, 2100),
+    guardianPhone: optStr(b.guardianPhone, "جوال ولي الأمر", 30),
+    enrolledOn: b.enrolledOn ? isoDate(b.enrolledOn, "تاريخ الالتحاق") : null,
+    direction: oneOf(b.direction, DIRECTIONS, "اتجاه الحفظ"),
+    baseline: parseRange(b.baseline, "موضع الحفظ"),
+  };
+}
+
+/** R2: طالب في الفرع نفسه بالاسم الرباعي نفسه؟ */
+export async function findDuplicate(q: Queryable, branchId: number, key: string): Promise<{ id: number } | undefined> {
+  return one<{ id: number }>(
+    q,
+    `select st.id from students st join circles c on c.id = st.circle_id
+      where c.branch_id = $1 and st.name_key = $2 order by st.id limit 1`,
+    [branchId, key],
+  );
+}
+
+export async function insertStudent(q: Queryable, s: NewStudent, gender: "male" | "female"): Promise<number> {
+  const [r] = await q.query<{ id: number }>(
+    `insert into students (full_name, name_key, gender, birth_year, circle_id, guardian_phone, enrolled_on,
+                           memorization_direction, notebook_order, initial_hifz_unit, initial_hifz_from, initial_hifz_to)
+     values ($1, $2, $3, $4, $5, $6, coalesce($7::date, current_date), $8,
+             (select coalesce(max(notebook_order), 0) + 1 from students where circle_id = $5), $9, $10, $11)
+     returning id`,
+    [s.fullName, nameKey(s.fullName), gender, s.birthYear, s.circleId, s.guardianPhone, s.enrolledOn, s.direction,
+     s.baseline?.unit ?? null, s.baseline?.from ?? null, s.baseline?.to ?? null],
+  );
+  return r!.id;
+}
+
+/** إضافة طالب (المشرف لفروعه، أو مسؤول النظام). التكرار ينبّه ولا يُنشئ سجلاً حتى يؤكَّد (R2). */
+export async function addStudent(db: Db, user: AuthUser, body: Record<string, unknown>): Promise<{ id: number }> {
+  if (user.role === "manager") throw forbidden();
+  const s = parseNewStudent(body);
+  return db.tx(async (q) => {
+    const circle = await circleInScope(q, user, s.circleId);
+    const dup = await findDuplicate(q, circle.branch_id, nameKey(s.fullName));
+    if (dup && body.confirmDuplicate !== true) {
+      throw conflict(message("ROSTER_DUPLICATE_BRANCH", { id: dup.id }), { duplicateOf: dup.id });
+    }
+    const id = await insertStudent(q, s, circle.gender);
+    await q.query(
+      "insert into audit_log (user_id, action, entity, entity_id) values ($1, 'student_add', 'student', $2)",
+      [user.id, String(id)],
+    );
+    return { id };
+  });
+}
+
+async function studentInScope(q: Queryable, user: AuthUser, id: number) {
+  const st = await one<{ id: number; circle_id: number; status: StudentStatus }>(
+    q, "select id, circle_id, status from students where id = $1", [id]);
+  if (!st) throw notFound("الطالب غير موجود.");
+  const circle = await circleInScope(q, user, st.circle_id);
+  return { st, circle };
+}
+
+/** تعديل بيانات الطالب أو حالته (ج-9: «خاتم» و«مغادر» يغيّرها المشرف يدوياً). لا حذف أبداً (R4). */
+export async function updateStudent(db: Db, user: AuthUser, id: number, b: Record<string, unknown>): Promise<void> {
+  if (user.role === "manager") throw forbidden();
+  await db.tx(async (q) => {
+    const { st } = await studentInScope(q, user, id);
+    const sets: string[] = [];
+    const vals: unknown[] = [];
+    const set = (col: string, v: unknown) => { vals.push(v); sets.push(`${col} = $${vals.length + 1}`); };
+    if (b.status !== undefined) set("status", oneOf(b.status, STATUSES, "الحالة"));
+    if (b.guardianPhone !== undefined) set("guardian_phone", optStr(b.guardianPhone, "جوال ولي الأمر", 30));
+    if (b.birthYear !== undefined) set("birth_year", b.birthYear === null ? null : int(b.birthYear, "سنة الميلاد", 1940, 2100));
+    if (b.direction !== undefined) set("memorization_direction", oneOf(b.direction, DIRECTIONS, "اتجاه الحفظ"));
+    if (b.fullName !== undefined) {
+      const name = str(b.fullName, "اسم الطالب", 120).replace(/\s+/g, " ");
+      if (!isFourPartName(name)) throw badRequest(message("ROSTER_NAME_SHORT"));
+      set("full_name", name);
+      set("name_key", nameKey(name));
+    }
+    if (!sets.length) return;
+    await q.query(`update students set ${sets.join(", ")}, updated_at = now() where id = $1`, [id, ...vals]);
+    await q.query(
+      "insert into audit_log (user_id, action, entity, entity_id, details) values ($1, 'student_update', 'student', $2, $3)",
+      [user.id, String(id), JSON.stringify({ from: st.status, ...b })],
+    );
+  });
+}
+
+/** ق-10: ينتقل الطالب برقمه وسجله (R3)، ويُحفظ تاريخ النقل. الوجهة قد تكون في فرع آخر. */
+export async function transferStudent(db: Db, user: AuthUser, id: number, b: Record<string, unknown>): Promise<void> {
+  if (user.role === "manager") throw forbidden();
+  const toCircleId = int(b.toCircleId, "الحلقة الجديدة", 1);
+  const on = b.on ? isoDate(b.on, "تاريخ النقل") : null;
+  await db.tx(async (q) => {
+    const { st } = await studentInScope(q, user, id);
+    if (st.circle_id === toCircleId) throw badRequest("الطالب في هذه الحلقة أصلاً.");
+    const to = await one<{ id: number; gender: string; status: string }>(
+      q, "select id, gender, status from circles where id = $1", [toCircleId]);
+    if (!to || to.status !== "active") throw notFound("الحلقة الجديدة غير موجودة أو موقوفة.");
+    await q.query(
+      `update students set circle_id = $2, updated_at = now(),
+              notebook_order = (select coalesce(max(notebook_order), 0) + 1 from students where circle_id = $2)
+        where id = $1`, [id, toCircleId]);
+    await q.query(
+      `insert into student_transfers (student_id, from_circle_id, to_circle_id, transferred_on, by_user_id)
+       values ($1, $2, $3, coalesce($4::date, current_date), $5)`, [id, st.circle_id, toCircleId, on, user.id]);
+    await q.query(
+      "insert into audit_log (user_id, action, entity, entity_id, details) values ($1, 'student_transfer', 'student', $2, $3)",
+      [user.id, String(id), JSON.stringify({ from: st.circle_id, to: toCircleId })],
+    );
+  });
+}
+
+/** ترتيب الدفتر الورقي (§6: «ويمكن تعديله»). */
+export async function reorderCircle(db: Db, user: AuthUser, circleId: number, b: Record<string, unknown>): Promise<void> {
+  if (user.role === "manager") throw forbidden();
+  if (!Array.isArray(b.studentIds)) throw badRequest("الترتيب غير صالح.");
+  const ids = b.studentIds.map((x) => int(x, "رقم الطالب", 1));
+  await db.tx(async (q) => {
+    await circleInScope(q, user, circleId);
+    const inCircle = (await q.query<{ id: number }>("select id from students where circle_id = $1", [circleId])).map((r) => r.id);
+    if (ids.some((x) => !inCircle.includes(x))) throw badRequest("في الترتيب طالب ليس من هذه الحلقة.");
+    await q.query(
+      `update students st set notebook_order = u.ord from unnest($1::int[], $2::int[]) as u(id, ord) where st.id = u.id`,
+      [ids, ids.map((_, i) => i + 1)],
+    );
+  });
+}
+
+/** دليل الحلقات للنقل: الاسم والفرع فقط، دون أي بيانات طلاب. */
+export async function circleDirectory(q: Queryable) {
+  return q.query<{ id: number; name: string; branchName: string; branchId: number; gender: string }>(
+    `select c.id, c.name, b.name as "branchName", b.id as "branchId", c.gender from circles c join branches b on b.id = c.branch_id
+      where c.status = 'active' and b.status = 'active' order by b.id, c.id`,
+  );
+}

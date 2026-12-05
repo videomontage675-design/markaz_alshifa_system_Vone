@@ -1,0 +1,189 @@
+// عقود الخادم والواجهة: الشكل الواحد للبيانات بين الطرفين (ADR-0013: حزمة مشتركة).
+import type { IsoDate } from "./calendar";
+import type { Direction, Range } from "./memorization";
+import type { MonthlyReport, MonthlyStatus } from "./monthly";
+import type { StudentStatus } from "./attendance";
+import type { StoredRecord } from "./week-flow";
+import type { WeeklyEntry } from "./weekly";
+import type { Role } from "./index";
+
+export interface BranchDTO { id: number; name: string; status: "active" | "suspended" }
+export interface TeacherDTO { id: number; fullName: string; phone: string | null; branchId: number; isActive: boolean }
+export interface CircleDTO {
+  id: number; branchId: number; teacherId: number; name: string;
+  gender: "male" | "female"; meetingDays: number; status: "active" | "inactive";
+}
+export interface StudentDTO {
+  id: number; fullName: string; gender: "male" | "female"; birthYear: number | null;
+  circleId: number; guardianPhone: string | null; enrolledOn: IsoDate; status: StudentStatus;
+  direction: Direction; notebookOrder: number;
+  /** موضع الحفظ من الكشف الأول، للطالب الذي لا أسبوع له بعد */
+  baseline: Range | null;
+}
+
+/** رفع أسبوع حلقة (ج-5: الرفع = اعتماد المشرف). */
+export interface SubmissionDTO {
+  circleId: number;
+  weekStart: IsoDate;
+  meetingDays: number;
+  submittedAt: string;
+  submittedBy: string;
+  revision: number;
+  locked: boolean;
+  /** نسبة حضور الحلقة في الأسبوع (ق-07) */
+  attendanceRate: number | null;
+}
+
+export interface Bootstrap {
+  syncedAt: string;
+  branches: BranchDTO[];
+  teachers: TeacherDTO[];
+  circles: CircleDTO[];
+  students: StudentDTO[];
+  grades: { code: string; label: string }[];
+  settings: { dropout_weeks: number; upload_deadline: { weekday: number; time: string }; default_direction: Direction };
+  /** رفع الأسابيع في النطاق، لآخر 12 أسبوعاً */
+  submissions: SubmissionDTO[];
+  /** للمشرف: آخر 4 أسابيع مرفوعة لكل طالب (للتعبئة المسبقة وملخص الاستثناءات دون اتصال) */
+  records: StoredRecord[];
+  unreadNotifications: number;
+}
+
+/** أمر رفع الأسبوع (ADR-0003): الأسبوع كاملاً، بمفتاح عدم تكرار. */
+export interface WeekCommand {
+  idempotencyKey: string;
+  circleId: number;
+  weekStart: IsoDate;
+  meetingDays: number;
+  /** نسخة قائمة الطلاب التي أُعدّ عليها الأسبوع */
+  records: (WeeklyEntry & { studentId: number })[];
+}
+
+export interface WeekResult {
+  submission: SubmissionDTO;
+  records: StoredRecord[];
+  /** true إن كان الأمر نفسه وصل من قبل (لم يُكرَّر) */
+  duplicate: boolean;
+}
+
+/** خطأ تحقق في الأسبوع: لكل طالب رسائله، أو للأسبوع كاملاً. */
+export interface WeekErrorDetail {
+  studentId?: number;
+  row?: number;
+  message: string;
+}
+
+export type NotificationKind = "week_submitted" | "dropout" | "monthly_submitted" | "monthly_approved" | "monthly_returned";
+
+export interface NotificationDTO {
+  id: number;
+  kind: NotificationKind;
+  title: string;
+  body: string;
+  /** مسار داخل التطبيق، مثل #/month/12/2026-11 */
+  link: string | null;
+  createdAt: string;
+  readAt: string | null;
+}
+
+export interface DashboardBranch {
+  id: number;
+  name: string;
+  /** R18: منتظم + منقطع */
+  students: number;
+  circles: number;
+  /** نسبة الحضور لآخر أسبوع، أو null إن لم ترفع أي حلقة (R9) */
+  attendanceRate: number | null;
+  /** المنبَّه عنهم: الطلاب المنقطعون */
+  flagged: number;
+  notUploaded: { circleId: number; name: string }[];
+}
+
+export interface DashboardDTO {
+  weekStart: IsoDate;
+  generatedAt: string;
+  branches: DashboardBranch[];
+}
+
+export interface MonthlyStudentRow {
+  studentId: number;
+  fullName: string;
+  hifz: Range | null;
+  review: Range | null;
+  absenceTotal: number;
+  excuseTotal: number;
+  lastGrade: string | null;
+  weeksRecorded: number;
+}
+
+export interface MonthlyDTO {
+  circleId: number;
+  circleName: string;
+  branchName: string;
+  teacherName: string;
+  month: string;
+  status: MonthlyStatus;
+  /** هل يمكن اعتماده الآن (انتهى الشهر) */
+  monthOver: boolean;
+  supervisorApproved: { by: string; at: string } | null;
+  managerApproved: { by: string; at: string } | null;
+  returned: { by: string; at: string; note: string } | null;
+  /** المعتمد يُعرض من اللقطة المجمّدة، وغيره يُحسب الآن (ADR-0010) */
+  frozen: boolean;
+  report: Omit<MonthlyReport, "rows"> & { rows: MonthlyStudentRow[] };
+}
+
+export interface MonthlyListItem {
+  circleId: number;
+  circleName: string;
+  branchId: number;
+  branchName: string;
+  month: string;
+  status: MonthlyStatus;
+  missingWeeks: number;
+}
+
+export interface SupportersReportDTO {
+  from: string;
+  to: string;
+  branches: string[];
+  generatedAt: string;
+  totals: SupportersFigures;
+  perBranch: (SupportersFigures & { branch: string })[];
+}
+
+/** أرقام مجمّعة فقط (أ-9، ASR-07): لا اسم ولا رقم طالب. */
+export interface SupportersFigures {
+  students: number;
+  circles: number;
+  attendanceRate: number | null;
+  /** متوسط الأجزاء المكتملة للطالب آخر الفترة (س-3: [افتراض] الأجزاء المكتملة) */
+  avgCompletedJuz: number | null;
+  /** مجموع الأجزاء التي أُكملت خلال الفترة */
+  juzGained: number;
+  khatim: number;
+}
+
+export interface UserDTO {
+  id: number;
+  username: string;
+  displayName: string;
+  role: Role;
+  isActive: boolean;
+  branchIds: number[];
+}
+
+export interface RosterRowPreview {
+  row: number;
+  fullName: string;
+  birthYear: number | null;
+  guardianPhone: string | null;
+  enrolledOn: IsoDate | null;
+  direction: Direction | null;
+  hifzText: string;
+  hifz: Range | null;
+  /** مشكلات تمنع الحفظ حتى تُحل */
+  errors: string[];
+  /** تكرار يحتاج تأكيداً (R2) */
+  duplicateOf: number | null;
+}

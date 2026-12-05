@@ -12,7 +12,7 @@ export default defineConfig({
     // ADR-0002: تطبيق ويب تقدمي يعمل دون اتصال. الواجهة كلها (مع الخطوط) تُخزَّن عند أول فتح.
     VitePWA({
       registerType: "autoUpdate",
-      includeAssets: ["logo-96.webp", "apple-touch-icon.png"],
+      includeAssets: ["logo-96.webp", "apple-touch-icon.png", "push-sw.js"],
       manifest: {
         name: "متابعة الحلقات · مركز الشفاء",
         short_name: "الحلقات",
@@ -32,6 +32,8 @@ export default defineConfig({
       workbox: {
         globPatterns: ["**/*.{js,css,html,woff2,png,webp,svg}"],
         navigateFallback: `${base}index.html`,
+        // تنبيهات الجوال (ADR-0007)
+        importScripts: ["push-sw.js"],
       },
     }),
   ],

@@ -97,8 +97,11 @@ export function App() {
         <div className="demo-ribbon">نسخة تجريبية · بيانات وهمية</div>
         <header className="statusbar">
           <a className="who" href={href("")}>
-            <img src={`${import.meta.env.BASE_URL}logo-96.webp`} alt="" width={32} height={32} />
-            <strong>{user.displayName}</strong>
+            <img src={`${import.meta.env.BASE_URL}logo-96.webp`} alt="" width={40} height={40} />
+            <span className="brand-user">
+              <strong>متابعة الحلقات</strong>
+              <small>{user.displayName}</small>
+            </span>
           </a>
           <span className="sync" data-state={status.state} role="status"><span className="dot" aria-hidden />{status.text}</span>
           <button className="link logout" onClick={() => (pending ? setLeaving(true) : logout())}>خروج</button>

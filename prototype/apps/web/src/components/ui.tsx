@@ -2,8 +2,8 @@
 import { useEffect, useId, useRef, type ReactNode } from "react";
 
 /** نافذة سفلية على الجوال، ووسطية على الحاسوب. تُغلق بزر الرجوع في لوحة المفاتيح (Esc). */
-export function Sheet({ open, title, onClose, children, footer }: {
-  open: boolean; title: string; onClose: () => void; children: ReactNode; footer?: ReactNode;
+export function Sheet({ open, title, onClose, children, footer, className }: {
+  open: boolean; title: string; onClose: () => void; children: ReactNode; footer?: ReactNode; className?: string;
 }) {
   const ref = useRef<HTMLDialogElement>(null);
   const id = useId();
@@ -14,7 +14,8 @@ export function Sheet({ open, title, onClose, children, footer }: {
     if (!open && d.open) d.close();
   }, [open]);
   return (
-    <dialog ref={ref} className="sheet" aria-labelledby={id} onClose={onClose}
+    <dialog ref={ref} className={className ? `sheet ${className}` : "sheet"} aria-labelledby={id}
+      onClose={(e) => { e.stopPropagation(); onClose(); }}
       onClick={(e) => { if (e.target === ref.current) onClose(); }}>
       <div className="sheet-body">
         <header className="sheet-head">

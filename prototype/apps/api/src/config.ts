@@ -2,8 +2,10 @@
 import { createPgDb } from "./db/pg";
 import type { Db } from "./db/db";
 
-// يقرأ apps/api/.env إن وُجد (Node ≥ 21.7). في التشغيل تأتي المتغيرات من بيئة Render.
-try { process.loadEnvFile(".env"); } catch { /* لا ملف: لا بأس */ }
+// يقرأ apps/api/.env إن وُجد (Node ≥ 21.7). يمكن تعطيله لعزل التشغيل المحلي.
+if (process.env.SKIP_ENV_FILE !== "1") {
+  try { process.loadEnvFile(".env"); } catch { /* لا ملف: لا بأس */ }
+}
 
 export const env = {
   /** فارغ = PGlite محلياً في مجلد .data (تطوير دون حسابات). */

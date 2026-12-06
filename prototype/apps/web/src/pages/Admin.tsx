@@ -5,7 +5,8 @@ import { api, ApiFailure, download, errorText, uploadFile } from "../lib/api";
 import { refresh, useSync } from "../lib/sync";
 import { href } from "../lib/router";
 import { rangeText } from "../lib/format";
-import { Badge, Field, Notice, NumberChips, PageHead, Segmented, Sheet } from "../components/ui";
+import { AttentionList, Badge, Field, Notice, NumberChips, PageHead, Segmented, SectionHead, Sheet } from "../components/ui";
+import type { AttentionItem } from "../lib/insights";
 import { RangeEditor } from "../components/RangePicker";
 
 const TABS = [
@@ -35,6 +36,7 @@ export function Admin({ tab }: { tab?: string }) {
   return (
     <>
       <PageHead title="الإعداد" />
+      <SetupGaps />
       <nav className="tabs" aria-label="أقسام الإعداد">
         {TABS.map(([k, label]) => <a key={k} href={href(`admin/${k}`)} aria-current={k === current ? "page" : undefined}>{label}</a>)}
       </nav>
@@ -46,6 +48,35 @@ export function Admin({ tab }: { tab?: string }) {
       {current === "settings" && <Settings />}
       {current === "roster" && <Roster />}
     </>
+  );
+}
+
+/** جاهزية الإعداد: ما ينقص ليعمل المشرفون، وكل بند يفتح التبويب الذي يُصلح فيه. */
+function SetupGaps() {
+  const { data } = useSync();
+  const [users, setUsers] = useState<UserDTO[] | null>(null);
+  useEffect(() => { api<{ users: UserDTO[] }>("/admin/users").then((r) => setUsers(r.users)).catch(() => undefined); }, []);
+  if (!data) return null;
+  const items: AttentionItem[] = [];
+  const branches = data.branches.filter((b) => b.status === "active");
+  const circles = data.circles.filter((c) => c.status === "active");
+  if (users) {
+    const covered = new Set(users.filter((u) => u.isActive && u.role === "supervisor").flatMap((u) => u.branchIds));
+    for (const b of branches.filter((x) => !covered.has(x.id)))
+      items.push({ id: `sup-${b.id}`, tone: "error", title: `فرع ${b.name} بلا مشرف`, detail: "لن يُرفع أسبوع لحلقاته حتى يُربط بمشرف.", href: href("admin/users"), action: "الحسابات" });
+  }
+  for (const b of branches.filter((x) => !circles.some((c) => c.branchId === x.id)))
+    items.push({ id: `cir-${b.id}`, tone: "warn", title: `فرع ${b.name} بلا حلقات`, href: href("admin/circles"), action: "الحلقات" });
+  for (const c of circles.filter((x) => !data.teachers.find((t) => t.id === x.teacherId)?.isActive))
+    items.push({ id: `tch-${c.id}`, tone: "warn", title: `معلم ${c.name} موقوف`, detail: "اختر للحلقة معلماً على رأس العمل.", href: href("admin/circles"), action: "الحلقات" });
+  for (const c of circles.filter((x) => !data.students.some((s) => s.circleId === x.id)))
+    items.push({ id: `std-${c.id}`, tone: "info", title: `${c.name} بلا طلاب`, detail: "ارفع كشفها الأول من Excel.", href: href("admin/roster"), action: "الكشوف الأولى" });
+  if (!items.length) return null;
+  return (
+    <section className="group">
+      <SectionHead title="ما ينقص الإعداد" count={items.length} />
+      <AttentionList items={items} empty="" />
+    </section>
   );
 }
 
@@ -73,17 +104,19 @@ function Branches() {
       }}>
         <input className="input" placeholder="اسم الفرع الجديد" value={name} onChange={(e) => setName(e.target.value)} aria-label="اسم الفرع" />
       </Inline>
-      <table className="report">
-        <thead><tr><th>الفرع</th><th>الحلقات</th><th>الحالة</th><th></th></tr></thead>
-        <tbody>{data.branches.map((b) => (
-          <tr key={b.id}>
-            <td>{b.name}</td>
-            <td className="num">{data.circles.filter((c) => c.branchId === b.id && c.status === "active").length}</td>
-            <td><Badge tone={b.status === "active" ? "ok" : "neutral"}>{b.status === "active" ? "نشط" : "موقوف"}</Badge></td>
-            <td><button className="btn btn-quiet btn-sm" onClick={() => setEdit({ ...b, status: b.status as "active" | "suspended" })}>تعديل</button></td>
-          </tr>
-        ))}</tbody>
-      </table>
+      <div className="table-wrap">
+        <table className="report">
+          <thead><tr><th>الفرع</th><th>الحلقات</th><th>الحالة</th><th></th></tr></thead>
+          <tbody>{data.branches.map((b) => (
+            <tr key={b.id}>
+              <td>{b.name}</td>
+              <td className="num">{data.circles.filter((c) => c.branchId === b.id && c.status === "active").length}</td>
+              <td><Badge tone={b.status === "active" ? "ok" : "neutral"}>{b.status === "active" ? "نشط" : "موقوف"}</Badge></td>
+              <td><button className="btn btn-quiet btn-sm" onClick={() => setEdit({ ...b, status: b.status as "active" | "suspended" })}>تعديل</button></td>
+            </tr>
+          ))}</tbody>
+        </table>
+      </div>
       {edit && (
         <Sheet open title={`تعديل فرع ${edit.name}`} onClose={() => setEdit(null)}
           footer={<button className="btn btn-primary" disabled={busy} onClick={async () => {
@@ -117,17 +150,19 @@ function Teachers() {
           <option value={0}>الفرع</option>{data.branches.map((b) => <option key={b.id} value={b.id}>{b.name}</option>)}
         </select>
       </Inline>
-      <table className="report">
-        <thead><tr><th>المعلم</th><th>الجوال</th><th>الفرع</th><th>الحالة</th><th></th></tr></thead>
-        <tbody>{data.teachers.map((t) => (
-          <tr key={t.id}>
-            <td>{t.fullName}</td><td className="num ltr">{t.phone ?? "—"}</td>
-            <td>{data.branches.find((b) => b.id === t.branchId)?.name}</td>
-            <td><Badge tone={t.isActive ? "ok" : "neutral"}>{t.isActive ? "على رأس العمل" : "موقوف"}</Badge></td>
-            <td><button className="btn btn-quiet btn-sm" onClick={() => setEdit({ id: t.id, fullName: t.fullName, phone: t.phone ?? "", isActive: t.isActive })}>تعديل</button></td>
-          </tr>
-        ))}</tbody>
-      </table>
+      <div className="table-wrap">
+        <table className="report">
+          <thead><tr><th>المعلم</th><th>الجوال</th><th>الفرع</th><th>الحالة</th><th></th></tr></thead>
+          <tbody>{data.teachers.map((t) => (
+            <tr key={t.id}>
+              <td>{t.fullName}</td><td className="num ltr">{t.phone ?? "—"}</td>
+              <td>{data.branches.find((b) => b.id === t.branchId)?.name}</td>
+              <td><Badge tone={t.isActive ? "ok" : "neutral"}>{t.isActive ? "على رأس العمل" : "موقوف"}</Badge></td>
+              <td><button className="btn btn-quiet btn-sm" onClick={() => setEdit({ id: t.id, fullName: t.fullName, phone: t.phone ?? "", isActive: t.isActive })}>تعديل</button></td>
+            </tr>
+          ))}</tbody>
+        </table>
+      </div>
       {edit && (
         <Sheet open title="تعديل معلم" onClose={() => setEdit(null)}
           footer={<button className="btn btn-primary" disabled={busy} onClick={async () => {
@@ -184,19 +219,21 @@ function Circles() {
         return (
           <div key={b.id}>
             <h3 className="group-title">فرع {b.name}</h3>
-            <table className="report">
-              <thead><tr><th>الحلقة</th><th>المعلم</th><th>الفئة</th><th>أيام الانعقاد</th><th>الطلاب</th><th>الحالة</th><th></th></tr></thead>
-              <tbody>{list.map((c) => (
-                <tr key={c.id}>
-                  <td><a href={href(`circle/${c.id}`)}>{c.name}</a></td>
-                  <td>{data.teachers.find((t) => t.id === c.teacherId)?.fullName}</td>
-                  <td>{c.gender === "male" ? "ذكور" : "إناث"}</td><td className="num">{c.meetingDays}</td>
-                  <td className="num">{data.students.filter((s) => s.circleId === c.id && (s.status === "regular" || s.status === "dropout")).length}</td>
-                  <td><Badge tone={c.status === "active" ? "ok" : "neutral"}>{c.status === "active" ? "نشطة" : "موقوفة"}</Badge></td>
-                  <td><button className="btn btn-quiet btn-sm" onClick={() => setEdit({ id: c.id, branchId: c.branchId, name: c.name, teacherId: c.teacherId, meetingDays: c.meetingDays, status: c.status })}>تعديل</button></td>
-                </tr>
-              ))}</tbody>
-            </table>
+            <div className="table-wrap">
+              <table className="report">
+                <thead><tr><th>الحلقة</th><th>المعلم</th><th>الفئة</th><th>أيام الانعقاد</th><th>الطلاب</th><th>الحالة</th><th></th></tr></thead>
+                <tbody>{list.map((c) => (
+                  <tr key={c.id}>
+                    <td><a href={href(`circle/${c.id}`)}>{c.name}</a></td>
+                    <td>{data.teachers.find((t) => t.id === c.teacherId)?.fullName}</td>
+                    <td>{c.gender === "male" ? "ذكور" : "إناث"}</td><td className="num">{c.meetingDays}</td>
+                    <td className="num">{data.students.filter((s) => s.circleId === c.id && (s.status === "regular" || s.status === "dropout")).length}</td>
+                    <td><Badge tone={c.status === "active" ? "ok" : "neutral"}>{c.status === "active" ? "نشطة" : "موقوفة"}</Badge></td>
+                    <td><button className="btn btn-quiet btn-sm" onClick={() => setEdit({ id: c.id, branchId: c.branchId, name: c.name, teacherId: c.teacherId, meetingDays: c.meetingDays, status: c.status })}>تعديل</button></td>
+                  </tr>
+                ))}</tbody>
+              </table>
+            </div>
           </div>
         );
       })}
@@ -236,17 +273,19 @@ function Users() {
       {note}{err && <Notice tone="error">{err}</Notice>}
       <button className="btn btn-primary btn-sm" onClick={() => setEdit({ role: "supervisor", branchIds: [], password: "" })}>إضافة حساب</button>
       {users && (
-        <table className="report">
-          <thead><tr><th>الاسم</th><th>اسم المستخدم</th><th>الدور</th><th>الفروع</th><th>الحالة</th><th></th></tr></thead>
-          <tbody>{users.map((u) => (
-            <tr key={u.id}>
-              <td>{u.displayName}</td><td className="ltr">{u.username}</td><td>{ROLE_LABELS[u.role]}</td>
-              <td>{u.role === "supervisor" ? (u.branchIds.map((id) => data.branches.find((b) => b.id === id)?.name).join("، ") || "—") : "كل الفروع"}</td>
-              <td><Badge tone={u.isActive ? "ok" : "neutral"}>{u.isActive ? "فعّال" : "موقوف"}</Badge></td>
-              <td><button className="btn btn-quiet btn-sm" onClick={() => setEdit({ ...u, password: "" })}>تعديل</button></td>
-            </tr>
-          ))}</tbody>
-        </table>
+        <div className="table-wrap">
+          <table className="report">
+            <thead><tr><th>الاسم</th><th>اسم المستخدم</th><th>الدور</th><th>الفروع</th><th>الحالة</th><th></th></tr></thead>
+            <tbody>{users.map((u) => (
+              <tr key={u.id}>
+                <td>{u.displayName}</td><td className="ltr">{u.username}</td><td>{ROLE_LABELS[u.role]}</td>
+                <td>{u.role === "supervisor" ? (u.branchIds.map((id) => data.branches.find((b) => b.id === id)?.name).join("، ") || "—") : "كل الفروع"}</td>
+                <td><Badge tone={u.isActive ? "ok" : "neutral"}>{u.isActive ? "فعّال" : "موقوف"}</Badge></td>
+                <td><button className="btn btn-quiet btn-sm" onClick={() => setEdit({ ...u, password: "" })}>تعديل</button></td>
+              </tr>
+            ))}</tbody>
+          </table>
+        </div>
       )}
       {edit && (
         <Sheet open title={isNew ? "حساب جديد" : `تعديل ${edit.displayName}`} onClose={() => setEdit(null)}

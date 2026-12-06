@@ -11,13 +11,22 @@ import { CirclePage } from "./pages/CirclePage";
 import { MonthlyList, MonthlyReport, Supporters, WeekReport } from "./pages/Reports";
 import { Notifications } from "./pages/Notifications";
 import { Admin } from "./pages/Admin";
+import { BranchPage, DropoutsPage } from "./pages/Branch";
 import { Notice, Sheet } from "./components/ui";
 
-type Icon = "home" | "chart" | "report" | "gift" | "bell" | "gear";
+type Icon = "home" | "chart" | "report" | "bell" | "gear";
+// هندسة المعلومات (docs/ux-research-and-ia.md §4): ثلاثة أقسام أو أربعة لكل دور، باسم المهمة لا باسم البيانات،
+// ومستويان فقط: القسم، ثم صفحة داخله. «الداعمون» تقرير، فمكانه داخل «التقارير».
 const NAV: Record<User["role"], [string, string, Icon][]> = {
-  supervisor: [["", "حلقاتي", "home"], ["monthly", "الشهري", "report"], ["notifications", "الإشعارات", "bell"]],
-  manager: [["", "الفروع", "chart"], ["monthly", "الشهري", "report"], ["supporters", "الداعمون", "gift"], ["notifications", "الإشعارات", "bell"]],
-  admin: [["", "الفروع", "chart"], ["admin", "الإعداد", "gear"], ["monthly", "الشهري", "report"], ["notifications", "الإشعارات", "bell"]],
+  supervisor: [["", "حلقاتي", "home"], ["monthly", "التقارير", "report"], ["notifications", "الإشعارات", "bell"]],
+  manager: [["", "المتابعة", "chart"], ["monthly", "التقارير", "report"], ["notifications", "الإشعارات", "bell"]],
+  admin: [["", "المتابعة", "chart"], ["admin", "الإعداد", "gear"], ["monthly", "التقارير", "report"], ["notifications", "الإشعارات", "bell"]],
+};
+/** القسم الذي تنتمي إليه كل صفحة، ليبقى موضع المستخدم ظاهراً في التنقل. */
+const SECTION: Record<string, string> = {
+  monthly: "monthly", month: "monthly", supporters: "monthly",
+  week: "", circle: "", report: "", branch: "", dropouts: "",
+  admin: "admin", notifications: "notifications",
 };
 
 // أيقونات خطية بسيطة: تُفهم من النظرة الأولى في شريط التنقل السفلي على الجوال.
@@ -25,7 +34,6 @@ const ICONS: Record<Icon, string> = {
   home: "M4 11 12 4l8 7v8a1 1 0 0 1-1 1h-4v-6H9v6H5a1 1 0 0 1-1-1z",
   chart: "M5 20V10m7 10V4m7 16v-7M3 20h18",
   report: "M7 3h7l5 5v12a1 1 0 0 1-1 1H7a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1zm7 0v5h5M9 13h6M9 17h6",
-  gift: "M4 10h16v10H4zM3 7h18v3H3zm9 0v13M12 7c-2-4-6-3-5 0m5 0c2-4 6-3 5 0",
   bell: "M6 16V11a6 6 0 0 1 12 0v5l2 2H4zm4 4h4",
   gear: "M12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6zM12 2v3m0 14v3M4.9 4.9 7 7m10 10 2.1 2.1M2 12h3m14 0h3M4.9 19.1 7 17M17 7l2.1-2.1",
 };
@@ -81,7 +89,7 @@ export function App() {
     : sync.flushing ? { state: "busy", text: "جارٍ الإرسال…" }
       : pending ? { state: "offline", text: `بانتظار الإرسال (${pending})` }
         : { state: "online", text: sync.data ? `محدّث ${shortStamp(sync.data.syncedAt)}` : "جارٍ التحديث…" };
-  const section = route[0] === "month" || route[0] === "monthly" ? "monthly" : route[0] === "week" || route[0] === "circle" || route[0] === "report" ? "" : (route[0] ?? "");
+  const section = SECTION[route[0] ?? ""] ?? "";
 
   return (
     <div className="shell" data-task={route[0] === "week" ? "entry" : undefined}>
@@ -89,8 +97,11 @@ export function App() {
         <div className="demo-ribbon">نسخة تجريبية · بيانات وهمية</div>
         <header className="statusbar">
           <a className="who" href={href("")}>
-            <img src={`${import.meta.env.BASE_URL}logo-96.webp`} alt="" width={32} height={32} />
-            <strong>{user.displayName}</strong>
+            <img src={`${import.meta.env.BASE_URL}logo-96.webp`} alt="" width={40} height={40} />
+            <span className="brand-user">
+              <strong>متابعة الحلقات</strong>
+              <small>{user.displayName}</small>
+            </span>
           </a>
           <span className="sync" data-state={status.state} role="status"><span className="dot" aria-hidden />{status.text}</span>
           <button className="link logout" onClick={() => (pending ? setLeaving(true) : logout())}>خروج</button>
@@ -127,6 +138,8 @@ function Page({ route, user }: { route: string[]; user: User }) {
     case "circle": return b ? <CirclePage circleId={n(b)} canEdit={user.role !== "manager"} /> : <NotFound />;
     case "monthly": return <MonthlyList key={b} month={b} user={user} />;
     case "month": return b && c ? <MonthlyReport user={user} circleId={n(b)} month={c} /> : <NotFound />;
+    case "branch": return b && user.role !== "supervisor" ? <BranchPage key={b} branchId={n(b)} /> : <NotFound />;
+    case "dropouts": return <DropoutsPage />;
     case "supporters": return user.role === "manager" ? <Supporters /> : <NotFound />;
     case "notifications": return <Notifications />;
     case "admin": return user.role === "admin" ? <Admin tab={b} /> : <NotFound />;

@@ -11,7 +11,7 @@ import { useFetch } from "../lib/useFetch";
 import { useSync } from "../lib/sync";
 import { dateTime, pct, rangeText, shortStamp } from "../lib/format";
 import { href } from "../lib/router";
-import { Badge, Empty, Notice, PageHead, Sheet } from "../components/ui";
+import { Badge, Empty, Notice, PageHead, Sheet, SubTabs } from "../components/ui";
 
 const months = (n: number) => {
   const out = [previousMonth(currentMonth())];
@@ -19,6 +19,9 @@ const months = (n: number) => {
   return [currentMonth(), ...out];
 };
 const printPage = () => window.print();
+/** «التقارير» قسم واحد: الشهرية للجميع، وتقرير الداعمين للمديرة (§4 من وثيقة هندسة المعلومات). */
+const REPORT_TABS: [string, string][] = [["monthly", "التقارير الشهرية"], ["supporters", "تقرير الداعمين"]];
+const ReportTabs = ({ current }: { current: string }) => <SubTabs items={REPORT_TABS} current={current} label="أنواع التقارير" />;
 const Stale = ({ at }: { at: string | null }) => (at ? <Notice>دون اتصال: هذه آخر نسخة محفوظة ({shortStamp(at)}).</Notice> : null);
 
 // ═══ التقرير الأسبوعي للحلقة (ق-13) ═════════════════════════════
@@ -104,7 +107,8 @@ export function MonthlyList({ month: m, user }: { month?: string; user: User }) 
   );
   return (
     <>
-      <PageHead title="التقارير الشهرية" />
+      <PageHead title="التقارير" />
+      {user.role === "manager" && <ReportTabs current="monthly" />}
       <div className="week-picker" role="radiogroup" aria-label="الشهر">
         {months(4).map((x) => (
           <a key={x} role="radio" aria-checked={x === month} data-on={x === month} href={href(`monthly/${x}`)}>{monthLabel(x)}</a>
@@ -174,7 +178,7 @@ export function MonthlyReport({ user, circleId, month }: { user: User; circleId:
         </ol>
         {data.returned && <Notice tone="error">أعادته {data.returned.by} ({dateTime(data.returned.at)}): {data.returned.note}</Notice>}
         {data.report.missingWeeks.length > 0 && (
-          <Notice>أسابيع لم تُرفع: {data.report.missingWeeks.map(weekLabel).join("، ")}.{user.role === "supervisor" && data.status !== "approved" && " يمكنك رفعها من صفحة الحلقات قبل الاعتماد."}</Notice>
+          <Notice tone="warn">أسابيع لم تُرفع: {data.report.missingWeeks.map(weekLabel).join("، ")}.{user.role === "supervisor" && data.status !== "approved" && " يمكنك رفعها من صفحة الحلقات قبل الاعتماد."}</Notice>
         )}
         {!data.monthOver && <Notice>لم ينتهِ الشهر بعد. يُعتمد التقرير في أول الشهر التالي، وما تراه الآن يتغير مع كل أسبوع يُرفع.</Notice>}
         {msg && <Notice tone="error">{msg}</Notice>}
@@ -239,7 +243,9 @@ export function Supporters() {
   );
   return (
     <>
-      <PageHead title="تقرير الداعمين" sub="أرقام مجمّعة فقط: لا أسماء ولا صور (أ-9)." />
+      <PageHead title="التقارير" />
+      <ReportTabs current="supporters" />
+      <p className="sub no-print">أرقام مجمّعة فقط، لا أسماء ولا صور. اختر الفترة والفروع ثم أنشئ التقرير.</p>
       <form className="form no-print" onSubmit={(e) => { e.preventDefault(); void run(); }}>
         <div className="form-row">
           <label className="field"><span>من شهر</span>

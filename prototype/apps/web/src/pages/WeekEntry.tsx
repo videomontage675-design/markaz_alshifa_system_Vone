@@ -24,6 +24,12 @@ export function WeekEntry({ circleId, week }: { circleId: number; week: string }
   const students = useMemo(() => (data?.students ?? [])
     .filter((s) => s.circleId === circleId && (s.status === "regular" || s.status === "dropout"))
     .sort((a, b) => a.notebookOrder - b.notebookOrder || a.id - b.id), [data, circleId]);
+  const circleChoices = useMemo(() => (data?.circles ?? [])
+    .filter((item) => item.status === "active" || item.id === circleId)
+    .map((item) => ({
+      ...item,
+      studentCount: (data?.students ?? []).filter((s) => s.circleId === item.id && (s.status === "regular" || s.status === "dropout")).length,
+    })), [data, circleId]);
   const history = useMemo(() => {
     const m = new Map<number, StoredRecord[]>();
     for (const r of data?.records ?? []) {
@@ -119,11 +125,48 @@ export function WeekEntry({ circleId, week }: { circleId: number; week: string }
       actions={step === "entry" && !locked && <button className="btn btn-quiet btn-sm" onClick={() => setMore(true)} aria-haspopup="dialog">المزيد</button>}
     />
   );
+  const entryHead = (
+    <section className="supervisor-entry-hero">
+      <div className="entry-hero-top">
+        <div>
+          <a className="back" href={href("")}>الحلقات</a>
+          <h1>إدخال الأسبوع</h1>
+          <p>{weekLabel(week)} · {branch?.name}</p>
+        </div>
+        {!locked && <button className="btn btn-quiet btn-sm" onClick={() => setMore(true)} aria-haspopup="dialog">المزيد</button>}
+      </div>
+      <div className="circle-switcher">
+        <div className="circle-switcher-caption">
+          <strong>
+            <svg aria-hidden="true" viewBox="0 0 24 24"><path d="m12 3 9 5-9 5-9-5 9-5Zm-9 9 9 5 9-5m-18 5 9 5 9-5" /></svg>
+            بوابة المشرف — اختر الحلقة للإدخال
+          </strong>
+          <span>{circleChoices.length} حلقات متاحة</span>
+        </div>
+        <nav className="circle-tabs" aria-label="حلقات المشرف">
+          <a className="circle-tab circle-tab-all" href={href("")}>
+            جميع الحلقات <span className="circle-count">{circleChoices.length}</span>
+          </a>
+          {circleChoices.map((item) => (
+            <a key={item.id} className="circle-tab" href={href(`week/${item.id}/${week}`)}
+              aria-current={item.id === circleId ? "page" : undefined}>
+              <span className="circle-count">{item.studentCount}</span>{item.name}
+            </a>
+          ))}
+        </nav>
+      </div>
+      <div className="entry-context">
+        <div><span>الحلقة الحالية</span><strong>{circle.name}</strong></div>
+        <div><span>المعلم</span><strong>{teacher?.fullName ?? "لم يُعيَّن"}</strong></div>
+        <div><span>الفرع</span><strong>{branch?.name ?? "—"}</strong></div>
+      </div>
+    </section>
+  );
 
   if (locked) {
     return (
       <>
-        {head}
+        {entryHead}
         <Notice>هذا الأسبوع مقفل لأن تقرير {monthOfWeek(week)} اعتُمد. لتعديله تعيد المديرة التقرير إلى المشرف.</Notice>
         <a className="btn btn-quiet" href={href(`report/week/${circleId}/${week}`)}>عرض التقرير الأسبوعي</a>
       </>
@@ -164,6 +207,7 @@ export function WeekEntry({ circleId, week }: { circleId: number; week: string }
     studentId: s.id, name: s.fullName, direction: s.direction, entry: draft.entries[s.id]!, history: history.get(s.id) ?? [],
   }));
   const name = (id: number) => students.find((s) => s.id === id)?.fullName ?? String(id);
+  const selectedStudent = students.find((s) => s.id === open);
 
   if (step === "review") {
     const sum = exceptionsSummary(weeks, { meetingDays, gradeCodes });
@@ -203,7 +247,7 @@ export function WeekEntry({ circleId, week }: { circleId: number; week: string }
           <section className="sum-block" data-tone="warn"><h3>لم يتقدم حفظهم منذ 3 أسابيع <span className="num">({sum.stalled.length})</span></h3>
             {sum.stalled.length ? <List ids={sum.stalled} detail={(id) => rangeText(draft.entries[id]!.hifz)} /> : <p className="sub">لا أحد.</p>}</section>
         </div>
-        {submission && <Notice>رُفع هذا الأسبوع من قبل. الرفع الآن يحل محل السابق ولا يكرره.</Notice>}
+        {submission && <Notice tone="warn">رُفع هذا الأسبوع من قبل. الرفع الآن يحل محل السابق ولا يكرره.</Notice>}
         <div className="actionbar">
           <button className="btn btn-quiet" onClick={() => setStep("entry")}>رجوع للتعديل</button>
           <button className="btn btn-primary" disabled={blocked} onClick={async () => {
@@ -221,7 +265,7 @@ export function WeekEntry({ circleId, week }: { circleId: number; week: string }
 
   return (
     <>
-      {head}
+      {entryHead}
       {queued?.failed && (
         <Notice tone="error">
           رفض الخادم آخر رفع لهذا الأسبوع: {queued.failed.message}
@@ -229,10 +273,10 @@ export function WeekEntry({ circleId, week }: { circleId: number; week: string }
           <button className="btn btn-quiet btn-sm" onClick={() => dismissFailed(queued.cmd.idempotencyKey)}>فهمت</button>
         </Notice>
       )}
-      {queued && !queued.failed && <Notice>رُفع هذا الأسبوع وهو بانتظار الإرسال. أي تعديل الآن يُرفع بدلاً منه.</Notice>}
+      {queued && !queued.failed && <Notice tone="warn">رُفع هذا الأسبوع وهو بانتظار الإرسال. أي تعديل الآن يُرفع بدلاً منه.</Notice>}
       {submission && !queued && <Notice tone="ok">رُفع هذا الأسبوع ({pct(submission.attendanceRate)} حضور). يمكنك التعديل وإعادة الرفع حتى يُعتمد تقرير الشهر.</Notice>}
 
-      <ol className="notebook" aria-label="طلاب الحلقة بترتيب الدفتر">
+      <ol className="student-cards" aria-label="طلاب الحلقة بترتيب الدفتر">
         {students.map((s, i) => {
           const e = draft.entries[s.id]!;
           const prev = history.get(s.id)?.[0];
@@ -240,40 +284,81 @@ export function WeekEntry({ circleId, week }: { circleId: number; week: string }
           const err = list.find((x) => x.severity === "error");
           const warn = list.find((x) => x.code === "HIFZ_REGRESSED");
           const isOpen = open === s.id;
+          const reviewedStudent = draft.touched.includes(s.id);
           const sameAsPrev = prev ? entriesEqual(e, noChangeEntry(prev)) : false;
           return (
-            <li key={s.id} className="line" data-open={isOpen} data-state={err ? "error" : warn ? "warn" : draft.touched.includes(s.id) ? "touched" : undefined}>
-              <span className="margin num" aria-hidden>{i + 1}</span>
-              <div className="line-body">
-                <button type="button" className="line-head" aria-expanded={isOpen} onClick={() => setOpen(isOpen ? null : s.id)}>
-                  <span className="name">{s.fullName}{s.status === "dropout" && <span className="tag"> منقطع</span>}</span>
-                  <span className="summary-line">
-                    {e.absenceDays > 0 ? <b className="absent">غاب {e.absenceDays}</b> : "حاضر"}
-                    {e.excuseDays > 0 && <> · عذر {e.excuseDays}</>}
-                    {" · "}{rangeText(e.hifz, "اختر الحفظ")}
-                    {" · "}{data.grades.find((g) => g.code === e.grade)?.label ?? "اختر التقدير"}
-                  </span>
-                  {err && <span className="line-msg error">{err.message}</span>}
-                  {!err && warn && <span className="line-msg warn">{warn.message}</span>}
+            <li key={s.id} className="student-card" data-open={isOpen}
+              data-state={err ? "error" : warn ? "warn" : reviewedStudent ? "touched" : undefined}>
+              <div className="student-card-head">
+                <span className="student-order num" aria-label={`الطالب ${i + 1}`}>{i + 1}</span>
+                <button type="button" className="student-open" aria-haspopup="dialog" aria-expanded={isOpen}
+                  onClick={() => setOpen(s.id)}>
+                  <strong>{s.fullName}</strong>
+                  <span>عرض بيانات الطالب</span>
                 </button>
-                {!isOpen && (draft.touched.includes(s.id)
-                  ? <span className="done-mark" aria-label="رُوجع">✓</span>
-                  : prev && <button type="button" className="btn btn-quiet btn-sm nochange" onClick={() => update(s.id, sameAsPrev ? e : noChangeEntry(prev))}>لا تغيير</button>)}
-                {isOpen && (
-                  <StudentEditor
-                    entry={e} meetingDays={meetingDays} grades={data.grades} direction={s.direction} prev={prev}
-                    issues={list}
-                    onChange={(x) => update(s.id, x)}
-                    onNext={() => { update(s.id, e); setOpen(students[i + 1]?.id ?? null); }}
-                    isLast={i === students.length - 1}
-                  />
-                )}
+                <div className="student-state-badges">
+                  {err && <span className="badge" data-tone="error">يحتاج تصحيح</span>}
+                  {!err && warn && <span className="badge" data-tone="warn">يحتاج تأكيد</span>}
+                  {!err && !warn && reviewedStudent && <span className="badge" data-tone="ok">تمت المراجعة</span>}
+                  {s.status === "dropout" && <span className="badge" data-tone="warn">منقطع</span>}
+                </div>
               </div>
+              <div className="student-summaries">
+                <div className="student-summary"><span>الحفظ</span><strong>{rangeText(e.hifz, "اختر الحفظ")}</strong></div>
+                <div className="student-summary"><span>المراجعة</span><strong>{rangeText(e.review, "لا مراجعة")}</strong></div>
+              </div>
+              <AbsenceStepper
+                label="أيام الغياب"
+                groupLabel={`أيام الغياب للطالب ${s.fullName}`}
+                hint={e.excuseDays ? `العذر: ${e.excuseDays} يوم` : "اضغط + أو − لتعديل الغياب"}
+                value={e.absenceDays} max={meetingDays} compact
+                onChange={(absenceDays) => update(s.id, { ...e, absenceDays })}
+              />
+              <div className="student-grade">
+                <span className="chips-label">التقدير الأسبوعي</span>
+                <Segmented label={`${s.fullName}: التقدير الأسبوعي`} value={e.grade || null}
+                  options={data.grades.map((g) => ({ value: g.code, label: g.label }))}
+                  onChange={(grade) => update(s.id, { ...e, grade })} />
+              </div>
+              {err && <p className="student-issue" data-tone="error">{err.message}</p>}
+              {!err && warn && <p className="student-issue" data-tone="warn">{warn.message}</p>}
+              {prev && (
+                <button type="button" className="link student-nochange"
+                  onClick={() => update(s.id, sameAsPrev ? e : noChangeEntry(prev))}>لا تغيير عن الأسبوع السابق</button>
+              )}
             </li>
           );
         })}
       </ol>
       {!students.length && <Notice>لا طلاب منتظمين في هذه الحلقة. أضف الطلاب من صفحة الحلقة.</Notice>}
+
+      <Sheet
+        className="student-sheet"
+        open={selectedStudent !== undefined}
+        title={selectedStudent?.fullName ?? "بيانات الطالب"}
+        onClose={() => setOpen(null)}
+        footer={selectedStudent && (
+          <button type="button" className="btn btn-primary" onClick={() => setOpen(null)}>
+            <span aria-hidden="true">✓</span> حفظ التعديلات
+          </button>
+        )}>
+        {selectedStudent && (
+          <>
+            <div className="student-sheet-context">
+              <span className="student-sheet-kicker">تحديث المتابعة الأسبوعية</span>
+              <div><span>الحلقة القرآنية</span><strong>{circle.name}</strong></div>
+              <small>{branch?.name} · {teacher?.fullName ?? "لم يُعيَّن معلم"} · {weekLabel(week)}</small>
+            </div>
+            <StudentEditor
+              key={selectedStudent.id}
+              entry={draft.entries[selectedStudent.id]!} meetingDays={meetingDays} grades={data.grades}
+              direction={selectedStudent.direction} prev={history.get(selectedStudent.id)?.[0]}
+              issues={issues.get(selectedStudent.id) ?? []}
+              onChange={(entry) => update(selectedStudent.id, entry)}
+            />
+          </>
+        )}
+      </Sheet>
 
       <div className="actionbar">
         <div className="progress" role="status">
@@ -305,9 +390,31 @@ export function WeekEntry({ circleId, week }: { circleId: number; week: string }
   );
 }
 
-function StudentEditor({ entry, meetingDays, grades, direction, prev, issues, onChange, onNext, isLast }: {
+function AbsenceStepper({ label, groupLabel = label, hint, value, max, onChange, compact = false }: {
+  label: string; groupLabel?: string; hint?: string; value: number; max: number; onChange: (value: number) => void; compact?: boolean;
+}) {
+  return (
+    <div className={`absence-stepper${compact ? " absence-stepper-compact" : ""}`}>
+      <div className="absence-stepper-copy">
+        <strong>{label}</strong>
+        {hint && <small>{hint}</small>}
+      </div>
+      <div className="absence-stepper-controls" role="group" aria-label={groupLabel}>
+        <button type="button" className="absence-plus" disabled={value >= max}
+          aria-label="زيادة يوم غياب" onClick={() => onChange(Math.min(max, value + 1))}>+</button>
+        <span className="absence-stepper-value" aria-live="polite">
+          <strong className="num">{value}</strong><small>يوم</small>
+        </span>
+        <button type="button" disabled={value <= 0}
+          aria-label="إنقاص يوم غياب" onClick={() => onChange(Math.max(0, value - 1))}>−</button>
+      </div>
+    </div>
+  );
+}
+
+function StudentEditor({ entry, meetingDays, grades, direction, prev, issues, onChange }: {
   entry: WeeklyEntry; meetingDays: number; grades: { code: string; label: string }[]; direction: "forward" | "backward";
-  prev?: StoredRecord; issues: Issue[]; onChange: (e: WeeklyEntry) => void; onNext: () => void; isLast: boolean;
+  prev?: StoredRecord; issues: Issue[]; onChange: (e: WeeklyEntry) => void;
 }) {
   const [noteOpen, setNoteOpen] = useState(Boolean(entry.note));
   const set = (patch: Partial<WeeklyEntry>) => onChange({ ...entry, ...patch });
@@ -316,7 +423,8 @@ function StudentEditor({ entry, meetingDays, grades, direction, prev, issues, on
   return (
     <div className="editor">
       <div className="editor-days">
-        <NumberChips label="الغياب" value={entry.absenceDays} max={meetingDays} onChange={(n) => set({ absenceDays: n })} tone="warn" />
+        <AbsenceStepper label="عدد أيام الغياب" value={entry.absenceDays} max={meetingDays}
+          hint="اضغط + أو − لتعديل الغياب" onChange={(absenceDays) => set({ absenceDays })} />
         <NumberChips label="العذر" value={entry.excuseDays} max={meetingDays} onChange={(n) => set({ excuseDays: n })} />
         {byField("absenceDays") && <p className="field-error">{byField("absenceDays")}</p>}
       </div>
@@ -344,10 +452,9 @@ function StudentEditor({ entry, meetingDays, grades, direction, prev, issues, on
       ) : (
         <button type="button" className="link" onClick={() => setNoteOpen(true)}>إضافة ملاحظة</button>
       )}
-      <div className="editor-foot">
-        {prev && <button type="button" className="btn btn-quiet btn-sm" onClick={() => onChange(noChangeEntry(prev))}>لا تغيير</button>}
-        <button type="button" className="btn btn-primary btn-sm" onClick={onNext}>{isLast ? "تم" : "التالي"}</button>
-      </div>
+      {prev && <div className="editor-foot">
+        <button type="button" className="btn btn-quiet btn-sm" onClick={() => onChange(noChangeEntry(prev))}>لا تغيير عن الأسبوع السابق</button>
+      </div>}
     </div>
   );
 }

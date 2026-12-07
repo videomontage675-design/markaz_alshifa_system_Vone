@@ -26,6 +26,7 @@ erDiagram
     circles ||--o{ week_submissions : "أسابيعها"
     users ||--o{ week_submissions : "رفعها"
     week_submissions ||--|{ weekly_records : "يحوي"
+    week_submissions ||--o{ week_edit_requests : "طلبات تعديله"
     students ||--o{ weekly_records : "سجله الأسبوعي"
     grade_scale ||--o{ weekly_records : "التقدير"
 
@@ -39,6 +40,7 @@ erDiagram
     student_transfers { bigint id PK; int student_id FK; int from_circle_id FK; int to_circle_id FK; date transferred_on }
     week_submissions { bigint id PK; int circle_id FK; date week_start "سبت"; smallint meeting_days; uuid idempotency_key UK; smallint revision; timestamptz locked_at }
     weekly_records { bigint submission_id PK,FK; int student_id PK,FK; date week_start; smallint absence_days; smallint excuse_days; text hifz_unit; smallint hifz_from; smallint hifz_to; text review_unit; text grade FK }
+    week_edit_requests { int id PK; bigint submission_id FK; smallint revision; text fields "مواضع الخطأ"; text status; int requested_by FK; int decided_by FK }
     grade_scale { text code PK; text label; smallint sort_order }
 ```
 
@@ -62,7 +64,12 @@ erDiagram
 | R12 الرفع يستبدل | — | `unique (circle_id, week_start)`، و`idempotency_key` فريد |
 | R14 لا مراجعة | `review: null` | أعمدة المراجعة الثلاثة كلها فارغة أو كلها ممتلئة |
 | R15 لا خانة فارغة | `HIFZ_REQUIRED` | `not null` على الحفظ |
-| R16 القفل | — | `week_submissions.locked_at` (يُفعَّل في م3) |
+| R16 القفل | `sheetState()` في الواجهة | `week_submissions.locked_at` قيمته الافتراضية وقت الرفع |
+| R20 طلب التعديل | `EDIT_FIELDS` | `week_edit_requests`: طلب واحد معلّق لكل كشف (فهرس فريد جزئي) |
+| R21 الشهري بلا اعتماد المشرف | `MonthlyStatus` | `monthly_reports.status` في (draft، approved، returned) |
+| R22 اعتماد السليم دفعة واحدة | `monthlyConcerns()` في الواجهة والخادم معاً | كل تقرير في معاملته، ويُفحص من جديد قبل اعتماده |
+| R23 الإحصاء | `packages/domain/src/insights.ts` | لا جدول جديد: `GET /insights` من `weekly_records`، والحساب على الجهاز |
+| R24 تاريخ الحالة | — | `students.status_since` يضبطه مشغّل (trigger) عند تغيّر `status` |
 | R17 الأسبوع يبدأ السبت | `weekStartOf()`، `monthOfWeek()` | `check (extract(isodow from week_start) = 6)` |
 | R18 العدّ | `isCounted()` | — |
 | R19 أيام الانعقاد في الأسبوع | `WeeklyContext.meetingDays` | `week_submissions.meeting_days` |

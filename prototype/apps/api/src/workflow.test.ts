@@ -41,6 +41,11 @@ const call = async (user: string, path: string, method = "GET", body?: unknown) 
 };
 const boot = async (user: string) => (await call(user, "/sync/bootstrap")).body as Bootstrap;
 const uuid = () => crypto.randomUUID();
+/** الكشف يُقفل عند رفعه (R16): المشرف يطلب فتحه والمديرة توافق (R20). */
+async function reopen(user: string, circleId: number, week = WEEK) {
+  const r = await call(user, `/weeks/${circleId}/${week}/edit-request`, "POST", { fields: ["attendance"] });
+  expect((await call("manager", `/edit-requests/${r.body.submission.editRequest.id}/decide`, "POST", { allow: true })).status).toBe(200);
+}
 
 /** أمر أسبوع معبأ من الأسبوع السابق، كما يُعدّه الجوال (ق-03). */
 function prefilledCommand(b: Bootstrap, circleId: number, week = WEEK): WeekCommand {
@@ -98,10 +103,11 @@ describe("رفع الأسبوع (ق-03، ق-05، ق-06، ق-07، R12)", () => {
     expect(again.body.submission.revision).toBe(first.body.submission.revision);
   });
 
-  it("الرفع الثاني يستبدل الأول، والأمر القديم المتأخر لا يعيد الكتابة فوقه", async () => {
+  it("بعد الموافقة: الرفع الثاني يستبدل الأول، والأمر القديم المتأخر لا يعيد الكتابة فوقه", async () => {
     const old = prefilledCommand(b, circleId);
     const changed = { ...prefilledCommand(b, circleId) };
     changed.records = changed.records.map((r, i) => (i === 0 ? { ...r, absenceDays: 1 } : r));
+    await reopen("sup.anaqib", circleId);
     const r2 = await call("sup.anaqib", "/weeks", "PUT", changed);
     expect(r2.body.submission.revision).toBe(2);
     expect(r2.body.records.find((x: StoredRecord) => x.studentId === changed.records[0]!.studentId).absenceDays).toBe(1);
@@ -110,6 +116,7 @@ describe("رفع الأسبوع (ق-03، ق-05، ق-06، ق-07، R12)", () => {
       [circleId, WEEK]);
     expect(count[0]!.n).toBe(changed.records.length); // استبدال لا تكرار
     // رفع ثالث، ثم يصل الأمر الثاني متأخراً (إعادة إرسال من الطابور): لا يكتب فوق الثالث
+    await reopen("sup.anaqib", circleId);
     await call("sup.anaqib", "/weeks", "PUT", old);
     const replay = await call("sup.anaqib", "/weeks", "PUT", changed);
     expect(replay.body.duplicate).toBe(true);
@@ -143,8 +150,9 @@ describe("رفع الأسبوع (ق-03، ق-05، ق-06، ق-07، R12)", () => {
   });
 
   it("قائمة الطلاب المختلفة، والأسبوع المقبل، يُرفضان", async () => {
-    const cmd = prefilledCommand(b, circleId);
-    expect((await call("sup.anaqib", "/weeks", "PUT", { ...cmd, records: cmd.records.slice(1) })).status).toBe(409);
+    const cmd = prefilledCommand(b, b.circles[3]!.id);
+    const r = await call("sup.anaqib", "/weeks", "PUT", { ...cmd, records: cmd.records.slice(1) });
+    expect(r.body.error.reason).toBe("WEEK_STUDENTS_MISMATCH");
     expect((await call("sup.anaqib", "/weeks", "PUT", { ...prefilledCommand(b, circleId, "2026-12-12") })).status).toBe(400);
   });
 
@@ -171,12 +179,14 @@ describe("المنقطع (ق-09، R11)", () => {
     expect(mgr.some((n: any) => n.kind === "dropout" && n.title.includes(st.fullName))).toBe(true);
     expect((await boot("sup.dhayah")).students.find((s) => s.id === st.id)!.status).toBe("dropout");
     // إعادة رفع الأسبوع نفسه لا تكرر التنبيه
-    await call("sup.dhayah", "/weeks", "PUT", { ...cmd, idempotencyKey: uuid() });
+    await reopen("sup.dhayah", circleId);
+    expect((await call("sup.dhayah", "/weeks", "PUT", { ...cmd, idempotencyKey: uuid() })).status).toBe(200);
     const again = (await call("sup.dhayah", "/notifications")).body.items.filter((n: any) => n.kind === "dropout" && n.title.includes(st.fullName));
     expect(again).toHaveLength(1);
     // الحضور يعيده منتظماً
     const back = prefilledCommand(await boot("sup.dhayah"), circleId);
-    await call("sup.dhayah", "/weeks", "PUT", back);
+    await reopen("sup.dhayah", circleId);
+    expect((await call("sup.dhayah", "/weeks", "PUT", back)).status).toBe(200);
     expect((await boot("sup.dhayah")).students.find((s) => s.id === st.id)!.status).toBe("regular");
     await call("admin", "/admin/settings", "PUT", { dropout_weeks: 4 });
   });
@@ -191,7 +201,8 @@ describe("لوحة الفروع (ق-08)", () => {
     const anaqib = d.branches.find((x: any) => x.name === "عناقب");
     expect(anaqib.students).toBe(24);
     expect(anaqib.attendanceRate).toBeGreaterThan(0.5);
-    expect(d.branches.reduce((n: number, x: any) => n + x.flagged, 0)).toBeGreaterThanOrEqual(1);
+    const last = (await call("manager", "/dashboard?week=2026-11-28")).body;
+    expect(last.branches.reduce((n: number, x: any) => n + x.flagged, 0)).toBeGreaterThanOrEqual(1);
   });
   it("R9: الأسبوع الذي لم يُرفع فيه شيء يظهر «لم ترفع» لا «صفر»", async () => {
     const d = (await call("manager", "/dashboard?week=2026-09-26")).body;
@@ -214,24 +225,17 @@ describe("التقرير الشهري واعتماده (ق-11، R16)", () => {
     expect(m.report.rows[0].fullName).toBeTruthy();
   });
   it("لا يُعتمد شهر لم ينتهِ", async () => {
-    expect((await call("sup.anaqib", `/monthly/${circleId}/2026-12/approve`, "POST")).status).toBe(409);
+    expect((await call("manager", `/monthly/${circleId}/2026-12/approve`, "POST")).status).toBe(409);
   });
-  it("المديرة لا تعتمد قبل المشرف، ومسؤول النظام لا يعتمد أبداً", async () => {
-    expect((await call("manager", `/monthly/${circleId}/2026-11/approve`, "POST")).status).toBe(409);
+  it("المشرف ومسؤول النظام لا يعتمدان، والمديرة تعيد بملاحظة أو تعتمد مباشرة فيُقفل الشهر (R21)", async () => {
+    expect((await call("sup.anaqib", `/monthly/${circleId}/2026-11/approve`, "POST")).status).toBe(403);
     expect((await call("admin", `/monthly/${circleId}/2026-11/approve`, "POST")).status).toBe(403);
-  });
-  it("المشرف يعتمد، ثم المديرة تعيد بملاحظة، ثم يعتمد، ثم تعتمد فيُقفل الشهر", async () => {
-    let r = await call("sup.anaqib", `/monthly/${circleId}/2026-11/approve`, "POST");
-    expect(r.body.status).toBe("supervisor_approved");
-    r = await call("manager", `/monthly/${circleId}/2026-11/return`, "POST", { note: "راجع غياب الأسبوع الثاني" });
+    let r = await call("manager", `/monthly/${circleId}/2026-11/return`, "POST", { note: "راجع غياب الأسبوع الثاني" });
     expect(r.body).toMatchObject({ status: "returned", returned: { note: "راجع غياب الأسبوع الثاني" } });
-    const sup = (await call("sup.anaqib", "/notifications")).body.items[0];
-    expect(sup.kind).toBe("monthly_returned");
-    await call("sup.anaqib", `/monthly/${circleId}/2026-11/approve`, "POST");
+    expect((await call("sup.anaqib", "/notifications")).body.items[0].kind).toBe("monthly_returned");
     r = await call("manager", `/monthly/${circleId}/2026-11/approve`, "POST");
     expect(r.body).toMatchObject({ status: "approved", frozen: true });
-    const b = await boot("sup.anaqib");
-    const locked = await call("sup.anaqib", "/weeks", "PUT", prefilledCommand(b, circleId, "2026-11-28"));
+    const locked = await call("sup.anaqib", "/weeks", "PUT", prefilledCommand(await boot("sup.anaqib"), circleId, "2026-11-28"));
     expect(locked.status).toBe(409);
   });
   it("القائمة تبيّن الأسابيع الناقصة", async () => {
@@ -288,7 +292,7 @@ describe("قالب Excel (ق-04)", () => {
     expect(ws.getCell("A8").value).toBe(b.students.find((s) => s.circleId === circleId)!.id);
     expect(ws.getCell("C8").protection?.locked).toBe(false);
     expect(ws.getCell("K8").dataValidation?.type).toBe("list");
-    const r = await upload("sup.wadi", `/weeks/${circleId}/${WEEK}/import`, t.body);
+    const r = await upload("sup.wadi", `/weeks/${circleId}/${WEEK}/import`, t.body, { final: "1" });
     expect(r.status).toBe(200);
     expect(r.body.submission.weekStart).toBe(WEEK);
     const src = await db.query<{ source: string }>("select source from week_submissions where circle_id = $1 and week_start = $2", [circleId, WEEK]);
@@ -319,7 +323,7 @@ describe("قالب Excel (ق-04)", () => {
     const wb = new ExcelJS.Workbook();
     wb.addWorksheet("x").getCell("A1").value = "شيء";
     const b = await boot("sup.wadi");
-    const r = await upload("sup.wadi", `/weeks/${b.circles[0]!.id}/${WEEK}/import`, await wb.xlsx.writeBuffer() as ArrayBuffer);
+    const r = await upload("sup.wadi", `/weeks/${b.circles[1]!.id}/${WEEK}/import`, await wb.xlsx.writeBuffer() as ArrayBuffer);
     expect(r.status).toBe(400);
     expect(r.body.error.message).toMatch(/ليس قالب أسبوع/);
   });

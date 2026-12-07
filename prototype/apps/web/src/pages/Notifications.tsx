@@ -1,9 +1,9 @@
-// صندوق الإشعارات (ق-07، ق-09، ADR-0007): كل رفع، وكل منقطع، وكل اعتماد أو إرجاع.
+// صندوق الإشعارات (ق-07، ق-09، ADR-0007): كل رفع، وكل منقطع، وكل اعتماد أو إرجاع، وطلبات التعديل والرد عليها.
 import { useEffect, useState } from "react";
 import type { NotificationDTO } from "@alshifa/domain";
 import { api, errorText } from "../lib/api";
 import { useFetch } from "../lib/useFetch";
-import { updateData } from "../lib/sync";
+import { refresh, updateData } from "../lib/sync";
 import { dateTime } from "../lib/format";
 import { disablePush, enablePush, pushStatus } from "../lib/push";
 import { Empty, Notice, PageHead, SectionHead } from "../components/ui";
@@ -14,6 +14,10 @@ const KIND: Record<NotificationDTO["kind"], string> = {
   monthly_submitted: "تقرير شهري",
   monthly_approved: "اعتماد",
   monthly_returned: "إرجاع",
+  edit_requested: "طلب تعديل",
+  edit_allowed: "سُمح بالتعديل",
+  edit_denied: "لم يُسمح",
+  upload_reminder: "تذكير",
 };
 
 export function Notifications() {
@@ -25,6 +29,7 @@ export function Notifications() {
   // فتح الصندوق = قراءة ما فيه
   useEffect(() => {
     if (!data?.items.some((n) => !n.readAt)) return;
+    void refresh(); // الإشعار يعني أن شيئاً تغيّر في الخادم: كشف فُتح أو رُفع
     void api("/notifications/read", { body: {} }).then(() => updateData((b) => ({ ...b, unreadNotifications: 0 }))).catch(() => undefined);
   }, [data]);
 

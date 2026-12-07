@@ -1,40 +1,57 @@
 // التقارير المستنبطة: لوحة الفروع (ق-08)، والشهري واعتماده (ق-11)، وتقرير الداعمين (ق-12).
 // كلها تُحسب من الأسابيع المرفوعة؛ لا إدخال إضافي.
 import {
-  completedJuz, deriveMonthly, isMonthOver, latestDueWeek, monthLabel, weeksOfMonth,
-  type DashboardDTO, type Direction, type MonthlyDTO, type MonthlyListItem, type MonthlyStatus,
-  type SupportersFigures, type SupportersReportDTO,
+  completedJuz, currentMonth, currentWeekStart, deriveMonthly, isMonthOver, isSaturday, latestDueWeek, message, monthLabel,
+  monthlyConcerns, monthOfWeek, previousMonth, todayAtCenter, weekLabel, weeksOfMonth,
+  type BulkApproval, type DashboardDTO, type Direction, type MonthlyDTO, type MonthlyListItem, type MonthlyStatus,
+  type SupportersFigures, type SupportersReportDTO, type Unit,
 } from "@alshifa/domain";
 import type { Db, Queryable } from "../db/db";
 import { one } from "../db/db";
 import type { AuthUser } from "../auth/sessions";
-import { badRequest, conflict, forbidden, requireRole, str } from "../http";
-import { circleInScope, loadSettings, RECORD_COLS, toRecord, type CircleRow, type RecordRow } from "./common";
-import { deliverPushLater, managerIds, notify, supervisorIds, type Created } from "./notify";
+import { ApiError, badRequest, conflict, notFound, requireRole, str } from "../http";
+import { circleInScope, loadSettings, lockCircle, RECORD_COLS, toRange, toRecord, type CircleRow, type RecordRow } from "./common";
+import { deliverPushLater, notify, supervisorIds, type Created } from "./notify";
 
 // ═══ لوحة الفروع (ق-08) ═════════════════════════════════════════
 
 export async function dashboard(q: Queryable, user: AuthUser, week?: string, now = new Date()): Promise<DashboardDTO> {
   const weekStart = week ?? latestDueWeek((await loadSettings(q)).upload_deadline, now);
   const s = user.branchIds;
-  const [branches, circles, students, attendance, submitted] = await Promise.all([
+  const { dropout_weeks: threshold } = await loadSettings(q);
+  const [branches, circles, students, flagged, attendance, submitted, reminders] = await Promise.all([
     q.query<{ id: number; name: string }>(
       `select id, name from branches where status = 'active' and ($1::smallint[] is null or id = any($1)) order by id`, [s]),
     q.query<{ id: number; branch_id: number; name: string }>(
       `select id, branch_id, name from circles where status = 'active' and ($1::smallint[] is null or branch_id = any($1))
         order by branch_id, id`, [s]),
-    q.query<{ branch_id: number; counted: number; flagged: number }>(
-      `select c.branch_id,
-              count(*) filter (where st.status in ('regular', 'dropout'))::int as counted,
-              count(*) filter (where st.status = 'dropout')::int as flagged
+    q.query<{ branch_id: number; counted: number }>(
+      `select c.branch_id, count(*) filter (where st.status in ('regular', 'dropout'))::int as counted
          from students st join circles c on c.id = st.circle_id
         where ($1::smallint[] is null or c.branch_id = any($1)) group by c.branch_id`, [s]),
+    // المنقطعون في ذلك الأسبوع (R11): من لا كشف له بعده فحالته الآن هي حالته فيه،
+    // ومن له كشف بعده يُحسب من آخر كشوفه حتى ذلك الأسبوع.
+    q.query<{ branch_id: number; n: number }>(
+      `select c.branch_id, count(*)::int as n
+         from students st join circles c on c.id = st.circle_id
+        where st.status in ('regular', 'dropout') and ($1::smallint[] is null or c.branch_id = any($1))
+          and case when exists (select 1 from weekly_records r where r.student_id = st.id and r.week_start > $2)
+                then (select count(*) = $3::int and bool_and(x.excuse_days = 0 and x.absence_days >= x.meeting_days)
+                        from (select r.absence_days, r.excuse_days, s.meeting_days
+                                from weekly_records r join week_submissions s on s.id = r.submission_id
+                               where r.student_id = st.id and r.week_start <= $2
+                               order by r.week_start desc limit $3::int) x)
+                else st.status = 'dropout' end
+        group by c.branch_id`, [s, weekStart, threshold]),
     q.query<{ branch_id: number; rate: number | null }>(
       `select c.branch_id,
               sum(greatest(0, s.meeting_days - r.absence_days - r.excuse_days))::float / nullif(sum(s.meeting_days), 0) as rate
          from week_submissions s join circles c on c.id = s.circle_id join weekly_records r on r.submission_id = s.id
         where s.week_start = $2 and ($1::smallint[] is null or c.branch_id = any($1)) group by c.branch_id`, [s, weekStart]),
     q.query<{ circle_id: number }>("select circle_id from week_submissions where week_start = $1", [weekStart]),
+    q.query<{ branch: string; at: Date }>(
+      `select split_part(dedupe_key, ':', 2) as branch, max(created_at) as at from notifications
+        where kind = 'upload_reminder' and split_part(dedupe_key, ':', 3) = $1 group by 1`, [weekStart]),
   ]);
   const done = new Set(submitted.map((x) => x.circle_id));
   return {
@@ -48,18 +65,46 @@ export async function dashboard(q: Queryable, user: AuthUser, week?: string, now
         students: st?.counted ?? 0,
         circles: mine.length,
         attendanceRate: attendance.find((a) => a.branch_id === b.id)?.rate ?? null,
-        flagged: st?.flagged ?? 0,
+        flagged: flagged.find((x) => x.branch_id === b.id)?.n ?? 0,
+        remindedAt: reminders.find((x) => Number(x.branch) === b.id)?.at.toISOString() ?? null,
         notUploaded: mine.filter((c) => !done.has(c.id)).map((c) => ({ circleId: c.id, name: c.name })),
       };
     }),
   };
 }
 
+/** المديرة تذكّر مشرف الفرع بكشوف لم تُرفع. مرة في اليوم على الأكثر. */
+export async function remindBranch(db: Db, user: AuthUser, branchId: number, weekStart: string, now = new Date()): Promise<{ remindedAt: string }> {
+  requireRole(user, "manager");
+  if (!isSaturday(weekStart) || weekStart > currentWeekStart(now)) throw badRequest("الأسبوع غير صحيح.");
+  const pushes: Created[] = [];
+  await db.tx(async (q) => {
+    const branch = await one<{ name: string }>(q, "select name from branches where id = $1 and status = 'active'", [branchId]);
+    if (!branch) throw notFound("الفرع غير موجود.");
+    const missing = await q.query<{ name: string }>(
+      `select name from circles c where branch_id = $1 and status = 'active'
+          and not exists (select 1 from week_submissions s where s.circle_id = c.id and s.week_start = $2)
+          and not exists (select 1 from monthly_reports m where m.circle_id = c.id and m.month = $3 and m.status = 'approved') order by id`,
+      [branchId, weekStart, monthOfWeek(weekStart)]);
+    if (!missing.length) throw conflict("لم يبق في هذا الفرع كشف ينتظر الرفع.");
+    const to = await supervisorIds(q, branchId);
+    if (!to.length) throw conflict("لا يوجد حساب مشرف لهذا الفرع. يضيفه مسؤول النظام.");
+    pushes.push(...await notify(q, to, {
+      kind: "upload_reminder", title: `تذكير: كشوف ${weekLabel(weekStart)}`,
+      body: `فرع ${branch.name}: لم يُرفع كشف ${missing.map((c) => c.name).join("، ")}.`,
+      link: weekStart === currentWeekStart(now) ? "#/" : `#/at/${weekStart}`,
+      dedupeKey: `remind:${branchId}:${weekStart}:${todayAtCenter(now)}`,
+    }));
+    if (!pushes.length) throw conflict("ذكّرتِ مشرف هذا الفرع اليوم.");
+  });
+  deliverPushLater(db, pushes);
+  return { remindedAt: now.toISOString() };
+}
+
 // ═══ التقرير الشهري (ق-11) ══════════════════════════════════════
 
 interface MonthlyRow {
   status: MonthlyStatus; snapshot: MonthlyDTO["report"] | null;
-  supervisor_approved_at: Date | null; sup_name: string | null;
   manager_approved_at: Date | null; mgr_name: string | null;
   returned_at: Date | null; ret_name: string | null; return_note: string | null;
 }
@@ -67,10 +112,8 @@ interface MonthlyRow {
 async function monthlyRow(q: Queryable, circleId: number, month: string): Promise<MonthlyRow | undefined> {
   return one<MonthlyRow>(
     q,
-    `select m.status, m.snapshot, m.supervisor_approved_at, su.display_name as sup_name,
-            m.manager_approved_at, mu.display_name as mgr_name, m.returned_at, ru.display_name as ret_name, m.return_note
+    `select m.status, m.snapshot, m.manager_approved_at, mu.display_name as mgr_name, m.returned_at, ru.display_name as ret_name, m.return_note
        from monthly_reports m
-       left join users su on su.id = m.supervisor_approved_by
        left join users mu on mu.id = m.manager_approved_by
        left join users ru on ru.id = m.returned_by
       where m.circle_id = $1 and m.month = $2`,
@@ -112,7 +155,6 @@ export async function getMonthly(q: Queryable, user: AuthUser, circleId: number,
     circleId, circleName: circle.name, branchName: circle.branch_name, teacherName: circle.teacher_name, month,
     status,
     monthOver: isMonthOver(month, now),
-    supervisorApproved: status === "draft" ? null : stamp(m?.sup_name ?? null, m?.supervisor_approved_at ?? null),
     managerApproved: stamp(m?.mgr_name ?? null, m?.manager_approved_at ?? null),
     returned: status === "returned" && m?.returned_at
       ? { by: m.ret_name ?? "", at: m.returned_at.toISOString(), note: m.return_note ?? "" } : null,
@@ -121,89 +163,156 @@ export async function getMonthly(q: Queryable, user: AuthUser, circleId: number,
   };
 }
 
-export async function listMonthly(q: Queryable, user: AuthUser, month: string): Promise<MonthlyListItem[]> {
+/** كشف (باسم s) طُلب تعديله ولم يُردّ عليه، أو فُتح ولم يُرفع بعد. */
+const EDIT_BUSY = `exists (select 1 from week_edit_requests e
+  where e.submission_id = s.id and e.revision = s.revision
+    and (e.status = 'pending' or (e.status = 'allowed' and s.locked_at is null)))`;
+
+export async function listMonthly(q: Queryable, user: AuthUser, month: string, circleId: number | null = null): Promise<MonthlyListItem[]> {
   const weeks = weeksOfMonth(month);
   return q.query<MonthlyListItem>(
-    `select c.id as "circleId", c.name as "circleName", b.id as "branchId", b.name as "branchName", $2 as month,
+    `with rates as (
+        select s.circle_id, to_char(s.week_start, 'YYYY-MM') as m,
+               sum(greatest(0, s.meeting_days - r.absence_days - r.excuse_days))::float / nullif(sum(s.meeting_days), 0) as rate
+          from week_submissions s join weekly_records r on r.submission_id = s.id
+         where s.week_start = any($4::date[] || $5::date[]) and ($6::int is null or s.circle_id = $6) group by 1, 2)
+     select c.id as "circleId", c.name as "circleName", b.id as "branchId", b.name as "branchName", $2::text as month,
             coalesce(m.status, 'draft') as status,
             ($3::int - (select count(*) from week_submissions s where s.circle_id = c.id and s.week_start = any($4::date[])))::int
-              as "missingWeeks"
+              as "missingWeeks",
+            exists (select 1 from week_submissions s where s.circle_id = c.id and s.week_start = any($4::date[]) and ${EDIT_BUSY}) as "editOpen",
+            (select rate from rates where circle_id = c.id and rates.m = $2) as "attendanceRate",
+            (select rate from rates where circle_id = c.id and rates.m <> $2) as "previousRate"
        from circles c join branches b on b.id = c.branch_id
        left join monthly_reports m on m.circle_id = c.id and m.month = $2
-      where c.status = 'active' and ($1::smallint[] is null or c.branch_id = any($1))
+      where c.status = 'active' and ($1::smallint[] is null or c.branch_id = any($1)) and ($6::int is null or c.id = $6)
       order by b.id, c.id`,
-    [user.branchIds, month, weeks.length, weeks],
+    [user.branchIds, month, weeks.length, weeks, weeksOfMonth(previousMonth(month)), circleId],
   );
 }
 
-/** المشرف يعتمد ثم المديرة تعتمد (§3). مسؤول النظام لا يعتمد التقارير. */
+/** الأشهر التي انتهت وفيها تقارير تنتظر اعتماد المديرة، الأقدم أولاً: شهر أُعيد ثم صُحّح لا يُنسى. */
+export async function waitingMonths(q: Queryable, user: AuthUser, now = new Date()): Promise<{ month: string; count: number }[]> {
+  requireRole(user, "manager");
+  return q.query<{ month: string; count: number }>(
+    `select x.month, count(*)::int as count
+       from (select distinct s.circle_id, to_char(s.week_start, 'YYYY-MM') as month from week_submissions s) x
+       join circles c on c.id = x.circle_id and c.status = 'active'
+       left join monthly_reports m on m.circle_id = x.circle_id and m.month = x.month
+      where x.month < $1 and coalesce(m.status, 'draft') = 'draft' group by x.month order by x.month`, [currentMonth(now)]);
+}
+
+/** R21: التقرير يُستخرج تلقائياً من الكشوف التي اعتمدها المشرف برفعها، وتعتمده المديرة مباشرة. */
 export async function approveMonthly(db: Db, user: AuthUser, circleId: number, month: string, now = new Date()): Promise<MonthlyDTO> {
-  if (user.role === "admin") throw forbidden();
-  if (!isMonthOver(month, now)) throw conflict(`لا يُعتمد تقرير ${monthLabel(month)} قبل انتهاء الشهر.`);
   const pushes: Created[] = [];
-  await db.tx(async (q) => {
-    const circle = await circleInScope(q, user, circleId);
-    const cur = (await one<{ status: MonthlyStatus }>(
-      q, "select status from monthly_reports where circle_id = $1 and month = $2 for update", [circleId, month],
-    ))?.status ?? "draft";
-    const link = `#/month/${circleId}/${month}`;
-    if (user.role === "supervisor") {
-      if (cur !== "draft" && cur !== "returned") throw conflict("اعتمدتَ هذا التقرير من قبل.");
-      await q.query(
-        `insert into monthly_reports (circle_id, month, status, supervisor_approved_by, supervisor_approved_at)
-         values ($1, $2, 'supervisor_approved', $3, now())
-         on conflict (circle_id, month) do update set status = 'supervisor_approved',
-            supervisor_approved_by = $3, supervisor_approved_at = now(), updated_at = now()`,
-        [circleId, month, user.id],
-      );
-      pushes.push(...await notify(q, await managerIds(q), {
-        kind: "monthly_submitted", title: `تقرير ${monthLabel(month)} بانتظار اعتمادك`,
-        body: `${circle.name}، فرع ${circle.branch_name}. اعتمده المشرف.`, link,
-        dedupeKey: `monthly-sub:${circleId}:${month}:${Date.now()}`,
-      }));
-    } else {
-      if (cur !== "supervisor_approved") throw conflict("يعتمد المشرف التقرير أولاً، ثم تعتمده المديرة.");
-      const snapshot = await computeMonthly(q, circle, month);
-      await q.query(
-        `update monthly_reports set status = 'approved', manager_approved_by = $3, manager_approved_at = now(),
-                snapshot = $4, return_note = null, updated_at = now() where circle_id = $1 and month = $2`,
-        [circleId, month, user.id, JSON.stringify(snapshot)],
-      );
-      // R16: تُقفل أسابيع الشهر
-      await q.query(
-        "update week_submissions set locked_at = now() where circle_id = $1 and week_start = any($2::date[])",
-        [circleId, weeksOfMonth(month)],
-      );
+  await approveOne(db, user, circleId, month, now, {
+    after: async (q, circle) => {
       pushes.push(...await notify(q, await supervisorIds(q, circle.branch_id), {
         kind: "monthly_approved", title: `اعتُمد تقرير ${monthLabel(month)}`,
-        body: `${circle.name}، فرع ${circle.branch_name}. أُقفلت أسابيع الشهر.`, link,
+        body: `${circle.name}، فرع ${circle.branch_name}.`, link: `#/month/${circleId}/${month}`,
         dedupeKey: `monthly-ok:${circleId}:${month}`,
       }));
-    }
-    await q.query(
-      `insert into audit_log (user_id, action, entity, entity_id) values ($1, $2, 'monthly_report', $3)`,
-      [user.id, user.role === "supervisor" ? "monthly_supervisor_approve" : "monthly_manager_approve", `${circleId}:${month}`],
-    );
+    },
   });
   deliverPushLater(db, pushes);
   return getMonthly(db, user, circleId, month, now);
 }
 
-/** المديرة تعيد التقرير بملاحظة محددة (§6)، فتُفتح أسابيعه للمشرف (ج-5). */
-export async function returnMonthly(db: Db, user: AuthUser, circleId: number, month: string, noteIn: unknown): Promise<MonthlyDTO> {
+/**
+ * اعتماد التقارير السليمة دفعة واحدة. كل تقرير في معاملته: انقطاع الاتصال لا يضيّع ما اعتُمد.
+ * ويُفحص كل تقرير من جديد، فما تغيّر منذ عُرض على المديرة لا يُعتمد دون نظرها.
+ */
+export async function approveSound(db: Db, user: AuthUser, month: string, circleIds: number[], now = new Date()): Promise<BulkApproval> {
   requireRole(user, "manager");
+  const out: BulkApproval = { approved: [], skipped: [] };
+  const byBranch = new Map<number, CircleRow[]>();
+  for (const circleId of new Set(circleIds)) {
+    try {
+      const circle = await approveOne(db, user, circleId, month, now, {
+        before: async (q) => {
+          const [item] = await listMonthly(q, user, month, circleId);
+          if (!item || item.status !== "draft" || monthlyConcerns(item).length) throw conflict("تغيّر هذا التقرير، ويحتاج نظرك قبل اعتماده.");
+        },
+      });
+      out.approved.push(circleId);
+      byBranch.set(circle.branch_id, [...(byBranch.get(circle.branch_id) ?? []), circle]);
+    } catch (e) {
+      if (!(e instanceof ApiError)) throw e;
+      out.skipped.push({ circleId, message: e.message });
+    }
+  }
+  // إشعار واحد لكل فرع، لا إشعار لكل حلقة
+  const pushes: Created[] = [];
+  for (const [branchId, circles] of byBranch) {
+    pushes.push(...await notify(db, await supervisorIds(db, branchId), {
+      kind: "monthly_approved", title: `اعتُمدت تقارير ${monthLabel(month)}`,
+      body: `فرع ${circles[0]!.branch_name}: ${circles.map((c) => c.name).join("، ")}.`, link: `#/monthly/${month}`,
+      dedupeKey: `monthly-ok:${circles.map((c) => c.id).join("+")}:${month}`,
+    }));
+  }
+  deliverPushLater(db, pushes);
+  return out;
+}
+
+async function approveOne(
+  db: Db, user: AuthUser, circleId: number, month: string, now: Date,
+  hooks: { before?: (q: Queryable) => Promise<void>; after?: (q: Queryable, circle: CircleRow) => Promise<void> },
+): Promise<CircleRow> {
+  requireRole(user, "manager");
+  if (!isMonthOver(month, now)) throw conflict(`لا يُعتمد تقرير ${monthLabel(month)} قبل انتهاء الشهر.`);
+  return db.tx(async (q) => {
+    const circle = await circleInScope(q, user, circleId);
+    await lockCircle(q, circleId);
+    const weeks = weeksOfMonth(month);
+    const cur = await one<{ status: MonthlyStatus }>(
+      q, "select status from monthly_reports where circle_id = $1 and month = $2", [circleId, month]);
+    if (cur?.status === "approved") throw conflict("اعتمدتِ هذا التقرير من قبل.");
+    const subs = await q.query<{ week_start: string; busy: boolean }>(
+      `select s.week_start, ${EDIT_BUSY} as busy
+         from week_submissions s where s.circle_id = $1 and s.week_start = any($2::date[]) order by s.week_start`, [circleId, weeks]);
+    if (!subs.length) throw conflict(message("MONTH_NO_WEEKS", { month: monthLabel(month) }));
+    const busy = subs.filter((s) => s.busy);
+    if (busy.length) {
+      throw conflict(message("MONTH_EDIT_OPEN", { month: monthLabel(month), weeks: busy.map((s) => weekLabel(s.week_start)).join("، ") }));
+    }
+    await hooks.before?.(q);
+    await q.query(
+      `insert into monthly_reports (circle_id, month, status, manager_approved_by, manager_approved_at, snapshot)
+       values ($1, $2, 'approved', $3, now(), $4)
+       on conflict (circle_id, month) do update set status = 'approved', manager_approved_by = $3, manager_approved_at = now(),
+          snapshot = $4, return_note = null, updated_at = now()`,
+      [circleId, month, user.id, JSON.stringify(await computeMonthly(q, circle, month))]);
+    // كشوف شهر أُعيد ثم اعتُمد قد يبقى بعضها مفتوحاً
+    await q.query(
+      "update week_submissions set locked_at = now() where circle_id = $1 and week_start = any($2::date[]) and locked_at is null",
+      [circleId, weeks]);
+    await q.query(
+      "insert into audit_log (user_id, action, entity, entity_id) values ($1, 'monthly_manager_approve', 'monthly_report', $2)",
+      [user.id, `${circleId}:${month}`]);
+    await hooks.after?.(q, circle);
+    return circle;
+  });
+}
+
+/** المديرة تعيد التقرير بملاحظة محددة (§6)، فتُفتح أسابيعه للمشرف (ج-5). */
+export async function returnMonthly(
+  db: Db, user: AuthUser, circleId: number, month: string, noteIn: unknown, now = new Date(),
+): Promise<MonthlyDTO> {
+  requireRole(user, "manager");
+  if (!isMonthOver(month, now)) throw conflict(`لا يُعاد تقرير ${monthLabel(month)} قبل انتهاء الشهر.`);
   const note = str(noteIn, "ملاحظة الإرجاع", 500);
   const pushes: Created[] = [];
   await db.tx(async (q) => {
     const circle = await circleInScope(q, user, circleId);
-    const cur = (await one<{ status: MonthlyStatus }>(
-      q, "select status from monthly_reports where circle_id = $1 and month = $2 for update", [circleId, month],
-    ))?.status;
-    if (cur !== "supervisor_approved" && cur !== "approved") throw conflict("لا يُعاد إلا تقرير اعتمده المشرف.");
+    await lockCircle(q, circleId);
+    const cur = await one<{ status: MonthlyStatus }>(
+      q, "select status from monthly_reports where circle_id = $1 and month = $2", [circleId, month]);
+    if (cur?.status === "returned") throw conflict("أُعيد هذا التقرير إلى المشرف من قبل.");
     await q.query(
-      `update monthly_reports set status = 'returned', returned_by = $3, returned_at = now(), return_note = $4,
-              snapshot = null, manager_approved_by = null, manager_approved_at = null, updated_at = now()
-        where circle_id = $1 and month = $2`,
+      `insert into monthly_reports (circle_id, month, status, returned_by, returned_at, return_note)
+       values ($1, $2, 'returned', $3, now(), $4)
+       on conflict (circle_id, month) do update set status = 'returned', returned_by = $3, returned_at = now(), return_note = $4,
+          snapshot = null, manager_approved_by = null, manager_approved_at = null, updated_at = now()`,
       [circleId, month, user.id, note],
     );
     await q.query(
@@ -221,7 +330,7 @@ export async function returnMonthly(db: Db, user: AuthUser, circleId: number, mo
     );
   });
   deliverPushLater(db, pushes);
-  return getMonthly(db, user, circleId, month);
+  return getMonthly(db, user, circleId, month, now);
 }
 
 // ═══ تقرير الداعمين (ق-12) ═════════════════════════════════════
@@ -240,9 +349,11 @@ export async function supportersReport(
   const ids = branches.map((b) => b.id);
 
   const [students, circles, attendance, positions] = await Promise.all([
-    q.query<{ id: number; branch_id: number; status: string; direction: Direction }>(
-      `select st.id, c.branch_id, st.status, st.memorization_direction as direction
-         from students st join circles c on c.id = st.circle_id where c.branch_id = any($1::smallint[])`, [ids]),
+    q.query<{ id: number; branch_id: number; status: string; direction: Direction; finished: boolean; bu: Unit | null; bf: number | null; bt: number | null }>(
+      `select st.id, c.branch_id, st.status, st.memorization_direction as direction,
+              coalesce(st.status = 'khatim' and to_char(st.status_since, 'YYYY-MM') between $2 and $3, false) as finished,
+              st.initial_hifz_unit as bu, st.initial_hifz_from as bf, st.initial_hifz_to as bt
+         from students st join circles c on c.id = st.circle_id where c.branch_id = any($1::smallint[])`, [ids, from, to]),
     q.query<{ branch_id: number; n: number }>(
       `select branch_id, count(*)::int as n from circles where status = 'active' and branch_id = any($1::smallint[])
         group by branch_id`, [ids]),
@@ -252,15 +363,20 @@ export async function supportersReport(
          from week_submissions s join circles c on c.id = s.circle_id join weekly_records r on r.submission_id = s.id
         where c.branch_id = any($1::smallint[]) and s.week_start between $2 and $3 group by c.branch_id`,
       [ids, firstWeek, lastWeek]),
-    // موضع كل طالب آخر الفترة وقبلها (لحساب الأجزاء المكتسبة)
-    q.query<{ student_id: number; phase: "end" | "start"; hifz_unit: "surah" | "juz"; hifz_from: number; hifz_to: number }>(
-      `select distinct on (r.student_id, phase) r.student_id, phase, r.hifz_unit, r.hifz_from, r.hifz_to
-         from (select r.*, case when r.week_start < $2 then 'start' else 'end' end as phase
-                 from weekly_records r join students st on st.id = r.student_id join circles c on c.id = st.circle_id
-                where c.branch_id = any($1::smallint[]) and r.week_start <= $3) r
-        order by r.student_id, phase, r.week_start desc`,
+    // موضع كل طالب قبل الفترة، وفي أول كشف فيها، وفي آخر كشف
+    q.query<{ student_id: number; phase: "before" | "first" | "last"; unit: Unit; from: number; to: number }>(
+      `with r as (
+          select r.student_id, r.week_start, r.hifz_unit as unit, r.hifz_from as "from", r.hifz_to as "to"
+            from weekly_records r join students st on st.id = r.student_id join circles c on c.id = st.circle_id
+           where c.branch_id = any($1::smallint[]) and r.week_start <= $3)
+       (select distinct on (student_id) 'before' as phase, r.* from r where week_start < $2 order by student_id, week_start desc)
+       union all
+       (select distinct on (student_id) 'first' as phase, r.* from r where week_start >= $2 order by student_id, week_start)
+       union all
+       (select distinct on (student_id) 'last' as phase, r.* from r where week_start >= $2 order by student_id, week_start desc)`,
       [ids, firstWeek, lastWeek]),
   ]);
+  const at = new Map(positions.map((p) => [`${p.student_id}:${p.phase}`, { unit: p.unit, from: p.from, to: p.to }]));
 
   const figures = (branchSet: Set<number>): SupportersFigures => {
     const mine = students.filter((s) => branchSet.has(s.branch_id));
@@ -269,13 +385,14 @@ export async function supportersReport(
     const attended = att.reduce((n, a) => n + a.attended, 0);
     const total = att.reduce((n, a) => n + a.total, 0);
     let juzSum = 0, juzN = 0, gained = 0;
-    for (const s of counted) {
-      const end = positions.find((p) => p.student_id === s.id && p.phase === "end");
-      const start = positions.find((p) => p.student_id === s.id && p.phase === "start");
-      if (!end) continue;
-      const e = completedJuz({ unit: end.hifz_unit, from: end.hifz_from, to: end.hifz_to }, s.direction);
-      juzSum += e; juzN++;
-      if (start) gained += Math.max(0, e - completedJuz({ unit: start.hifz_unit, from: start.hifz_from, to: start.hifz_to }, s.direction));
+    for (const s of mine) {
+      const last = at.get(`${s.id}:last`);
+      if (!last) continue;
+      const reached = completedJuz(last, s.direction);
+      if (counted.includes(s)) { juzSum += reached; juzN++; }
+      // ما أُكمل في الفترة: من موضعه قبلها، أو من كشفه الأول، وإلا فمن أول أسبوع له فيها. ويشمل من ختم أو غادر بعده.
+      const start = at.get(`${s.id}:before`) ?? toRange(s.bu, s.bf, s.bt) ?? at.get(`${s.id}:first`)!;
+      gained += Math.max(0, reached - completedJuz(start, s.direction));
     }
     return {
       students: counted.length,
@@ -283,7 +400,7 @@ export async function supportersReport(
       attendanceRate: total ? attended / total : null,
       avgCompletedJuz: juzN ? Math.round((juzSum / juzN) * 10) / 10 : null,
       juzGained: gained,
-      khatim: mine.filter((s) => s.status === "khatim").length,
+      khatim: mine.filter((s) => s.finished).length,
     };
   };
 

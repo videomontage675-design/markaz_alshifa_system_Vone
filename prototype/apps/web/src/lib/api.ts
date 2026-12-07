@@ -27,23 +27,36 @@ export class ApiFailure extends Error {
 /** لا اتصال بالخادم إطلاقاً (لا شبكة، أو الخادم نائم ولم يستيقظ بعد). */
 export class Offline extends Error {
   constructor() {
-    super("لا يوجد اتصال بالخادم الآن. عملك محفوظ على الجهاز.");
+    super("لا يوجد اتصال الآن. أعد المحاولة حين يعود الاتصال.");
   }
 }
 
 let token: string | undefined;
 export const setToken = (t: string | undefined) => { token = t; };
 
+/** مهلة الطلب: أطول من استيقاظ الخادم المجاني (نحو دقيقة)، فلا يبقى الطلب معلقاً على شبكة ضعيفة. */
+const TIMEOUT_MS = 90_000;
+
+/** يُبلَّغ بحال الاتصال بعد كل طلب: رقم الرد، أو null إن لم يصل الخادم. */
+let onReach: (status: number | null) => void = () => undefined;
+export const setReachListener = (fn: typeof onReach) => { onReach = fn; };
+
 async function request(path: string, init: RequestInit): Promise<Response> {
   let res: Response;
+  const abort = new AbortController();
+  // لا تُلغى المهلة عند وصول الرأس: تشمل قراءة المحتوى أيضاً
+  setTimeout(() => abort.abort(), TIMEOUT_MS);
   try {
     res = await fetch(`${API_URL}${path}`, {
       ...init,
+      signal: abort.signal,
       headers: { ...(token ? { Authorization: `Bearer ${token}` } : {}), ...init.headers },
     });
   } catch {
+    onReach(null);
     throw new Offline();
   }
+  if (token) onReach(res.status);
   if (!res.ok) {
     const data = await res.json().catch(() => ({})) as { error?: { code: string; message: string; details?: WeekErrorDetail[] } & Record<string, unknown> };
     const e = data.error;
@@ -53,13 +66,16 @@ async function request(path: string, init: RequestInit): Promise<Response> {
   return res;
 }
 
+/** انقطاع الشبكة أثناء قراءة الرد كانقطاعها قبله. */
+const body = <T>(p: Promise<T>): Promise<T> => p.catch(() => { onReach(null); throw new Offline(); });
+
 export async function api<T>(path: string, opts: { method?: string; body?: unknown } = {}): Promise<T> {
   const res = await request(path, {
     method: opts.method ?? (opts.body !== undefined ? "POST" : "GET"),
     headers: opts.body !== undefined ? { "Content-Type": "application/json" } : {},
     body: opts.body !== undefined ? JSON.stringify(opts.body) : undefined,
   });
-  return res.json() as Promise<T>;
+  return body(res.json() as Promise<T>);
 }
 
 /** رفع ملف Excel مع حقول إضافية. */
@@ -68,16 +84,21 @@ export async function uploadFile<T>(path: string, file: File, fields: Record<str
   form.append("file", file);
   for (const [k, v] of Object.entries(fields)) form.append(k, v);
   const res = await request(path, { method: "POST", body: form });
-  return res.json() as Promise<T>;
+  return body(res.json() as Promise<T>);
 }
 
 /** تنزيل ملف (Excel) بالاسم الذي يقترحه الخادم. */
-export async function download(path: string): Promise<void> {
-  const res = await request(path, { method: "GET" });
+export const download = (path: string) => save(path, { method: "GET" });
+/** جدول من الشاشة (الإحصاء، وقوائم الطلاب) بصيغة Excel. */
+export const downloadTable = (table: object) =>
+  save("/export/table", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(table) });
+
+async function save(path: string, init: RequestInit): Promise<void> {
+  const res = await request(path, init);
   const cd = res.headers.get("Content-Disposition") ?? "";
   const m = /filename\*=UTF-8''([^;]+)/.exec(cd);
   const name = m ? decodeURIComponent(m[1]!) : "export.xlsx";
-  const url = URL.createObjectURL(await res.blob());
+  const url = URL.createObjectURL(await body(res.blob()));
   const a = document.createElement("a");
   a.href = url;
   a.download = name;

@@ -3,7 +3,7 @@ import type { DashboardBranch } from "@alshifa/domain";
 import { byNeed, centerRate, circleTrend, delta, isPastDeadline, managementAttention } from "./insights";
 
 const b = (id: number, p: Partial<DashboardBranch> = {}): DashboardBranch => ({
-  id, name: `ف${id}`, students: 20, circles: 2, attendanceRate: 0.9, flagged: 0, notUploaded: [], ...p,
+  id, name: `ف${id}`, students: 20, circles: 2, attendanceRate: 0.9, flagged: 0, remindedAt: null, notUploaded: [], ...p,
 });
 
 describe("centerRate", () => {
@@ -47,17 +47,17 @@ describe("byNeed", () => {
 });
 
 describe("managementAttention", () => {
-  const base = { previous: null, pastDeadline: true, awaitingApproval: 2, approvalMonthHref: "#/monthly/2026-11", approvalMonthLabel: "نوفمبر" };
-  it("orders by severity and only shows approvals to the manager", () => {
-    const items = managementAttention({ ...base, role: "manager", branches: [b(1, { flagged: 3, notUploaded: [{ circleId: 4, name: "النور" }] })] });
-    expect(items.map((i) => i.id)).toEqual(["late-1", "approvals", "dropouts"]);
-    expect(managementAttention({ ...base, role: "admin", branches: [b(1)] })).toEqual([]);
+  const base = { previous: null, pastDeadline: true };
+  it("orders by severity", () => {
+    const items = managementAttention({ ...base, branches: [b(1, { flagged: 3, notUploaded: [{ circleId: 4, name: "النور" }] })] });
+    expect(items.map((i) => i.id)).toEqual(["late-1", "dropouts"]);
+    expect(managementAttention({ ...base, branches: [b(1)] })).toEqual([]);
   });
   it("does not flag late circles before the deadline", () => {
-    expect(managementAttention({ ...base, role: "admin", pastDeadline: false, branches: [b(1, { notUploaded: [{ circleId: 4, name: "x" }] })] })).toEqual([]);
+    expect(managementAttention({ ...base, pastDeadline: false, branches: [b(1, { notUploaded: [{ circleId: 4, name: "x" }] })] })).toEqual([]);
   });
   it("flags a drop of 10 points or more", () => {
-    const items = managementAttention({ ...base, role: "admin", previous: [b(1, { attendanceRate: 0.9 })], branches: [b(1, { attendanceRate: 0.78 })] });
+    const items = managementAttention({ ...base, previous: [b(1, { attendanceRate: 0.9 })], branches: [b(1, { attendanceRate: 0.78 })] });
     expect(items[0]?.id).toBe("drop-1");
   });
 });

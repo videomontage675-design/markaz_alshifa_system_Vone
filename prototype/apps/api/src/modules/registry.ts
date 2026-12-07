@@ -43,11 +43,13 @@ export async function bootstrap(q: Queryable, user: AuthUser, now = new Date()):
       ? q.query<RecordRow>(
           `select * from (
               select ${RECORD_COLS},
-                     row_number() over (partition by r.student_id order by r.week_start desc) as n
-                from weekly_records r join students st on st.id = r.student_id
+                     row_number() over w as n, s.locked_at is null as open, lag(s.locked_at is null) over w as before_open,
+                     lag(r.week_start) over w > r.week_start + 7 as before_gap
+                from weekly_records r join week_submissions s on s.id = r.submission_id join students st on st.id = r.student_id
                 join circles c on c.id = st.circle_id
-               where c.branch_id = any($1::smallint[]) and st.status in ('regular', 'dropout')) r
-            where n <= $2`, [s, RECORDS_PER_STUDENT])
+               where c.branch_id = any($1::smallint[]) and st.status in ('regular', 'dropout')
+              window w as (partition by r.student_id order by r.week_start desc)) r
+            where n <= $2 or open or before_open or before_gap`, [s, RECORDS_PER_STUDENT])
       : Promise.resolve([] as RecordRow[]),
     q.query<{ n: number }>("select count(*)::int as n from notifications where user_id = $1 and read_at is null", [user.id]),
   ]);

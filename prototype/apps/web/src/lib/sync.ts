@@ -1,14 +1,15 @@
 // محرك المزامنة (ADR-0003): بيانات الجهاز، وطابور الرفع، وإرساله وحده عند عودة الاتصال دون تكرار.
 //   - كل رفع أمرٌ كامل بمفتاح عدم تكرار؛ يُحفظ في الطابور أولاً ثم يُرسل.
-//   - الإرسال بالترتيب، وأمر واحد في كل مرة. والأمر الأحدث للأسبوع نفسه يحل محل الأقدم الذي لم يُرسل.
+//   - الإرسال بالترتيب، وأمر واحد في كل مرة. وما دخل الطابور صار للعرض فقط (R16)، فقد يكون وصل الخادم.
 //   - رفض الخادم (خطأ تحقق أو قفل) يبقى ظاهراً للمشرف ولا يُعاد إرساله، فيصحّح ويرفع من جديد.
 import { useSyncExternalStore } from "react";
-import type { Bootstrap, StoredRecord, WeekCommand, WeekResult } from "@alshifa/domain";
-import { api, ApiFailure, Offline, setToken } from "./api";
-import { deleteDraft, loadBootstrap, loadOutbox, saveBootstrap, saveOutbox, type OutboxItem, type Session } from "./store";
+import type { Bootstrap, SubmissionDTO, WeekCommand, WeekResult } from "@alshifa/domain";
+import { api, ApiFailure, setReachListener, setToken } from "./api";
+import { changeOutbox, deleteDraft, loadBootstrap, loadOutbox, saveBootstrap, type OutboxItem, type Session } from "./store";
 
 export interface SyncState {
   data: Bootstrap | null;
+  /** ما ينتظر الإرسال أو رُفض، لهذا المستخدم وحده */
   outbox: OutboxItem[];
   online: boolean;
   flushing: boolean;
@@ -18,6 +19,8 @@ export interface SyncState {
 
 let state: SyncState = { data: null, outbox: [], online: navigator.onLine, flushing: false, authExpired: false };
 let userId: number | undefined;
+/** يزيد مع كل تغيير محلي للبيانات: تحديثٌ بدأ قبل التغيير لا يمحوه */
+let version = 0;
 const listeners = new Set<() => void>();
 const emit = (patch: Partial<SyncState>) => {
   state = { ...state, ...patch };
@@ -25,127 +28,158 @@ const emit = (patch: Partial<SyncState>) => {
 };
 
 export const useSync = () => useSyncExternalStore((l) => { listeners.add(l); return () => listeners.delete(l); }, () => state);
-export const getSync = () => state;
 
-const RECORDS_PER_STUDENT = 4;
+const isMine = (i: OutboxItem) => !i.userId || i.userId === userId;
+const showOutbox = (items: OutboxItem[]) => emit({ outbox: items.filter(isMine) });
+
+setReachListener((status) => {
+  const online = status !== null;
+  if (state.online !== online) emit({ online });
+  if (status === 401 && userId && !state.authExpired) emit({ authExpired: true });
+});
+
+const withSubmission = (data: Bootstrap, s: SubmissionDTO): Bootstrap => ({
+  ...data,
+  submissions: [s, ...data.submissions.filter((x) => !(x.circleId === s.circleId && x.weekStart === s.weekStart))],
+});
 
 /** دمج نتيجة الرفع في بيانات الجهاز فوراً، دون انتظار تحديث كامل. */
 function merge(data: Bootstrap, r: WeekResult): Bootstrap {
-  const { circleId, weekStart } = r.submission;
   const ids = new Set(r.records.map((x) => x.studentId));
-  const records: StoredRecord[] = [
-    ...data.records.filter((x) => !(ids.has(x.studentId) && x.weekStart === weekStart)),
-    ...r.records,
-  ].sort((a, b) => b.weekStart.localeCompare(a.weekStart));
-  const count = new Map<number, number>();
   return {
-    ...data,
-    submissions: [r.submission, ...data.submissions.filter((s) => !(s.circleId === circleId && s.weekStart === weekStart))],
-    records: records.filter((x) => {
-      const n = (count.get(x.studentId) ?? 0) + 1;
-      count.set(x.studentId, n);
-      return n <= RECORDS_PER_STUDENT;
-    }),
+    ...withSubmission(data, r.submission),
+    records: [...data.records.filter((x) => !(ids.has(x.studentId) && x.weekStart === r.submission.weekStart)), ...r.records]
+      .sort((a, b) => b.weekStart.localeCompare(a.weekStart)),
   };
 }
 
 export async function start(session: Session) {
   userId = session.user.id;
+  version++;
   setToken(session.token);
   const [data, outbox] = await Promise.all([loadBootstrap(), loadOutbox()]);
-  emit({ data: data ?? null, outbox, authExpired: false });
+  emit({ data: data ?? null, authExpired: false });
+  showOutbox(outbox);
   void refresh().then(flush);
 }
 
 export function stop() {
   userId = undefined;
+  version++;
   setToken(undefined);
-  emit({ data: null, authExpired: false });
+  emit({ data: null, outbox: [], authExpired: false });
 }
 
-export async function refresh(): Promise<void> {
+/** يجلب بيانات الجهاز كلها من جديد. يعيد false إن تعذّر. */
+export async function refresh(): Promise<boolean> {
+  const uid = userId;
+  if (!uid) return false;
   try {
-    const b = await api<Bootstrap>("/sync/bootstrap");
-    await saveBootstrap(b);
-    emit({ data: b, online: true });
-  } catch (e) {
-    handle(e);
+    for (;;) {
+      const at = version;
+      const b = await api<Bootstrap>("/sync/bootstrap");
+      if (uid !== userId) return false;
+      if (at !== version) continue;
+      emit({ data: b });
+      await saveBootstrap(b);
+      return true;
+    }
+  } catch {
+    return false; // حال الاتصال والجلسة يبلّغها setReachListener
   }
-}
-
-function handle(e: unknown) {
-  if (e instanceof Offline) emit({ online: false });
-  else if (e instanceof ApiFailure && e.status === 401) emit({ authExpired: true });
 }
 
 /** يضع الأسبوع في الطابور (محفوظاً على الجهاز) ثم يحاول إرساله. */
 export async function enqueue(cmd: WeekCommand): Promise<void> {
-  const outbox = (await loadOutbox()).filter((i) => !(i.cmd.circleId === cmd.circleId && i.cmd.weekStart === cmd.weekStart));
-  outbox.push({ cmd, queuedAt: new Date().toISOString(), userId });
-  await saveOutbox(outbox);
-  emit({ outbox });
-  await flush();
+  showOutbox(await changeOutbox((items) => [
+    ...items.filter((i) => !(isMine(i) && i.cmd.circleId === cmd.circleId && i.cmd.weekStart === cmd.weekStart)),
+    { cmd, queuedAt: new Date().toISOString(), userId },
+  ]));
+  void flush();
 }
 
 let flushing: Promise<void> | null = null;
+let again = false;
 
 export function flush(): Promise<void> {
-  flushing ??= doFlush().finally(() => { flushing = null; emit({ flushing: false }); });
+  if (flushing) { again = true; return flushing; }
+  flushing = doFlush().finally(() => {
+    flushing = null;
+    emit({ flushing: false });
+    if (again) { again = false; void flush(); }
+  });
   return flushing;
 }
 
+/** رفض نهائي: لا ينفع تكرار الإرسال. وغيره (خطأ مؤقت في الخادم) يُعاد لاحقاً. */
+const isRejection = (e: unknown): e is ApiFailure =>
+  e instanceof ApiFailure && e.status >= 400 && e.status < 500 && ![401, 408, 429].includes(e.status);
+
 async function doFlush() {
-  emit({ flushing: true });
-  let sent = 0;
+  const uid = userId;
+  const tried = new Set<string>();
+  let settled = false;
   for (;;) {
-    const outbox = await loadOutbox();
-    const next = outbox.find((i) => !i.failed && (!i.userId || i.userId === userId));
-    if (!next) break;
+    const next = (await loadOutbox()).find((i) => !i.failed && isMine(i) && !tried.has(i.cmd.idempotencyKey));
+    if (!next || !uid || uid !== userId) break;
+    if (!state.flushing) emit({ flushing: true });
+    const key = next.cmd.idempotencyKey;
+    tried.add(key);
     try {
       const r = await api<WeekResult>("/weeks", { method: "PUT", body: next.cmd });
-      const rest = (await loadOutbox()).filter((i) => i.cmd.idempotencyKey !== next.cmd.idempotencyKey);
-      await saveOutbox(rest);
+      const rest = await changeOutbox((items) => items.filter((i) => i.cmd.idempotencyKey !== key));
       await deleteDraft(next.cmd.circleId, next.cmd.weekStart);
-      const data = state.data ? merge(state.data, r) : state.data;
-      if (data) await saveBootstrap(data);
-      emit({ outbox: rest, data, online: true });
-      sent++;
+      if (uid !== userId) break;
+      updateData((b) => merge(b, r));
+      showOutbox(rest);
+      settled = true;
     } catch (e) {
-      if (e instanceof ApiFailure && e.status >= 400 && e.status < 500 && e.status !== 401 && e.status !== 408 && e.status !== 429) {
-        const updated = (await loadOutbox()).map((i) =>
-          i.cmd.idempotencyKey === next.cmd.idempotencyKey ? { ...i, failed: { message: e.message, details: e.details } } : i);
-        await saveOutbox(updated);
-        emit({ outbox: updated });
+      if (isRejection(e)) {
+        const failed = { message: e.message, details: e.details, reason: e.extra.reason as string | undefined };
+        showOutbox(await changeOutbox((items) => items.map((i) => (i.cmd.idempotencyKey === key ? { ...i, failed } : i))));
+        settled = true;
         continue;
       }
-      handle(e);
-      break; // دون اتصال أو خطأ مؤقت: نعيد المحاولة لاحقاً
+      if (e instanceof ApiFailure && e.status >= 500) continue; // لا يحبس كشفٌ متعثر ما بعده
+      break; // دون اتصال أو انتهت الجلسة: نعيد المحاولة لاحقاً
     }
   }
-  // بعد الرفع: حالة الطلاب (المنقطع) والإشعارات تغيرت في الخادم
-  if (sent) await refresh();
+  // حالة الطلاب والإشعارات تغيرت في الخادم بالرفع. والرفض سببه غالباً بيانات قديمة على الجهاز
+  if (settled) await refresh();
 }
 
-/** حذف أمر مرفوض بعد أن يقرأ المشرف السبب (المسودة باقية للتصحيح). */
-export async function dismissFailed(key: string) {
-  const outbox = (await loadOutbox()).filter((i) => i.cmd.idempotencyKey !== key);
-  await saveOutbox(outbox);
-  emit({ outbox });
+/** حذف أمر مرفوض بعد أن يقرأ المشرف السبب. dropDraft: الكشف مقفل في الخادم، فلا معنى لمسودته. */
+export async function dismissFailed(cmd: WeekCommand, dropDraft = false) {
+  if (dropDraft) await deleteDraft(cmd.circleId, cmd.weekStart);
+  showOutbox(await changeOutbox((items) => items.filter((i) => i.cmd.idempotencyKey !== cmd.idempotencyKey)));
 }
 
-export function setOnline(online: boolean) {
-  emit({ online });
-  if (online) void refresh().then(flush);
+/** عاد الاتصال، أو عاد المستخدم إلى التطبيق: نجرّب الخادم، وهو يخبرنا بالحال. */
+export function reconnect() {
+  if (userId && !state.authExpired) void refresh().then(flush);
 }
+export const wentOffline = () => emit({ online: false });
 
-/** محاولة دورية ما دام في الطابور شيء (الخادم المجاني قد يكون نائماً فيستيقظ بعد دقيقة). */
+/** محاولة دورية ما دام الخادم غير متاح أو في الطابور شيء (الخادم المجاني قد يكون نائماً فيستيقظ بعد دقيقة). */
+let probing = false;
 setInterval(() => {
-  if (userId && state.outbox.some((i) => !i.failed)) void flush();
+  if (!userId || state.authExpired || probing) return;
+  if (!state.online) { probing = true; void refresh().then((ok) => { probing = false; if (ok) void flush(); }); }
+  else if (state.outbox.some((i) => !i.failed)) void flush();
 }, 30_000);
 
+// العودة إلى التطبيق بعد غياب: قد تكون المديرة ردّت على طلب، أو رفع مشرف آخر
+document.addEventListener("visibilitychange", () => {
+  if (document.visibilityState !== "visible" || !state.data) return;
+  if (Date.now() - Date.parse(state.data.syncedAt) > 60_000) reconnect();
+});
+
 export function updateData(fn: (b: Bootstrap) => Bootstrap) {
+  version++;
   if (!state.data) return;
   const data = fn(state.data);
   void saveBootstrap(data);
   emit({ data });
 }
+
+export const applySubmission = (s: SubmissionDTO) => updateData((b) => withSubmission(b, s));

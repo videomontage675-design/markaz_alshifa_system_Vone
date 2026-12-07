@@ -1,6 +1,6 @@
 // اختيار الحفظ والمراجعة بصيغة واحدة (أ-3، §6): الوحدة ثم «من» و«إلى»، بالاختيار والبحث بأول الحروف.
 import { useMemo, useState } from "react";
-import { JUZ_COUNT, searchSurahs, surahName, unitLabel, type Direction, type Range, type Unit } from "@alshifa/domain";
+import { JUZ_COUNT, searchSurahs, surahName, unitLabel, type Range, type Unit } from "@alshifa/domain";
 import { Segmented, Sheet } from "./ui";
 
 /** قائمة السور ببحث بأول الحروف، أو شبكة الأجزاء. */
@@ -9,7 +9,7 @@ export function PositionSheet({ open, unit, title, value, onPick, onClose }: {
 }) {
   const [q, setQ] = useState("");
   const results = useMemo(() => (unit === "surah" ? searchSurahs(q) : []), [q, unit]);
-  const pick = (n: number) => { onPick(n); setQ(""); onClose(); };
+  const pick = (n: number) => { setQ(""); onClose(); onPick(n); };
   return (
     <Sheet open={open} title={title} onClose={() => { setQ(""); onClose(); }}>
       {unit === "surah" ? (
@@ -40,9 +40,8 @@ export function PositionSheet({ open, unit, title, value, onPick, onClose }: {
 }
 
 /** محرر مدى واحد (حفظ أو مراجعة). allowNone: «لا مراجعة» (R14). */
-export function RangeEditor({ label, value, onChange, allowNone, noneLabel = "لا مراجعة", direction, invalid }: {
+export function RangeEditor({ label, value, onChange, allowNone, noneLabel = "لا مراجعة" }: {
   label: string; value: Range | null; onChange: (r: Range | null) => void; allowNone?: boolean; noneLabel?: string;
-  direction?: Direction; invalid?: boolean;
 }) {
   const [picking, setPicking] = useState<"from" | "to" | null>(null);
   const [unit, setUnit] = useState<Unit>(value?.unit ?? "surah");
@@ -63,15 +62,6 @@ export function RangeEditor({ label, value, onChange, allowNone, noneLabel = "ل
     onChange(next);
     if (!value && end === "from") setPicking("to");
   };
-  /** خطوة تقدم واحدة باتجاه الطالب: من البقرة تزيد «إلى»، ومن الناس تنقص «من». */
-  const step = () => {
-    if (!value || !direction) return;
-    const max = value.unit === "surah" ? 114 : JUZ_COUNT;
-    onChange(direction === "forward"
-      ? { ...value, to: Math.min(max, value.to + 1) }
-      : { ...value, from: Math.max(1, value.from - 1) });
-  };
-
   const options = [
     { value: "surah" as const, label: "سورة" },
     { value: "juz" as const, label: "جزء" },
@@ -79,7 +69,7 @@ export function RangeEditor({ label, value, onChange, allowNone, noneLabel = "ل
   ];
   const u = value?.unit ?? unit;
   return (
-    <fieldset className="range" data-invalid={invalid}>
+    <fieldset className="range">
       <legend>{label}</legend>
       <Segmented label={`${label}: الوحدة`} value={mode as Unit | "none"} options={options} onChange={setMode} />
       {mode !== "none" && (
@@ -91,12 +81,6 @@ export function RangeEditor({ label, value, onChange, allowNone, noneLabel = "ل
           <button type="button" className="end" onClick={() => setPicking("to")} aria-label={`${label} إلى`}>
             <small>إلى</small>{value ? unitLabel(value.unit, value.to) : "اختر"}
           </button>
-          {direction && value && (
-            <button type="button" className="btn btn-quiet btn-sm step" onClick={step}
-              title={direction === "forward" ? "السورة التالية" : "السورة السابقة في المصحف"}>
-              {u === "surah" ? "+ سورة" : "+ جزء"}
-            </button>
-          )}
         </div>
       )}
       <PositionSheet open={picking !== null} unit={u} title={`${label}: ${picking === "from" ? "من" : "إلى"}`}

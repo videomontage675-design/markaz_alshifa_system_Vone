@@ -40,3 +40,9 @@ export const studentsWord = (n: number, gender?: "male" | "female") =>
 
 export const dateTime = (iso: string) =>
   new Date(iso).toLocaleString("ar", { day: "numeric", month: "short", hour: "numeric", minute: "2-digit", numberingSystem: "latn" });
+
+/** «الملك إلى القلم»: للبطاقات. والتقارير بالسهم (rangeText). */
+export const spanText = (r: Range | null, none: string) =>
+  !r ? none : r.from === r.to ? unitLabel(r.unit, r.from) : `${unitLabel(r.unit, r.from)} إلى ${unitLabel(r.unit, r.to)}`;
+
+export const daysPhrase = (n: number) => countNoun(n, { one: "يوماً واحداً", two: "يومين", few: "أيام", many: "يوماً" });

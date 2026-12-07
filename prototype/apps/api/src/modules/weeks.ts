@@ -1,10 +1,10 @@
 // وحدة الأسبوع (ق-03..ق-07، ق-09، ق-13): رفع أسبوع حلقة كاملاً أمراً واحداً (ADR-0003).
 //   - مفتاح عدم التكرار: الأمر نفسه إن وصل مرتين لا يُنفَّذ مرتين، ولا يستبدل أمر قديم متأخر أسبوعاً أحدث.
-//   - الاستبدال (R12): رفع الأسبوع نفسه ثانية يحل محل الأول، حتى يُقفل باعتماد الشهر (R16).
+//   - الإقفال (R16): الكشف يُقفل لحظة رفعه. والمديرة وحدها تفتحه (R20)، فيحل الرفع التالي محل الأول (R12) ويُقفل من جديد.
 //   - الخادم يعيد التحقق بالقواعد نفسها (ف-2)، ويرفض الأسبوع كله إن كان فيه خطأ.
 import {
   currentWeekStart, dropoutStreak, isSaturday, message, monthOfWeek, shouldAlertDropout,
-  unitLabel, validateWeeklyEntry, weekLabel,
+  unitLabel, validateWeeklyEntry, weekLabel, weekRoster,
   type MessageCode, type Range, type StoredRecord, type WeekCommand, type WeekErrorDetail, type WeekResult, type WeeklyEntry,
 } from "@alshifa/domain";
 import type { Db, Queryable } from "../db/db";
@@ -12,7 +12,7 @@ import { one } from "../db/db";
 import type { AuthUser } from "../auth/sessions";
 import { ApiError, badRequest, conflict, forbidden, int, invalid } from "../http";
 import {
-  circleInScope, loadSettings, mapSubmission, pct, RECORD_COLS, submissionsQuery, toRecord, type CircleRow, type RecordRow,
+  circleInScope, isMonthApproved, loadSettings, lockCircle, mapSubmission, pct, RECORD_COLS, submissionsQuery, toRecord, type CircleRow, type RecordRow,
 } from "./common";
 import { deliverPushLater, managerIds, notify, supervisorIds, type Created } from "./notify";
 
@@ -55,7 +55,7 @@ export function parseCommand(body: unknown): WeekCommand {
 }
 
 const weekError = (code: MessageCode, status: 400 | 409 = 409, vars?: Record<string, string | number>) =>
-  new ApiError(status, status === 409 ? "CONFLICT" : "BAD_REQUEST", message(code, vars));
+  new ApiError(status, status === 409 ? "CONFLICT" : "BAD_REQUEST", message(code, vars), undefined, { reason: code });
 
 export async function loadSubmission(q: Queryable, circleId: number, weekStart: string) {
   const [s] = await q.query(submissionsQuery("s.circle_id = $1 and s.week_start = $2"), [circleId, weekStart]);
@@ -72,25 +72,37 @@ export async function loadWeekRecords(q: Queryable, circleId: number, weekStart:
   return rows.map(toRecord);
 }
 
-/** هل الأسبوع مقفل؟ يُقفل باعتماد المديرة لتقرير شهره (R16، ج-5). */
-export async function isWeekLocked(q: Queryable, circleId: number, weekStart: string): Promise<boolean> {
-  const r = await one(
-    q, "select 1 from monthly_reports where circle_id = $1 and month = $2 and status = 'approved'",
-    [circleId, monthOfWeek(weekStart)],
-  );
-  return Boolean(r);
+/** يرفض ما لا يُرفع: أسبوعاً لم يبدأ، وحلقة موقوفة، وكشفاً مقفلاً (R16)، وأسبوعاً من شهر معتمد. ويعيد الكشف المفتوح إن وُجد. */
+export async function openSubmission(
+  q: Queryable, circle: CircleRow, weekStart: string, now?: Date,
+): Promise<{ id: number; meeting_days: number } | undefined> {
+  const circleId = circle.id;
+  if (!isSaturday(weekStart)) throw weekError("WEEK_NOT_SATURDAY", 400);
+  if (weekStart > currentWeekStart(now)) throw weekError("WEEK_FUTURE", 400);
+  if (circle.status !== "active") throw conflict("هذه الحلقة موقوفة. لا يُرفع لها أسبوع.");
+  if (await isMonthApproved(q, circleId, weekStart)) throw weekError("WEEK_MONTH_APPROVED");
+  const s = await one<{ id: number; meeting_days: number; locked: boolean }>(
+    q, "select id, meeting_days, locked_at is not null as locked from week_submissions where circle_id = $1 and week_start = $2", [circleId, weekStart]);
+  if (s?.locked) throw weekError("WEEK_LOCKED");
+  return s;
 }
+
+/** سجلات أسبوع لطلاب بأعيانهم، في أي حلقة رُفعت: لتحديد طلاب الكشف (weekRoster). */
+export const weekRecordsOf = (q: Queryable, studentIds: number[], weekStart: string) => q.query<{ studentId: number; circleId: number }>(
+  `select r.student_id as "studentId", s.circle_id as "circleId" from weekly_records r join week_submissions s on s.id = r.submission_id
+    where r.week_start = $2 and r.student_id = any($1::int[])`, [studentIds, weekStart]);
 
 export interface SubmitOptions { source: "app" | "excel"; now?: Date }
 
 export async function submitWeek(db: Db, user: AuthUser, cmd: WeekCommand, opts: SubmitOptions): Promise<WeekResult> {
   // الإدخال الأسبوعي للمشرف (§3). المديرة لا تعدّل أسبوعاً إلا بإعادته إليه.
   if (user.role !== "supervisor") throw forbidden();
-  if (!isSaturday(cmd.weekStart)) throw weekError("WEEK_NOT_SATURDAY", 400);
-  if (cmd.weekStart > currentWeekStart(opts.now)) throw weekError("WEEK_FUTURE", 400);
 
   const pushes: Created[] = [];
   const result = await db.tx(async (q) => {
+    const circle = await circleInScope(q, user, cmd.circleId);
+    // إعادة الإرسال قد تصل والأمر الأول ما زال ينفَّذ: ننتظره، ثم نجد نتيجته
+    await lockCircle(q, circle.id);
     // ١. الأمر نفسه وصل من قبل؟ نعيد نتيجته دون تنفيذ (ADR-0003)
     const seen = await one<{ circle_id: number; week_start: string }>(
       q,
@@ -106,16 +118,15 @@ export async function submitWeek(db: Db, user: AuthUser, cmd: WeekCommand, opts:
       };
     }
 
-    const circle = await circleInScope(q, user, cmd.circleId);
-    if (circle.status !== "active") throw conflict("هذه الحلقة موقوفة. لا يُرفع لها أسبوع.");
-    if (await isWeekLocked(q, circle.id, cmd.weekStart)) throw weekError("WEEK_LOCKED");
+    const existing = await openSubmission(q, circle, cmd.weekStart, opts.now);
 
-    // ٢. الطلاب: منتظم ومنقطع في الحلقة الآن، وكلهم في الأمر (R15: لا خانة فارغة)
-    const students = await q.query<{ id: number; full_name: string; direction: "forward" | "backward"; guardian_phone: string | null; status: string }>(
+    // ٢. طلاب الكشف (weekRoster)، وكلهم في الأمر (R15: لا خانة فارغة)
+    const current = await q.query<{ id: number; full_name: string; direction: "forward" | "backward"; guardian_phone: string | null; status: string }>(
       `select id, full_name, memorization_direction as direction, guardian_phone, status from students
         where circle_id = $1 and status in ('regular', 'dropout') order by notebook_order, id`,
       [circle.id],
     );
+    const students = weekRoster(current, await weekRecordsOf(q, current.map((s) => s.id), cmd.weekStart), circle.id, Boolean(existing));
     const expected = new Set(students.map((s) => s.id));
     const got = new Set(cmd.records.map((r) => r.studentId));
     if (got.size !== cmd.records.length || got.size !== expected.size || [...got].some((id) => !expected.has(id))) {
@@ -141,28 +152,29 @@ export async function submitWeek(db: Db, user: AuthUser, cmd: WeekCommand, opts:
     }
     if (details.length) throw invalid(message("WEEK_HAS_ERRORS", { count: details.length }), details);
 
-    // ٤. الحفظ: إنشاء أو استبدال (R12)
-    const existing = await one<{ id: number }>(
-      q, "select id from week_submissions where circle_id = $1 and week_start = $2 for update", [circle.id, cmd.weekStart],
-    );
+    // ٤. الحفظ: إنشاء أو استبدال (R12)، ثم إقفال (R16). سجل من نُقل بعد الرفع الأول لا يُمس.
     let submissionId: number;
     if (existing) {
       submissionId = existing.id;
-      await q.query("delete from weekly_records where submission_id = $1", [submissionId]);
+      await q.query("delete from weekly_records where submission_id = $1 and student_id = any($2::int[])", [submissionId, [...expected]]);
       await q.query(
         `update week_submissions set meeting_days = $2, idempotency_key = $3, submitted_by = $4,
-                submitted_at = now(), revision = revision + 1, source = $5 where id = $1`,
+                submitted_at = now(), revision = revision + 1, source = $5, locked_at = now() where id = $1`,
         [submissionId, cmd.meetingDays, cmd.idempotencyKey, user.id, opts.source],
       );
     } else {
       const [s] = await q.query<{ id: number }>(
-        `insert into week_submissions (circle_id, week_start, meeting_days, idempotency_key, submitted_by, source)
-         values ($1, $2, $3, $4, $5, $6) returning id`,
+        `insert into week_submissions (circle_id, week_start, meeting_days, idempotency_key, submitted_by, source, locked_at)
+         values ($1, $2, $3, $4, $5, $6, now()) returning id`,
         [circle.id, cmd.weekStart, cmd.meetingDays, cmd.idempotencyKey, user.id, opts.source],
       );
       submissionId = s!.id;
     }
     await insertRecords(q, submissionId, cmd);
+    // تصحيح شهر أعادته المديرة: يعود التقرير إلى انتظار اعتمادها (R21)
+    await q.query(
+      "update monthly_reports set status = 'draft', updated_at = now() where circle_id = $1 and month = $2 and status = 'returned'",
+      [circle.id, monthOfWeek(cmd.weekStart)]);
     await q.query(
       "insert into processed_commands (idempotency_key, submission_id, user_id) values ($1, $2, $3)",
       [cmd.idempotencyKey, submissionId, user.id],

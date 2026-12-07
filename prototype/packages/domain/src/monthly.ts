@@ -54,12 +54,27 @@ export function deriveMonthly(
   return { month, weeks, missingWeeks: weeks.filter((w) => !submitted.has(w)), rows };
 }
 
-/** حالات التقرير الشهري ودورة اعتماده (ق-11، §3). */
-export type MonthlyStatus = "draft" | "supervisor_approved" | "approved" | "returned";
+/** حالات التقرير الشهري (ق-11، R21): يُستخرج تلقائياً، وتعتمده المديرة مباشرة. */
+export type MonthlyStatus = "draft" | "approved" | "returned";
 
 export const MONTHLY_STATUS_LABELS: Record<MonthlyStatus, string> = {
-  draft: "بانتظار اعتماد المشرف",
-  supervisor_approved: "بانتظار اعتماد المديرة",
+  draft: "بانتظار اعتماد المديرة",
   approved: "معتمد",
   returned: "أُعيد إلى المشرف",
 };
+
+/** [افتراض يُؤكَّد مع المديرة] هبوط الحضور 10 نقاط فأكثر يستحق النظر. */
+export const DROP_ALERT = 0.10;
+
+export type MonthlyConcern = "missing" | "edit_open" | "drop";
+
+/** ما يجعل التقرير يحتاج نظر المديرة قبل اعتماده. والسليم (بلا شيء) يُعتمد مع غيره دفعة واحدة. */
+export function monthlyConcerns(i: { missingWeeks: number; editOpen: boolean; attendanceRate: number | null; previousRate: number | null }): MonthlyConcern[] {
+  const out: MonthlyConcern[] = [];
+  if (i.missingWeeks > 0) out.push("missing");
+  if (i.editOpen) out.push("edit_open");
+  // بالنقاط المعروضة على الشاشة، فلا يختلف الحكم عما تراه المديرة
+  if (i.attendanceRate !== null && i.previousRate !== null
+    && Math.round(i.previousRate * 100) - Math.round(i.attendanceRate * 100) >= Math.round(DROP_ALERT * 100)) out.push("drop");
+  return out;
+}

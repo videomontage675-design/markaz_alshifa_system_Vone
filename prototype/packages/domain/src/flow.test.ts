@@ -1,7 +1,8 @@
 import { describe, expect, it } from "vitest";
 import {
   completedJuz, JUZ_SURAH_BOUNDS,
-  prefillEntry, noChangeEntry, exceptionsSummary, entriesEqual, type StoredRecord, type StudentWeek,
+  absentEntry, expectedEntry, expectedReview, hifzReached, usualPace, weekRoster,
+  prefillEntry, exceptionsSummary, type StoredRecord, type StudentWeek,
   deriveMonthly, parseLegacyRange, parsePositionCell, parseUnitCell, surahByName,
   todayAtCenter, isMonthOver, previousMonth, monthLabel,
   DEFAULT_GRADES,
@@ -9,7 +10,7 @@ import {
 
 const grades = DEFAULT_GRADES.map((g) => g.code);
 const rec = (weekStart: string, over: Partial<StoredRecord> = {}): StoredRecord => ({
-  studentId: 1001, weekStart, absenceDays: 0, excuseDays: 0,
+  studentId: 1001, circleId: 1, weekStart, absenceDays: 0, excuseDays: 0,
   hifz: { unit: "surah", from: 67, to: 68 }, review: { unit: "surah", from: 78, to: 114 },
   grade: "good", note: null, ...over,
 });
@@ -28,12 +29,53 @@ describe("التعبئة المسبقة و«لا تغيير» (ق-03، §6)", ()
     expect(e.hifz).toEqual({ unit: "surah", from: 78, to: 78 });
     expect(e.grade).toBe("");
   });
-  it("«لا تغيير» ينسخ الأسبوع السابق كما هو", () => {
-    const prev = rec("2026-11-28", { absenceDays: 1, note: "ملاحظة قديمة" });
-    const e = noChangeEntry(prev);
-    expect(e).toMatchObject({ absenceDays: 1, hifz: prev.hifz, review: prev.review, grade: "good", note: "" });
-    expect(entriesEqual(e, { ...e })).toBe(true);
-    expect(entriesEqual(e, { ...e, grade: "weak" })).toBe(false);
+});
+
+describe("الأسبوع المتوقع: يأتي جاهزاً، والمشرف يؤكد أو يغيّر", () => {
+  const s = (from: number, to = from) => ({ unit: "surah" as const, from, to });
+  /** الأحدث أولاً */
+  const past = (...l: { h: [number, number?]; r?: [number, number] | null; g?: string }[]) =>
+    l.map((x, i) => rec(`2026-11-${28 - i * 7}`.replace(/-(\d)$/, "-0$1"), {
+      hifz: s(x.h[0], x.h[1]), review: x.r ? s(...x.r) : null, grade: x.g ?? "good" }));
+
+  it("السرعة وسيط التقدم، فلا يغيّرها أسبوع شاذ", () => {
+    expect(usualPace(past({ h: [80] }, { h: [81] }, { h: [87] }, { h: [88] }), "backward")).toBe(1);
+    expect(usualPace(past({ h: [80] }, { h: [80] }, { h: [80] }, { h: [81] }), "backward")).toBe(0);
+    expect(usualPace(past({ h: [9] }, { h: [7] }, { h: [5] }), "forward")).toBe(2);
+    expect(usualPace(past({ h: [80] }), "backward")).toBe(1);
+  });
+  it("الحفظ: من بعد موضعه السابق، في اتجاه الطالب، وبترتيب المصحف", () => {
+    expect(expectedEntry(past({ h: [80] }, { h: [82] }, { h: [84] }), "backward").hifz).toEqual(s(78, 79));
+    expect(expectedEntry(past({ h: [7] }, { h: [6] }), "forward").hifz).toEqual(s(8));
+    expect(expectedEntry(past({ h: [80] }, { h: [80] }), "backward").hifz).toEqual(s(80));
+    expect(hifzReached(s(80), 82, "backward")).toEqual(s(82)); // تصحيح إلى الوراء
+  });
+  it("لا يتجاوز آخر المصحف، ولا تنبيه تراجع", () => {
+    expect(expectedEntry(past({ h: [114] }, { h: [113] }), "forward").hifz).toEqual(s(114));
+    expect(expectedEntry(past({ h: [1] }, { h: [2] }), "backward").hifz).toEqual(s(1));
+  });
+  it("المراجعة: من يتابع يُتوقع له التالي، ويعود إلى البداية إن بلغ موضع حفظه", () => {
+    expect(expectedReview(past({ h: [80], r: [105, 107] }, { h: [81], r: [108, 110] }), "backward")).toEqual(s(102, 104));
+    expect(expectedReview(past({ h: [80], r: [82, 84] }, { h: [81], r: [85, 87] }), "backward")).toEqual(s(81));
+    expect(expectedReview(past({ h: [80], r: [81, 83] }, { h: [81], r: [84, 86] }), "backward")).toEqual(s(112, 114));
+    expect(expectedReview(past({ h: [9], r: [3, 4] }, { h: [8], r: [1, 2] }), "forward")).toEqual(s(5, 6));
+  });
+  it("المراجعة: من يكرر يُتوقع له ما راجعه آخر مرة، ولو تخلله أسبوع بلا مراجعة", () => {
+    expect(expectedReview(past({ h: [80], r: [81, 114] }, { h: [81], r: [82, 114] }), "backward")).toEqual(s(81, 114));
+    expect(expectedReview(past({ h: [80] }, { h: [81], r: [100, 114] }), "backward")).toEqual(s(100, 114));
+    expect(expectedReview(past({ h: [80] }), "backward")).toBeNull();
+  });
+  it("التقدير كالسابق (R10)، والطالب الجديد يُختار تقديره، والغائب يبقى حيث هو", () => {
+    expect(expectedEntry(past({ h: [80], g: "weak" }), "backward")).toMatchObject({ grade: "weak", absenceDays: 0, excuseDays: 0, note: "" });
+    expect(expectedEntry([], "backward", s(78, 114))).toMatchObject({ hifz: s(78), grade: "" });
+    expect(absentEntry(past({ h: [80, 82], r: [100, 114] }), "backward")).toEqual({ hifz: s(80), review: null });
+    expect(absentEntry([], "backward")).toEqual({ hifz: null, review: null });
+  });
+  it("طلاب الكشف: الرفع الأول بلا من سُجّل في حلقة أخرى، والتعديل لمن في الكشف فقط", () => {
+    const now = [{ id: 1 }, { id: 2 }, { id: 3 }];
+    const recs = [{ studentId: 1, circleId: 10 }, { studentId: 2, circleId: 20 }];
+    expect(weekRoster(now, recs, 10, false).map((x) => x.id)).toEqual([1, 3]);
+    expect(weekRoster(now, recs, 10, true).map((x) => x.id)).toEqual([1]);
   });
 });
 

@@ -1,460 +1,422 @@
-// إعداد الأسبوع (ق-03، ق-05، ق-06، ق-13): معبأ من السابق، وعدّل ما تغيّر فقط، وراجع الاستثناءات، ثم ارفع.
-// كل تعديل يُحفظ على الجهاز فوراً، والرفع يمر بالطابور فيعمل دون اتصال.
+// الإدخال الأسبوعي (ق-03، ق-05، ق-06، ق-13): بطاقة لكل طالب تأتي بالمتوقع، ولمسة تؤكدها، و«غيّر» يفتحها في مكانها.
+// كل لمسة تُحفظ على الجهاز فوراً، والرفع يمر بالطابور فيعمل دون اتصال. وما رُفع صار للعرض فقط (R16).
 import { useEffect, useMemo, useRef, useState } from "react";
 import {
-  entriesEqual, exceptionsSummary, monthOfWeek, noChangeEntry, prefillEntry, validateWeeklyEntry, weekLabel,
-  type Issue, type StoredRecord, type StudentWeek, type WeeklyEntry,
+  canSubmit, compareProgress, currentWeekStart, EDIT_FIELD_LABELS, exceptionsSummary, shortNames, unitLabel, validateWeeklyEntry, weekLabel, weekRoster,
+  type Bootstrap, type CircleDTO, type Issue, type Range, type StoredRecord, type StudentDTO, type SubmissionDTO, type WeeklyEntry,
 } from "@alshifa/domain";
-import { useSync, enqueue, dismissFailed } from "../lib/sync";
-import { deleteDraft, loadDraft, saveDraft, type Draft } from "../lib/store";
-import { pct, rangeText } from "../lib/format";
-import { href } from "../lib/router";
-import { NumberChips, Notice, PageHead, Segmented, Sheet } from "../components/ui";
+import { dismissFailed, enqueue, refresh, useSync } from "../lib/sync";
+import { loadDraft, saveDraft, type Draft, type OutboxItem } from "../lib/store";
+import { daysPhrase, rangeText, spanText } from "../lib/format";
+import { expectedFor, hifzAt, hifzChoices, missedDays, notesOf, READY_NOTES, reviewAt, reviewChoices, toggleNote, withMissed } from "../lib/entry";
+import { branchOf, isFinalRejection, nextTask } from "../lib/tasks";
+import { go, href } from "../lib/router";
+import { Notice, NumberChips, Segmented, Sheet } from "../components/ui";
 import { RangeEditor } from "../components/RangePicker";
 import { Star } from "../components/Star";
-import { ExcelPanel } from "./ExcelPanel";
+import { absenceText, reachedText, WeekSummary } from "../components/WeekSummary";
+import { WeekReport } from "./Reports";
 
-type Step = "entry" | "review" | "done";
-
-export function WeekEntry({ circleId, week }: { circleId: number; week: string }) {
-  const { data, outbox, online } = useSync();
+export function WeekEntry({ circleId, week, reviewing }: { circleId: number; week: string; reviewing: boolean }) {
+  const { data, outbox } = useSync();
+  const [sent, setSent] = useState(false);
+  const [busy, setBusy] = useState(false);
   const circle = data?.circles.find((c) => c.id === circleId);
-  const branch = data?.branches.find((b) => b.id === circle?.branchId);
-  const teacher = data?.teachers.find((t) => t.id === circle?.teacherId);
-  const students = useMemo(() => (data?.students ?? [])
-    .filter((s) => s.circleId === circleId && (s.status === "regular" || s.status === "dropout"))
-    .sort((a, b) => a.notebookOrder - b.notebookOrder || a.id - b.id), [data, circleId]);
-  const circleChoices = useMemo(() => (data?.circles ?? [])
-    .filter((item) => item.status === "active" || item.id === circleId)
-    .map((item) => ({
-      ...item,
-      studentCount: (data?.students ?? []).filter((s) => s.circleId === item.id && (s.status === "regular" || s.status === "dropout")).length,
-    })), [data, circleId]);
-  const history = useMemo(() => {
-    const m = new Map<number, StoredRecord[]>();
-    for (const r of data?.records ?? []) {
-      if (r.weekStart >= week) continue;
-      m.set(r.studentId, [...(m.get(r.studentId) ?? []), r]);
-    }
-    for (const list of m.values()) list.sort((a, b) => b.weekStart.localeCompare(a.weekStart));
-    return m;
-  }, [data, week]);
   const submission = data?.submissions.find((s) => s.circleId === circleId && s.weekStart === week);
   const queued = outbox.find((i) => i.cmd.circleId === circleId && i.cmd.weekStart === week);
-  const gradeCodes = useMemo(() => (data?.grades ?? []).map((g) => g.code), [data]);
-  const meetingDays = circle?.meetingDays ?? 1;
 
-  const [draft, setDraft] = useState<Draft | null>(null);
-  const [step, setStep] = useState<Step>("entry");
-  const [open, setOpen] = useState<number | null>(null);
-  const [excel, setExcel] = useState(false);
-  const [more, setMore] = useState(false);
-  const [confirmAll, setConfirmAll] = useState(false);
-  const saveTimer = useRef<number>(0);
-
-  // المسودة: من الجهاز إن وُجدت، وإلا من الأسبوع المرفوع، وإلا معبأة من السابق (ق-03)
-  useEffect(() => {
-    if (!data || !circle) return;
-    let alive = true;
-    void (async () => {
-      const saved = await loadDraft(circleId, week);
-      const entries: Record<number, WeeklyEntry> = {};
-      for (const s of students) {
-        const kept = saved?.entries[s.id];
-        const uploaded = data.records.find((r) => r.studentId === s.id && r.weekStart === week);
-        entries[s.id] = kept ?? (uploaded
-          ? { ...uploaded, note: uploaded.note ?? "" }
-          : prefillEntry(history.get(s.id)?.[0], s.direction, s.baseline));
-      }
-      if (alive) setDraft({ circleId, weekStart: week, entries, touched: saved?.touched ?? [], updatedAt: new Date().toISOString() });
-    })();
-    return () => { alive = false; };
-    // تُبنى مرة لكل حلقة وأسبوع وقائمة طلاب
-  }, [circleId, week, students.length, Boolean(data)]); // eslint-disable-line react-hooks/exhaustive-deps
-
-  const persist = (d: Draft) => {
-    window.clearTimeout(saveTimer.current);
-    saveTimer.current = window.setTimeout(() => void saveDraft(d), 250);
-  };
-  const update = (id: number, entry: WeeklyEntry) => {
-    setDraft((d) => {
-      if (!d) return d;
-      const next = { ...d, entries: { ...d.entries, [id]: entry }, touched: d.touched.includes(id) ? d.touched : [...d.touched, id], updatedAt: new Date().toISOString() };
-      persist(next);
-      return next;
-    });
-  };
-  const noChangeAll = () => {
-    setDraft((d) => {
-      if (!d) return d;
-      const entries = { ...d.entries };
-      for (const s of students) {
-        const prev = history.get(s.id)?.[0];
-        if (prev) entries[s.id] = noChangeEntry(prev);
-      }
-      const touched = [...new Set([...d.touched, ...students.filter((s) => history.get(s.id)?.[0]).map((s) => s.id)])];
-      const next = { ...d, entries, touched, updatedAt: new Date().toISOString() };
-      persist(next);
-      return next;
-    });
-    setConfirmAll(false);
-  };
-
-  const issues = useMemo(() => {
-    const m = new Map<number, Issue[]>();
-    if (!draft) return m;
-    for (const s of students) {
-      const e = draft.entries[s.id];
-      if (e) m.set(s.id, validateWeeklyEntry(e, { meetingDays, gradeCodes, direction: s.direction, previousHifz: history.get(s.id)?.[0]?.hifz ?? null }));
-    }
-    return m;
-  }, [draft, students, meetingDays, gradeCodes, history]);
-
-  if (!data) return <p className="sub">جارٍ التحميل…</p>;
-  if (!circle) return <Notice tone="error">الحلقة غير موجودة في بياناتك. حدّث البيانات أو ارجع إلى القائمة.</Notice>;
-  if (!draft) return <p className="sub">جارٍ تجهيز الأسبوع…</p>;
-
-  const locked = Boolean(submission?.locked);
-  const errorCount = [...issues.values()].filter((l) => l.some((i) => i.severity === "error" || i.code === "HIFZ_REGRESSED")).length;
-  const reviewed = students.filter((s) => draft.touched.includes(s.id)).length;
-  const head = (
-    <PageHead
-      back={href("")}
-      title={circle.name}
-      sub={<>{weekLabel(week)} · {teacher?.fullName}</>}
-      actions={step === "entry" && !locked && <button className="btn btn-quiet btn-sm" onClick={() => setMore(true)} aria-haspopup="dialog">المزيد</button>}
-    />
+  if (!data || !circle) {
+    return (
+      <Notice tone="error">
+        هذه الحلقة ليست في بيانات جهازك.
+        <button className="btn btn-primary btn-sm" disabled={busy} onClick={() => { setBusy(true); void refresh().finally(() => setBusy(false)); }}>
+          {busy ? "جارٍ التحديث…" : "حدّث البيانات"}
+        </button>
+        <a href={href("")}>العودة إلى الحلقات</a>
+      </Notice>
+    );
+  }
+  if (sent) return <Sent circle={circle} week={week} queued={queued} onFix={() => { setSent(false); go(`week/${circleId}/${week}`); }} />;
+  if ((queued && (!queued.failed || isFinalRejection(queued))) || submission?.locked) return <WeekReport circleId={circleId} week={week} supervisor />;
+  return (
+    <EntryForm key={submission?.revision ?? 0} data={data} circle={circle} week={week} submission={submission} failed={queued}
+      reviewing={reviewing} onSend={() => setSent(true)} />
   );
-  const entryHead = (
-    <section className="supervisor-entry-hero">
-      <div className="entry-hero-top">
-        <div>
-          <a className="back" href={href("")}>الحلقات</a>
-          <h1>إدخال الأسبوع</h1>
-          <p>{weekLabel(week)} · {branch?.name}</p>
-        </div>
-        {!locked && <button className="btn btn-quiet btn-sm" onClick={() => setMore(true)} aria-haspopup="dialog">المزيد</button>}
-      </div>
-      <div className="circle-switcher">
-        <div className="circle-switcher-caption">
-          <strong>
-            <svg aria-hidden="true" viewBox="0 0 24 24"><path d="m12 3 9 5-9 5-9-5 9-5Zm-9 9 9 5 9-5m-18 5 9 5 9-5" /></svg>
-            بوابة المشرف — اختر الحلقة للإدخال
-          </strong>
-          <span>{circleChoices.length} حلقات متاحة</span>
-        </div>
-        <nav className="circle-tabs" aria-label="حلقات المشرف">
-          <a className="circle-tab circle-tab-all" href={href("")}>
-            جميع الحلقات <span className="circle-count">{circleChoices.length}</span>
-          </a>
-          {circleChoices.map((item) => (
-            <a key={item.id} className="circle-tab" href={href(`week/${item.id}/${week}`)}
-              aria-current={item.id === circleId ? "page" : undefined}>
-              <span className="circle-count">{item.studentCount}</span>{item.name}
-            </a>
-          ))}
-        </nav>
-      </div>
-      <div className="entry-context">
-        <div><span>الحلقة الحالية</span><strong>{circle.name}</strong></div>
-        <div><span>المعلم</span><strong>{teacher?.fullName ?? "لم يُعيَّن"}</strong></div>
-        <div><span>الفرع</span><strong>{branch?.name ?? "—"}</strong></div>
-      </div>
+}
+
+// ═══ بعد الرفع ═══════════════════════════════════════════════════
+
+function Sent({ circle, week, queued, onFix }: { circle: CircleDTO; week: string; queued?: OutboxItem; onFix: () => void }) {
+  const { data, outbox, online } = useSync();
+  useEffect(() => { window.scrollTo(0, 0); }, []);
+  if (queued?.failed) {
+    return (
+      <section className="done" aria-live="polite">
+        <h1>لم يُقبل الكشف</h1>
+        <Notice tone="error">{queued.failed.message}</Notice>
+        <button className="btn btn-primary btn-big" onClick={onFix}>{isFinalRejection(queued) ? "اعرض الكشف المرفوع" : "صحّح الكشف"}</button>
+        <a className="btn btn-quiet btn-big" href={href("")}>العودة إلى الحلقات</a>
+      </section>
+    );
+  }
+  // أسبوع سابق: نعود إلى قائمته، فقد يكون شهر حلقة أخرى فيه معتمداً
+  const past = week !== currentWeekStart();
+  const next = past ? undefined : nextTask(data!, outbox, week);
+  const branch = next && branchOf(data!, next.circle);
+  return (
+    <section className="done" aria-live="polite">
+      <Star state={queued ? "pending" : "submitted"} />
+      <h1>{queued ? "حُفظت" : "رُفعت"} {circle.name}</h1>
+      {queued && <p className="sub">{online ? "جارٍ الإرسال…" : "لا يوجد اتصال الآن. سيُرسل الكشف وحده حين يعود الاتصال."}</p>}
+      {next ? (
+        <>
+          <a className="btn btn-primary btn-big" href={href(`week/${next.circle.id}/${next.week}`)}>التالية: {next.circle.name}{branch && `، ${branch}`}</a>
+          <a className="btn btn-quiet btn-big" href={href("")}>يكفي الآن</a>
+        </>
+      ) : <a className="btn btn-primary btn-big" href={href(past ? `at/${week}` : "")}>{past ? `العودة إلى ${weekLabel(week)}` : "انتهيت من كل الحلقات"}</a>}
     </section>
   );
+}
 
-  if (locked) {
-    return (
-      <>
-        {entryHead}
-        <Notice>هذا الأسبوع مقفل لأن تقرير {monthOfWeek(week)} اعتُمد. لتعديله تعيد المديرة التقرير إلى المشرف.</Notice>
-        <a className="btn btn-quiet" href={href(`report/week/${circleId}/${week}`)}>عرض التقرير الأسبوعي</a>
-      </>
-    );
+// ═══ البطاقات ════════════════════════════════════════════════════
+
+/** كل ما يلزم البطاقة عن طالب واحد، محسوباً من البيانات والمسودة معاً: لا حالة ناقصة إن تغيّرت القائمة. */
+interface Row {
+  s: StudentDTO;
+  name: string;
+  history: StoredRecord[];
+  /** موضعه قبل هذا الأسبوع: آخر أسبوع، أو الكشف الأول */
+  before: Range | null;
+  expected: WeeklyEntry;
+  entry: WeeklyEntry;
+  issues: Issue[];
+  valid: boolean;
+  done: boolean;
+  fullyAbsent: boolean;
+}
+
+function EntryForm({ data, circle, week, submission, failed, reviewing, onSend }: {
+  data: Bootstrap; circle: CircleDTO; week: string; submission?: SubmissionDTO; failed?: OutboxItem; reviewing: boolean; onSend: () => void;
+}) {
+  const circleId = circle.id;
+  const revision = submission?.revision ?? 0;
+  // R19: أيام الانعقاد من الكشف نفسه عند تعديله
+  const meetingDays = submission?.meetingDays ?? circle.meetingDays;
+  const female = circle.gender === "female";
+  const w = (m: string, f: string) => (female ? f : m);
+
+  const [draft, setDraft] = useState<Draft | null>(null);
+  const [open, setOpen] = useState<number | null>(null);
+  const [details, setDetails] = useState<number | null>(null);
+  const [saveFailed, setSaveFailed] = useState(false);
+  const sending = useRef(false);
+
+  useEffect(() => {
+    let alive = true;
+    const empty: Draft = { circleId, weekStart: week, revision, entries: {}, done: {} };
+    void loadDraft(circleId, week).catch(() => undefined).then((saved) => {
+      if (!alive) return;
+      if (saved?.revision === revision) return setDraft(saved);
+      // كشف مرفوض ضاعت مسودته: ما أُرسل هو المسودة
+      if (failed) {
+        return setDraft({
+          ...empty,
+          entries: Object.fromEntries(failed.cmd.records.map(({ studentId, ...e }) => [studentId, e])),
+          done: Object.fromEntries(failed.cmd.records.map((r) => [r.studentId, true])),
+        });
+      }
+      setDraft(empty);
+    });
+    return () => { alive = false; };
+  }, [circleId, week, revision]); // eslint-disable-line react-hooks/exhaustive-deps
+
+  const gradeCodes = useMemo(() => data.grades.map((g) => g.code), [data.grades]);
+  const base = useMemo(() => {
+    const weekRecords = data.records.filter((r) => r.weekStart === week);
+    const current = data.students
+      .filter((s) => s.circleId === circleId && (s.status === "regular" || s.status === "dropout"))
+      .sort((a, b) => a.notebookOrder - b.notebookOrder || a.id - b.id);
+    const students = weekRoster(current, weekRecords, circleId, Boolean(submission));
+    const names = shortNames(students);
+    return students.map((s) => {
+      const history = data.records.filter((r) => r.studentId === s.id && r.weekStart < week).sort((a, b) => b.weekStart.localeCompare(a.weekStart));
+      const up = submission && weekRecords.find((r) => r.studentId === s.id);
+      const uploaded: WeeklyEntry | undefined = up && {
+        absenceDays: up.absenceDays, excuseDays: up.excuseDays, hifz: up.hifz, review: up.review, grade: up.grade, note: up.note ?? "",
+        // أكّده حين رفعه أول مرة
+        regressionConfirmed: Boolean(history[0] && compareProgress(history[0].hifz, up.hifz, s.direction) === "regressed"),
+      };
+      const expected = expectedFor(s, history, meetingDays);
+      return { s, name: names.get(s.id)!, history, before: history[0]?.hifz ?? s.baseline, expected, initial: uploaded ?? expected };
+    });
+  }, [data, circleId, week, submission, meetingDays]);
+
+  const rows = useMemo<Row[]>(() => base.map(({ initial, ...r }) => {
+    const entry = draft?.entries[r.s.id] ?? initial;
+    const issues = validateWeeklyEntry(entry, { meetingDays, gradeCodes, direction: r.s.direction, previousHifz: r.history[0]?.hifz ?? null });
+    const valid = canSubmit(issues);
+    // كشف أُعيد فتحه: كله مؤكد من قبل، ويُصحَّح منه موضع الخطأ
+    const done = valid && (draft?.done[r.s.id] ?? Boolean(submission));
+    return { ...r, entry, issues, valid, done, fullyAbsent: missedDays(entry) >= meetingDays };
+  }), [base, draft, meetingDays, gradeCodes, submission]);
+
+  if (!draft) return <p className="sub">جارٍ تجهيز الكشف…</p>;
+  const left = rows.filter((r) => !r.done);
+  const showReview = reviewing && rows.length > 0 && !left.length;
+
+  const change = (patch: { id: number; entry: WeeklyEntry; done: boolean }) => {
+    const next: Draft = { ...draft, entries: { ...draft.entries, [patch.id]: patch.entry }, done: { ...draft.done, [patch.id]: patch.done } };
+    setDraft(next);
+    saveDraft(next).then(() => setSaveFailed(false), () => setSaveFailed(true));
+  };
+  const edit = (r: Row, entry: WeeklyEntry) => change({ id: r.s.id, entry, done: true });
+  /** التأكيد يثبّت ما ظهر على البطاقة، فلا يتغير إن تغيّر المتوقع بعده */
+  const confirm = (r: Row, done: boolean) => change({ id: r.s.id, entry: r.entry, done });
+
+  async function send() {
+    if (sending.current) return;
+    sending.current = true;
+    try {
+      await enqueue({
+        idempotencyKey: crypto.randomUUID(), circleId, weekStart: week, meetingDays,
+        records: rows.map((r) => ({ studentId: r.s.id, ...r.entry })),
+      });
+      onSend();
+    } catch {
+      setSaveFailed(true);
+    } finally {
+      sending.current = false;
+    }
   }
 
-  if (step === "done") {
-    const pending = Boolean(queued && !queued.failed);
-    return (
-      <>
-        {head}
-        <section className="done" aria-live="polite">
-          <Star state={pending ? "pending" : "submitted"} />
-          {queued?.failed ? (
-            <Notice tone="error">رفض الخادم الأسبوع: {queued.failed.message} ارجع وصحّح ثم ارفعه من جديد.</Notice>
-          ) : pending ? (
-            <>
-              <h2>محفوظ على الجهاز، بانتظار الإرسال</h2>
-              <p className="sub">{online ? "جارٍ الإرسال…" : "لا يوجد اتصال الآن. سيُرسل الأسبوع وحده عند عودة الاتصال، ولن يُكرَّر."}</p>
-            </>
-          ) : (
-            <>
-              <h2>رُفع الأسبوع</h2>
-              <p className="sub">وصل إلى الإدارة مع نسبة الحضور {pct(submission?.attendanceRate)}.</p>
-            </>
-          )}
-          <div className="actions-row">
-            {!pending && !queued?.failed && <a className="btn btn-primary" href={href(`report/week/${circleId}/${week}`)}>عرض التقرير الأسبوعي</a>}
-            {queued?.failed && <button className="btn btn-primary" onClick={() => setStep("entry")}>تصحيح الأسبوع</button>}
-            <a className="btn btn-quiet" href={href("")}>العودة إلى الحلقات</a>
-          </div>
-        </section>
-      </>
-    );
-  }
+  const bar = (
+    <header className="entry-bar">
+      <a href={href(showReview ? `week/${circleId}/${week}` : "")}>→ {showReview ? "تعديل" : "رجوع"}</a>
+      <strong>{circle.name}</strong>
+      <span>{weekLabel(week)}</span>
+    </header>
+  );
+  const saveNotice = saveFailed && <Notice tone="error">تعذّر الحفظ على هذا الجهاز. أفرغ مساحة فيه، ولا تغلق الصفحة قبل الرفع.</Notice>;
 
-  const weeks: StudentWeek[] = students.map((s) => ({
-    studentId: s.id, name: s.fullName, direction: s.direction, entry: draft.entries[s.id]!, history: history.get(s.id) ?? [],
-  }));
-  const name = (id: number) => students.find((s) => s.id === id)?.fullName ?? String(id);
-  const selectedStudent = students.find((s) => s.id === open);
+  if (showReview) return <>{bar}{saveNotice}<Review rows={rows} female={female} meetingDays={meetingDays} gradeCodes={gradeCodes} onSend={send} /></>;
 
-  if (step === "review") {
-    const sum = exceptionsSummary(weeks, { meetingDays, gradeCodes });
-    const blocked = sum.errors.length > 0 || sum.unconfirmedRegressions.length > 0;
-    const goTo = (id: number) => { setStep("entry"); setOpen(id); };
-    const List = ({ ids, detail }: { ids: number[]; detail?: (id: number) => string }) => (
-      <ul className="names">{ids.map((id) => (
-        <li key={id}><button type="button" className="link" onClick={() => goTo(id)}>{name(id)}</button>{detail && <span className="sub"> {detail(id)}</span>}</li>
-      ))}</ul>
-    );
-    const absenceDays = (id: number) => `${draft.entries[id]!.absenceDays} من ${meetingDays}`;
-    return (
-      <>
-        {head}
-        <h2 className="section-title">قبل الرفع: ما يستحق انتباهك فقط</h2>
-        <div className="summary">
-          {(sum.errors.length > 0 || sum.unconfirmedRegressions.length > 0) && (
-            <section className="sum-block" data-tone="error">
-              <h3>أخطاء تمنع الرفع <span className="num">({sum.errors.length + sum.unconfirmedRegressions.length})</span></h3>
-              <ul className="names">
-                {sum.errors.map((e) => (
-                  <li key={e.studentId}><button type="button" className="link" onClick={() => goTo(e.studentId)}>{name(e.studentId)}</button>
-                    <span className="sub"> {e.issues.map((i) => i.message).join(" ")}</span></li>
-                ))}
-                {sum.unconfirmedRegressions.map((id) => (
-                  <li key={id}><button type="button" className="link" onClick={() => goTo(id)}>{name(id)}</button><span className="sub"> الحفظ تراجع، ويحتاج تأكيدك.</span></li>
-                ))}
-              </ul>
-            </section>
-          )}
-          <section className="sum-block"><h3>الغائبون <span className="num">({sum.absent.length})</span></h3>
-            {sum.absent.length ? <List ids={sum.absent} detail={absenceDays} /> : <p className="sub">لا غياب هذا الأسبوع.</p>}</section>
-          {sum.excused.length > 0 && <section className="sum-block"><h3>لهم عذر <span className="num">({sum.excused.length})</span></h3>
-            <List ids={sum.excused} detail={(id) => `${draft.entries[id]!.excuseDays} يوم`} /></section>}
-          <section className="sum-block"><h3>تغيّر حفظهم <span className="num">({sum.advanced.length})</span></h3>
-            {sum.advanced.length ? <List ids={sum.advanced} detail={(id) => rangeText(draft.entries[id]!.hifz)} /> : <p className="sub">لم يتقدم حفظ أحد عن الأسبوع السابق.</p>}</section>
-          <section className="sum-block" data-tone="warn"><h3>لم يتقدم حفظهم منذ 3 أسابيع <span className="num">({sum.stalled.length})</span></h3>
-            {sum.stalled.length ? <List ids={sum.stalled} detail={(id) => rangeText(draft.entries[id]!.hifz)} /> : <p className="sub">لا أحد.</p>}</section>
-        </div>
-        {submission && <Notice tone="warn">رُفع هذا الأسبوع من قبل. الرفع الآن يحل محل السابق ولا يكرره.</Notice>}
-        <div className="actionbar">
-          <button className="btn btn-quiet" onClick={() => setStep("entry")}>رجوع للتعديل</button>
-          <button className="btn btn-primary" disabled={blocked} onClick={async () => {
-            const cmd = {
-              idempotencyKey: crypto.randomUUID(), circleId, weekStart: week, meetingDays,
-              records: students.map((s) => ({ studentId: s.id, ...draft.entries[s.id]! })),
-            };
-            setStep("done");
-            await enqueue(cmd);
-          }}>رفع الأسبوع</button>
-        </div>
-      </>
-    );
-  }
-
+  const chosen = rows.find((r) => r.s.id === details);
+  const asked = submission?.editRequest?.status === "allowed" ? submission.editRequest.fields : null;
+  const jump = () => {
+    const el = document.getElementById(`st-${left[0]?.s.id}`);
+    el?.scrollIntoView({ block: "center" });
+    el?.querySelector("button")?.focus({ preventScroll: true });
+  };
   return (
     <>
-      {entryHead}
-      {queued?.failed && (
+      {bar}
+      {saveNotice}
+      {failed?.failed && (
         <Notice tone="error">
-          رفض الخادم آخر رفع لهذا الأسبوع: {queued.failed.message}
-          <ul>{queued.failed.details.slice(0, 6).map((d, i) => <li key={i}>{d.message}</li>)}</ul>
-          <button className="btn btn-quiet btn-sm" onClick={() => dismissFailed(queued.cmd.idempotencyKey)}>فهمت</button>
+          لم يُقبل آخر رفع: {failed.failed.message}
+          {failed.failed.details.length > 0 && <ul>{failed.failed.details.slice(0, 6).map((d, i) => <li key={i}>{d.message}</li>)}</ul>}
+          <button className="btn btn-quiet btn-sm" onClick={() => dismissFailed(failed.cmd)}>فهمت</button>
         </Notice>
       )}
-      {queued && !queued.failed && <Notice tone="warn">رُفع هذا الأسبوع وهو بانتظار الإرسال. أي تعديل الآن يُرفع بدلاً منه.</Notice>}
-      {submission && !queued && <Notice tone="ok">رُفع هذا الأسبوع ({pct(submission.attendanceRate)} حضور). يمكنك التعديل وإعادة الرفع حتى يُعتمد تقرير الشهر.</Notice>}
+      {submission
+        ? <p className="entry-hint"><b>الكشف مفتوح للتعديل.</b> {asked && <>موضع الخطأ: {asked.map((f) => EDIT_FIELD_LABELS[f]).join("، ")}. </>}المس «غيّر» عند {w("الطالب", "الطالبة")}، ثم ارفع الكشف من جديد.</p>
+        : rows.length > 0 && <p className="entry-hint">كتبنا المتوقع لكل {w("طالب", "طالبة")}. <b>صحيح؟ المس البطاقة.</b> مختلف أو {w("غاب", "غابت")}؟ المس «غيّر».</p>}
 
-      <ol className="student-cards" aria-label="طلاب الحلقة بترتيب الدفتر">
-        {students.map((s, i) => {
-          const e = draft.entries[s.id]!;
-          const prev = history.get(s.id)?.[0];
-          const list = issues.get(s.id) ?? [];
-          const err = list.find((x) => x.severity === "error");
-          const warn = list.find((x) => x.code === "HIFZ_REGRESSED");
-          const isOpen = open === s.id;
-          const reviewedStudent = draft.touched.includes(s.id);
-          const sameAsPrev = prev ? entriesEqual(e, noChangeEntry(prev)) : false;
-          return (
-            <li key={s.id} className="student-card" data-open={isOpen}
-              data-state={err ? "error" : warn ? "warn" : reviewedStudent ? "touched" : undefined}>
-              <div className="student-card-head">
-                <span className="student-order num" aria-label={`الطالب ${i + 1}`}>{i + 1}</span>
-                <button type="button" className="student-open" aria-haspopup="dialog" aria-expanded={isOpen}
-                  onClick={() => setOpen(s.id)}>
-                  <strong>{s.fullName}</strong>
-                  <span>عرض بيانات الطالب</span>
-                </button>
-                <div className="student-state-badges">
-                  {err && <span className="badge" data-tone="error">يحتاج تصحيح</span>}
-                  {!err && warn && <span className="badge" data-tone="warn">يحتاج تأكيد</span>}
-                  {!err && !warn && reviewedStudent && <span className="badge" data-tone="ok">تمت المراجعة</span>}
-                  {s.status === "dropout" && <span className="badge" data-tone="warn">منقطع</span>}
-                </div>
-              </div>
-              <div className="student-summaries">
-                <div className="student-summary"><span>الحفظ</span><strong>{rangeText(e.hifz, "اختر الحفظ")}</strong></div>
-                <div className="student-summary"><span>المراجعة</span><strong>{rangeText(e.review, "لا مراجعة")}</strong></div>
-              </div>
-              <AbsenceStepper
-                label="أيام الغياب"
-                groupLabel={`أيام الغياب للطالب ${s.fullName}`}
-                hint={e.excuseDays ? `العذر: ${e.excuseDays} يوم` : "اضغط + أو − لتعديل الغياب"}
-                value={e.absenceDays} max={meetingDays} compact
-                onChange={(absenceDays) => update(s.id, { ...e, absenceDays })}
-              />
-              <div className="student-grade">
-                <span className="chips-label">التقدير الأسبوعي</span>
-                <Segmented label={`${s.fullName}: التقدير الأسبوعي`} value={e.grade || null}
-                  options={data.grades.map((g) => ({ value: g.code, label: g.label }))}
-                  onChange={(grade) => update(s.id, { ...e, grade })} />
-              </div>
-              {err && <p className="student-issue" data-tone="error">{err.message}</p>}
-              {!err && warn && <p className="student-issue" data-tone="warn">{warn.message}</p>}
-              {prev && (
-                <button type="button" className="link student-nochange"
-                  onClick={() => update(s.id, sameAsPrev ? e : noChangeEntry(prev))}>لا تغيير عن الأسبوع السابق</button>
-              )}
-            </li>
-          );
-        })}
+      <ol className="st-cards" aria-label={`${w("طلاب", "طالبات")} الحلقة بترتيب الدفتر`}>
+        {rows.map((r, i) => (
+          <Card key={r.s.id} r={r} n={i + 1} female={female} meetingDays={meetingDays} grades={data.grades} isOpen={open === r.s.id}
+            onTap={() => (r.valid ? confirm(r, !r.done) : setOpen(r.s.id))}
+            onToggle={() => setOpen(open === r.s.id ? null : r.s.id)}
+            onEdit={(e) => edit(r, e)}
+            onClose={() => { confirm(r, true); setOpen(null); }}
+            onDetails={() => setDetails(r.s.id)} />
+        ))}
       </ol>
-      {!students.length && <Notice>لا طلاب منتظمين في هذه الحلقة. أضف الطلاب من صفحة الحلقة.</Notice>}
+      {!rows.length && <Notice>لا {w("طلاب", "طالبات")} في هذه الحلقة لهذا الأسبوع. <a href={href(`circle/${circleId}`)}>أضف {w("طالباً", "طالبة")}</a></Notice>}
 
-      <Sheet
-        className="student-sheet"
-        open={selectedStudent !== undefined}
-        title={selectedStudent?.fullName ?? "بيانات الطالب"}
-        onClose={() => setOpen(null)}
-        footer={selectedStudent && (
-          <button type="button" className="btn btn-primary" onClick={() => setOpen(null)}>
-            <span aria-hidden="true">✓</span> حفظ التعديلات
-          </button>
-        )}>
-        {selectedStudent && (
-          <>
-            <div className="student-sheet-context">
-              <span className="student-sheet-kicker">تحديث المتابعة الأسبوعية</span>
-              <div><span>الحلقة القرآنية</span><strong>{circle.name}</strong></div>
-              <small>{branch?.name} · {teacher?.fullName ?? "لم يُعيَّن معلم"} · {weekLabel(week)}</small>
-            </div>
-            <StudentEditor
-              key={selectedStudent.id}
-              entry={draft.entries[selectedStudent.id]!} meetingDays={meetingDays} grades={data.grades}
-              direction={selectedStudent.direction} prev={history.get(selectedStudent.id)?.[0]}
-              issues={issues.get(selectedStudent.id) ?? []}
-              onChange={(entry) => update(selectedStudent.id, entry)}
-            />
-          </>
-        )}
+      <Sheet open={Boolean(chosen)} title={chosen?.name ?? ""} onClose={() => setDetails(null)}
+        footer={<button type="button" className="btn btn-primary btn-big" onClick={() => setDetails(null)}>تم</button>}>
+        {chosen && <Details key={chosen.s.id} r={chosen} grades={data.grades} onEdit={(e) => edit(chosen, e)} />}
       </Sheet>
 
-      <div className="actionbar">
-        <div className="progress" role="status">
-          <span>رُوجع <b className="num">{reviewed}</b> من <b className="num">{students.length}</b></span>
-          <span className="bar" aria-hidden><span style={{ width: `${students.length ? (reviewed / students.length) * 100 : 0}%` }} /></span>
+      {rows.length > 0 && (
+        <div className="actionbar">
+          {left.length ? (
+            <button type="button" className="entry-left" onClick={jump}>
+              <span role="status">بقي <b className="num">{left.length}</b> من <b className="num">{rows.length}</b></span>
+              <span className="bar" aria-hidden><span style={{ inlineSize: `${100 - (left.length / rows.length) * 100}%` }} /></span>
+            </button>
+          ) : <a className="btn btn-primary btn-big" href={href(`week/${circleId}/${week}/review`)}>انتهيت، راجع الكشف</a>}
         </div>
-        <button className="btn btn-quiet" onClick={() => setConfirmAll(true)} disabled={!students.some((s) => history.get(s.id)?.[0])}>لا تغيير للحلقة</button>
-        <button className="btn btn-primary" onClick={() => { setOpen(null); setStep("review"); }} disabled={!students.length}>
-          مراجعة ورفع{errorCount > 0 && <span className="count num">{errorCount}</span>}
-        </button>
-      </div>
-
-      <Sheet open={confirmAll} title="لا تغيير للحلقة كلها" onClose={() => setConfirmAll(false)}
-        footer={<><button className="btn btn-quiet" onClick={() => setConfirmAll(false)}>إلغاء</button>
-          <button className="btn btn-primary" onClick={noChangeAll}>انسخ الأسبوع السابق</button></>}>
-        <p>ينسخ الأسبوع السابق لكل طالب كما هو: الغياب والعذر والحفظ والمراجعة والتقدير. وما عدّلته في هذا الأسبوع يُستبدل.</p>
-      </Sheet>
-      <Sheet open={more} title="المزيد" onClose={() => setMore(false)}>
-        <ul className="menu">
-          <li><button type="button" onClick={() => { setMore(false); setExcel(true); }}>
-            <b>الإدخال بملف Excel</b><span className="sub">نزّل القالب واملأه على الحاسوب ثم ارفعه</span></button></li>
-          <li><a href={href(`circle/${circleId}`)}>
-            <b>طلاب الحلقة</b><span className="sub">إضافة طالب أو نقله أو تغيير الترتيب</span></a></li>
-        </ul>
-      </Sheet>
-      <ExcelPanel open={excel} onClose={() => setExcel(false)} circleId={circleId} week={week}
-        onDone={async () => { await deleteDraft(circleId, week); setExcel(false); setStep("done"); }} />
+      )}
     </>
   );
 }
 
-function AbsenceStepper({ label, groupLabel = label, hint, value, max, onChange, compact = false }: {
-  label: string; groupLabel?: string; hint?: string; value: number; max: number; onChange: (value: number) => void; compact?: boolean;
+function hifzText(r: Row, female: boolean): string {
+  const { hifz } = r.entry;
+  if (!hifz || !r.before || compareProgress(r.before, hifz, r.s.direction) !== "same") return reachedText(r.entry, r.s.direction);
+  // الجزء طويل: بقاؤه فيه ليس توقفاً
+  return hifz.unit === "juz" ? reachedText(r.entry, r.s.direction) : female ? "لم تتقدّم" : "لم يتقدّم";
+}
+
+const PROBLEMS: Partial<Record<Issue["code"], string>> = {
+  HIFZ_REQUIRED: "اختر الحفظ.",
+  GRADE_INVALID: "اختر التقدير.",
+  HIFZ_REGRESSED: "الحفظ أقل من الأسبوع السابق. أكّد ذلك من «تفاصيل أخرى».",
+};
+
+function Card({ r, n, female, meetingDays, grades, isOpen, onTap, onToggle, onEdit, onClose, onDetails }: {
+  r: Row; n: number; female: boolean; meetingDays: number; grades: Bootstrap["grades"]; isOpen: boolean;
+  onTap: () => void; onToggle: () => void; onEdit: (e: WeeklyEntry) => void; onClose: () => void; onDetails: () => void;
 }) {
+  const { entry: e, s } = r;
+  const w = (m: string, f: string) => (female ? f : m);
+  const missed = missedDays(e);
+  const excused = e.excuseDays > 0 && e.absenceDays === 0;
+  const problem = r.issues[0] && (PROBLEMS[r.issues[0].code] ?? r.issues[0].message);
+  const isNew = !r.history.length;
+  const hide = r.fullyAbsent && e.hifz !== null;
+
   return (
-    <div className={`absence-stepper${compact ? " absence-stepper-compact" : ""}`}>
-      <div className="absence-stepper-copy">
-        <strong>{label}</strong>
-        {hint && <small>{hint}</small>}
-      </div>
-      <div className="absence-stepper-controls" role="group" aria-label={groupLabel}>
-        <button type="button" className="absence-plus" disabled={value >= max}
-          aria-label="زيادة يوم غياب" onClick={() => onChange(Math.min(max, value + 1))}>+</button>
-        <span className="absence-stepper-value" aria-live="polite">
-          <strong className="num">{value}</strong><small>يوم</small>
+    <li id={`st-${s.id}`} className="st-card" data-done={r.done} data-absent={missed > 0} data-open={isOpen}>
+      <button type="button" className="st-yes" aria-pressed={r.done} onClick={onTap}>
+        <span className="st-name">
+          <b><span className="num">{n}.</span> {r.name}{r.done && <span aria-hidden> ✓</span>}</b>
+          {s.status === "dropout" && <small>{w("منقطع", "منقطعة")}</small>}
+          {missed > 0 && <small>{absenceText(e, female)}</small>}
         </span>
-        <button type="button" disabled={value <= 0}
-          aria-label="إنقاص يوم غياب" onClick={() => onChange(Math.max(0, value - 1))}>−</button>
+        {!hide && (
+          <span className="st-facts">
+            <span><small>الحفظ</small><b>{hifzText(r, female)}</b></span>
+            <span><small>المراجعة</small><b>{spanText(e.review, w("لم يراجع", "لم تراجع"))}</b></span>
+          </span>
+        )}
+        {problem && !isOpen && <span className="st-problem">{isNew ? w("طالب جديد: حدّد حفظه وتقديره", "طالبة جديدة: حدّد حفظها وتقديرها") : problem}</span>}
+      </button>
+      <button type="button" className="st-alt" aria-expanded={isOpen} aria-label={`${isOpen ? "إغلاق" : "غيّر"}، ${r.name}`} onClick={onToggle}>{isOpen ? "إغلاق" : "غيّر"}</button>
+
+      {isOpen && (
+        <div className="st-edit">
+          {!hide && <Positions r={r} female={female} onEdit={onEdit} />}
+          {isNew && <GradePicker entry={e} grades={grades} onEdit={onEdit} />}
+          <div className="st-days-field" role="group" aria-label="عدد أيام الغياب">
+            <div className="st-days-head">
+              <b>عدد أيام الغياب</b>
+              {missed > 0 && <button type="button" className="chip chip-text" data-on={excused} aria-pressed={excused}
+                onClick={() => onEdit(withMissed(e, missed, !excused, meetingDays, s, r.history))}>بعذر</button>}
+            </div>
+            <div className="st-days">
+              {Array.from({ length: meetingDays + 1 }, (_, d) => (
+                <button key={d} type="button" className="chip num" data-on={missed === d} data-tone={d ? "error" : undefined} aria-pressed={missed === d}
+                  onClick={() => onEdit(withMissed(e, d, excused && d > 0, meetingDays, s, r.history))}>{d}</button>
+              ))}
+            </div>
+          </div>
+          {problem && <p className="field-error" role="status">{problem}</p>}
+          <div className="st-foot">
+            <button type="button" className="btn btn-primary" disabled={!r.valid} onClick={onClose}>تم</button>
+            <button type="button" className="btn btn-quiet" onClick={onDetails}>تفاصيل أخرى</button>
+          </div>
+        </div>
+      )}
+    </li>
+  );
+}
+
+/** الحفظ والمراجعة: أين وصل؟ من قائمة، أو «التالية» بلمسة. */
+function Positions({ r, female, onEdit }: { r: Row; female: boolean; onEdit: (e: WeeklyEntry) => void }) {
+  const { entry: e, s, before } = r;
+  const w = (m: string, f: string) => (female ? f : m);
+  const hifz = hifzChoices(e.hifz, before, s.direction);
+  const review = reviewChoices(e.review, r.expected.review, e.hifz, s.direction);
+  const setHifz = (v: number) => onEdit({ ...e, hifz: hifzAt(hifz, before, v, s.direction), regressionConfirmed: false });
+  const setReview = (v: number | null) => onEdit({ ...e, review: v === null ? null : reviewAt(review, v) });
+  const after = (list: number[], v: number | null): number | undefined => list[v === null ? 0 : list.indexOf(v) + 1];
+  const next = (label: string, unit: string, to: number | undefined, set: (v: number) => void) => (
+    <button type="button" className="chip" disabled={to === undefined} onClick={() => set(to!)}
+      aria-label={`${label}: ${unit === "surah" ? "السورة التالية" : "الجزء التالي"}`}>{unit === "surah" ? "التالية" : "التالي"}</button>
+  );
+  return (
+    <>
+      <div className="st-ctl">
+        <p><b>الحفظ</b>{hifz.from !== null && <>من {unitLabel(hifz.unit, hifz.from)}</>}</p>
+        <select className="input" aria-label="وصل في الحفظ إلى" value={hifz.value ?? ""} onChange={(x) => setHifz(Number(x.target.value))}>
+          {hifz.value === null && <option value="" disabled>اختر</option>}
+          {hifz.from !== null && <option value={hifz.from}>{w("لم يتقدّم", "لم تتقدّم")}</option>}
+          {hifz.list.map((x) => <option key={x} value={x}>{unitLabel(hifz.unit, x)}</option>)}
+        </select>
+        {next("الحفظ", hifz.unit, after(hifz.list, hifz.value), setHifz)}
       </div>
+      <div className="st-ctl">
+        <p><b>المراجعة</b>من {unitLabel(review.unit, review.from)}</p>
+        <select className="input" aria-label="وصل في المراجعة إلى" value={review.value ?? ""} onChange={(x) => setReview(x.target.value ? Number(x.target.value) : null)}>
+          <option value="">{w("لم يراجع", "لم تراجع")}</option>
+          {review.list.map((x) => <option key={x} value={x}>{unitLabel(review.unit, x)}</option>)}
+        </select>
+        {next("المراجعة", review.unit, after(review.list, review.value), setReview)}
+      </div>
+    </>
+  );
+}
+
+const GradePicker = ({ entry, grades, onEdit }: { entry: WeeklyEntry; grades: Bootstrap["grades"]; onEdit: (e: WeeklyEntry) => void }) => (
+  <div className="grade">
+    <span className="chips-label">التقدير</span>
+    <Segmented label="التقدير" value={entry.grade || null} options={grades.map((g) => ({ value: g.code, label: g.label }))} onChange={(grade) => onEdit({ ...entry, grade })} />
+  </div>
+);
+
+/** الحالات النادرة: تغيير التقدير، ومدى آخر للحفظ أو المراجعة، وعذر بعض الأيام، وملاحظة. */
+function Details({ r, grades, onEdit }: { r: Row; grades: Bootstrap["grades"]; onEdit: (e: WeeklyEntry) => void }) {
+  const { entry: e } = r;
+  const missed = missedDays(e);
+  const regressed = e.regressionConfirmed || r.issues.some((i) => i.code === "HIFZ_REGRESSED");
+  return (
+    <div className="editor">
+      <GradePicker entry={e} grades={grades} onEdit={onEdit} />
+      <div className="grade" role="group" aria-label="ملاحظة">
+        <span className="chips-label">ملاحظة</span>
+        <div className="chips">
+          {READY_NOTES.map((n) => {
+            const on = notesOf(e.note).includes(n);
+            return <button key={n} type="button" className="chip chip-text" data-on={on} aria-pressed={on} onClick={() => onEdit({ ...e, note: toggleNote(e.note, n) })}>{n}</button>;
+          })}
+        </div>
+        <input className="input" maxLength={200} aria-label="نص الملاحظة" placeholder="أو اكتب ملاحظة" value={e.note ?? ""} onChange={(x) => onEdit({ ...e, note: x.target.value })} />
+      </div>
+      {missed > 1 && <NumberChips label={`كم يوماً بعذر، من ${daysPhrase(missed)}؟`} value={e.excuseDays} max={missed}
+        onChange={(n) => onEdit({ ...e, excuseDays: n, absenceDays: missed - n })} />}
+      <RangeEditor label="المراجعة: من وإلى" value={e.review} allowNone onChange={(review) => onEdit({ ...e, review })} />
+      <RangeEditor label="الحفظ: من وإلى" value={e.hifz} onChange={(hifz) => onEdit({ ...e, hifz, regressionConfirmed: false })} />
+      {regressed && (
+        <label className="confirm">
+          <input type="checkbox" checked={e.regressionConfirmed === true} onChange={(x) => onEdit({ ...e, regressionConfirmed: x.target.checked })} />
+          الحفظ أقل من الأسبوع السابق ({rangeText(r.history[0]?.hifz)}). أؤكد أن هذا صحيح.
+        </label>
+      )}
     </div>
   );
 }
 
-function StudentEditor({ entry, meetingDays, grades, direction, prev, issues, onChange }: {
-  entry: WeeklyEntry; meetingDays: number; grades: { code: string; label: string }[]; direction: "forward" | "backward";
-  prev?: StoredRecord; issues: Issue[]; onChange: (e: WeeklyEntry) => void;
+// ═══ «هل هذا صحيح؟» ══════════════════════════════════════════════
+
+function Review({ rows, female, meetingDays, gradeCodes, onSend }: {
+  rows: Row[]; female: boolean; meetingDays: number; gradeCodes: string[]; onSend: () => Promise<void>;
 }) {
-  const [noteOpen, setNoteOpen] = useState(Boolean(entry.note));
-  const set = (patch: Partial<WeeklyEntry>) => onChange({ ...entry, ...patch });
-  const byField = (f: string) => issues.filter((i) => i.field === f && i.severity === "error").map((i) => i.message).join(" ");
-  const regressed = issues.some((i) => i.code === "HIFZ_REGRESSED");
+  const [busy, setBusy] = useState(false);
+  const stalled = new Set(exceptionsSummary(
+    rows.map((r) => ({ studentId: r.s.id, name: r.name, direction: r.s.direction, entry: r.entry, history: r.history })), { meetingDays, gradeCodes }).stalled);
   return (
-    <div className="editor">
-      <div className="editor-days">
-        <AbsenceStepper label="عدد أيام الغياب" value={entry.absenceDays} max={meetingDays}
-          hint="اضغط + أو − لتعديل الغياب" onChange={(absenceDays) => set({ absenceDays })} />
-        <NumberChips label="العذر" value={entry.excuseDays} max={meetingDays} onChange={(n) => set({ excuseDays: n })} />
-        {byField("absenceDays") && <p className="field-error">{byField("absenceDays")}</p>}
+    <>
+      <h1>هل هذا صحيح؟</h1>
+      <WeekSummary female={female} rows={rows.map((r) => ({
+        id: r.s.id, name: r.name, direction: r.s.direction, entry: r.entry, before: r.before, fullyAbsent: r.fullyAbsent, stalled: stalled.has(r.s.id),
+      }))} />
+      <div className="actionbar">
+        <p className="actionbar-note">بعد الرفع لا يمكنك التعديل.</p>
+        <button className="btn btn-primary btn-big" disabled={busy} onClick={() => { setBusy(true); void onSend().finally(() => setBusy(false)); }}>نعم، ارفع الكشف</button>
       </div>
-      <RangeEditor label="الحفظ" value={entry.hifz} direction={direction} invalid={Boolean(byField("hifz"))}
-        onChange={(hifz) => set({ hifz, regressionConfirmed: false })} />
-      {byField("hifz") && <p className="field-error">{byField("hifz")}</p>}
-      {(regressed || entry.regressionConfirmed) && (
-        <label className="confirm">
-          <input type="checkbox" checked={entry.regressionConfirmed === true} onChange={(e) => set({ regressionConfirmed: e.target.checked })} />
-          الحفظ أقل من الأسبوع السابق ({rangeText(prev?.hifz)}). أؤكد أن هذا صحيح.
-        </label>
-      )}
-      <RangeEditor label="المراجعة" value={entry.review} allowNone onChange={(review) => set({ review })} invalid={Boolean(byField("review"))} />
-      <div className="grade">
-        <span className="chips-label">التقدير</span>
-        <Segmented label="التقدير" value={entry.grade || null} options={grades.map((g) => ({ value: g.code, label: g.label }))}
-          onChange={(grade) => set({ grade })} />
-        {byField("grade") && <p className="field-error">{byField("grade")}</p>}
-      </div>
-      {noteOpen ? (
-        <label className="field">
-          <span>ملاحظة (اختيارية)</span>
-          <input className="input" maxLength={200} value={entry.note ?? ""} onChange={(e) => set({ note: e.target.value })} />
-        </label>
-      ) : (
-        <button type="button" className="link" onClick={() => setNoteOpen(true)}>إضافة ملاحظة</button>
-      )}
-      {prev && <div className="editor-foot">
-        <button type="button" className="btn btn-quiet btn-sm" onClick={() => onChange(noChangeEntry(prev))}>لا تغيير عن الأسبوع السابق</button>
-      </div>}
-    </div>
+    </>
   );
 }

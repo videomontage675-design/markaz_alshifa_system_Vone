@@ -144,9 +144,10 @@ export async function seedHistory(db: Db): Promise<{ submissions: number; record
 
     const subs = circles.flatMap((c) => HISTORY_WEEKS.filter((w) => !missing.has(`${c.id}:${w}`)).map((w) => ({ c, w })));
     const ids = await q.query<{ id: number; circle_id: number; week_start: string }>(
-      `insert into week_submissions (circle_id, week_start, meeting_days, idempotency_key, submitted_by, submitted_at)
-       select u.c, u.w, u.md, gen_random_uuid(), u.sup, (u.w + 5 + time '17:30') at time zone 'Asia/Aden'
+      `insert into week_submissions (circle_id, week_start, meeting_days, idempotency_key, submitted_by, submitted_at, locked_at)
+       select u.c, u.w, u.md, gen_random_uuid(), u.sup, x.at, x.at
          from unnest($1::int[], $2::date[], $3::smallint[], $4::int[]) as u(c, w, md, sup)
+              cross join lateral (select (u.w + 5 + time '17:30') at time zone 'Asia/Aden' as at) x
        returning id, circle_id, week_start`,
       [subs.map((s) => s.c.id), subs.map((s) => s.w), subs.map((s) => s.c.meeting_days), subs.map((s) => s.c.sup)]);
     const subId = new Map(ids.map((r) => [`${r.circle_id}:${r.week_start}`, r.id]));
@@ -207,7 +208,7 @@ export async function seedHistory(db: Db): Promise<{ submissions: number; record
          from week_submissions s join circles c on c.id = s.circle_id join branches b on b.id = c.branch_id
         where s.week_start = '2026-11-28'`, [mgr!.id]);
 
-    // أكتوبر: معتمد من المشرف والمديرة ومقفل (لقطة مجمّدة، ADR-0010)
+    // أكتوبر: اعتمدته المديرة (لقطة مجمّدة، ADR-0010). ونوفمبر ينتظر اعتمادها كله (R21)
     for (const c of circles) {
       const circle = (await q.query<CircleRow>(
         `select c.id, c.branch_id, c.teacher_id, c.name, c.gender, c.meeting_days, c.status,
@@ -215,22 +216,9 @@ export async function seedHistory(db: Db): Promise<{ submissions: number; record
            from circles c join branches b on b.id = c.branch_id join teachers t on t.id = c.teacher_id where c.id = $1`, [c.id]))[0]!;
       const snapshot = await computeMonthly(q, circle, "2026-10");
       await q.query(
-        `insert into monthly_reports (circle_id, month, status, supervisor_approved_by, supervisor_approved_at,
-                                      manager_approved_by, manager_approved_at, snapshot)
-         values ($1, '2026-10', 'approved', $2, timestamptz '2026-11-02 10:00+03', $3, timestamptz '2026-11-03 12:00+03', $4)`,
-        [c.id, c.sup, mgr!.id, JSON.stringify(snapshot)]);
-    }
-    await q.query("update week_submissions set locked_at = timestamptz '2026-11-03 12:00+03' where week_start < '2026-11-01'");
-    // نوفمبر: حلقتان من عناقب اعتمدهما المشرف وتنتظران المديرة
-    for (const id of pilot.slice(0, 2)) {
-      const sup = circles.find((c) => c.id === id)!.sup;
-      await q.query(
-        `insert into monthly_reports (circle_id, month, status, supervisor_approved_by, supervisor_approved_at)
-         values ($1, '2026-11', 'supervisor_approved', $2, timestamptz '2026-12-01 09:00+03')`, [id, sup]);
-      await q.query(
-        `insert into notifications (user_id, kind, title, body, link, dedupe_key, created_at)
-         values ($1, 'monthly_submitted', 'تقرير نوفمبر 2026 بانتظار اعتمادك', 'اعتمده مشرف عناقب.', $2, $3, timestamptz '2026-12-01 09:00+03')`,
-        [mgr!.id, `#/month/${id}/2026-11`, `monthly-sub:${id}:2026-11:seed`]);
+        `insert into monthly_reports (circle_id, month, status, manager_approved_by, manager_approved_at, snapshot)
+         values ($1, '2026-10', 'approved', $2, timestamptz '2026-11-03 12:00+03', $3)`,
+        [c.id, mgr!.id, JSON.stringify(snapshot)]);
     }
     return { submissions: ids.length, records: cols.sub!.length };
   });

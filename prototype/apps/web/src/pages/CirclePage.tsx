@@ -44,7 +44,7 @@ export function CirclePage({ circleId, canEdit }: { circleId: number; canEdit: b
 
   return (
     <>
-      <PageHead back={href("")} title={`طلاب ${circle.name}`}
+      <PageHead back={href("")} stepBack title={`طلاب ${circle.name}`}
         sub={<>بترتيب الدفتر الورقي · <span className="num">{active.length}</span> منتظم ومنقطع</>}
         actions={canEdit && <button className="btn btn-primary btn-sm" disabled={!online} onClick={() => setAdding(true)}>إضافة طالب</button>} />
       {!online && canEdit && <Notice>إضافة الطلاب ونقلهم تحتاج اتصالاً. الإدخال الأسبوعي يعمل دونه.</Notice>}
@@ -54,7 +54,7 @@ export function CirclePage({ circleId, canEdit }: { circleId: number; canEdit: b
           <li key={s.id} className="row">
             <span className="margin num">{i + 1}</span>
             <div className="row-main">
-              <span className="title">{s.fullName}</span>
+              <a className="title" href={href(`student/${s.id}`)}>{s.fullName}</a>
               <span className="sub">رقم <span className="num">{s.id}</span> · {s.direction === "backward" ? "من الناس" : "من البقرة"}
                 {s.guardianPhone && <> · ولي الأمر <span className="num ltr">{s.guardianPhone}</span></>}
                 {s.baseline && <> · الكشف الأول: {rangeText(s.baseline)}</>}</span>

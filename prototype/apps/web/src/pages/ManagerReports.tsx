@@ -1,0 +1,311 @@
+// التقارير عند المديرة: متابعة ما رُفع وما اعتُمد، واعتماد الشهر دفعة واحدة، وتقارير جاهزة للطباعة.
+import { useState } from "react";
+import {
+  addWeeks, currentMonth, currentWeekStart, isCounted, isMonthOver, MONTHLY_STATUS_LABELS, monthlyConcerns, monthLabel, monthOfWeek, previousMonth, rateOf, weekLabel, weeksOfMonth,
+  type BulkApproval, type MonthlyListItem, type RateKey, type SupportersReportDTO,
+} from "@alshifa/domain";
+import { api, errorText } from "../lib/api";
+import { useSync } from "../lib/sync";
+import { useFetch } from "../lib/useFetch";
+import { href, replace } from "../lib/router";
+import { pct, shortStamp } from "../lib/format";
+import { arCount, isPastDeadline } from "../lib/insights";
+import { circlesPhrase, measures, parseScope, scopeFacts, show, signals, studentLists, studentsPhrase, enrolled, type Model, type Period, type Scope } from "../lib/stats";
+import { Bars } from "../components/Bars";
+import { ModelGate } from "../components/ModelGate";
+import { Share } from "../components/Share";
+import { Notice, PageHead } from "../components/ui";
+import { deadlineText, useDashboard, WeekPicker } from "./Home";
+
+const sheetsLeft = (n: number) => arCount(n, { one: "كشف واحد", two: "كشفان", few: "كشوف", many: "كشفاً" });
+
+export function ReportsHub() {
+  const { data } = useSync();
+  const month = previousMonth(currentMonth());
+  const monthly = useFetch<{ items: MonthlyListItem[] }>(`/monthly?month=${month}`);
+  if (!data) return null;
+  const deadline = data.settings.upload_deadline;
+  const cw = currentWeekStart();
+  const active = data.circles.filter((c) => c.status === "active");
+  const week = (w: string, label: string) => {
+    const n = active.filter((c) => data.submissions.some((s) => s.circleId === c.id && s.weekStart === w)).length;
+    return { key: w, label, n, sub: isPastDeadline(w, deadline) ? "انتهى موعد الرفع" : undefined, value: n, text: `${n} من ${active.length}`, href: href(`uploads/${w}`) };
+  };
+  const last = week(addWeeks(cw, -1), "كشوف الأسبوع الماضي");
+  const items = monthly.data?.items;
+  const done = items?.filter((i) => i.status === "approved").length ?? 0;
+  return (
+    <>
+      <PageHead title="التقارير" />
+      <div className="halves">
+        <section className="half group">
+          <h2 className="group-title">متابعة التقارير</h2>
+          <Bars max={active.length} rows={[
+            week(cw, "كشوف هذا الأسبوع"),
+            ...(last.n < active.length ? [last] : []),
+            ...(items ? [{ key: "m", label: `تقارير ${monthLabel(month)}`, sub: done === items.length ? "اعتُمدت كلها" : "ما اعتمدتِه منها", value: done, text: `${done} من ${items.length}`, href: href(`monthly/${month}`) }] : []),
+          ]} />
+          {monthly.error && !items && <Notice tone="error">{monthly.error}</Notice>}
+          <p><a href={href(`monthly/${month}`)}>تقارير الأشهر السابقة</a></p>
+        </section>
+        <section className="half group">
+          <h2 className="group-title">تقرير جديد</h2>
+          <ul className="plain-list">
+            {[["make/center", "للإدارة", "كل الفروع: ما تحسّن وما يحتاج متابعة"], ["make/branch", "لمشرف فرع", "أرقام فرعه مقارنة بالمركز، ومن يحتاج متابعة"], ["supporters", "للداعمين", "أرقام مجمّعة، دون أسماء ولا صور"]].map(([p, t, s]) => (
+              <li key={p}><a href={href(p!)}><b>{t}<small>{s}</small></b><span>أنشئي ‹</span></a></li>
+            ))}
+          </ul>
+        </section>
+      </div>
+    </>
+  );
+}
+
+// ═══ كشوف الأسبوع: من لم يرفع؟ ═════════════════════════════════════
+
+export function Uploads({ week: w }: { week?: string }) {
+  const { data } = useSync();
+  const cw = currentWeekStart();
+  const week = w ?? cw;
+  const { d: dash, error, stale } = useDashboard(week);
+  const [busy, setBusy] = useState<number | null>(null);
+  const [done, setDone] = useState<Record<number, string>>({});
+  const [failed, setFailed] = useState<{ id: number; text: string } | null>(null);
+  const deadline = data!.settings.upload_deadline;
+  const d = dash?.weekStart === week ? dash : null;
+  const left = (d?.branches ?? []).filter((b) => b.notUploaded.length).sort((a, b) => b.notUploaded.length - a.notUploaded.length);
+  const full = (d?.branches ?? []).filter((b) => b.circles > 0 && !b.notUploaded.length);
+  const n = left.reduce((a, b) => a + b.notUploaded.length, 0);
+  const remind = async (branchId: number) => {
+    setBusy(branchId); setFailed(null);
+    try {
+      const r = await api<{ remindedAt: string }>("/reminders", { body: { branchId, weekStart: week } });
+      setDone((x) => ({ ...x, [branchId]: r.remindedAt }));
+    } catch (e) { setFailed({ id: branchId, text: errorText(e) }); } finally { setBusy(null); }
+  };
+  return (
+    <div className="narrow">
+      <PageHead back={href("reports")} title={!d ? "كشوف الأسبوع" : n ? `بقي ${sheetsLeft(n)}` : "رُفعت كل الكشوف"}
+        sub={<>{weekLabel(week)}. {isPastDeadline(week, deadline) ? "انتهى موعد الرفع" : <>آخر موعد {deadlineText(week, deadline)}</>}.</>} />
+      <WeekPicker value={week} onChange={(x) => replace(`uploads/${x}`)} weeks={[0, -1, -2, -3].map((i) => addWeeks(cw, i))} />
+      {stale && <Notice>دون اتصال: هذه آخر بيانات محفوظة ({shortStamp(stale)}).</Notice>}
+      {!d && (error ? <Notice tone="error">{error}</Notice> : <p className="sub" role="status">جارٍ التحميل…</p>)}
+      {left.length > 0 && (
+        <ul className="remind-list">
+          {left.map((b) => {
+            const at = done[b.id] ?? b.remindedAt;
+            const today = at && new Date(at).toDateString() === new Date().toDateString();
+            return (
+              <li key={b.id}>
+                <div>
+                  <a href={href(`branch/${b.id}`)}><b>فرع {b.name}</b></a>
+                  <p className="sub">{b.notUploaded.length === b.circles ? `لم يُرفع شيء من ${b.circles}` : `رُفع ${b.circles - b.notUploaded.length} من ${b.circles}. بقي: ${b.notUploaded.map((c) => c.name).join("، ")}`}</p>
+                  {at && !today && <p className="sub">آخر تذكير {shortStamp(at)}</p>}
+                </div>
+                {today ? <span className="reminded" role="status">✓ ذُكّر المشرف</span>
+                  : <button className="btn btn-quiet" disabled={busy !== null} onClick={() => remind(b.id)}>{busy === b.id ? "جارٍ الإرسال…" : "ذكّري المشرف"}</button>}
+                {failed?.id === b.id && <p className="field-error" role="alert">{failed.text}</p>}
+              </li>
+            );
+          })}
+        </ul>
+      )}
+      {full.length > 0 && <p className="say">{left.length ? "اكتملت" : "الفروع"}: {full.map((b) => b.name).join("، ")}.</p>}
+    </div>
+  );
+}
+
+// ═══ تقارير الشهر: السليم دفعة واحدة، وما يحتاج نظراً واحداً واحداً ═══
+
+const CHUNK = 10;
+
+const reasons = (i: MonthlyListItem) => monthlyConcerns(i).map((c) =>
+  c === "missing" ? `لم يُرفع ${arCount(i.missingWeeks, { one: "أسبوع واحد", two: "أسبوعان", few: "أسابيع", many: "أسبوعاً" })}`
+    : c === "edit_open" ? "فيه كشف ينتظر التعديل" : `هبط الحضور من ${pct(i.previousRate)} إلى ${pct(i.attendanceRate)}`).join("، ");
+
+export function ManagerMonthly({ month: m }: { month?: string }) {
+  const last = previousMonth(currentMonth());
+  const month = m ?? last;
+  const { data, error, staleAt, reload } = useFetch<{ items: MonthlyListItem[] }>(`/monthly?month=${month}`);
+  const [progress, setProgress] = useState<{ done: number; of: number } | null>(null);
+  const [msg, setMsg] = useState<{ tone: "ok" | "warn" | "error"; text: string } | null>(null);
+  const items = data?.items ?? [];
+  const over = isMonthOver(month);
+  const turn = items.filter((i) => i.status === "draft" && over && i.missingWeeks < weeksOfMonth(month).length);
+  const sound = turn.filter((i) => !monthlyConcerns(i).length);
+  const look = turn.filter((i) => monthlyConcerns(i).length);
+  const rest = items.filter((i) => !turn.includes(i));
+  const months = [currentMonth(), last];
+  while (months.length < 5) months.push(previousMonth(months.at(-1)!));
+  if (!months.includes(month)) months.push(month);
+
+  const approveAll = async () => {
+    const ids = sound.map((i) => i.circleId);
+    let done = 0, skipped = 0;
+    setMsg(null); setProgress({ done, of: ids.length });
+    try {
+      for (let i = 0; i < ids.length; i += CHUNK) {
+        const r = await api<BulkApproval>("/monthly/approve-sound", { body: { month, circleIds: ids.slice(i, i + CHUNK) } });
+        done += r.approved.length; skipped += r.skipped.length;
+        setProgress({ done, of: ids.length });
+      }
+      setMsg(skipped ? { tone: "warn", text: `اعتُمد ${done} من ${ids.length}. والباقي تغيّر منذ فتحتِ الصفحة، فراجعيه قبل اعتماده.` }
+        : { tone: "ok", text: `اعتُمدت التقارير السليمة كلها (${done})، ووصل الخبر إلى المشرفين.` });
+    } catch (e) {
+      setMsg({ tone: "error", text: `${done ? `اعتُمد ${done} من ${ids.length} ثم توقف. ` : ""}${errorText(e)}` });
+    } finally {
+      setProgress(null);
+      reload();
+    }
+  };
+  const row = (i: MonthlyListItem, small: string, end: string, tone?: string) => (
+    <li key={i.circleId}><a href={href(`month/${i.circleId}/${month}`)}><b>{i.circleName}، {i.branchName}<small>{small}</small></b><span data-tone={tone}>{end}</span></a></li>
+  );
+  return (
+    <div className="narrow">
+      <PageHead back={href("reports")} title={`تقارير ${monthLabel(month)}`} sub={over ? undefined : "لم ينتهِ الشهر بعد. تتغير التقارير مع كل كشف يُرفع."} />
+      <label className="field no-print"><span>الشهر</span>
+        <select className="input input-short" value={month} disabled={!!progress} onChange={(e) => { setMsg(null); replace(`monthly/${e.target.value}`); }}>{months.map((x) => <option key={x} value={x}>{monthLabel(x)}</option>)}</select></label>
+      {staleAt && <Notice>دون اتصال: هذه آخر نسخة محفوظة ({shortStamp(staleAt)}).</Notice>}
+      {!data && (error ? <Notice tone="error">{error}</Notice> : <p className="sub" role="status">جارٍ التحميل…</p>)}
+      <div aria-live="polite">{msg && <Notice tone={msg.tone}>{msg.text}</Notice>}</div>
+      {data && over && (
+        <>
+          {sound.length > 0 && (
+            <section className="next-card">
+              <div>
+                <h2>{arCount(sound.length, { one: "تقرير واحد سليم", two: "تقريران سليمان", few: "تقارير سليمة", many: "تقريراً سليماً" })}</h2>
+                <p className="sub">أسابيعها كاملة، ولا تعديل ينتظر، ولم يهبط حضورها 10 نقاط أو أكثر.</p>
+              </div>
+              <button className="btn btn-primary btn-big" disabled={!!progress || !!staleAt} onClick={approveAll}>
+                {progress ? `جارٍ الاعتماد: ${progress.done} من ${progress.of}` : sound.length === 1 ? "اعتمديه" : sound.length === 2 ? "اعتمديهما معاً" : "اعتمديها كلها"}</button>
+              <details className="more"><summary>اعرضي أسماءها</summary><ul className="plain-list">{sound.map((i) => row(i, `الحضور ${pct(i.attendanceRate)}`, "‹"))}</ul></details>
+            </section>
+          )}
+          <section className="group">
+            <h2 className="group-title">{look.length ? <>تحتاج نظرك <span className="num count-soft">({look.length})</span></> : sound.length ? "لا تقرير يحتاج نظراً خاصاً" : "لا شيء ينتظر اعتمادك في هذا الشهر"}</h2>
+            <ul className="plain-list">{look.map((i) => row(i, reasons(i), "راجعي ‹"))}</ul>
+          </section>
+        </>
+      )}
+      {rest.length > 0 && (
+        <details className="more" open={!turn.length}>
+          <summary>{turn.length ? "بقية الحلقات" : "كل الحلقات"} ({rest.length})</summary>
+          <ul className="plain-list">{rest.map((i) => row(i, i.missingWeeks ? `لم يُرفع ${i.missingWeeks} من ${weeksOfMonth(month).length}` : `الحضور ${pct(i.attendanceRate)}`,
+            i.status === "draft" ? (over ? "لم ترفع شيئاً" : "لم ينتهِ الشهر") : MONTHLY_STATUS_LABELS[i.status], i.status === "approved" ? "ok" : i.status === "returned" ? "error" : undefined))}</ul>
+        </details>
+      )}
+    </div>
+  );
+}
+
+// ═══ تقرير جديد: للإدارة، أو لمشرف فرع ═════════════════════════════
+
+const KEYS: RateKey[] = ["attendance", "hifz", "review", "grade"];
+const juzPhrase = (n: number) => arCount(n, { one: "جزءاً واحداً", two: "جزأين", few: "أجزاء", many: "جزءاً" });
+
+/** make/center/<الفترة>، أو make/branch/<الفرع>/<الفترة> */
+export function MakeReport({ route }: { route: string[] }) {
+  return <ModelGate>{(m) => <Maker m={m} route={route} />}</ModelGate>;
+}
+
+function Maker({ m, route }: { m: Model; route: string[] }) {
+  const isBranch = route[1] === "branch";
+  const periods = m.periods.filter((p) => p.key !== "week");
+  const period = periods.find((p) => p.key === route[isBranch ? 3 : 2]) ?? periods.find((p) => p.key === "month") ?? periods[0];
+  const branches = m.boot.branches.filter((b) => b.status === "active");
+  const branch = isBranch ? branches.find((b) => b.id === Number(route[2])) ?? branches[0] : undefined;
+  if (!period || (isBranch && !branch)) return <><PageHead back={href("reports")} title="تقرير جديد" /><Notice>لا كشوف مرفوعة تكفي لإعداد تقرير بعد.</Notice></>;
+  const path = (p: string, b = branch?.id) => (isBranch ? `make/branch/${b}/${p}` : `make/center/${p}`);
+  return (
+    <div className="narrow wide-table">
+      <PageHead back={href("reports")} title={branch ? `تقرير فرع ${branch.name}` : "تقرير المركز"} sub={period.label} />
+      <div className="pick-two no-print">
+        {branch && <label className="field"><span>أي فرع؟</span>
+          <select className="input" value={branch.id} onChange={(e) => replace(path(period.key, Number(e.target.value)))}>{branches.map((b) => <option key={b.id} value={b.id}>{b.name}</option>)}</select></label>}
+        <label className="field"><span>أي فترة؟</span>
+          <select className="input" value={period.key} onChange={(e) => replace(path(e.target.value))}>{periods.map((p) => <option key={p.key} value={p.key}>{p.label}</option>)}</select></label>
+      </div>
+      <Report key={`${branch?.id}/${period.key}`} m={m} period={period} scope={parseScope(m, branch ? `b${branch.id}` : "all")} />
+    </div>
+  );
+}
+
+function Report({ m, period, scope }: { m: Model; period: Period; scope: Scope }) {
+  const center = parseScope(m, "all");
+  const isBranch = scope.branchId !== null;
+  const defs = measures(m);
+  const title = (k: RateKey) => defs.find((d) => d.key === k)!.title;
+  const rate = (k: RateKey, s: Scope, weeks = period.weeks) => rateOf(k, scopeFacts(m, s, weeks), m.good);
+  const active = m.boot.branches.filter((b) => b.status === "active");
+  const students = enrolled(m, scope);
+  const juz = useJuz(monthOfWeek(period.weeks[0]!), monthOfWeek(period.weeks.at(-1)!), active.map((b) => b.id));
+  const mine = isBranch ? juz?.perBranch.find((b) => b.branch === m.boot.branches.find((x) => x.id === scope.branchId)!.name) : juz?.totals;
+  const now = rate("hifz", scope), old = period.previous ? rate("hifz", scope, period.previous.weeks) : null, all = rate("hifz", center);
+
+  const change = active.flatMap((b) => {
+    const s = parseScope(m, `b${b.id}`);
+    const a = rate("hifz", s), p = period.previous ? rate("hifz", s, period.previous.weeks) : null;
+    return a === null || p === null ? [] : [{ name: b.name, from: show("hifz", p), to: show("hifz", a), d: Math.round(a * 100) - Math.round(p * 100) }];
+  }).sort((a, b) => b.d - a.d);
+  const best = change[0], worst = change.at(-1);
+  const text = [
+    `في ${scope.name} ${studentsPhrase(students.length)} في ${circlesPhrase(new Set(students.map((s) => s.circleId)).size)}.`,
+    mine ? (mine.juzGained ? `أكملوا ${juzPhrase(mine.juzGained)} ${period.phrase}.` : `لم يُكمل أحد جزءاً جديداً ${period.phrase}.`) : "",
+    now === null ? "" : `تقدّم كل أسبوع حفظ ${show("hifz", now)} منهم في المتوسط${isBranch && all !== null ? `، ومتوسط المركز ${show("hifz", all)}` : ""}${old !== null ? `${isBranch ? ". و" : "، و"}${show("hifz", old) === show("hifz", now) ? `هي نسبة ${period.previous!.label} نفسها` : `كانت النسبة ${show("hifz", old)} في ${period.previous!.label}`}` : ""}.`,
+    !isBranch && best && best.d > 0 ? `أكثر الفروع تحسناً في الحفظ ${best.name} (من ${best.from} إلى ${best.to}).` : "",
+    !isBranch && worst && worst.d < 0 ? `وأكثرها انخفاضاً ${worst.name} (من ${worst.from} إلى ${worst.to}).` : "",
+  ].filter(Boolean).join(" ");
+
+  const rows = isBranch
+    ? m.boot.circles.filter((c) => c.branchId === scope.branchId && c.status === "active").map((c) => ({ key: `c${c.id}`, name: c.name, sub: m.boot.teachers.find((t) => t.id === c.teacherId)?.fullName }))
+    : active.map((b) => ({ key: `b${b.id}`, name: b.name, sub: undefined }));
+  const lists = studentLists(m).filter((l) => l.key === "dropout" || l.key === "risk").map((l) => ({ ...l, who: students.filter((s) => isCounted(s.status) && l.test(s)) })).filter((l) => l.who.length);
+  const follow = signals(m);
+  const columns = [isBranch ? "الحلقة" : "الفرع", "الطلاب", ...KEYS.map((k) => defs.find((d) => d.key === k)!.label)];
+  const data = rows.map((r) => { const s = parseScope(m, r.key); return { ...r, n: enrolled(m, s).length, v: KEYS.map((k) => rate(k, s)) }; });
+
+  return (
+    <article className="supporters">
+      <p className="lead">{text}</p>
+      <dl className="three-figures framed">
+        <div><dt>الطلاب</dt><dd className="num">{students.length}</dd></div>
+        <div><dt>أجزاء أُكملت</dt><dd className="num">{mine ? mine.juzGained : "—"}</dd></div>
+        <div><dt>الحضور</dt><dd className="num">{show("attendance", rate("attendance", scope))}</dd></div>
+      </dl>
+      {isBranch && (
+        <div className="table-wrap"><table className="report">
+          <thead><tr><th></th><th>الفرع</th>{period.previous && <th>الفرع في {period.previous.label}</th>}<th>المركز</th></tr></thead>
+          <tbody>{KEYS.map((k) => <tr key={k}><td>{title(k)}</td><td className="num"><b>{show(k, rate(k, scope))}</b></td>{period.previous && <td className="num">{show(k, rate(k, scope, period.previous.weeks))}</td>}<td className="num">{show(k, rate(k, center))}</td></tr>)}</tbody>
+        </table></div>
+      )}
+      <section className="group">
+        <h2 className="group-title">{isBranch ? "حلقات الفرع" : "الفروع"} {period.phrase}</h2>
+        <div className="table-wrap"><table className="report">
+          <thead><tr>{columns.map((c) => <th key={c}>{c}</th>)}</tr></thead>
+          <tbody>{data.map((r) => <tr key={r.key}><td>{r.name}{r.sub && <small className="cell-sub sub">{r.sub}</small>}</td><td className="num">{r.n}</td>{r.v.map((v, i) => <td key={i} className="num">{show(KEYS[i]!, v)}</td>)}</tr>)}</tbody>
+        </table></div>
+        <p className="sub">عدد الطلاب كما هو الآن. و«الحفظ» نسبة من وصلوا كل أسبوع إلى سورة أو جزء أبعد، و«التقدير» نسبة {title("grade")}.</p>
+      </section>
+      {!isBranch && follow.length > 0 && (
+        <section className="group"><h2 className="group-title">يحتاج متابعة الآن</h2>
+          <ul className="pairs">{follow.map((s) => <li key={s.id}><span><b>{s.title}.</b> {s.detail}</span></li>)}</ul></section>
+      )}
+      {isBranch && lists.map((l) => (
+        <section key={l.key} className="group"><h2 className="group-title">{l.title} <span className="num count-soft">({l.who.length})</span></h2>
+          <p className="sub">{l.about}.</p>
+          <ul className="pairs">{l.who.map((s) => <li key={s.id}><span>{s.fullName}</span><span className="sub">{m.circles.get(s.circleId)?.name}</span></li>)}</ul></section>
+      ))}
+      <Share table={() => ({
+        title: `${isBranch ? `تقرير ${scope.name}` : "تقرير المركز"} ${period.label}`, sub: text, columns: columns.map((c, i) => (i > 1 ? `${c} %` : c)),
+        rows: data.map((r) => [r.name, r.n, ...r.v.map((v) => (v === null ? "لا بيانات" : Math.round(v * 100)))]),
+      })} />
+    </article>
+  );
+}
+
+/** الأجزاء المكتملة تُحسب في الخادم (تحتاج مواضع الحفظ). ودون اتصال يبقى مكانها فارغاً. */
+function useJuz(from: string, to: string, branchIds: number[]) {
+  const { data } = useFetch<SupportersReportDTO>(`/reports/supporters?from=${from}&to=${to}&branches=${branchIds.join(",")}`);
+  return data;
+}

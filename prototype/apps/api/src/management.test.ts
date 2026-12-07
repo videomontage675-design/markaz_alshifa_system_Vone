@@ -1,0 +1,216 @@
+// الدفعة الثانية: أرقام الإدارة (الإحصاء، المنقطعون في أسبوعهم، الداعمون)، واعتماد الشهر دفعة واحدة، والتذكير، وسجل الطالب.
+import ExcelJS from "exceljs";
+import { afterAll, beforeAll, describe, expect, it } from "vitest";
+import { attendanceRate, completedJuz, rateOf, unpackFacts, type Bootstrap, type MonthlyListItem } from "@alshifa/domain";
+import { createApp } from "./app";
+import { createPgliteDb } from "./db/pglite";
+import { migrate } from "./db/migrate";
+import { seed, seedHistory } from "./seed/seed";
+import type { Db } from "./db/db";
+
+const PASSWORD = "test-password-1";
+let db: Db;
+let app: ReturnType<typeof createApp>;
+let b: Bootstrap;
+const tokens: Record<string, string> = {};
+
+beforeAll(async () => {
+  db = await createPgliteDb();
+  await migrate(db);
+  await seed(db, { password: PASSWORD, anaqibPerCircle: 6, otherPerCircle: 3 });
+  await seedHistory(db);
+  app = createApp(db, { allowedOrigins: [], now: () => new Date("2026-12-05T08:00:00Z") });
+  for (const u of ["manager", "admin", "sup.anaqib", "sup.dhayah"]) {
+    const r = await app.request("/auth/login", {
+      method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ username: u, password: PASSWORD }),
+    });
+    tokens[u] = ((await r.json()) as { token: string }).token;
+  }
+  b = (await call("manager", "/sync/bootstrap")).body;
+}, 60000);
+afterAll(() => db.close());
+
+const raw = (user: string, path: string, method = "GET", body?: unknown) => app.request(path, {
+  method, headers: { Authorization: `Bearer ${tokens[user]}`, "Content-Type": "application/json" },
+  body: body !== undefined ? JSON.stringify(body) : undefined,
+});
+const call = async (user: string, path: string, method = "GET", body?: unknown) => {
+  const res = await raw(user, path, method, body);
+  return { status: res.status, body: (await res.json()) as any };
+};
+const flagged = async (week: string) =>
+  (await call("manager", `/dashboard?week=${week}`)).body.branches.reduce((n: number, x: any) => n + x.flagged, 0);
+
+describe("المنقطعون في أسبوعهم (R11)", () => {
+  it("لا يُعدّ منقطعاً في أسبوع مضى من لم يكن قد أكمل المدة فيه", async () => {
+    expect(await flagged("2026-11-28")).toBe(3);
+    expect(await flagged("2026-11-21")).toBe(0);
+    expect(await flagged("2026-12-05")).toBe(3); // لا كشف بعده: الحالة الآن
+  });
+});
+
+describe("بيانات الإحصاء", () => {
+  it("للمديرة وحدها، وتبدأ من ثلاثة أشهر كاملة قبل الشهر الجاري", async () => {
+    for (const u of ["sup.anaqib", "admin"]) expect((await call(u, "/insights")).status).toBe(403);
+    const { weeks } = (await call("manager", "/insights")).body;
+    expect([weeks[0], weeks.at(-1)]).toEqual(["2026-09-05", "2026-12-05"]);
+  });
+
+  it("الحضور المحسوب منها يطابق لوحة الفروع والتقرير الشهري", async () => {
+    const facts = unpackFacts((await call("manager", "/insights")).body);
+    const [{ n }] = await db.query<{ n: number }>("select count(*)::int as n from weekly_records where week_start >= '2026-09-05'") as [{ n: number }];
+    expect(facts).toHaveLength(n);
+    const branchOf = new Map(b.circles.map((c) => [c.id, c.branchId]));
+    for (const x of (await call("manager", "/dashboard?week=2026-11-21")).body.branches) {
+      const mine = facts.filter((f) => f.week === "2026-11-21" && branchOf.get(f.circleId) === x.id);
+      if (x.attendanceRate === null) expect(mine).toHaveLength(0);
+      else expect(attendanceRate(mine)).toBeCloseTo(x.attendanceRate, 10);
+    }
+    for (const m of (await call("manager", "/monthly?month=2026-11")).body.items as MonthlyListItem[]) {
+      const of = (month: string) => attendanceRate(facts.filter((f) => f.circleId === m.circleId && f.week.startsWith(month)));
+      expect(of("2026-11")).toBeCloseTo(m.attendanceRate!, 10);
+      expect(of("2026-10")).toBeCloseTo(m.previousRate!, 10);
+    }
+  });
+
+  it("التقدّم والمراجعة من السجل نفسه، ومن غاب الأسبوع كله لا يُحسب فيهما", async () => {
+    const facts = unpackFacts((await call("manager", "/insights")).body);
+    const drop = b.students.find((s) => s.status === "dropout")!;
+    const h = (await call("manager", `/students/${drop.id}/history`)).body;
+    for (const w of h.weeks) {
+      const f = facts.find((x) => x.studentId === drop.id && x.week === w.weekStart)!;
+      expect(f).toMatchObject({ advanced: w.advanced, reviewed: w.review !== null, grade: w.grade, absenceDays: w.absenceDays });
+    }
+    const last4 = facts.filter((f) => f.studentId === drop.id).slice(-4);
+    expect(rateOf("attendance", last4, new Set())).toBe(0);
+    expect(rateOf("hifz", last4, new Set())).toBeNull();
+    expect(rateOf("review", last4, new Set())).toBeNull();
+  });
+});
+
+describe("سجل الطالب (ق-10)", () => {
+  it("كل أسابيعه، الأحدث أولاً، للمديرة ولمشرف فرعه فقط", async () => {
+    const st = b.students.find((s) => s.circleId === b.circles[0]!.id)!;
+    const h = (await call("manager", `/students/${st.id}/history`)).body;
+    expect(h.student).toMatchObject({ id: st.id, fullName: st.fullName, circleName: b.circles[0]!.name });
+    expect(h.weeks.length).toBeGreaterThan(5);
+    expect([...h.weeks].sort((x: any, y: any) => y.weekStart.localeCompare(x.weekStart))).toEqual(h.weeks);
+    const branch = b.branches.find((x) => x.id === b.circles[0]!.branchId)!.name;
+    const own = branch === "عناقب" ? "sup.anaqib" : "sup.dhayah";
+    expect((await call(own === "sup.anaqib" ? "sup.dhayah" : "sup.anaqib", `/students/${st.id}/history`)).status).toBe(403);
+    expect((await call("manager", "/students/999999/history")).status).toBe(404);
+  });
+});
+
+describe("تذكير المشرف", () => {
+  it("يصل المشرف باسم الحلقات الناقصة، ومرة في اليوم، ولا يُرسل لفرع اكتمل", async () => {
+    const d = (await call("manager", "/dashboard?week=2026-11-21")).body;
+    const full = d.branches.find((x: any) => !x.notUploaded.length);
+    expect((await call("manager", "/reminders", "POST", { branchId: full.id, weekStart: "2026-11-21" })).status).toBe(409);
+    expect((await call("sup.anaqib", "/reminders", "POST", { branchId: full.id, weekStart: "2026-11-21" })).status).toBe(403);
+    expect((await call("manager", "/reminders", "POST", { branchId: full.id, weekStart: "2026-12-12" })).status).toBe(400);
+
+    const anaqib = b.branches.find((x) => x.name === "عناقب")!;
+    const before = (await call("manager", "/dashboard?week=2026-12-05")).body.branches.find((x: any) => x.id === anaqib.id);
+    expect(before.remindedAt).toBeNull();
+    expect((await call("manager", "/reminders", "POST", { branchId: anaqib.id, weekStart: "2026-12-05" })).status).toBe(200);
+    const n = (await call("sup.anaqib", "/notifications")).body.items.find((x: any) => x.kind === "upload_reminder");
+    expect(n.link).toBe("#/");
+    for (const c of before.notUploaded) expect(n.body).toContain(c.name);
+    expect((await call("manager", "/reminders", "POST", { branchId: anaqib.id, weekStart: "2026-12-05" })).body.error.message).toMatch(/اليوم/);
+    const after = (await call("manager", "/dashboard?week=2026-12-05")).body.branches;
+    expect(after.filter((x: any) => x.remindedAt).map((x: any) => x.id)).toEqual([anaqib.id]);
+    expect((await call("manager", "/dashboard?week=2026-11-28")).body.branches.every((x: any) => !x.remindedAt)).toBe(true);
+  });
+});
+
+describe("اعتماد التقارير السليمة دفعة واحدة", () => {
+  const list = async () => (await call("manager", "/monthly?month=2026-11")).body.items as MonthlyListItem[];
+
+  it("يعتمد السليم ويترك ما يحتاج نظراً، وإشعار واحد لكل فرع", async () => {
+    expect((await call("admin", "/monthly/waiting")).status).toBe(403);
+    const anaqib = (await list()).filter((m) => m.branchName === "عناقب").map((m) => m.circleId);
+    // كشف ينتظر التعديل في حلقة، وغياب كبير مفاجئ في أخرى
+    await call("sup.anaqib", `/weeks/${anaqib[0]}/2026-11-28/edit-request`, "POST", { fields: ["hifz"] });
+    await db.query(
+      `update weekly_records r set excuse_days = 0, absence_days = s.meeting_days from week_submissions s
+        where s.id = r.submission_id and s.circle_id = $1 and s.week_start in ('2026-11-21', '2026-11-28')`, [anaqib[1]]);
+    const items = await list();
+    const missing = items.find((m) => m.missingWeeks > 0)!;
+    expect(items.find((m) => m.circleId === anaqib[0])!.editOpen).toBe(true);
+    const waiting = (await call("manager", "/monthly/waiting")).body.months;
+    expect(waiting).toEqual([{ month: "2026-11", count: items.filter((m) => m.status === "draft").length }]);
+
+    const ids = [...anaqib, missing.circleId, 999999];
+    expect((await call("sup.anaqib", "/monthly/approve-sound", "POST", { month: "2026-11", circleIds: ids })).status).toBe(403);
+    expect((await call("manager", "/monthly/approve-sound", "POST", { month: "2026-11", circleIds: [] })).status).toBe(400);
+    const r = (await call("manager", "/monthly/approve-sound", "POST", { month: "2026-11", circleIds: ids })).body;
+    const skipped = r.skipped.map((x: any) => x.circleId);
+    expect(skipped).toEqual(expect.arrayContaining([anaqib[0], anaqib[1], missing.circleId, 999999]));
+    expect([...r.approved, ...skipped].sort()).toEqual([...ids].sort());
+    const now = await list();
+    for (const m of now) if (ids.includes(m.circleId)) expect(m.status).toBe(r.approved.includes(m.circleId) ? "approved" : "draft");
+    const notes = (await call("sup.anaqib", "/notifications")).body.items.filter((n: any) => n.title === "اعتُمدت تقارير نوفمبر 2026");
+    expect(notes).toHaveLength(r.approved.length ? 1 : 0);
+    expect(r.approved.length).toBeGreaterThan(0);
+
+    const again = (await call("manager", "/monthly/approve-sound", "POST", { month: "2026-11", circleIds: r.approved })).body;
+    expect(again.approved).toEqual([]);
+    expect((await call("manager", "/monthly/approve-sound", "POST", { month: "2026-12", circleIds: [anaqib[0]] })).body.approved).toEqual([]);
+  });
+
+  it("المعتمد مع غيره مجمّد كالمعتمد وحده", async () => {
+    const done = (await list()).find((m) => m.status === "approved")!;
+    expect((await call("manager", `/monthly/${done.circleId}/2026-11`)).body).toMatchObject({ status: "approved", frozen: true, managerApproved: { by: expect.any(String) } });
+  });
+});
+
+describe("تقرير الداعمين: أرقام الفترة لا غيرها (ق-12)", () => {
+  const report = async (from: string, to: string) =>
+    (await call("manager", "/reports/supporters", "POST", { from, to, branchIds: b.branches.map((x) => x.id) })).body.totals;
+
+  it("الأجزاء تشمل من بدأ داخل الفترة، ومن ختم فيها", async () => {
+    const [st] = await db.query<{ id: number; sub: number }>(
+      `select r.student_id as id from weekly_records r join students s on s.id = r.student_id
+        where s.memorization_direction = 'backward' and s.status = 'regular' and s.initial_hifz_unit is null limit 1`);
+    const set = (week: string, juz: number) => db.query(
+      "update weekly_records set hifz_unit = 'juz', hifz_from = $3, hifz_to = $3 where student_id = $1 and week_start = $2", [st!.id, week, juz]);
+    // لا كشف له قبل الفترة: يبدأ من أول أسبوع له فيها
+    await db.query("delete from weekly_records where student_id = $1 and week_start < '2026-11-07'", [st!.id]);
+    const base = await report("2026-11", "2026-11");
+    const [cur] = await db.query<{ f: number[] }>(
+      `select array[hifz_from, hifz_to]::int[] as f from weekly_records where student_id = $1 and week_start = '2026-11-07'`, [st!.id]);
+    const [last] = await db.query<{ f: number[] }>(
+      `select array[hifz_from, hifz_to]::int[] as f from weekly_records where student_id = $1 order by week_start desc limit 1`, [st!.id]);
+    const juz = (f: number[]) => completedJuz({ unit: "surah", from: f[0]!, to: f[1]! }, "backward");
+    const was = Math.max(0, juz(last!.f) - juz(cur!.f));
+    for (const w of ["2026-11-07", "2026-11-14", "2026-11-21", "2026-11-28"]) await set(w, w === "2026-11-28" ? 25 : 30);
+    const more = await report("2026-11", "2026-11");
+    const gain = completedJuz({ unit: "juz", from: 25, to: 25 }, "backward") - completedJuz({ unit: "juz", from: 30, to: 30 }, "backward");
+    expect(gain).toBeGreaterThan(0);
+    expect(more.juzGained).toBe(base.juzGained - was + gain);
+
+    // ختم بعد الفترة: أجزاؤه فيها باقية، والختم يُعدّ في فترته وحدها
+    await db.query("update students set status = 'khatim' where id = $1", [st!.id]);
+    const [{ since }] = await db.query<{ since: string }>("select status_since as since from students where id = $1", [st!.id]) as [{ since: string }];
+    expect(since).toMatch(/^\d{4}-\d\d-\d\d$/);
+    await db.query("update students set status_since = '2026-11-20' where id = $1", [st!.id]);
+    expect(await report("2026-11", "2026-11")).toMatchObject({ khatim: 1, juzGained: more.juzGained });
+    expect((await report("2026-10", "2026-10")).khatim).toBe(0);
+  });
+});
+
+describe("تصدير الجدول", () => {
+  it("للمديرة: ملف من اليمين إلى اليسار بلا معادلات، ويرفض الجدول المعطوب", async () => {
+    const table = { title: "الحضور: كل الفروع", sub: "نوفمبر", columns: ["الفرع", "الحضور"], rows: [["عناقب", 92], ["=1+1", "لم ترفع"]] };
+    expect((await raw("sup.anaqib", "/export/table", "POST", table)).status).toBe(403);
+    expect((await raw("manager", "/export/table", "POST", { ...table, rows: [["ناقص"]] })).status).toBe(400);
+    const r = await raw("manager", "/export/table", "POST", table);
+    expect(r.status).toBe(200);
+    const wb = new ExcelJS.Workbook();
+    await wb.xlsx.load(await r.arrayBuffer());
+    const ws = wb.worksheets[0]!;
+    expect(ws.views[0]!.rightToLeft).toBe(true);
+    expect([ws.getCell("A5").value, ws.getCell("B5").value, ws.getCell("A6").value]).toEqual(["عناقب", 92, "=1+1"]);
+  });
+});

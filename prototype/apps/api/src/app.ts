@@ -12,10 +12,12 @@ import { createSession, resolveSession, revokeSession, loadUser, type AuthUser }
 import { one } from "./db/db";
 import { bootstrap } from "./modules/registry";
 import { loadSubmission, loadWeekRecords, parseCommand, submitWeek } from "./modules/weeks";
-import { approveMonthly, dashboard, getMonthly, listMonthly, returnMonthly, supportersReport } from "./modules/reports";
+import { approveMonthly, approveSound, dashboard, getMonthly, listMonthly, remindBranch, returnMonthly, supportersReport, waitingMonths } from "./modules/reports";
+import { insights, studentHistory } from "./modules/insights";
+import { decideEdit, pendingEditRequests, requestEdit } from "./modules/edit-requests";
 import { addStudent, circleDirectory, reorderCircle, transferStudent, updateStudent } from "./modules/students";
 import { listGrades, listUsers, saveBranch, saveCircle, saveGrades, saveSettings, saveTeacher, saveUser } from "./modules/admin";
-import { MAX_UPLOAD_BYTES, monthlyXlsx, parseWeekFile, previewRoster, rosterTemplate, weekReportXlsx, weekTemplate } from "./modules/excel";
+import { MAX_UPLOAD_BYTES, monthlyXlsx, parseWeekFile, previewRoster, rosterTemplate, tableXlsx, weekReportXlsx, weekTemplate } from "./modules/excel";
 import { commitRoster } from "./modules/roster";
 import { circleInScope, loadSettings } from "./modules/common";
 import { pushEnabled, vapidPublicKey } from "./modules/notify";
@@ -69,7 +71,7 @@ export function createApp(db: Db, config: AppConfig) {
   // لا جسم طلب أكبر من حد الملفات (يحمي الخادم من الطلبات الضخمة)
   app.use("*", bodyLimit({
     maxSize: MAX_UPLOAD_BYTES + 64 * 1024,
-    onError: () => { throw new ApiError(413, "TOO_LARGE", "الطلب أكبر من المسموح."); },
+    onError: () => { throw new ApiError(413, "TOO_LARGE", "الملف أكبر من 2 ميغابايت. ارفع قالب الحلقة فقط."); },
   }));
 
   app.onError((err, c) => {
@@ -149,10 +151,15 @@ export function createApp(db: Db, config: AppConfig) {
     const cid = id(c, "circleId");
     const week = isoDate(c.req.param("weekStart"), "الأسبوع");
     const circle = await circleInScope(db, c.get("user"), cid);
+    const records = await loadWeekRecords(db, cid, week);
+    // الأسماء من هنا لا من قائمة الجهاز: في الكشف من نُقل بعده إلى فرع آخر
+    const names = await db.query<{ id: number; name: string }>(
+      "select id, full_name as name from students where id = any($1::int[])", [records.map((r) => r.studentId)]);
     return c.json({
+      names: Object.fromEntries(names.map((n) => [n.id, n.name])),
       circle: { id: circle.id, name: circle.name, branchName: circle.branch_name, teacherName: circle.teacher_name },
       submission: await loadSubmission(db, cid, week),
-      records: await loadWeekRecords(db, cid, week),
+      records,
     });
   });
 
@@ -161,7 +168,7 @@ export function createApp(db: Db, config: AppConfig) {
     return file(r.buffer, r.filename);
   });
 
-  /** رفع القالب (ق-04): يُحفظ كما لو أُدخل من الواجهة. */
+  /** رفع القالب (ق-04): يُفحص ويُعاد ملخصه دون حفظ. ولا يُرفع ويُقفل إلا بـ final=1، بعد أن يؤكد المشرف الملخص. */
   a.post("/weeks/:circleId/:weekStart/import", async (c) => {
     const user = c.get("user");
     if (user.role !== "supervisor") throw forbidden();
@@ -169,7 +176,8 @@ export function createApp(db: Db, config: AppConfig) {
     const week = isoDate(c.req.param("weekStart"), "الأسبوع");
     const { data, fields } = await upload(c);
     const confirmed = new Set((fields.confirm ?? "").split(",").filter(Boolean).map(Number));
-    const parsed = await parseWeekFile(db, user, cid, week, data, confirmed);
+    const parsed = await parseWeekFile(db, user, cid, week, data, confirmed, now());
+    if (fields.final !== "1") return c.json(parsed.preview);
     const key = /^[0-9a-f-]{36}$/i.test(fields.idempotencyKey ?? "") ? fields.idempotencyKey! : randomUUID();
     return c.json(await submitWeek(db, user, { ...parsed.command, idempotencyKey: key }, { source: "excel", now: now() }));
   });
@@ -179,8 +187,19 @@ export function createApp(db: Db, config: AppConfig) {
     return file(r.buffer, r.filename);
   });
 
+  // ─── طلب تعديل كشف مقفل (R20) ─────────────────────────────
+  a.post("/weeks/:circleId/:weekStart/edit-request", async (c) => c.json({
+    submission: await requestEdit(db, c.get("user"), id(c, "circleId"), isoDate(c.req.param("weekStart"), "الأسبوع"), await json(c)),
+  }));
+  a.get("/edit-requests", async (c) => c.json({ items: await pendingEditRequests(db, c.get("user")) }));
+  a.post("/edit-requests/:id/decide", async (c) => {
+    await decideEdit(db, c.get("user"), id(c), await json(c));
+    return c.json({ ok: true });
+  });
+
   // ─── الطلاب (ق-02، ق-10) ──────────────────────────────────
   a.post("/students", async (c) => c.json(await addStudent(db, c.get("user"), await json(c))));
+  a.get("/students/:id/history", async (c) => c.json(await studentHistory(db, c.get("user"), id(c))));
   a.patch("/students/:id", async (c) => {
     await updateStudent(db, c.get("user"), id(c), await json(c));
     return c.json({ ok: true });
@@ -203,17 +222,38 @@ export function createApp(db: Db, config: AppConfig) {
     const w = c.req.query("week");
     return c.json(await dashboard(db, c.get("user"), w ? isoDate(w, "الأسبوع") : undefined, now()));
   });
+  a.post("/reminders", async (c) => {
+    const b = await json(c);
+    return c.json(await remindBranch(db, c.get("user"), int(b.branchId, "الفرع", 1), isoDate(b.weekStart, "الأسبوع"), now()));
+  });
+  a.get("/insights", async (c) => c.json(await insights(db, c.get("user"), now())));
+  a.post("/export/table", async (c) => {
+    requireRole(c.get("user"), "manager");
+    const r = await tableXlsx(await json(c));
+    return file(r.buffer, r.filename);
+  });
+  a.get("/monthly/waiting", async (c) => c.json({ months: await waitingMonths(db, c.get("user"), now()) }));
+  a.post("/monthly/approve-sound", async (c) => {
+    const b = await json(c);
+    const ids = Array.isArray(b.circleIds) ? b.circleIds.map((x) => int(x, "الحلقة", 1)) : [];
+    if (!ids.length || ids.length > 20) throw badRequest("اختر التقارير التي تُعتمد.");
+    return c.json(await approveSound(db, c.get("user"), monthStr(b.month), ids, now()));
+  });
   a.get("/monthly", async (c) => c.json({ items: await listMonthly(db, c.get("user"), monthStr(c.req.query("month"))) }));
   a.get("/monthly/:circleId/:month", async (c) =>
     c.json(await getMonthly(db, c.get("user"), id(c, "circleId"), monthStr(c.req.param("month")), now())));
   a.post("/monthly/:circleId/:month/approve", async (c) =>
     c.json(await approveMonthly(db, c.get("user"), id(c, "circleId"), monthStr(c.req.param("month")), now())));
   a.post("/monthly/:circleId/:month/return", async (c) =>
-    c.json(await returnMonthly(db, c.get("user"), id(c, "circleId"), monthStr(c.req.param("month")), (await json(c)).note)));
+    c.json(await returnMonthly(db, c.get("user"), id(c, "circleId"), monthStr(c.req.param("month")), (await json(c)).note, now())));
   a.get("/monthly/:circleId/:month/export.xlsx", async (c) => {
     const m = await getMonthly(db, c.get("user"), id(c, "circleId"), monthStr(c.req.param("month")), now());
     const r = await monthlyXlsx(m, await listGrades(db));
     return file(r.buffer, r.filename);
+  });
+  a.get("/reports/supporters", async (c) => {
+    const ids = (c.req.query("branches") ?? "").split(",").filter(Boolean).map((x) => int(Number(x), "الفرع", 1));
+    return c.json(await supportersReport(db, c.get("user"), monthStr(c.req.query("from")), monthStr(c.req.query("to")), ids, now()));
   });
   a.post("/reports/supporters", async (c) => {
     const b = await json(c);

@@ -1,9 +1,7 @@
 // دعم القرار (docs/ux-research-and-ia.md §3): ما يحتاج تدخلاً، والتغيّر عن الأسبوع السابق، وترتيب العرض بحسب الحاجة.
 // دوال صرفة بلا واجهة، لتُختبر وحدها. كل عتبة هنا افتراض يُؤكَّد مع المديرة في التجربة.
-import { deadlineOf, nowAtCenter, type DashboardBranch, type SubmissionDTO } from "@alshifa/domain";
+import { DROP_ALERT, deadlineOf, nowAtCenter, type DashboardBranch, type SubmissionDTO } from "@alshifa/domain";
 
-/** [افتراض] هبوط الحضور 10 نقاط فأكثر عن الأسبوع السابق يستحق الانتباه. */
-export const DROP_ALERT = 0.10;
 /** [افتراض] حضور دون 75% يُلوَّن تحذيراً في المقياس. */
 export const LOW_ATTENDANCE = 0.75;
 
@@ -63,26 +61,14 @@ export function byNeed<T extends Pick<DashboardBranch, "notUploaded" | "attendan
     || b.flagged - a.flagged);
 }
 
-/** قائمة «يحتاج قرارك» للإدارة: مرتبة بالشدة، وكل بند يقول أين يُتخذ القرار. */
+/** قائمة «يحتاج قرارك» لمسؤول النظام: مرتبة بالشدة، وكل بند يقول أين يُتخذ القرار. */
 export function managementAttention(input: {
-  role: "manager" | "admin";
   branches: DashboardBranch[];
   previous: DashboardBranch[] | null;
   pastDeadline: boolean;
-  awaitingApproval: number;
-  approvalMonthHref: string;
-  approvalMonthLabel: string;
 }): AttentionItem[] {
   const out: AttentionItem[] = [];
   const { branches, previous } = input;
-
-  if (input.role === "manager" && input.awaitingApproval > 0) {
-    out.push({
-      id: "approvals", tone: "warn",
-      title: `${arCount(input.awaitingApproval, { one: "تقرير شهري واحد", two: "تقريران شهريان", few: "تقارير شهرية", many: "تقريراً شهرياً" })} بانتظار اعتمادك (${input.approvalMonthLabel})`,
-      href: input.approvalMonthHref, action: "راجع واعتمد",
-    });
-  }
 
   if (input.pastDeadline) {
     for (const b of branches) {

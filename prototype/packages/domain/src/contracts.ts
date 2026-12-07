@@ -29,9 +29,33 @@ export interface SubmissionDTO {
   submittedAt: string;
   submittedBy: string;
   revision: number;
+  /** R16: يُقفل الكشف لحظة رفعه، ولا يُفتح إلا بموافقة المديرة */
   locked: boolean;
+  /** آخر طلب تعديل لهذه النسخة من الكشف (R20) */
+  editRequest: EditRequestDTO | null;
   /** نسبة حضور الحلقة في الأسبوع (ق-07) */
   attendanceRate: number | null;
+}
+
+/** موضع الخطأ في طلب التعديل */
+export type EditField = "hifz" | "review" | "attendance" | "grade";
+
+export interface EditRequestDTO {
+  id: number;
+  status: "pending" | "allowed" | "denied";
+  fields: EditField[];
+}
+
+/** طلب ينتظر قرار المديرة */
+export interface EditRequestItem {
+  id: number;
+  circleId: number;
+  circleName: string;
+  branchName: string;
+  weekStart: IsoDate;
+  fields: EditField[];
+  requestedBy: string;
+  requestedAt: string;
 }
 
 export interface Bootstrap {
@@ -44,7 +68,7 @@ export interface Bootstrap {
   settings: { dropout_weeks: number; upload_deadline: { weekday: number; time: string }; default_direction: Direction };
   /** رفع الأسابيع في النطاق، لآخر 12 أسبوعاً */
   submissions: SubmissionDTO[];
-  /** للمشرف: آخر 4 أسابيع مرفوعة لكل طالب (للتعبئة المسبقة وملخص الاستثناءات دون اتصال) */
+  /** للمشرف: آخر 4 أسابيع مرفوعة لكل طالب (للتوقع وملخص الاستثناءات دون اتصال)، وكل كشف مفتوح للتعديل وما قبله، وما قبل كل أسبوع لم يُرفع */
   records: StoredRecord[];
   unreadNotifications: number;
 }
@@ -66,6 +90,26 @@ export interface WeekResult {
   duplicate: boolean;
 }
 
+/** ملخص طالب في «هل هذا صحيح؟» قبل الرفع (ق-13). */
+export interface WeekSummaryRow {
+  id: number;
+  name: string;
+  direction: Direction;
+  entry: WeeklyEntry;
+  /** موضعه قبل هذا الأسبوع: آخر أسبوع، أو الكشف الأول */
+  before: Range | null;
+  fullyAbsent: boolean;
+  /** لم يتقدم حفظه منذ 3 أسابيع */
+  stalled: boolean;
+}
+
+/** ملف Excel سليم لم يُحفظ بعد: يُعرض على المشرف، ولا يُرفع ويُقفل إلا بتأكيده. */
+export interface WeekPreview {
+  /** الملف كما نُزّل، لم تتغير فيه خانة */
+  unchanged: boolean;
+  rows: WeekSummaryRow[];
+}
+
 /** خطأ تحقق في الأسبوع: لكل طالب رسائله، أو للأسبوع كاملاً. */
 export interface WeekErrorDetail {
   studentId?: number;
@@ -73,7 +117,8 @@ export interface WeekErrorDetail {
   message: string;
 }
 
-export type NotificationKind = "week_submitted" | "dropout" | "monthly_submitted" | "monthly_approved" | "monthly_returned";
+export type NotificationKind = "week_submitted" | "dropout" | "monthly_submitted" | "monthly_approved" | "monthly_returned"
+  | "edit_requested" | "edit_allowed" | "edit_denied" | "upload_reminder";
 
 export interface NotificationDTO {
   id: number;
@@ -96,6 +141,8 @@ export interface DashboardBranch {
   attendanceRate: number | null;
   /** المنبَّه عنهم: الطلاب المنقطعون */
   flagged: number;
+  /** آخر تذكير لمشرف الفرع بكشوف هذا الأسبوع */
+  remindedAt: string | null;
   notUploaded: { circleId: number; name: string }[];
 }
 
@@ -125,7 +172,6 @@ export interface MonthlyDTO {
   status: MonthlyStatus;
   /** هل يمكن اعتماده الآن (انتهى الشهر) */
   monthOver: boolean;
-  supervisorApproved: { by: string; at: string } | null;
   managerApproved: { by: string; at: string } | null;
   returned: { by: string; at: string; note: string } | null;
   /** المعتمد يُعرض من اللقطة المجمّدة، وغيره يُحسب الآن (ADR-0010) */
@@ -141,6 +187,29 @@ export interface MonthlyListItem {
   month: string;
   status: MonthlyStatus;
   missingWeeks: number;
+  /** في الشهر كشف طُلب تعديله ولم ينتهِ */
+  editOpen: boolean;
+  /** حضور الحلقة في الشهر، وفي الذي قبله */
+  attendanceRate: number | null;
+  previousRate: number | null;
+}
+
+/** نتيجة اعتماد دفعة من التقارير السليمة: ما تغيّر منها منذ عُرض يُترك لتنظر فيه المديرة. */
+export interface BulkApproval {
+  approved: number[];
+  skipped: { circleId: number; message: string }[];
+}
+
+/** سجل الطالب كاملاً (ق-10): بياناته، وكل أسابيعه، ونقله بين الحلقات. */
+export interface StudentHistoryDTO {
+  student: {
+    id: number; fullName: string; gender: "male" | "female"; birthYear: number | null; guardianPhone: string | null;
+    enrolledOn: IsoDate; status: StudentStatus; statusSince: IsoDate | null; direction: Direction;
+    circleId: number; circleName: string; branchName: string; teacherName: string;
+  };
+  /** الأحدث أولاً */
+  weeks: (StoredRecord & { meetingDays: number; circleName: string; advanced: boolean | null })[];
+  transfers: { on: IsoDate; from: string; to: string }[];
 }
 
 export interface SupportersReportDTO {
@@ -161,6 +230,7 @@ export interface SupportersFigures {
   avgCompletedJuz: number | null;
   /** مجموع الأجزاء التي أُكملت خلال الفترة */
   juzGained: number;
+  /** من ختموا خلال الفترة */
   khatim: number;
 }
 

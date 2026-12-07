@@ -1,17 +1,19 @@
 // التقارير: الأسبوعي للحلقة (ق-13)، والشهري المستنبط واعتماده (ق-11)، وتقرير الداعمين (ق-12).
 // التصدير: Excel من الخادم، وPDF بالطباعة من المتصفح («حفظ بصيغة PDF») فتظهر العربية سليمة.
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import {
-  currentMonth, MONTHLY_STATUS_LABELS, monthLabel, previousMonth, weekLabel,
-  type MonthlyDTO, type MonthlyListItem, type StoredRecord, type SubmissionDTO, type SupportersReportDTO,
+  currentMonth, currentWeekStart, EDIT_FIELD_LABELS, EDIT_FIELDS, isMonthOver, MONTHLY_STATUS_LABELS, monthLabel, previousMonth, weekLabel, weeksOfMonth,
+  type EditField, type MonthlyDTO, type MonthlyListItem, type StoredRecord, type SubmissionDTO, type SupportersReportDTO, type WeeklyEntry,
 } from "@alshifa/domain";
 import type { User } from "../lib/api";
 import { api, download, errorText } from "../lib/api";
 import { useFetch } from "../lib/useFetch";
-import { useSync } from "../lib/sync";
-import { dateTime, pct, rangeText, shortStamp } from "../lib/format";
+import { applySubmission, dismissFailed, refresh, useSync } from "../lib/sync";
+import { isFinalRejection } from "../lib/tasks";
+import { countNoun, dateTime, pct, rangeText, shortStamp } from "../lib/format";
 import { href } from "../lib/router";
 import { Badge, Empty, Notice, PageHead, Sheet, SubTabs } from "../components/ui";
+import { SupervisorReportTabs } from "./Supervisor";
 
 const months = (n: number) => {
   const out = [previousMonth(currentMonth())];
@@ -19,76 +21,148 @@ const months = (n: number) => {
   return [currentMonth(), ...out];
 };
 const printPage = () => window.print();
-/** «التقارير» قسم واحد: الشهرية للجميع، وتقرير الداعمين للمديرة (§4 من وثيقة هندسة المعلومات). */
-const REPORT_TABS: [string, string][] = [["monthly", "التقارير الشهرية"], ["supporters", "تقرير الداعمين"]];
-const ReportTabs = ({ current }: { current: string }) => <SubTabs items={REPORT_TABS} current={current} label="أنواع التقارير" />;
 const Stale = ({ at }: { at: string | null }) => (at ? <Notice>دون اتصال: هذه آخر نسخة محفوظة ({shortStamp(at)}).</Notice> : null);
 
 // ═══ التقرير الأسبوعي للحلقة (ق-13) ═════════════════════════════
 
-export function WeekReport({ circleId, week }: { circleId: number; week: string }) {
-  const { data: boot } = useSync();
-  const { data, error, staleAt } = useFetch<{
+/**
+ * الكشف بعد رفعه: عرض وطباعة فقط (R16). المصدر: ما ينتظر الإرسال من الجهاز، ثم الخادم، ثم آخر بيانات في الجهاز.
+ * ومنه يطلب المشرف التعديل إن وجد خطأ (R20).
+ */
+export function WeekReport({ circleId, week, supervisor = false }: { circleId: number; week: string; supervisor?: boolean }) {
+  const { data: boot, outbox } = useSync();
+  const inBox = outbox.find((i) => i.cmd.circleId === circleId && i.cmd.weekStart === week);
+  const queued = inBox && !inBox.failed ? inBox : undefined;
+  const { data: server, error, staleAt } = useFetch<{
     circle: { id: number; name: string; branchName: string; teacherName: string };
-    submission: SubmissionDTO | null; records: StoredRecord[];
-  }>(`/weeks/${circleId}/${week}`);
-  const names = new Map((boot?.students ?? []).map((s) => [s.id, s.fullName]));
-  const grade = (c: string) => boot?.grades.find((g) => g.code === c)?.label ?? c;
+    submission: SubmissionDTO | null; records: StoredRecord[]; names: Record<number, string>;
+  }>(queued ? null : `/weeks/${circleId}/${week}`);
   const [msg, setMsg] = useState<string | null>(null);
-  if (!data) return error ? <Notice tone="error">{error}</Notice> : <p className="sub">جارٍ التحميل…</p>;
-  const s = data.submission;
+  const [asking, setAsking] = useState(false);
+
+  const local = boot?.submissions.find((s) => s.circleId === circleId && s.weekStart === week);
+  // الخادم أحدث من الجهاز (ردّت المديرة مثلاً): نحدّث الجهاز ليُفتح الكشف فيه
+  const behind = supervisor && !staleAt && server?.submission && local
+    && (server.submission.locked !== local.locked || server.submission.revision > local.revision);
+  useEffect(() => { if (behind) void refresh(); }, [behind]);
+
+  const circle = boot?.circles.find((c) => c.id === circleId);
+  // بيانات الجهاز تسبق النسخة المخبأة بعد رفع جديد أو طلب تعديل
+  const s = queued ? null : local && (!server?.submission || staleAt || local.revision >= server.submission.revision) ? local : server?.submission ?? null;
+  const fresh = server?.submission && s && server.submission.revision === s.revision;
+  const records: (WeeklyEntry & { studentId: number })[] = queued ? queued.cmd.records
+    : (fresh ? server.records : (boot?.records ?? []).filter((r) => r.circleId === circleId && r.weekStart === week))
+      .map((r) => ({ ...r, note: r.note ?? "" }));
+  const order = new Map((boot?.students ?? []).map((x) => [x.id, x.notebookOrder]));
+  if (!fresh) records.sort((a, b) => (order.get(a.studentId) ?? 0) - (order.get(b.studentId) ?? 0));
+  const name = (id: number) => server?.names?.[id] ?? boot?.students.find((x) => x.id === id)?.fullName ?? "—";
+  const grade = (c: string) => boot?.grades.find((g) => g.code === c)?.label ?? c;
+
+  if (!circle && !server) return error ? <Notice tone="error">{error}</Notice> : <p className="sub">جارٍ التحميل…</p>;
+  const title = circle?.name ?? server!.circle.name;
+  const branch = boot?.branches.find((b) => b.id === circle?.branchId)?.name ?? server?.circle.branchName;
+  const teacher = boot?.teachers.find((t) => t.id === circle?.teacherId)?.fullName ?? server?.circle.teacherName;
+  const meetingDays = queued?.cmd.meetingDays ?? s?.meetingDays ?? 0;
+  const req = s?.editRequest;
+  const fieldsOf = (f: EditField[]) => f.map((x) => EDIT_FIELD_LABELS[x]).join("، ");
+  const absence = (r: WeeklyEntry) => (r.absenceDays + r.excuseDays === 0 ? "0" : !r.absenceDays ? `${r.excuseDays} بعذر` : r.excuseDays ? `${r.absenceDays} + ${r.excuseDays} بعذر` : String(r.absenceDays));
+
   return (
     <>
-      <PageHead back={href("")} title={`التقرير الأسبوعي · ${data.circle.name}`}
-        sub={<>{weekLabel(week)} · فرع {data.circle.branchName} · {data.circle.teacherName}</>}
-        actions={s && <>
-          <button className="btn btn-quiet btn-sm" onClick={() => download(`/weeks/${circleId}/${week}/export.xlsx`).catch((e) => setMsg(errorText(e)))}>Excel</button>
-          <button className="btn btn-quiet btn-sm" onClick={printPage}>طباعة أو PDF</button>
-        </>} />
-      <Stale at={staleAt} />
+      <PageHead back={href(supervisor ? `sheets/${week}` : circle ? `branch/${circle.branchId}` : "")} stepBack={!supervisor} title={`كشف ${title}`}
+        sub={<>{weekLabel(week)} · فرع {branch} · {teacher}</>} />
+      {inBox && isFinalRejection(inBox) && (
+        <Notice tone="error">لم يُقبل ما رفعته من هذا الجهاز: {inBox.failed!.message} وهذا هو الكشف المرفوع.
+          <button className="btn btn-quiet btn-sm" onClick={() => dismissFailed(inBox.cmd, true)}>فهمت</button></Notice>
+      )}
       {msg && <Notice tone="error">{msg}</Notice>}
-      {!s ? <Empty>لم ترفع هذه الحلقة {weekLabel(week)} بعد.</Empty> : (
+      {queued && <Notice tone="warn">حُفظ هذا الكشف على جهازك، وسيُرسل وحده حين يتوفر الاتصال.</Notice>}
+      {supervisor && s && (
+        !s.locked ? <Notice tone="warn">هذا الكشف مفتوح للتعديل. عدّله ثم ارفعه من جديد.</Notice>
+          : req?.status === "pending" ? <Notice tone="warn">أُرسل طلب التعديل إلى المديرة، لتصحيح: {fieldsOf(req.fields)}. سيصلك إشعار بردّها.</Notice>
+            : req?.status === "denied" ? <Notice>لم توافق المديرة على التعديل. الكشف باقٍ كما رفعته.</Notice>
+              : <Notice tone="ok">رُفع هذا الكشف. للعرض والطباعة فقط.</Notice>
+      )}
+      {!s && !queued ? (error ? <Notice tone="error">{error}</Notice> : !server ? <p className="sub">جارٍ التحميل…</p> : <Empty>لم ترفع هذه الحلقة {weekLabel(week)} بعد.</Empty>) : (
         <>
-          <p className="meta">رُفع {dateTime(s.submittedAt)} بواسطة {s.submittedBy}{s.revision > 1 && ` (رفع معدّل رقم ${s.revision})`} ·
-            أيام الانعقاد <span className="num">{s.meetingDays}</span> · الحضور <b>{pct(s.attendanceRate)}</b>{s.locked && " · مقفل"}</p>
-          <div className="table-wrap">
-            <table className="report">
-              <thead><tr><th>الرقم</th><th>الاسم</th><th>الحضور</th><th>الغياب</th><th>العذر</th><th>الحفظ</th><th>المراجعة</th><th>التقدير</th><th>ملاحظة</th></tr></thead>
-              <tbody>
-                {data.records.map((r) => (
-                  <tr key={r.studentId}>
-                    <td className="num">{r.studentId}</td><td>{names.get(r.studentId) ?? "—"}</td>
-                    <td className="num">{Math.max(0, s.meetingDays - r.absenceDays - r.excuseDays)}</td>
-                    <td className="num" data-tone={r.absenceDays ? "warn" : undefined}>{r.absenceDays}</td>
-                    <td className="num">{r.excuseDays}</td>
-                    <td>{rangeText(r.hifz)}</td><td>{rangeText(r.review)}</td><td>{grade(r.grade)}</td><td>{r.note ?? ""}</td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
+          <p className="meta">{s ? <>رُفع {dateTime(s.submittedAt)} بواسطة {s.submittedBy}{s.revision > 1 && ` (بعد التعديل، النسخة ${s.revision})`} · الحضور <b>{pct(s.attendanceRate)}</b> · </> : "لم يُرسل بعد · "}
+            أيام الانعقاد <span className="num">{meetingDays}</span></p>
+          {records.length ? (
+            <div className="table-wrap">
+              <table className="report sheet-table">
+                <thead><tr><th>الاسم</th><th>الحفظ</th><th>المراجعة</th><th>الغياب</th><th className="roomy">التقدير</th><th className="roomy">ملاحظة</th></tr></thead>
+                <tbody>
+                  {records.map((r) => (
+                    <tr key={r.studentId}>
+                      <td><b>{name(r.studentId)}</b><small className="tight">{grade(r.grade)}{r.note && `، ${r.note}`}</small></td>
+                      <td>{rangeText(r.hifz)}</td><td>{rangeText(r.review, "لا")}</td>
+                      <td data-tone={r.absenceDays ? "warn" : undefined}>{absence(r)}</td>
+                      <td className="roomy">{grade(r.grade)}</td><td className="roomy">{r.note}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          ) : error || staleAt ? <Notice tone="error">أسماء هذا الكشف ليست على جهازك. افتحه حين يتوفر الاتصال.</Notice> : <p className="sub">جارٍ التحميل…</p>}
+          <div className="sheet-actions no-print">
+            {supervisor && s && !s.locked && <a className="btn btn-primary btn-big" href={href(`week/${circleId}/${week}`)}>عدّل الكشف</a>}
+            <button className={`btn btn-big ${supervisor && s && !s.locked ? "btn-quiet" : "btn-primary"}`} disabled={!records.length} onClick={printPage}>طباعة أو حفظ PDF</button>
+            {supervisor && s?.locked && req?.status !== "pending" && <button className="btn btn-quiet btn-big" onClick={() => setAsking(true)}>وجدت خطأ، اطلب التعديل</button>}
+            {s && <button className="link" onClick={() => download(`/weeks/${circleId}/${week}/export.xlsx`).catch((e) => setMsg(errorText(e)))}>تنزيل الكشف بصيغة Excel</button>}
           </div>
         </>
       )}
+      <AskEdit open={asking} onClose={() => setAsking(false)} circleId={circleId} week={week} />
     </>
+  );
+}
+
+function AskEdit({ open, onClose, circleId, week }: { open: boolean; onClose: () => void; circleId: number; week: string }) {
+  const [fields, setFields] = useState<EditField[]>([]);
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  const send = async () => {
+    setBusy(true); setError(null);
+    try {
+      const r = await api<{ submission: SubmissionDTO }>(`/weeks/${circleId}/${week}/edit-request`, { body: { fields } });
+      applySubmission(r.submission);
+      setFields([]);
+      onClose();
+    } catch (e) {
+      setError(errorText(e));
+    } finally {
+      setBusy(false);
+    }
+  };
+  return (
+    <Sheet open={open} title="أين الخطأ؟" onClose={() => { setError(null); onClose(); }}
+      footer={<button className="btn btn-primary btn-big" disabled={busy || !fields.length} onClick={send}>{busy ? "جارٍ الإرسال…" : "أرسل الطلب إلى المديرة"}</button>}>
+      <p className="sub">اختر واحداً أو أكثر، ليصل إلى المديرة مع الطلب.</p>
+      <div className="ask-grid">
+        {EDIT_FIELDS.map((f) => {
+          const on = fields.includes(f);
+          return <button key={f} type="button" className="chip chip-text" data-on={on} aria-pressed={on}
+            onClick={() => setFields(on ? fields.filter((x) => x !== f) : [...fields, f])}>{EDIT_FIELD_LABELS[f]}</button>;
+        })}
+      </div>
+      {error && <Notice tone="error">{error}</Notice>}
+    </Sheet>
   );
 }
 
 // ═══ التقارير الشهرية: القائمة (ق-11) ════════════════════════════
 
-const STATUS_TONE = { draft: "neutral", supervisor_approved: "warn", approved: "ok", returned: "error" } as const;
+const STATUS_TONE = { draft: "warn", approved: "ok", returned: "error" } as const;
 
-// ما ينتظر إجراء صاحب الدور يظهر أولاً، والبقية تحته مجمّعة بالفرع.
-const MY_TURN: Record<User["role"], MonthlyListItem["status"][]> = {
-  supervisor: ["draft", "returned"],
-  manager: ["supervisor_approved"],
-  admin: [],
-};
+/** التقرير يُستخرج وحده (R21): المشرف يصحّح ما أُعيد إليه فقط. وقائمة المديرة في ManagerReports.tsx. */
+const isMyTurn = (role: User["role"], i: MonthlyListItem) => role === "supervisor" && i.status === "returned";
+const statusLabel = (status: MonthlyListItem["status"], month: string) => (status === "draft" && !isMonthOver(month) ? "لم ينتهِ الشهر" : MONTHLY_STATUS_LABELS[status]);
 
 export function MonthlyList({ month: m, user }: { month?: string; user: User }) {
   const month = m ?? previousMonth(currentMonth());
   const { data, error, staleAt } = useFetch<{ items: MonthlyListItem[] }>(`/monthly?month=${month}`);
   const items = data?.items ?? [];
-  const mine = items.filter((i) => MY_TURN[user.role].includes(i.status));
+  const mine = items.filter((i) => isMyTurn(user.role, i));
   const rest = items.filter((i) => !mine.includes(i));
   const branches = [...new Map(rest.map((i) => [i.branchId, i.branchName])).entries()];
   const many = new Set(items.map((i) => i.branchId)).size > 1;
@@ -97,10 +171,10 @@ export function MonthlyList({ month: m, user }: { month?: string; user: User }) 
       <a className="circle-card" href={href(`month/${i.circleId}/${month}`)}>
         <span className="row-main">
           <span className="title">{i.circleName}</span>
-          <span className="sub">{withBranch && many ? `فرع ${i.branchName} · ` : ""}{i.missingWeeks ? `${i.missingWeeks} أسبوع لم يُرفع` : "كل الأسابيع مرفوعة"}</span>
+          <span className="sub">{withBranch && many ? `فرع ${i.branchName} · ` : ""}{i.missingWeeks ? `لم يُرفع ${countNoun(i.missingWeeks, { one: "أسبوع واحد", two: "أسبوعان", few: "أسابيع", many: "أسبوعاً" })}` : "كل الأسابيع مرفوعة"}</span>
         </span>
         <span className="pill" data-tone={mine.includes(i) ? "action" : STATUS_TONE[i.status] === "ok" ? "done" : STATUS_TONE[i.status] === "error" ? "error" : undefined}>
-          {mine.includes(i) ? (i.status === "returned" ? "أُرجع إليك" : "راجِع واعتمد") : MONTHLY_STATUS_LABELS[i.status]}
+          {mine.includes(i) ? "أُرجع إليك" : statusLabel(i.status, month)}
         </span>
       </a>
     </li>
@@ -108,7 +182,7 @@ export function MonthlyList({ month: m, user }: { month?: string; user: User }) 
   return (
     <>
       <PageHead title="التقارير" />
-      {user.role === "manager" && <ReportTabs current="monthly" />}
+      {user.role === "supervisor" && <SupervisorReportTabs current="monthly" />}
       <div className="week-picker" role="radiogroup" aria-label="الشهر">
         {months(4).map((x) => (
           <a key={x} role="radio" aria-checked={x === month} data-on={x === month} href={href(`monthly/${x}`)}>{monthLabel(x)}</a>
@@ -116,16 +190,15 @@ export function MonthlyList({ month: m, user }: { month?: string; user: User }) 
       </div>
       <Stale at={staleAt} />
       {error && !data && <Notice tone="error">{error}</Notice>}
-      {data && MY_TURN[user.role].length > 0 && (
+      {mine.length > 0 && (
         <section className="group">
           <h2 className="group-title">بانتظارك <span className="num">({mine.length})</span></h2>
-          {mine.length ? <ul className="cards">{mine.map((i) => row(i, true))}</ul>
-            : <p className="sub">لا شيء ينتظر اعتمادك لهذا الشهر.</p>}
+          <ul className="cards">{mine.map((i) => row(i, true))}</ul>
         </section>
       )}
       {branches.length > 0 && (
         <details className="others" open={mine.length === 0 || items.length <= 6}>
-          <summary>بقية الحلقات{" "}<span className="num">({rest.length})</span></summary>
+          <summary><span>{mine.length ? "بقية الحلقات" : "الحلقات"} <span className="num">({rest.length})</span></span></summary>
           {branches.map(([id, name]) => (
             <section key={id} className="group">
               {many && <h3 className="group-title">فرع {name}</h3>}
@@ -149,6 +222,7 @@ export function MonthlyReport({ user, circleId, month }: { user: User; circleId:
   const [note, setNote] = useState("");
   const grade = (c: string | null) => (c ? boot?.grades.find((g) => g.code === c)?.label ?? c : "—");
   if (!data) return error ? <Notice tone="error">{error}</Notice> : <p className="sub">جارٍ التحميل…</p>;
+  const isWeekOpen = (w: string) => boot?.submissions.some((s) => s.circleId === circleId && s.weekStart === w && !s.locked);
 
   const act = async (path: string, body?: unknown) => {
     setBusy(true); setMsg(null);
@@ -157,9 +231,10 @@ export function MonthlyReport({ user, circleId, month }: { user: User; circleId:
       setReturning(false);
     } catch (e) { setMsg(errorText(e)); } finally { setBusy(false); }
   };
-  const canSup = user.role === "supervisor" && (data.status === "draft" || data.status === "returned");
-  const canMgr = user.role === "manager" && data.status === "supervisor_approved";
-  const canReturn = user.role === "manager" && (data.status === "supervisor_approved" || data.status === "approved");
+  const empty = data.report.missingWeeks.length === data.report.weeks.length;
+  const canApprove = user.role === "manager" && data.status !== "approved" && data.monthOver && !empty;
+  const canReturn = user.role === "manager" && data.status !== "returned" && data.monthOver && !empty;
+  const canFix = user.role === "supervisor" && data.status !== "approved";
 
   return (
     <>
@@ -171,20 +246,19 @@ export function MonthlyReport({ user, circleId, month }: { user: User; circleId:
         </>} />
       <Stale at={staleAt} />
       <div className="approval">
-        <Badge tone={STATUS_TONE[data.status]}>{MONTHLY_STATUS_LABELS[data.status]}</Badge>
-        <ol className="trail">
-          <li data-done={Boolean(data.supervisorApproved)}>المشرف{data.supervisorApproved && `: ${data.supervisorApproved.by}، ${dateTime(data.supervisorApproved.at)}`}</li>
-          <li data-done={Boolean(data.managerApproved)}>المديرة{data.managerApproved && `: ${data.managerApproved.by}، ${dateTime(data.managerApproved.at)}`}</li>
-        </ol>
+        <p className="status-line"><Badge tone={STATUS_TONE[data.status]}>{statusLabel(data.status, month)}</Badge>
+          {data.managerApproved && <span className="sub">{data.managerApproved.by}، {dateTime(data.managerApproved.at)}</span>}</p>
         {data.returned && <Notice tone="error">أعادته {data.returned.by} ({dateTime(data.returned.at)}): {data.returned.note}</Notice>}
         {data.report.missingWeeks.length > 0 && (
-          <Notice tone="warn">أسابيع لم تُرفع: {data.report.missingWeeks.map(weekLabel).join("، ")}.{user.role === "supervisor" && data.status !== "approved" && " يمكنك رفعها من صفحة الحلقات قبل الاعتماد."}</Notice>
+          <Notice tone="warn">أسابيع لم تُرفع: {data.report.missingWeeks.map(weekLabel).join("، ")}.</Notice>
         )}
-        {!data.monthOver && <Notice>لم ينتهِ الشهر بعد. يُعتمد التقرير في أول الشهر التالي، وما تراه الآن يتغير مع كل أسبوع يُرفع.</Notice>}
+        {!data.monthOver && <Notice>لم ينتهِ الشهر بعد. يُستخرج التقرير وحده من الكشوف، ويتغير مع كل كشف يُرفع.</Notice>}
         {msg && <Notice tone="error">{msg}</Notice>}
         <div className="actions-row no-print">
-          {canSup && <button className="btn btn-primary" disabled={busy || !data.monthOver} onClick={() => act("approve")}>اعتماد التقرير</button>}
-          {canMgr && <button className="btn btn-primary" disabled={busy} onClick={() => act("approve")}>اعتماد التقرير</button>}
+          {canFix && data.report.weeks.filter((w) => w <= currentWeekStart() && (data.report.missingWeeks.includes(w) || isWeekOpen(w))).map((w) => (
+            <a key={w} className="btn btn-quiet" href={href(`week/${circleId}/${w}`)}>{data.report.missingWeeks.includes(w) ? "أدخل" : "عدّل"} {weekLabel(w)}</a>
+          ))}
+          {canApprove && <button className="btn btn-primary" disabled={busy} onClick={() => act("approve")}>اعتماد التقرير</button>}
           {canReturn && <button className="btn btn-quiet" disabled={busy} onClick={() => setReturning(true)}>إعادة إلى المشرف</button>}
         </div>
       </div>
@@ -213,7 +287,7 @@ export function MonthlyReport({ user, circleId, month }: { user: User; circleId:
           <textarea className="input" rows={3} maxLength={500} value={note} onChange={(e) => setNote(e.target.value)}
             placeholder="مثل: غياب الأسبوع الثاني غير مطابق للدفتر" />
         </label>
-        <p className="sub">تُفتح أسابيع الشهر للمشرف ليصحّحها، ثم يعتمد التقرير من جديد.</p>
+        <p className="sub">تُفتح كشوف الشهر للمشرف ليصحّحها ويرفعها، ثم يعود التقرير إليك لاعتماده.</p>
       </Sheet>
     </>
   );
@@ -243,9 +317,8 @@ export function Supporters() {
   );
   return (
     <>
-      <PageHead title="التقارير" />
-      <ReportTabs current="supporters" />
-      <p className="sub no-print">أرقام مجمّعة فقط، لا أسماء ولا صور. اختر الفترة والفروع ثم أنشئ التقرير.</p>
+      <PageHead back={href("reports")} title="تقرير الداعمين" />
+      <p className="sub no-print">أرقام مجمّعة فقط، لا أسماء ولا صور. اختاري الفترة والفروع ثم أنشئي التقرير.</p>
       <form className="form no-print" onSubmit={(e) => { e.preventDefault(); void run(); }}>
         <div className="form-row">
           <label className="field"><span>من شهر</span>
@@ -259,7 +332,7 @@ export function Supporters() {
               onChange={(e) => setBranchIds(e.target.checked ? [...chosen, b.id] : chosen.filter((x) => x !== b.id))} /> {b.name}</label>
           ))}
         </fieldset>
-        <button className="btn btn-primary" disabled={busy || !chosen.length || from > to}>{busy ? "جارٍ الإعداد…" : "إنشاء التقرير"}</button>
+        <button className="btn btn-primary" disabled={busy || !chosen.length || from > to}>{busy ? "جارٍ الإعداد…" : "أنشئي التقرير"}</button>
         {from > to && <p className="field-error">بداية الفترة بعد نهايتها.</p>}
       </form>
       {msg && <Notice tone="error">{msg}</Notice>}
@@ -278,11 +351,11 @@ export function Supporters() {
             <Fig label="نسبة الحضور" value={pct(report.totals.attendanceRate, "—")} />
             <Fig label="متوسط الأجزاء المحفوظة للطالب" value={report.totals.avgCompletedJuz ?? "—"} />
             <Fig label="أجزاء أُكملت في الفترة" value={report.totals.juzGained} />
-            <Fig label="الخاتمون" value={report.totals.khatim} />
+            <Fig label="ختموا في الفترة" value={report.totals.khatim} />
           </dl>
           <div className="table-wrap">
             <table className="report">
-              <thead><tr><th>الفرع</th><th>الطلاب</th><th>الحلقات</th><th>الحضور</th><th>متوسط الأجزاء</th><th>أجزاء أُكملت</th><th>الخاتمون</th></tr></thead>
+              <thead><tr><th>الفرع</th><th>الطلاب</th><th>الحلقات</th><th>الحضور</th><th>متوسط الأجزاء</th><th>أجزاء أُكملت</th><th>ختموا</th></tr></thead>
               <tbody>{report.perBranch.map((b) => (
                 <tr key={b.branch}><td>{b.branch}</td><td className="num">{b.students}</td><td className="num">{b.circles}</td>
                   <td className="num">{pct(b.attendanceRate, "—")}</td><td className="num">{b.avgCompletedJuz ?? "—"}</td>
@@ -290,7 +363,7 @@ export function Supporters() {
               ))}</tbody>
             </table>
           </div>
-          <p className="meta">أُعدّ في {dateTime(report.generatedAt)}. «الأجزاء المحفوظة» تُحسب من موضع حفظ كل طالب آخر الفترة.</p>
+          <p className="meta">أُعدّ في {dateTime(report.generatedAt)}. «الأجزاء المحفوظة» تُحسب من موضع حفظ كل طالب آخر الفترة. وعدد الطلاب والحلقات كما هو يوم إعداد التقرير.</p>
           <div className="actions-row no-print"><button className="btn btn-primary" onClick={printPage}>طباعة أو حفظ PDF</button></div>
         </article>
       )}

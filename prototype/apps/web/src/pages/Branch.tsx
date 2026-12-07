@@ -38,7 +38,7 @@ export function BranchPage({ branchId }: { branchId: number }) {
 
   return (
     <>
-      <PageHead back={href("")} title={`فرع ${branch.name}`}
+      <PageHead back={href("")} stepBack title={`فرع ${branch.name}`}
         sub={<>{arCount(circles.length, { one: "حلقة واحدة", two: "حلقتان", few: "حلقات", many: "حلقة" })} · {studentsWord(rows.reduce((a, r) => a + r.students.length, 0))} · {late ? "انتهى موعد الرفع" : <>آخر موعد {deadlineText(week, deadline)}</>}</>} />
       <WeekPicker value={week} onChange={setWeek} weeks={weeks} />
 
@@ -68,8 +68,8 @@ export function BranchPage({ branchId }: { branchId: number }) {
                       <span className="sub cell-sub">{teacher}</span>
                     </th>
                     <td data-label="الأسبوع">
-                      <span className="status-inline"><Star state={sub?.locked ? "approved" : sub ? "submitted" : "pending"} />
-                        {sub?.locked ? "معتمد" : sub ? "رُفع" : late ? "متأخرة" : "لم ترفع"}</span>
+                      <span className="status-inline"><Star state={sub ? "submitted" : "pending"} />
+                        {sub ? (sub.locked ? "رُفع" : "مفتوح للتعديل") : late ? "متأخرة" : "لم ترفع"}</span>
                     </td>
                     <td data-label="الحضور" data-wide><Meter value={sub?.attendanceRate ?? null} low={LOW_ATTENDANCE} /></td>
                     <td data-label="الاتجاه"><Sparkline values={trend} label={`حضور ${c.name} في آخر ${TREND_WEEKS} أسابيع: ${trend.map((v) => pct(v, "لم ترفع")).join("، ")}`} /></td>
@@ -94,7 +94,7 @@ export function BranchPage({ branchId }: { branchId: number }) {
 }
 
 /** المنقطعون في نطاق المستخدم: القرار هنا اتصال بولي الأمر أو بالمشرف (ق-09). */
-export function DropoutsPage() {
+export function DropoutsPage({ canOpenBranch }: { canOpenBranch: boolean }) {
   const { data } = useSync();
   if (!data) return null;
   const dropouts = data.students.filter((s) => s.status === "dropout");
@@ -106,7 +106,7 @@ export function DropoutsPage() {
       <PageHead back={href("")} title="المنقطعون" sub={<>من غاب {data.settings.dropout_weeks} أسابيع متتالية دون عذر. تعود حالته «منتظم» وحدها حين يحضر.</>} />
       {byBranch.length === 0 ? <Empty>لا طلاب منقطعون الآن.</Empty> : byBranch.map(({ b, ids }) => (
         <section key={b.id} className="group">
-          <SectionHead title={`فرع ${b.name}`} count={ids.length} link={{ href: href(`branch/${b.id}`), label: "افتح الفرع" }} />
+          <SectionHead title={`فرع ${b.name}`} count={ids.length} link={canOpenBranch ? { href: href(`branch/${b.id}`), label: "افتح الفرع" } : undefined} />
           <DropoutRows ids={ids} />
         </section>
       ))}
@@ -125,7 +125,7 @@ function DropoutRows({ ids }: { ids: number[] }) {
         return (
           <li key={id} className="row">
             <span className="tone-dot" data-tone="warn" aria-hidden />
-            <a className="row-main" href={href(`circle/${s.circleId}`)}>
+            <a className="row-main" href={href(`student/${s.id}`)}>
               <span className="title">{s.fullName}</span>
               <span className="sub">{c?.name} · رقم <span className="num">{s.id}</span></span>
             </a>

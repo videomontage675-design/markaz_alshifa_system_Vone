@@ -3,16 +3,16 @@
 // قراءة الملف تمر بالقواعد نفسها (ASR-05)، وكل خطأ برقم سطره وسببه بالعربية، ولا يُحفظ شيء حتى يُصحَّح.
 import ExcelJS from "exceljs";
 import {
-  JUZ_COUNT, SURAHS, isFourPartName, message, monthLabel, nameKey, normalizeArabic, parseLegacyRange,
-  parsePositionCell, parseUnitCell, prefillEntry, surahName, unitLabel, validateWeeklyEntry, weekLabel,
+  JUZ_COUNT, MONTHLY_STATUS_LABELS, STALL_WEEKS, SURAHS, absentEntry, exceptionsSummary, isFourPartName, message, monthLabel, nameKey, normalizeArabic, parseLegacyRange,
+  parsePositionCell, parseUnitCell, prefillEntry, surahName, unitLabel, validateWeeklyEntry, weekLabel, weekRoster,
   type Direction, type MonthlyDTO, type Range, type RosterRowPreview, type StoredRecord, type Unit,
-  type WeekCommand, type WeekErrorDetail, type WeeklyEntry,
+  type WeekCommand, type WeekErrorDetail, type WeekPreview, type WeeklyEntry,
 } from "@alshifa/domain";
 import type { Queryable } from "../db/db";
 import type { AuthUser } from "../auth/sessions";
-import { ApiError, badRequest, invalid } from "../http";
+import { ApiError, badRequest, invalid, str } from "../http";
 import { circleInScope, pct, toRecord, RECORD_COLS, type CircleRow, type RecordRow } from "./common";
-import { loadWeekRecords, rangeText } from "./weeks";
+import { loadSubmission, loadWeekRecords, openSubmission, rangeText, weekRecordsOf } from "./weeks";
 import { findDuplicate } from "./students";
 
 /** حد حجم الملف المرفوع: قالب حلقة ببضع عشرات من الطلاب أقل من 100 كيلوبايت. */
@@ -26,6 +26,8 @@ const HEADER_ROW = 7;
 const FIRST_ROW = 8;
 
 const COLS = ["الرقم", "الاسم رباعياً", "الغياب", "العذر", "الحفظ: الوحدة", "من", "إلى", "المراجعة: الوحدة", "من", "إلى", "التقدير", "ملاحظة"];
+/** أسماء الخانات في رسائل الخطأ */
+const COL_NAMES = ["الرقم", "الاسم", "الغياب", "العذر", "وحدة الحفظ", "الحفظ «من»", "الحفظ «إلى»", "وحدة المراجعة", "المراجعة «من»", "المراجعة «إلى»", "التقدير", "الملاحظة"];
 const WIDTHS = [9, 34, 8, 8, 12, 14, 14, 14, 14, 14, 11, 26];
 
 const FILL = (argb: string): ExcelJS.Fill => ({ type: "pattern", pattern: "solid", fgColor: { argb } });
@@ -53,10 +55,19 @@ function cellText(v: ExcelJS.CellValue): string {
   if (typeof v === "object") {
     if ("richText" in v) return v.richText.map((t) => t.text).join("").trim();
     if ("result" in v) return cellText(v.result as ExcelJS.CellValue);
-    if ("text" in v) return String(v.text).trim();
+    if ("text" in v) return cellText(v.text as ExcelJS.CellValue);
     if (v instanceof Date) return v.toISOString().slice(0, 10);
+    return "معادلة غير صحيحة";
   }
   return String(v).trim();
+}
+
+/** خانة فيها خطأ (#REF!) أو معادلة لم تُحسب. */
+function brokenFormula(v: ExcelJS.CellValue): boolean {
+  if (v === null || typeof v !== "object" || v instanceof Date) return false;
+  if ("error" in v) return true;
+  if (!("formula" in v) && !("sharedFormula" in v)) return false;
+  return v.result === undefined || brokenFormula(v.result as ExcelJS.CellValue);
 }
 
 const unitName = (u: Unit) => (u === "surah" ? "سورة" : "جزء");
@@ -66,24 +77,49 @@ async function gradeList(q: Queryable) {
   return q.query<{ code: string; label: string }>("select code, label from grade_scale where is_active order by sort_order");
 }
 
-async function circleStudents(q: Queryable, circleId: number) {
-  return q.query<{ id: number; full_name: string; direction: Direction; bu: Unit | null; bf: number | null; bt: number | null }>(
-    `select id, full_name, memorization_direction as direction,
+/** طلاب كشف الأسبوع، بالقاعدة نفسها التي في الواجهة والخادم (weekRoster). */
+async function rosterOf(q: Queryable, circleId: number, weekStart: string, uploaded: boolean) {
+  const current = await q.query<{ id: number; full_name: string; status: string; direction: Direction; bu: Unit | null; bf: number | null; bt: number | null }>(
+    `select id, full_name, status, memorization_direction as direction,
             initial_hifz_unit as bu, initial_hifz_from as bf, initial_hifz_to as bt
        from students where circle_id = $1 and status in ('regular', 'dropout') order by notebook_order, id`,
     [circleId],
   );
+  return weekRoster(current, await weekRecordsOf(q, current.map((s) => s.id), weekStart), circleId, uploaded);
 }
 
-/** آخر سجل قبل الأسبوع لكل طالب: للتعبئة ولمقارنة التراجع. */
-async function previousRecords(q: Queryable, ids: number[], weekStart: string): Promise<Map<number, StoredRecord>> {
+/** آخر السجلات قبل الأسبوع لكل طالب، الأحدث أولاً: للتعبئة، ولمقارنة التراجع، ولمن لم يتقدم منذ 3 أسابيع. */
+async function historyOf(q: Queryable, ids: number[], weekStart: string): Promise<Map<number, StoredRecord[]>> {
   const rows = await q.query<RecordRow>(
-    `select distinct on (r.student_id) ${RECORD_COLS} from weekly_records r
-      where r.student_id = any($1::int[]) and r.week_start < $2 order by r.student_id, r.week_start desc`,
-    [ids, weekStart],
+    `select ${RECORD_COLS} from (
+        select *, row_number() over (partition by student_id order by week_start desc) as n
+          from weekly_records where student_id = any($1::int[]) and week_start < $2) r
+       join week_submissions s on s.id = r.submission_id
+      where r.n <= $3 order by r.student_id, r.n`,
+    [ids, weekStart, STALL_WEEKS],
   );
-  return new Map(rows.map((r) => [r.student_id, toRecord(r)]));
+  const out = new Map<number, StoredRecord[]>(ids.map((id) => [id, []]));
+  for (const r of rows) out.get(r.student_id)!.push(toRecord(r));
+  return out;
 }
+
+type RosterStudent = Awaited<ReturnType<typeof rosterOf>>[number];
+const baselineOf = (st: RosterStudent): Range | null => (st.bu ? { unit: st.bu, from: st.bf!, to: st.bt! } : null);
+
+/**
+ * ما يُكتب في القالب: الأسبوع كما رُفع إن رُفع من قبل، وإلا يُعبأ من السابق (ق-03).
+ * والمنقطع يأتي غائباً كما في بطاقته في الواجهة، فلا يُسجَّل له حضور لم يحدث.
+ */
+function templateEntry(st: RosterStudent, uploaded: StoredRecord | undefined, history: readonly StoredRecord[], meetingDays: number): WeeklyEntry {
+  if (uploaded) return { ...uploaded, note: uploaded.note ?? "" };
+  const e = prefillEntry(history[0], st.direction, baselineOf(st));
+  return st.status === "dropout" ? { ...e, absenceDays: meetingDays, ...absentEntry(history, st.direction, baselineOf(st)) } : e;
+}
+
+const entryKey = (e: WeeklyEntry) => {
+  const r = (x: Range | null) => x && [x.unit, x.from, x.to];
+  return JSON.stringify([e.absenceDays, e.excuseDays, r(e.hifz), r(e.review), e.grade, e.note ?? ""]);
+};
 
 function header(ws: ExcelJS.Worksheet, title: string, pairs: [string, string | number][]) {
   ws.mergeCells(1, 1, 1, COLS.length);
@@ -119,8 +155,11 @@ function headRow(ws: ExcelJS.Worksheet, cols: string[], widths: number[]) {
 
 export async function weekTemplate(q: Queryable, user: AuthUser, circleId: number, weekStart: string): Promise<{ buffer: ArrayBuffer; filename: string }> {
   const circle = await circleInScope(q, user, circleId);
-  const [students, grades, current] = await Promise.all([circleStudents(q, circleId), gradeList(q), loadWeekRecords(q, circleId, weekStart)]);
-  const prev = await previousRecords(q, students.map((s) => s.id), weekStart);
+  const sub = await loadSubmission(q, circleId, weekStart);
+  const meetingDays = sub?.meetingDays ?? circle.meeting_days; // R19
+  const [students, grades, current] = await Promise.all([
+    rosterOf(q, circleId, weekStart, Boolean(sub)), gradeList(q), loadWeekRecords(q, circleId, weekStart)]);
+  const history = await historyOf(q, students.map((s) => s.id), weekStart);
   const gradeLabel = new Map(grades.map((g) => [g.code, g.label]));
   const now = new Map(current.map((r) => [r.studentId, r]));
 
@@ -131,19 +170,16 @@ export async function weekTemplate(q: Queryable, user: AuthUser, circleId: numbe
   header(ws, "التقرير الأسبوعي للحلقة · مركز الشفاء", [
     ["الفرع", circle.branch_name], ["الحلقة", circle.name],
     ["المعلم", circle.teacher_name], ["الأسبوع", `${weekLabel(weekStart)} (${weekStart})`],
-    ["أيام الانعقاد", circle.meeting_days], ["عدد الطلاب", students.length],
+    ["أيام الانعقاد", meetingDays], ["عدد الطلاب", students.length],
   ]);
-  ws.getCell(5, 1).value = "املأ الخانات الملونة فقط. الرقم والاسم لا يُعدَّلان. السور والأجزاء والتقدير من القوائم. والمراجعة قد تكون «لا مراجعة».";
+  ws.getCell(5, 1).value = "املأ الخانات الملونة فقط. الرقم والاسم لا يُعدَّلان. السور والأجزاء والتقدير من القوائم. ومن لم يراجع: اختر «لا مراجعة» وامسح «من» و«إلى» بعدها.";
   ws.mergeCells(5, 1, 5, COLS.length);
   ws.getCell(5, 1).font = { name: FONT, italic: true, color: { argb: "FF6B5A4A" } };
   headRow(ws, COLS, WIDTHS);
 
   students.forEach((st, i) => {
     const r = FIRST_ROW + i;
-    // إن رُفع الأسبوع من قبل يُنزَّل كما رُفع، وإلا يُعبأ من السابق (ق-03)
-    const done = now.get(st.id);
-    const e: WeeklyEntry = done ? { ...done, note: done.note ?? "" } : prefillEntry(prev.get(st.id), st.direction,
-      st.bu ? { unit: st.bu, from: st.bf!, to: st.bt! } : null);
+    const e = templateEntry(st, now.get(st.id), history.get(st.id)!, meetingDays);
     const row = ws.getRow(r);
     row.values = [
       st.id, st.full_name, e.absenceDays, e.excuseDays,
@@ -159,7 +195,7 @@ export async function weekTemplate(q: Queryable, user: AuthUser, circleId: numbe
       cell.border = { bottom: { style: "hair", color: { argb: "FFE3D6BD" } } };
     }
     const days = { type: "whole" as const, operator: "between" as const, allowBlank: true, showErrorMessage: true,
-      formulae: [0, circle.meeting_days], errorTitle: "قيمة غير صحيحة", error: `عدد من 0 إلى ${circle.meeting_days}` };
+      formulae: [0, meetingDays], errorTitle: "قيمة غير صحيحة", error: `عدد من 0 إلى ${meetingDays}` };
     row.getCell(3).dataValidation = days;
     row.getCell(4).dataValidation = days;
     row.getCell(5).dataValidation = { type: "list", allowBlank: false, formulae: ['"سورة,جزء"'], showErrorMessage: true, error: "اختر سورة أو جزء" };
@@ -182,7 +218,7 @@ export async function weekTemplate(q: Queryable, user: AuthUser, circleId: numbe
   meta.getCell("A1").value = MARKER;
   meta.getCell("A2").value = circle.id;
   meta.getCell("A3").value = weekStart;
-  meta.getCell("A4").value = circle.meeting_days;
+  meta.getCell("A4").value = meetingDays;
   await ws.protect("", { selectLockedCells: true, selectUnlockedCells: true, formatColumns: true, formatRows: true });
 
   return { buffer: await wb.xlsx.writeBuffer() as ArrayBuffer, filename: `أسبوع-${circle.name}-${weekStart}.xlsx` };
@@ -190,15 +226,15 @@ export async function weekTemplate(q: Queryable, user: AuthUser, circleId: numbe
 
 export interface ParsedWeek {
   command: Omit<WeekCommand, "idempotencyKey">;
-  /** تراجع يحتاج تأكيد المشرف (R8) */
-  regressions: { row: number; studentId: number; name: string }[];
+  preview: WeekPreview;
 }
 
 /** قراءة القالب المرفوع وتحويله إلى أمر رفع الأسبوع، أو أخطاء بأرقام الأسطر. */
 export async function parseWeekFile(
-  q: Queryable, user: AuthUser, circleId: number, weekStart: string, data: ArrayBuffer, confirmed: Set<number>,
+  q: Queryable, user: AuthUser, circleId: number, weekStart: string, data: ArrayBuffer, confirmed: Set<number>, now?: Date,
 ): Promise<ParsedWeek> {
   const circle = await circleInScope(q, user, circleId);
+  const open = await openSubmission(q, circle, weekStart, now); // المقفل يُرفض قبل قراءة الملف (R16)
   const wb = new ExcelJS.Workbook();
   try {
     await wb.xlsx.load(data);
@@ -211,14 +247,19 @@ export async function parseWeekFile(
   if (Number(cellText(meta.getCell("A2").value)) !== circle.id || cellText(meta.getCell("A3").value) !== weekStart) {
     throw badRequest(message("XL_WRONG_CIRCLE"));
   }
-  const meetingDays = Number(cellText(meta.getCell("A4").value)) || circle.meeting_days;
+  if (COLS.some((c, i) => normalizeArabic(cellText(ws.getRow(HEADER_ROW).getCell(i + 1).value)) !== normalizeArabic(c))) {
+    throw badRequest(message("XL_COLUMNS_CHANGED"));
+  }
+  const meetingDays = open?.meeting_days ?? circle.meeting_days; // R19: من النظام لا من الملف
 
-  const [students, grades] = await Promise.all([circleStudents(q, circleId), gradeList(q)]);
-  const prev = await previousRecords(q, students.map((s) => s.id), weekStart);
+  const [students, grades, uploaded] = await Promise.all([
+    rosterOf(q, circleId, weekStart, Boolean(open)), gradeList(q), loadWeekRecords(q, circleId, weekStart)]);
+  const history = await historyOf(q, students.map((s) => s.id), weekStart);
   const byId = new Map(students.map((s) => [s.id, s]));
   const gradeByLabel = new Map(grades.map((g) => [normalizeArabic(g.label), g.code]));
   const errors: WeekErrorDetail[] = [];
-  const regressions: ParsedWeek["regressions"] = [];
+  /** تراجع يحتاج تأكيد المشرف (R8) */
+  const regressions: { row: number; studentId: number; name: string }[] = [];
   const records: WeekCommand["records"] = [];
   const seen = new Map<number, number>();
   const err = (row: number, reason: string, studentId?: number) =>
@@ -227,12 +268,26 @@ export async function parseWeekFile(
   for (let r = FIRST_ROW; r <= ws.rowCount; r++) {
     const row = ws.getRow(r);
     const idText = cellText(row.getCell(1).value);
-    if (!idText) continue;
+    if (!idText) {
+      const texts = COLS.map((_, i) => cellText(row.getCell(i + 1).value));
+      if (texts.some(Boolean)) err(r, message("XL_NO_ID", { name: texts[1] ? ` («${texts[1]}»)` : "" }));
+      continue;
+    }
     const id = Number(idText);
     const st = byId.get(id);
     if (!st) { err(r, message("XL_UNKNOWN_STUDENT", { id: idText })); continue; }
     if (seen.has(id)) { err(r, message("XL_DUPLICATE_STUDENT", { id })); continue; }
     seen.set(id, r);
+    const nameText = cellText(row.getCell(2).value);
+    if (nameKey(nameText) !== nameKey(st.full_name)) {
+      err(r, message("XL_NAME_MISMATCH", { id, name: st.full_name, value: nameText || "فارغ" }), id);
+      continue;
+    }
+    const broken = COL_NAMES.filter((_, i) => i >= 2 && brokenFormula(row.getCell(i + 1).value));
+    if (broken.length) {
+      for (const column of broken) err(r, message("XL_FORMULA", { column }), id);
+      continue;
+    }
 
     const num = (c: number, column: string) => {
       const t = cellText(row.getCell(c).value).replace(/[٠-٩]/g, (d) => String(d.charCodeAt(0) - 0x0660));
@@ -244,7 +299,11 @@ export async function parseWeekFile(
     const range = (uc: number, column: string, allowNone: boolean): Range | null | undefined => {
       const ut = cellText(row.getCell(uc).value);
       const unit = parseUnitCell(ut);
-      if (unit === "none" && allowNone) return null;
+      if (unit === "none" && allowNone) {
+        if (!cellText(row.getCell(uc + 1).value) && !cellText(row.getCell(uc + 2).value)) return null;
+        err(r, message("XL_REVIEW_BOTH"), id);
+        return undefined;
+      }
       if (!unit || unit === "none") {
         err(r, message("XL_BAD_UNIT", { column, orNone: allowNone ? " أو «لا مراجعة»" : "" }), id);
         return undefined;
@@ -253,7 +312,8 @@ export async function parseWeekFile(
         const t = cellText(row.getCell(c).value);
         const n = parsePositionCell(unit, t);
         if (n === null) {
-          err(r, message("XL_BAD_POSITION", { value: t || "فارغ", column: `${column} ${k ? "إلى" : "من"}`, unit: unit === "surah" ? "سورة" : "جزءاً" }), id);
+          const code = !t ? "XL_BLANK" : unit === "surah" ? "XL_BAD_SURAH" : "XL_BAD_JUZ";
+          err(r, message(code, { value: t, column: `${column} «${k ? "إلى" : "من"}»` }), id);
         }
         return n;
       });
@@ -265,12 +325,12 @@ export async function parseWeekFile(
     const review = range(8, "المراجعة", true);
     const gradeText = cellText(row.getCell(11).value);
     const grade = gradeByLabel.get(normalizeArabic(gradeText));
-    if (!grade) err(r, message("XL_BAD_GRADE", { value: gradeText || "فارغ" }), id);
+    if (!grade) err(r, gradeText ? message("XL_BAD_GRADE", { value: gradeText }) : message("XL_BLANK", { column: "التقدير" }), id);
     const note = cellText(row.getCell(12).value);
     if (Number.isNaN(absenceDays) || Number.isNaN(excuseDays) || hifz === undefined || review === undefined || !grade) continue;
 
     const entry: WeeklyEntry = { absenceDays, excuseDays, hifz, review, grade, note, regressionConfirmed: confirmed.has(id) };
-    for (const i of validateWeeklyEntry(entry, { meetingDays, gradeCodes: grades.map((g) => g.code), direction: st.direction, previousHifz: prev.get(id)?.hifz ?? null })) {
+    for (const i of validateWeeklyEntry(entry, { meetingDays, gradeCodes: grades.map((g) => g.code), direction: st.direction, previousHifz: history.get(id)![0]?.hifz ?? null })) {
       if (i.code === "HIFZ_REGRESSED") regressions.push({ row: r, studentId: id, name: st.full_name });
       else err(r, i.message, id);
     }
@@ -281,11 +341,28 @@ export async function parseWeekFile(
   }
   if (errors.length) throw invalid(message("WEEK_HAS_ERRORS", { count: errors.length }), errors);
   if (regressions.length) {
-    throw new ApiError(422, "VALIDATION", "في الملف تراجع في الحفظ يحتاج تأكيدك قبل الحفظ.",
+    throw new ApiError(422, "VALIDATION", message("XL_REGRESSIONS"),
       regressions.map((x) => ({ row: x.row, studentId: x.studentId, message: message("XL_ROW", { row: x.row, reason: `${x.name}: ${message("HIFZ_REGRESSED")}` }) })),
       { regressions });
   }
-  return { command: { circleId, weekStart, meetingDays, records }, regressions };
+  const before = new Map(uploaded.map((r) => [r.studentId, r]));
+  const entries = new Map(records.map(({ studentId, ...e }) => [studentId, e]));
+  const stalled = new Set(exceptionsSummary(
+    students.map((s) => ({ studentId: s.id, name: s.full_name, direction: s.direction, entry: entries.get(s.id)!, history: history.get(s.id)! })),
+    { meetingDays, gradeCodes: grades.map((g) => g.code) }).stalled);
+  return {
+    command: { circleId, weekStart, meetingDays, records },
+    preview: {
+      unchanged: students.every((s) => entryKey(entries.get(s.id)!) === entryKey(templateEntry(s, before.get(s.id), history.get(s.id)!, meetingDays))),
+      rows: students.map((s) => {
+        const entry = entries.get(s.id)!;
+        return {
+          id: s.id, name: s.full_name, direction: s.direction, entry, stalled: stalled.has(s.id),
+          before: history.get(s.id)![0]?.hifz ?? baselineOf(s), fullyAbsent: entry.absenceDays + entry.excuseDays >= meetingDays,
+        };
+      }),
+    },
+  };
 }
 
 // ═══ التصدير: التقرير الأسبوعي (ق-13) والشهري (ق-11) ══════════════
@@ -328,7 +405,7 @@ export async function monthlyXlsx(m: MonthlyDTO, grades: { code: string; label: 
   const ws = rtlSheet(wb, "التقرير الشهري");
   header(ws, `التقرير الشهري للحلقة · ${monthLabel(m.month)}`, [
     ["الفرع", m.branchName], ["الحلقة", m.circleName], ["المعلم", m.teacherName],
-    ["الحالة", m.managerApproved ? `معتمد من ${m.managerApproved.by}` : m.supervisorApproved ? `اعتمده ${m.supervisorApproved.by}، بانتظار المديرة` : "بانتظار اعتماد المشرف"],
+    ["الحالة", m.managerApproved ? `معتمد من ${m.managerApproved.by}` : MONTHLY_STATUS_LABELS[m.status]],
     ["الأسابيع الناقصة", m.report.missingWeeks.length ? m.report.missingWeeks.map(weekLabel).join("، ") : "لا يوجد"],
   ]);
   const cols = ["الرقم", "الاسم", "ما وصل إليه في الحفظ", "ما وصل إليه في المراجعة", "مجموع الغياب", "مجموع العذر", "آخر تقدير", "الأسابيع المسجلة"];
@@ -414,4 +491,33 @@ export async function previewRoster(q: Queryable, user: AuthUser, circleId: numb
   }
   if (!out.length) throw badRequest("لم يُعثر على أسماء في الملف. اكتب الأسماء في العمود الأول.");
   return out;
+}
+
+// ═══ جدول من شاشة الإدارة (الإحصاء، وقوائم الطلاب) ════════════════
+
+/** الجدول كما تراه المديرة. القيم نصوص وأعداد فقط، فلا تُكتب معادلة. */
+export async function tableXlsx(b: Record<string, unknown>) {
+  const title = str(b.title, "العنوان", 150);
+  const sub = typeof b.sub === "string" ? b.sub.slice(0, 500) : "";
+  const cols = Array.isArray(b.columns) ? b.columns.map((c) => str(c, "العمود", 60)) : [];
+  if (!cols.length || cols.length > 12 || !Array.isArray(b.rows) || b.rows.length > 5000) throw badRequest("الجدول غير صالح.");
+  const rows = b.rows.map((r) => {
+    if (!Array.isArray(r) || r.length !== cols.length) throw badRequest("الجدول غير صالح.");
+    return r.map((v) => (typeof v === "number" ? v : String(v ?? "").slice(0, 300)));
+  });
+  const wb = new ExcelJS.Workbook();
+  const ws = wb.addWorksheet("البيانات", { views: [{ rightToLeft: true, state: "frozen", ySplit: 4 }] });
+  const put = (n: number, values: (string | number)[], font: object) => {
+    const row = ws.getRow(n);
+    row.values = values;
+    row.font = { name: "Arial", ...font };
+  };
+  put(1, [`${title} · مركز الشفاء`], { size: 14, bold: true });
+  put(2, [sub], { color: { argb: "FF555555" } });
+  put(4, cols, { bold: true });
+  rows.forEach((r, i) => put(5 + i, r, {}));
+  cols.forEach((c, i) => {
+    ws.getColumn(i + 1).width = Math.min(40, Math.max(12, c.length + 2, ...rows.slice(0, 200).map((r) => String(r[i]).length + 2)));
+  });
+  return { buffer: await wb.xlsx.writeBuffer() as ArrayBuffer, filename: `${title.replace(/[\\/:*?"<>|]/g, " ")}.xlsx` };
 }

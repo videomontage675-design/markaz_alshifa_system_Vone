@@ -229,7 +229,7 @@ describe("ترحيل قاعدة فيها بيانات (0003)", () => {
       await old.query(
         `insert into monthly_reports (circle_id, month, status, supervisor_approved_by, supervisor_approved_at, return_note)
          values ($1, '2026-10', 'returned', $2, now(), 'x'), ($1, '2026-11', 'supervisor_approved', $2, now(), null)`, [c!.id, u!.id]);
-      expect(await migrate(old)).toEqual(["0003_week_lock_edit_requests.sql", "0004_status_since_reminders.sql", "0005_close_public_access.sql"]);
+      expect(await migrate(old)).toEqual(["0003_week_lock_edit_requests.sql", "0004_status_since_reminders.sql", "0005_close_public_access.sql", "0006_one_supervisor_per_branch.sql"]);
       expect(await old.query("select week_start, locked_at is not null as locked from week_submissions order by week_start"))
         .toEqual([{ week_start: "2026-10-31", locked: false }, { week_start: "2026-11-07", locked: true }]);
       expect(await old.query("select month, status, supervisor_approved_by as by from monthly_reports order by month"))

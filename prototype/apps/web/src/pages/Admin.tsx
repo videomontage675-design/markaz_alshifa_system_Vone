@@ -304,10 +304,14 @@ function Users() {
             <input className="input ltr" type="password" autoComplete="new-password" value={edit.password ?? ""} onChange={(e) => setEdit({ ...edit, password: e.target.value })} /></Field>
           {edit.role === "supervisor" && (
             <fieldset className="checks"><legend>فروع المشرف</legend>
-              {data.branches.map((b) => (
-                <label key={b.id}><input type="checkbox" checked={edit.branchIds?.includes(b.id) ?? false}
-                  onChange={(e) => setEdit({ ...edit, branchIds: e.target.checked ? [...(edit.branchIds ?? []), b.id] : (edit.branchIds ?? []).filter((x) => x !== b.id) })} /> {b.name}</label>
-              ))}
+              {data.branches.map((b) => {
+                // للفرع مشرف واحد: ما له مشرف آخر لا يُختار حتى يُزال من حسابه
+                const other = users?.find((u) => u.id !== edit.id && u.branchIds.includes(b.id));
+                return (
+                  <label key={b.id}><input type="checkbox" disabled={Boolean(other)} checked={edit.branchIds?.includes(b.id) ?? false}
+                    onChange={(e) => setEdit({ ...edit, branchIds: e.target.checked ? [...(edit.branchIds ?? []), b.id] : (edit.branchIds ?? []).filter((x) => x !== b.id) })} /> {b.name}{other && ` (مع ${other.displayName})`}</label>
+                );
+              })}
             </fieldset>
           )}
           {!isNew && <Segmented label="الحالة" value={edit.isActive ? "1" : "0"} onChange={(v) => setEdit({ ...edit, isActive: v === "1" })}

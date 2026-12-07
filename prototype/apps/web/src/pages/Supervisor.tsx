@@ -1,14 +1,17 @@
-// شاشات المشرف حول الإدخال: البداية («ماذا أعمل الآن؟»)، وكشوف الأسابيع المرفوعة، و«أعمال أخرى».
+// شاشات المشرف: الرئيسية، و«حلقاتي» (كشوف الأسبوع)، وكشوف الأسابيع المرفوعة، واختيار حلقة لعمل آخر.
 import { useEffect, useState } from "react";
 import { addWeeks, currentMonth, currentWeekStart, monthLabel, monthOfWeek, previousMonth, weekLabel, type CircleDTO, type MonthlyListItem } from "@alshifa/domain";
 import { useSync } from "../lib/sync";
 import { useFetch } from "../lib/useFetch";
 import { draftKeys } from "../lib/store";
-import { branchOf, sheetState, tasksOf, type SheetState } from "../lib/tasks";
+import { branchOf, sheetState, tasksOf, type SheetState, type Task } from "../lib/tasks";
+import { branchesText, isFresh, markSeen, sectionCounts, SUPERVISOR_SECTIONS } from "../lib/sections";
+import type { User } from "../lib/api";
 import { studentsWord } from "../lib/format";
 import { arCount, isPastDeadline } from "../lib/insights";
 import { go, href } from "../lib/router";
 import { Empty, Notice, PageHead, SubTabs } from "../components/ui";
+import { NavIcon } from "../components/Icon";
 import { ExcelPanel } from "./ExcelPanel";
 import { deadlineText, WeekPicker } from "./Home";
 
@@ -34,7 +37,8 @@ function Name({ c, extra }: { c: CircleDTO; extra?: string }) {
   return <b>{c.name}{small && <small>{small}</small>}</b>;
 }
 
-export function SupervisorHome({ week: past }: { week?: string }) {
+/** كشوف أسبوع: ما بقي، وما يُعمل الآن، وما أعادته المديرة. تشترك فيها الرئيسية و«حلقاتي». */
+function useWeekWork(past?: string) {
   const { data, outbox } = useSync();
   const week = past ?? currentWeekStart();
   const [drafts, setDrafts] = useState<Set<string>>(new Set());
@@ -46,20 +50,102 @@ export function SupervisorHome({ week: past }: { week?: string }) {
   // شهر معتمد لا يقبل أسبوعاً جديداً: نقولها قبل الإدخال لا بعده
   const monthStatus = (c: CircleDTO) => monthly.data?.items.find((i) => i.circleId === c.id && i.month === lastMonth)?.status;
   const closed = (c: CircleDTO) => Boolean(past) && monthStatus(c) === "approved";
-
   const hasDraft = (id: number) => drafts.has(`draft:${id}:${week}`);
   const tasks = tasksOf(data, outbox, week, hasDraft).filter((t) => !(t.state === "todo" && closed(t.circle)));
-  const [next, ...later] = tasks;
   const active = data.circles.filter((c) => c.status === "active");
   const left = active.filter((c) => !closed(c) && isOpen(sheetState(data, outbox, c.id, week))).length;
   const returned = past ? [] : (monthly.data?.items ?? []).filter((i) => i.status === "returned");
+  return { data, outbox, week, tasks, active, left, returned, closed, hasDraft };
+}
+
+const actionText = (t: Task, draft: boolean) =>
+  t.state === "reopened" ? "عدّل الكشف" : t.state === "fix" ? "افتح الكشف" : draft ? "أكمل الإدخال" : "ابدأ الإدخال";
+
+// ═══ الرئيسية: ترحيب، ثم حال الأسبوع، ثم الأقسام ═════════════════
+// المستخدم يعرف أين هو وماذا يستطيع، ثم يختار. الموعد معلومة لا إنذار.
+
+export function SupervisorHome({ user }: { user: User }) {
+  const work = useWeekWork();
+  if (!work) return null;
+  const { data, week, tasks, active, left, returned, hasDraft } = work;
+  const next = tasks[0];
+  const done = active.length - left;
+  const deadline = data.settings.upload_deadline;
+  const counts = sectionCounts(data, tasks, returned.length);
+  // حساب اسمه «مشرف عناقب»: لا نكرر الفرع تحته
+  const named = data.branches.every((b) => user.displayName.includes(b.name));
+  return (
+    <div className="narrow home">
+      <header className="greet">
+        <p>السلام عليكم</p>
+        <h1>{user.displayName}</h1>
+        {!named && <p>{branchesText(data.branches.map((b) => b.name))}</p>}
+      </header>
+
+      {active.length > 0 ? (
+        <section className="week-card" aria-label="هذا الأسبوع">
+          <p className="week-name">{weekLabel(week)}</p>
+          <h2>{!left ? "اكتمل هذا الأسبوع، شكراً لك" : done ? `أنجزت ${done} من ${arCount(active.length, { ...CIRCLES, two: "حلقتين" })}` : `لديك ${arCount(active.length, CIRCLES)} هذا الأسبوع`}</h2>
+          {done > 0 && <div className="week-bar" aria-hidden><span style={{ inlineSize: `${(done / active.length) * 100}%` }} /></div>}
+          {left > 0 && <p className="week-due">{isPastDeadline(week, deadline) ? "كان موعد الرفع" : "موعد الرفع"}: {deadlineText(week, deadline)}</p>}
+          {next ? (
+            <>
+              <p className="week-next">
+                {next.state === "reopened" ? "سمحت المديرة بتعديل" : next.state === "fix" ? "يحتاج تصحيحاً:" : "التالية:"}{" "}
+                <b>{[next.circle.name, branchOf(data, next.circle), next.week !== week && weekLabel(next.week)].filter(Boolean).join("، ")}</b>
+              </p>
+              <a className="btn btn-big" href={href(`week/${next.circle.id}/${next.week}`)}>{actionText(next, hasDraft(next.circle.id))}</a>
+            </>
+          ) : <a className="btn btn-big" href={href("sheets")}>عرض الكشوف</a>}
+        </section>
+      ) : <Notice>لا حلقات نشطة في فروعك بعد. يضيفها مسؤول النظام.</Notice>}
+
+      {returned[0] && (
+        <a className="home-note" href={href(returned.length === 1 ? `month/${returned[0].circleId}/${returned[0].month}` : `monthly/${returned[0].month}`)}>
+          <span>{returned.length === 1 ? `أعادت المديرة تقرير ${returned[0].circleName}` : `أعادت المديرة ${arCount(returned.length, { one: "تقريراً", two: "تقريرين", few: "تقارير", many: "تقريراً" })}`}</span>
+          <b>اقرأ ‹</b>
+        </a>
+      )}
+
+      <nav aria-labelledby="home-sections">
+        <h2 id="home-sections" className="home-title">الأقسام</h2>
+        <ul className="tiles">
+          {SUPERVISOR_SECTIONS.map((s) => (
+            <li key={s.key}>
+              <a href={href(s.path)} onClick={() => markSeen(s, user.id, localStorage)}>
+                <span className="tile-icon"><NavIcon name={s.icon} /></span>
+                <span>{s.label}</span>
+                {isFresh(s, user.id, localStorage) ? <span className="tile-new">جديد</span>
+                  : (counts[s.key] ?? 0) > 0 && <span className="tile-count num" aria-label={`${counts[s.key]} تحتاج انتباهك`}>{counts[s.key]}</span>}
+              </a>
+            </li>
+          ))}
+        </ul>
+      </nav>
+    </div>
+  );
+}
+
+const Returned = ({ item: i }: { item: MonthlyListItem }) => (
+  <Notice tone="warn">
+    أعادت المديرة تقرير {i.circleName} لشهر {monthLabel(i.month)} بملاحظة.
+    <a className="btn btn-quiet btn-sm" href={href(`month/${i.circleId}/${i.month}`)}>اقرأ الملاحظة</a>
+  </Notice>
+);
+
+// ═══ حلقاتي: كشوف هذا الأسبوع، أو أسبوع سابق ═════════════════════
+
+export function Circles({ week: past }: { week?: string }) {
+  const work = useWeekWork(past);
+  if (!work) return null;
+  const { data, outbox, week, tasks, active, left, returned, closed, hasDraft } = work;
+  const [next, ...later] = tasks;
   const others = [
     ...later.filter((t) => t.week !== week),
     ...active.map((circle) => ({ circle, week, state: sheetState(data, outbox, circle.id, week) })),
   ].filter((t) => !(next && t.circle.id === next.circle.id && t.week === next.week));
 
   const deadline = data.settings.upload_deadline;
-  const late = isPastDeadline(week, deadline);
   const sub = (c: CircleDTO) => [
     branchOf(data, c),
     data.teachers.find((t) => t.id === c.teacherId)?.fullName,
@@ -69,15 +155,10 @@ export function SupervisorHome({ week: past }: { week?: string }) {
   return (
     <div className="narrow">
       <PageHead back={past ? href("weeks") : undefined}
-        title={left ? `بقي ${arCount(left, CIRCLES)}` : past ? `${weekLabel(week)} مكتمل` : "انتهيت من هذا الأسبوع"}
-        sub={past ? left > 0 && weekLabel(week) : !left ? "رفعت كل حلقاتك. شكراً لك." : late ? <b className="late">انتهى موعد الرفع: {deadlineText(week, deadline)}</b> : <>آخر موعد: {deadlineText(week, deadline)}</>} />
+        title={past ? weekLabel(week) : "حلقاتي"}
+        sub={!active.length ? undefined : !left ? "اكتملت كشوف هذا الأسبوع." : <>بقي {arCount(left, CIRCLES)}.{!past && <> {isPastDeadline(week, deadline) ? "كان موعد الرفع" : "موعد الرفع"}: {deadlineText(week, deadline)}</>}</>} />
 
-      {returned.map((i) => (
-        <Notice key={i.circleId} tone="warn">
-          أعادت المديرة تقرير {i.circleName} لشهر {monthLabel(i.month)} بملاحظة.
-          <a className="btn btn-quiet btn-sm" href={href(`month/${i.circleId}/${i.month}`)}>اقرأ الملاحظة</a>
-        </Notice>
-      ))}
+      {returned.map((i) => <Returned key={i.circleId} item={i} />)}
 
       {next && (
         <section className="next-card">
@@ -88,7 +169,7 @@ export function SupervisorHome({ week: past }: { week?: string }) {
             <p className="sub">{next.week !== week && <b>{weekLabel(next.week)}، </b>}{sub(next.circle)}</p>
           </div>
           <a className="btn btn-primary btn-big" href={href(`week/${next.circle.id}/${next.week}`)}>
-            {next.state === "reopened" ? "عدّل الكشف" : next.state === "fix" ? "افتح الكشف" : hasDraft(next.circle.id) ? "أكمل الإدخال" : "ابدأ الإدخال"}
+            {actionText(next, hasDraft(next.circle.id))}
           </a>
         </section>
       )}
@@ -108,18 +189,6 @@ export function SupervisorHome({ week: past }: { week?: string }) {
         </ul>
       )}
       {!active.length && <Notice>لا حلقات نشطة في فروعك بعد. يضيفها مسؤول النظام.</Notice>}
-
-      {!past && active.length > 0 && (
-        <details className="more">
-          <summary>أعمال أخرى</summary>
-          <ul className="plain-list">
-            <li><a href={href("pick/students")}><b>إضافة طالب أو نقله</b></a></li>
-            <li><a href={href("dropouts")}><b>الطلاب المنقطعون</b></a></li>
-            <li><a href={href("weeks")}><b>أسبوع سابق</b></a></li>
-            <li><a href={href("pick/excel")}><b>الإدخال بملف Excel</b></a></li>
-          </ul>
-        </details>
-      )}
     </div>
   );
 }
@@ -135,7 +204,7 @@ export function PastWeeks() {
   const weeks = Array.from({ length: WEEKS_KNOWN }, (_, i) => addWeeks(currentWeekStart(), -i - 1)).filter((w) => w >= first);
   return (
     <div className="narrow">
-      <PageHead back={href("")} title="أسبوع سابق" sub="اختر الأسبوع لترى حلقاته." />
+      <PageHead back={href("")} title="أسابيع سابقة" sub="اختر الأسبوع لترى حلقاته." />
       <ul className="plain-list">
         {weeks.map((w) => {
           const left = active.filter((c) => isOpen(sheetState(data, outbox, c.id, w))).length;
@@ -156,7 +225,7 @@ export function PickCircle({ purpose }: { purpose: "students" | "excel" }) {
   const isExcel = purpose === "excel";
   return (
     <div className="narrow">
-      <PageHead back={href("")} title={isExcel ? "الإدخال بملف Excel" : "إضافة طالب أو نقله"} sub={isExcel ? `اختر الحلقة. ${weekLabel(week)}` : "اختر حلقة الطالب."} />
+      <PageHead back={href("")} title={isExcel ? "ملفات Excel" : "الطلاب"} sub={isExcel ? `أدخل كشف الأسبوع بملف. اختر الحلقة. ${weekLabel(week)}` : "اختر الحلقة لترى طلابها، أو لتضيف طالباً أو تنقله."} />
       {isExcel && !online && <Notice>العمل بملف Excel يحتاج اتصالاً.</Notice>}
       <ul className="plain-list">
         {data.circles.filter((c) => c.status === "active").map((c) => {

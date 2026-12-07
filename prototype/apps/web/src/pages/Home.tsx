@@ -1,5 +1,5 @@
 // الشاشة الأولى بحسب الدور (docs/ux-research-and-ia.md §3):
-// المشرف: «ماذا أعمل الآن؟» (Supervisor.tsx).
+// المشرف: ترحيب، ثم حال أسبوعه، ثم أقسامه (Supervisor.tsx).
 // المديرة: «ماذا ينتظرني؟» (ManagerHome.tsx).
 // مسؤول النظام: «هل يحتاج شيء تدخلي؟» — ما يحتاج قراراً أولاً، ثم المؤشرات وتغيّرها، ثم الفروع مرتبة بالحاجة (ق-08).
 import { useEffect, useState } from "react";
@@ -18,7 +18,7 @@ import { SupervisorHome } from "./Supervisor";
 export const WEEKDAYS = ["الأحد", "الاثنين", "الثلاثاء", "الأربعاء", "الخميس", "الجمعة", "السبت"];
 
 export function Home({ user }: { user: User }) {
-  return user.role === "supervisor" ? <SupervisorHome /> : user.role === "manager" ? <ManagerHome /> : <Overview />;
+  return user.role === "supervisor" ? <SupervisorHome user={user} /> : user.role === "manager" ? <ManagerHome /> : <Overview />;
 }
 
 export function WeekPicker({ value, onChange, weeks }: { value: string; onChange: (w: string) => void; weeks: string[] }) {

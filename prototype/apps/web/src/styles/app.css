@@ -336,10 +336,40 @@ a.row-main:hover .title { text-decoration: underline; text-decoration-color: var
 .pairs .sub { text-align: end; }
 .actionbar-note { flex: 1 1 100%; text-align: center; font-weight: 600; }
 
-/* ═══ شاشات المشرف: عمل واحد بارز، ثم قائمة بسيطة، والباقي عند الطلب ═══ */
+/* ═══ رئيسية المشرف: ترحيب، ثم بطاقة الأسبوع، ثم أقسام ثابتة المكان ═══ */
+.greet { display: grid; }
+.greet p { color: var(--text-muted); }
+.greet h1 { font-size: var(--fs-xl); line-height: 1.35; }
+.home { gap: var(--s4); }
+.week-card { display: grid; gap: 6px; padding: var(--s4); border-radius: var(--r-lg); background: var(--accent-hover); color: var(--on-accent); }
+.week-card h2 { font-size: var(--fs-xl); line-height: 1.4; color: inherit; }
+.week-name { color: var(--gold-2); font-weight: 600; }
+.week-due { font-size: var(--fs-sm); }
+.week-next { line-height: 1.5; }
+.week-bar { block-size: 8px; border-radius: var(--r-pill); background: color-mix(in srgb, var(--cream) 22%, transparent); overflow: hidden; }
+.week-bar span { display: block; block-size: 100%; border-radius: inherit; background: var(--mark); }
+.week-card .btn { min-height: var(--touch); margin-block-start: var(--s1); padding-block: var(--s1); background: var(--on-accent); color: var(--accent); border-color: transparent; }
+.week-card :focus-visible { outline-color: var(--gold-2); }
+.home-note { min-block-size: var(--touch); padding: var(--s2) var(--s4); display: flex; align-items: center; justify-content: space-between; gap: var(--s3); border-radius: var(--r-sm); background: var(--tone-warn-bg); color: var(--text); text-decoration: none; }
+.home-note b { flex: none; color: var(--tone-warn); }
+.home-title { margin-block-end: var(--s2); font-size: var(--fs-lg); }
+.tiles { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--s3); }
+.tiles a {
+  position: relative; block-size: 100%; min-block-size: 104px; padding: var(--s2) var(--s1); display: grid; justify-items: center; align-content: center; gap: 6px;
+  border: 1px solid var(--border); border-radius: var(--r-lg); background: var(--surface); box-shadow: var(--elev-1);
+  color: var(--text); font-weight: 600; font-size: var(--fs-sm); line-height: 1.35; text-align: center; text-decoration: none;
+}
+.tiles a:active { background: var(--surface-selected); }
+@media (hover: hover) { .tiles a:hover { border-color: var(--border-strong); } }
+.tile-icon { inline-size: 48px; block-size: 48px; display: grid; place-items: center; border-radius: 50%; background: var(--surface-sunken); }
+.tile-icon .nav-icon { inline-size: 26px; block-size: 26px; stroke-width: 1.9; }
+.tile-count, .tile-new { position: absolute; inset-block-start: 8px; inset-inline-end: 8px; min-inline-size: 24px; block-size: 24px; padding: 0 7px; display: inline-grid; place-items: center; border-radius: var(--r-pill); font-size: var(--fs-xs); font-weight: 700; }
+.tile-count { background: var(--tone-warn-bg); color: var(--tone-warn); }
+.tile-new { background: var(--tone-ok); color: #fff; }
+
+/* ═══ شاشات المشرف: عمل واحد بارز، ثم قائمة بسيطة ═══ */
 .next-card { display: grid; gap: var(--s4); padding: 20px; background: var(--surface); border: 2px solid var(--mark); border-radius: var(--r-lg); }
 .next-card h2 { font-size: 26px; line-height: 1.25; }
-.late { color: var(--tone-error); }
 .say { padding: 10px 14px; border-radius: var(--r-sm); background: var(--surface-selected); }
 .say[data-tone="error"] { background: var(--tone-error-bg); color: var(--tone-error); }
 .plain-list { list-style: none; margin: 0; padding: 0; }

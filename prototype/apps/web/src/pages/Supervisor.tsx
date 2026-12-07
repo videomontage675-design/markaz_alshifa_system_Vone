@@ -3,11 +3,12 @@ import { useEffect, useState } from "react";
 import { addWeeks, currentMonth, currentWeekStart, monthLabel, monthOfWeek, previousMonth, weekLabel, type CircleDTO, type MonthlyListItem } from "@alshifa/domain";
 import { useSync } from "../lib/sync";
 import { useFetch } from "../lib/useFetch";
-import { draftKeys } from "../lib/store";
+import { draftKeys, loadDraft } from "../lib/store";
+import { matchesCircle, openingBranch, SEARCH_FROM, sortSheets, type BranchChoice } from "../lib/circles";
 import { branchOf, sheetState, tasksOf, type SheetState, type Task } from "../lib/tasks";
 import { branchesText, isFresh, markSeen, sectionCounts, SUPERVISOR_SECTIONS } from "../lib/sections";
 import type { User } from "../lib/api";
-import { studentsWord } from "../lib/format";
+import { pct, studentsWord } from "../lib/format";
 import { arCount, isPastDeadline } from "../lib/insights";
 import { go, href } from "../lib/router";
 import { Empty, Notice, PageHead, SubTabs } from "../components/ui";
@@ -41,8 +42,18 @@ function Name({ c, extra }: { c: CircleDTO; extra?: string }) {
 function useWeekWork(past?: string) {
   const { data, outbox } = useSync();
   const week = past ?? currentWeekStart();
-  const [drafts, setDrafts] = useState<Set<string>>(new Set());
-  useEffect(() => { void draftKeys().then((k) => setDrafts(new Set(k)), () => undefined); }, [outbox]);
+  const [drafts, setDrafts] = useState<Map<string, number[]>>(new Map());
+  // مسودات هذا الأسبوع، ومن أُكّد فيها من الطلاب
+  useEffect(() => {
+    let alive = true;
+    void draftKeys()
+      .then((keys) => Promise.all(keys.filter((k) => k.endsWith(`:${week}`)).map(async (k): Promise<[string, number[]]> => {
+        const d = await loadDraft(Number(k.split(":")[1]), week);
+        return [k, Object.entries(d?.done ?? {}).filter(([, ok]) => ok).map(([id]) => Number(id))];
+      })))
+      .then((all) => { if (alive) setDrafts(new Map(all)); }, () => undefined);
+    return () => { alive = false; };
+  }, [outbox, week]);
   const lastMonth = past ? monthOfWeek(past) : previousMonth(currentMonth());
   const monthly = useFetch<{ items: MonthlyListItem[] }>(`/monthly?month=${lastMonth}`);
   if (!data) return null;
@@ -51,11 +62,13 @@ function useWeekWork(past?: string) {
   const monthStatus = (c: CircleDTO) => monthly.data?.items.find((i) => i.circleId === c.id && i.month === lastMonth)?.status;
   const closed = (c: CircleDTO) => Boolean(past) && monthStatus(c) === "approved";
   const hasDraft = (id: number) => drafts.has(`draft:${id}:${week}`);
+  const roster = (c: CircleDTO) => data.students.filter((s) => s.circleId === c.id && (s.status === "regular" || s.status === "dropout"));
+  const entered = (c: CircleDTO) => { const ok = drafts.get(`draft:${c.id}:${week}`) ?? []; return roster(c).filter((s) => ok.includes(s.id)).length; };
   const tasks = tasksOf(data, outbox, week, hasDraft).filter((t) => !(t.state === "todo" && closed(t.circle)));
   const active = data.circles.filter((c) => c.status === "active");
   const left = active.filter((c) => !closed(c) && isOpen(sheetState(data, outbox, c.id, week))).length;
   const returned = past ? [] : (monthly.data?.items ?? []).filter((i) => i.status === "returned");
-  return { data, outbox, week, tasks, active, left, returned, closed, hasDraft };
+  return { data, outbox, week, tasks, active, left, returned, closed, hasDraft, roster, entered };
 }
 
 const actionText = (t: Task, draft: boolean) =>
@@ -126,68 +139,69 @@ export function SupervisorHome({ user }: { user: User }) {
   );
 }
 
-const Returned = ({ item: i }: { item: MonthlyListItem }) => (
-  <Notice tone="warn">
-    أعادت المديرة تقرير {i.circleName} لشهر {monthLabel(i.month)} بملاحظة.
-    <a className="btn btn-quiet btn-sm" href={href(`month/${i.circleId}/${i.month}`)}>اقرأ الملاحظة</a>
-  </Notice>
-);
-
 // ═══ حلقاتي: كشوف هذا الأسبوع، أو أسبوع سابق ═════════════════════
+// شريط الفروع، ثم بطاقة لكل حلقة: حالها، وما أُدخل منها، وما يُعمل فيها.
+
+/** يبقى الفرع المختار حين يعود المشرف من الإدخال. */
+let lastBranch: BranchChoice | undefined;
 
 export function Circles({ week: past }: { week?: string }) {
   const work = useWeekWork(past);
+  const [chosen, setChosen] = useState(lastBranch);
+  const [text, setText] = useState("");
   if (!work) return null;
-  const { data, outbox, week, tasks, active, left, returned, closed, hasDraft } = work;
-  const [next, ...later] = tasks;
-  const others = [
-    ...later.filter((t) => t.week !== week),
+  const { data, outbox, week, tasks, active, left, closed, roster, entered } = work;
+  const inWeek = (t: Task) => (t.week === week && t.state === "todo" ? entered(t.circle) : 0);
+  const all = sortSheets([
+    ...tasks.filter((t) => t.week !== week), // كشف قديم رُفض أو فُتح للتعديل
     ...active.map((circle) => ({ circle, week, state: sheetState(data, outbox, circle.id, week) })),
-  ].filter((t) => !(next && t.circle.id === next.circle.id && t.week === next.week));
-
-  const deadline = data.settings.upload_deadline;
-  const sub = (c: CircleDTO) => [
-    branchOf(data, c),
-    data.teachers.find((t) => t.id === c.teacherId)?.fullName,
-    studentsWord(data.students.filter((s) => s.circleId === c.id && (s.status === "regular" || s.status === "dropout")).length, c.gender),
-  ].filter(Boolean).join("، ");
+  ], inWeek);
+  const branches = data.branches.filter((b) => all.some((t) => t.circle.branchId === b.id));
+  const branch = branches.length > 1 ? openingBranch(branches.map((b) => b.id), chosen, tasks[0]) : null;
+  const inBranch = all.filter((t) => branch === null || t.circle.branchId === branch);
+  const teacher = (c: CircleDTO) => data.teachers.find((t) => t.id === c.teacherId)?.fullName ?? "";
+  const searching = inBranch.length > SEARCH_FROM;
+  const shown = searching ? inBranch.filter((t) => matchesCircle(t.circle, teacher(t.circle), text)) : inBranch;
+  const choose = (b: BranchChoice) => { lastBranch = b; setChosen(b); setText(""); };
+  const chip = (id: BranchChoice, name: string) => {
+    const mine = active.filter((c) => id === null || c.branchId === id);
+    const complete = mine.every((c) => !isOpen(sheetState(data, outbox, c.id, week)));
+    return (
+      <button key={id ?? "all"} type="button" aria-pressed={branch === id} onClick={() => choose(id)}>
+        {name}<small>{complete && <span aria-label="مكتمل">✓ </span>}<span className="num">{mine.length}</span></small>
+      </button>
+    );
+  };
 
   return (
-    <div className="narrow">
-      <PageHead back={past ? href("weeks") : undefined}
-        title={past ? weekLabel(week) : "حلقاتي"}
-        sub={!active.length ? undefined : !left ? "اكتملت كشوف هذا الأسبوع." : <>بقي {arCount(left, CIRCLES)}.{!past && <> {isPastDeadline(week, deadline) ? "كان موعد الرفع" : "موعد الرفع"}: {deadlineText(week, deadline)}</>}</>} />
+    <div className="narrow circles">
+      <PageHead back={past ? href("weeks") : undefined} title={past ? weekLabel(week) : "حلقاتي"}
+        sub={!active.length ? undefined : <>{!past && `${weekLabel(week)}، `}{!left ? "اكتملت الكشوف" : left === active.length ? arCount(left, CIRCLES) : `بقي ${arCount(left, CIRCLES)} من ${active.length}`}</>} />
 
-      {returned.map((i) => <Returned key={i.circleId} item={i} />)}
+      {branches.length > 1 && <div className="branch-bar" role="group" aria-label="الفروع">{chip(null, "الكل")}{branches.map((b) => chip(b.id, b.name))}</div>}
+      {searching && <input className="input" type="search" autoComplete="off" aria-label="ابحث عن حلقة" placeholder="ابحث باسم الحلقة أو المعلم" value={text} onChange={(e) => setText(e.target.value)} />}
 
-      {next && (
-        <section className="next-card">
-          {next.state === "reopened" && <p className="say">سمحت المديرة بتعديل هذا الكشف. عدّله ثم ارفعه من جديد.</p>}
-          {next.state === "fix" && <p className="say" data-tone="error">لم يُقبل هذا الكشف. افتحه لتعرف السبب.</p>}
-          <div>
-            <h2>{next.circle.name}</h2>
-            <p className="sub">{next.week !== week && <b>{weekLabel(next.week)}، </b>}{sub(next.circle)}</p>
-          </div>
-          <a className="btn btn-primary btn-big" href={href(`week/${next.circle.id}/${next.week}`)}>
-            {actionText(next, hasDraft(next.circle.id))}
-          </a>
-        </section>
-      )}
-
-      {others.length > 0 && (
-        <ul className="plain-list">
-          {others.map((t) => (
-            <li key={`${t.circle.id}:${t.week}`}>
-              {t.state === "todo" && closed(t.circle)
-                ? <p><Name c={t.circle} /><span>لم تُرفع، واعتُمد تقرير الشهر</span></p>
-                : <a href={sheetHref(t.circle.id, t.week, t.state)}>
-                    <Name c={t.circle} extra={t.week !== week ? weekLabel(t.week) : undefined} />
-                    <span data-tone={STATE[t.state].tone}>{t.state === "todo" && t.week === week && hasDraft(t.circle.id) ? "بدأتها" : STATE[t.state].text}</span>
-                  </a>}
-            </li>
-          ))}
-        </ul>
-      )}
+      <ul className="circle-cards">
+        {shown.map((t) => {
+          const c = t.circle, total = roster(c).length, n = inWeek(t);
+          const shut = t.state === "todo" && closed(c);
+          const rate = isOpen(t.state) ? null : data.submissions.find((s) => s.circleId === c.id && s.weekStart === t.week)?.attendanceRate;
+          const state = n ? { text: "قيد الإدخال", tone: "warn" } : t.state === "todo" ? { text: "لم تبدأ", tone: undefined } : STATE[t.state];
+          const body = (
+            <>
+              <span className="cc-top"><b>{c.name}</b><span className="badge" data-tone={shut ? undefined : state.tone}>{shut ? "لم تُرفع" : state.text}</span></span>
+              <span className="cc-sub">{[branch === null && branchOf(data, c), t.week !== week && weekLabel(t.week), studentsWord(total, c.gender), teacher(c)].filter(Boolean).join("، ")}</span>
+              {n > 0 && <span className="cc-bar" aria-hidden><span style={{ inlineSize: `${(n / total) * 100}%` }} /></span>}
+              <span className="cc-end">
+                <span>{shut ? "اعتُمد تقرير الشهر" : n > 0 ? `أدخلت ${n} من ${total}` : t.state === "fix" ? "لم يُقبل، افتحه لتعرف السبب" : t.state === "reopened" ? "سمحت المديرة بتعديله" : rate != null ? `الحضور ${pct(rate)}` : ""}</span>
+                {!shut && <span className="cc-go">{isOpen(t.state) ? actionText(t, n > 0) : "عرض الكشف"} ‹</span>}
+              </span>
+            </>
+          );
+          return <li key={`${c.id}:${t.week}`}>{shut ? <div>{body}</div> : <a href={sheetHref(c.id, t.week, t.state)} data-now={n > 0 || undefined}>{body}</a>}</li>;
+        })}
+      </ul>
+      {searching && !shown.length && <Empty>لا حلقة بهذا الاسم هنا.</Empty>}
       {!active.length && <Notice>لا حلقات نشطة في فروعك بعد. يضيفها مسؤول النظام.</Notice>}
     </div>
   );

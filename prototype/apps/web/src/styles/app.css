@@ -367,11 +367,30 @@ a.row-main:hover .title { text-decoration: underline; text-decoration-color: var
 .tile-count { background: var(--tone-warn-bg); color: var(--tone-warn); }
 .tile-new { background: var(--tone-ok); color: #fff; }
 
-/* ═══ شاشات المشرف: عمل واحد بارز، ثم قائمة بسيطة ═══ */
+/* ═══ حلقاتي: شريط الفروع، ثم بطاقة لكل حلقة ═══ */
+.circles { gap: var(--s4); }
+.branch-bar { display: flex; gap: var(--s2); overflow-x: auto; padding: 3px; margin: -3px; scrollbar-width: none; }
+.branch-bar button { flex: 1 0 auto; min-inline-size: 76px; min-block-size: 56px; padding: var(--s1) var(--s3); display: grid; place-content: center; justify-items: center; border: 1px solid var(--border-strong); border-radius: 14px; background: var(--surface); color: var(--text); font: 700 var(--fs-sm)/1.35 var(--font-body); cursor: pointer; }
+.branch-bar small { font-size: var(--fs-xs); font-weight: 400; color: var(--text-muted); }
+.branch-bar [aria-pressed="true"] { background: var(--accent-hover); border-color: var(--accent-hover); color: var(--on-accent); }
+.branch-bar [aria-pressed="true"] small { color: var(--gold-2); }
+.circle-cards { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--s3); }
+.circle-cards li > * { display: grid; gap: var(--s1); padding: 14px var(--s4); border: 1px solid var(--border); border-radius: var(--r-lg); background: var(--surface); box-shadow: var(--elev-1); color: var(--text); text-decoration: none; }
+.circle-cards a:active { background: var(--surface-sunken); }
+.circle-cards a[data-now] { border-color: var(--mark); box-shadow: inset 0 0 0 1px var(--mark); }
+@media (hover: hover) { .circle-cards a:hover { border-color: var(--border-strong); } }
+.cc-top, .cc-end { display: flex; align-items: center; justify-content: space-between; gap: var(--s3); }
+.cc-top b { font-size: var(--fs-lg); line-height: 1.4; }
+.cc-top .badge { flex: none; }
+.cc-sub, .cc-end { font-size: var(--fs-sm); color: var(--text-muted); }
+.cc-bar { block-size: 8px; margin-block: var(--s1); border-radius: var(--r-pill); background: var(--surface-selected); overflow: hidden; }
+.cc-bar span { display: block; block-size: 100%; border-radius: inherit; background: var(--mark); }
+.cc-go { flex: none; margin-inline-start: auto; font-weight: 700; color: var(--text-link); }
+
+/* ═══ بطاقة العمل البارز، والقائمة البسيطة ═══ */
 .next-card { display: grid; gap: var(--s4); padding: 20px; background: var(--surface); border: 2px solid var(--mark); border-radius: var(--r-lg); }
 .next-card h2 { font-size: 26px; line-height: 1.25; }
 .say { padding: 10px 14px; border-radius: var(--r-sm); background: var(--surface-selected); }
-.say[data-tone="error"] { background: var(--tone-error-bg); color: var(--tone-error); }
 .plain-list { list-style: none; margin: 0; padding: 0; }
 .plain-list li { border-bottom: 1px solid var(--border); }
 .plain-list li > * {

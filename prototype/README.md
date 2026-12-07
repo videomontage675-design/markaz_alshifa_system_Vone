@@ -131,4 +131,5 @@ npm run dev:web          # الواجهة على http://localhost:5173
 
 - إن غاب `DATABASE_URL` يرفض الخادم العمل، ولا يعمل بقاعدة مؤقتة تضيع بياناتها.
 - **الترحيلات:** لا تُطبَّق عند التشغيل على Vercel. قبل دمج ترحيل جديد، شغّل `npm run db:migrate` من جهازك.
+- **الوصول إلى القاعدة:** للخادم وحده. المفتاح العام في Supabase بلا أي صلاحية (الترحيل 0005). وكل جدول جديد يحتاج `enable row level security` في ترحيله، والاختبار `db-access.test.ts` يفشل إن نُسي.
 - تجربة بناء Vercel محلياً: `npm run build:vercel -w @alshifa/api` ينتج `.vercel/output`.

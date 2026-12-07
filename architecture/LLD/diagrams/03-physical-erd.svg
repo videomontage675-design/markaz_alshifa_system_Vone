@@ -1,0 +1,406 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 2510 2036" width="2510" height="2036" role="img" aria-labelledby="t d">
+  <title id="t">Physical ERD: Circle Follow-up System</title>
+  <desc id="d">teachers.branch_id references branches; circles.branch_id references branches; circles.teacher_id references teachers; monthly_reports.circle_id references circles; week_submissions.circle_id references circles; students.circle_id references circles; weekly_records.student_id references students; weekly_records.submission_id references week_submissions; student_transfers.student_id references students; student_transfers.from_circle_id references circles; student_transfers.to_circle_id references circles; supervisor_branches.user_id references users; supervisor_branches.branch_id references branches; monthly_reports.manager_approved_by references users; monthly_reports.returned_by references users; monthly_reports.supervisor_approved_by references users; week_submissions.submitted_by references users; week_edit_requests.requested_by references users; week_edit_requests.decided_by references users; week_edit_requests.submission_id references week_submissions; processed_commands.submission_id references week_submissions; weekly_records.grade references grade_scale; push_subscriptions.user_id references users; notifications.user_id references users; audit_log.user_id references users; sessions.user_id references users; settings.updated_by references users; student_transfers.by_user_id references users; processed_commands.user_id references users.</desc>
+  <defs><style>
+      @font-face { font-family: "Plex Arabic"; font-weight: 400; src: local("IBM Plex Sans Arabic"), url("../../_visual-system/fonts/IBMPlexSansArabic-Regular.ttf"); }
+      @font-face { font-family: "Plex Arabic"; font-weight: 500; src: local("IBM Plex Sans Arabic Medium"), url("../../_visual-system/fonts/IBMPlexSansArabic-Medium.ttf"); }
+      @font-face { font-family: "Plex Arabic"; font-weight: 600; src: local("IBM Plex Sans Arabic SemiBold"), url("../../_visual-system/fonts/IBMPlexSansArabic-SemiBold.ttf"); }
+      @font-face { font-family: "Plex Arabic"; font-weight: 700; src: local("IBM Plex Sans Arabic Bold"), url("../../_visual-system/fonts/IBMPlexSansArabic-Bold.ttf"); }
+      text { font-family: "Plex Arabic", "IBM Plex Sans Arabic", "IBM Plex Sans", "Segoe UI", sans-serif; fill: #334155; }
+      .title { font-size: 30px; font-weight: 700; fill: #0F172A; }  .sub { font-size: 16px; fill: #64748B; }  .chip { font-size: 14px; font-weight: 500; }
+      .name { font-size: 17px; font-weight: 600; fill: #0F172A; }  .att { font-size: 14px; }  .pk { font-weight: 600; fill: #0F172A; }
+      .ty { font-size: 13.5px; fill: #64748B; }  .nn { font-size: 12.5px; fill: #64748B; }  .ix { font-size: 12.5px; fill: #475569; }
+      .key { font-size: 12.5px; font-weight: 600; fill: #64748B; text-anchor: end; }
+      .lbl { font-size: 14px; font-weight: 500; text-anchor: middle; }  .lg { font-size: 14px; }  .foot { font-size: 12.5px; fill: #64748B; }
+      .wire { fill: none; stroke: #8391A5; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }  .opt { fill: #FFFFFF; stroke: #8391A5; stroke-width: 1.7; }
+  </style></defs>
+  <rect width="2510" height="2036" fill="#FFFFFF"/>
+  <text class="title" x="60" y="70">Physical ERD: Circle Follow-up System</text>
+  <text class="sub" x="60" y="102">How is the database actually built in PostgreSQL: columns, types, keys, indexes and triggers?</text>
+  <rect x="2260" y="46" width="190" height="34" rx="17" fill="#F1F5F9"/><text class="chip" x="2355" y="68" text-anchor="middle">Physical ERD · PostgreSQL</text>
+
+  <!-- Relationships -->
+  <g><!-- teachers.branch_id -->
+    <path class="wire" d="M770,205 L590,205"/><path class="wire" d="M762,212 L762,198 M757,212 L757,198"/><path class="wire" d="M590,198 L603,205 L590,212"/><circle class="opt" cx="608" cy="205" r="4.5"/>
+    <rect x="639.45" y="193" width="81.1" height="24" fill="#FFFFFF"/><text class="lbl" x="674" y="210">employs</text><path class="wire" transform="translate(709.55,206)" d="M3,-4 L-3,0 L3,4"/>
+  </g>
+  <g><!-- circles.branch_id -->
+    <path class="wire" d="M770,260 L694,260 Q680,260 680,274 L680,473 Q680,487 666,487 L590,487"/><path class="wire" d="M762,267 L762,253 M757,267 L757,253"/><path class="wire" d="M590,480 L603,487 L590,494"/><circle class="opt" cx="608" cy="487" r="4.5"/>
+    <rect x="654.05" y="361.5" width="51.9" height="24" fill="#FFFFFF"/><text class="lbl" x="674" y="378.5">has</text><path class="wire" transform="translate(694.95,374.5)" d="M-4,-3 L0,3 L4,-3"/>
+  </g>
+  <g><!-- circles.teacher_id -->
+    <path class="wire" d="M400,342 L400,442"/><path class="wire" d="M407,350 L393,350 M407,355 L393,355"/><path class="wire" d="M393,442 L400,429 L407,442"/><circle class="opt" cx="400" cy="424" r="4.5"/>
+    <rect x="359.45" y="380" width="81.1" height="24" fill="#FFFFFF"/><text class="lbl" x="394" y="397">teaches</text><path class="wire" transform="translate(429.55,393)" d="M-4,-3 L0,3 L4,-3"/>
+  </g>
+  <g><!-- monthly_reports.circle_id -->
+    <path class="wire" d="M590,577 L770,577"/><path class="wire" d="M598,570 L598,584 M603,570 L603,584"/><path class="wire" d="M770,584 L757,577 L770,570"/><circle class="opt" cx="752" cy="577" r="4.5"/>
+    <rect x="654.05" y="565" width="51.9" height="24" fill="#FFFFFF"/><text class="lbl" x="674" y="582">has</text><path class="wire" transform="translate(694.95,578)" d="M-3,-4 L3,0 L-3,4"/>
+  </g>
+  <g><!-- week_submissions.circle_id -->
+    <path class="wire" d="M590,642 L666,642 Q680,642 680,656 L680,888 Q680,902 694,902 L770,902"/><path class="wire" d="M598,635 L598,649 M603,635 L603,649"/><path class="wire" d="M770,909 L757,902 L770,895"/><circle class="opt" cx="752" cy="902" r="4.5"/>
+    <rect x="654.05" y="760" width="51.9" height="24" fill="#FFFFFF"/><text class="lbl" x="674" y="777">has</text><path class="wire" transform="translate(694.95,773)" d="M-4,-3 L0,3 L4,-3"/>
+  </g>
+  <g><!-- students.circle_id -->
+    <path class="wire" d="M400,713 L400,842"/><path class="wire" d="M407,721 L393,721 M407,726 L393,726"/><path class="wire" d="M393,842 L400,829 L407,842"/><circle class="opt" cx="400" cy="824" r="4.5"/>
+    <rect x="359.45" y="765.5" width="81.1" height="24" fill="#FFFFFF"/><text class="lbl" x="394" y="782.5">enrolls</text><path class="wire" transform="translate(429.55,778.5)" d="M-4,-3 L0,3 L4,-3"/>
+  </g>
+  <g><!-- weekly_records.student_id -->
+    <path class="wire" d="M590,1215 L666,1215 Q680,1215 680,1229 L680,1331 Q680,1345 694,1345 L770,1345"/><path class="wire" d="M598,1208 L598,1222 M603,1208 L603,1222"/><path class="wire" d="M770,1352 L757,1345 L770,1338"/><circle class="opt" cx="752" cy="1345" r="4.5"/>
+    <rect x="654.05" y="1268" width="51.9" height="24" fill="#FFFFFF"/><text class="lbl" x="674" y="1285">has</text><path class="wire" transform="translate(694.95,1281)" d="M-4,-3 L0,3 L4,-3"/>
+  </g>
+  <g><!-- weekly_records.submission_id -->
+    <path class="wire" d="M960,1180 L960,1285"/><path class="wire" d="M967,1188 L953,1188 M967,1193 L953,1193"/><path class="wire" d="M953,1285 L960,1272 L967,1285"/><circle class="opt" cx="960" cy="1267" r="4.5"/>
+    <rect x="915.8" y="1220.5" width="88.4" height="24" fill="#FFFFFF"/><text class="lbl" x="954" y="1237.5">contains</text><path class="wire" transform="translate(993.2,1233.5)" d="M-4,-3 L0,3 L4,-3"/>
+  </g>
+  <g><!-- student_transfers.student_id -->
+    <path class="wire" d="M400,1383 L400,1488"/><path class="wire" d="M407,1391 L393,1391 M407,1396 L393,1396"/><path class="wire" d="M393,1488 L400,1475 L407,1488"/><circle class="opt" cx="400" cy="1470" r="4.5"/>
+    <rect x="374.05" y="1423.5" width="51.9" height="24" fill="#FFFFFF"/><text class="lbl" x="394" y="1440.5">has</text><path class="wire" transform="translate(414.95,1436.5)" d="M-4,-3 L0,3 L4,-3"/>
+  </g>
+  <g><!-- student_transfers.from_circle_id -->
+    <path class="wire" d="M210,622 L164,622 Q150,622 150,636 L150,1534 Q150,1548 164,1548 L210,1548"/><path class="wire" d="M202,629 L202,615 M197,629 L197,615"/><path class="wire" d="M210,1555 L197,1548 L210,1541"/><circle class="opt" cx="192" cy="1548" r="4.5"/>
+    <rect x="120.4" y="1191" width="59.2" height="24" fill="#FFFFFF"/><text class="lbl" x="144" y="1208">from</text><path class="wire" transform="translate(168.6,1204)" d="M-4,3 L0,-3 L4,3"/>
+  </g>
+  <g><!-- student_transfers.to_circle_id -->
+    <path class="wire" d="M210,522 L89,522 Q75,522 75,536 L75,1604 Q75,1618 89,1618 L210,1618"/><path class="wire" d="M202,529 L202,515 M197,529 L197,515"/><path class="wire" d="M210,1625 L197,1618 L210,1611"/><circle class="opt" cx="192" cy="1618" r="4.5"/>
+    <rect x="52.7" y="1191" width="44.6" height="24" fill="#FFFFFF"/><text class="lbl" x="69" y="1208">to</text><path class="wire" transform="translate(86.3,1204)" d="M-4,3 L0,-3 L4,3"/>
+  </g>
+  <g><!-- supervisor_branches.user_id -->
+    <path class="wire" d="M1520,442 L1520,283"/><path class="wire" d="M1513,434 L1527,434 M1513,429 L1527,429"/><path class="wire" d="M1527,283 L1520,296 L1513,283"/><circle class="opt" cx="1520" cy="301" r="4.5"/>
+    <rect x="1486.75" y="350.5" width="66.5" height="24" fill="#FFFFFF"/><text class="lbl" x="1514" y="367.5">holds</text><path class="wire" transform="translate(1542.25,363.5)" d="M-4,3 L0,-3 L4,3"/>
+  </g>
+  <g><!-- supervisor_branches.branch_id -->
+    <path class="wire" d="M1150,200 L1330,200"/><path class="wire" d="M1158,193 L1158,207 M1163,193 L1163,207"/><path class="wire" d="M1322,207 L1322,193"/><circle class="opt" cx="1313" cy="200" r="4.5"/>
+    <rect x="1203.1" y="188" width="73.8" height="24" fill="#FFFFFF"/><text class="lbl" x="1234" y="205">covers</text><path class="wire" transform="translate(1265.9,201)" d="M3,-4 L-3,0 L3,4"/>
+  </g>
+  <g><!-- monthly_reports.manager_approved_by -->
+    <path class="wire" d="M1330,492 L1150,492"/><path class="wire" d="M1322,499 L1322,485"/><circle class="opt" cx="1313" cy="492" r="4.5"/><path class="wire" d="M1150,485 L1163,492 L1150,499"/><circle class="opt" cx="1168" cy="492" r="4.5"/>
+    <rect x="1195.8" y="480" width="88.4" height="24" fill="#FFFFFF"/><text class="lbl" x="1234" y="497">approves</text><path class="wire" transform="translate(1273.2,493)" d="M3,-4 L-3,0 L3,4"/>
+  </g>
+  <g><!-- monthly_reports.returned_by -->
+    <path class="wire" d="M1330,537 L1150,537"/><path class="wire" d="M1322,544 L1322,530"/><circle class="opt" cx="1313" cy="537" r="4.5"/><path class="wire" d="M1150,530 L1163,537 L1150,544"/><circle class="opt" cx="1168" cy="537" r="4.5"/>
+    <rect x="1199.45" y="525" width="81.1" height="24" fill="#FFFFFF"/><text class="lbl" x="1234" y="542">returns</text><path class="wire" transform="translate(1269.55,538)" d="M3,-4 L-3,0 L3,4"/>
+  </g>
+  <g><!-- monthly_reports.supervisor_approved_by -->
+    <path class="wire" d="M1330,582 L1150,582"/><path class="wire" d="M1322,589 L1322,575"/><circle class="opt" cx="1313" cy="582" r="4.5"/><path class="wire" d="M1150,575 L1163,582 L1150,589"/><circle class="opt" cx="1168" cy="582" r="4.5"/>
+    <rect x="1203.1" y="570" width="73.8" height="24" fill="#FFFFFF"/><text class="lbl" x="1234" y="587">legacy</text><path class="wire" transform="translate(1265.9,583)" d="M3,-4 L-3,0 L3,4"/>
+  </g>
+  <g><!-- week_submissions.submitted_by -->
+    <path class="wire" d="M1330,632 L1254,632 Q1240,632 1240,646 L1240,888 Q1240,902 1226,902 L1150,902"/><path class="wire" d="M1322,639 L1322,625 M1317,639 L1317,625"/><path class="wire" d="M1150,895 L1163,902 L1150,909"/><circle class="opt" cx="1168" cy="902" r="4.5"/>
+    <rect x="1199.45" y="755" width="81.1" height="24" fill="#FFFFFF"/><text class="lbl" x="1234" y="772">submits</text><path class="wire" transform="translate(1269.55,768)" d="M-4,-3 L0,3 L4,-3"/>
+  </g>
+  <g><!-- week_edit_requests.requested_by -->
+    <path class="wire" d="M1450,657 L1450,842"/><path class="wire" d="M1457,665 L1443,665 M1457,670 L1443,670"/><path class="wire" d="M1443,842 L1450,829 L1457,842"/><circle class="opt" cx="1450" cy="824" r="4.5"/>
+    <rect x="1405.8" y="737.5" width="88.4" height="24" fill="#FFFFFF"/><text class="lbl" x="1444" y="754.5">requests</text><path class="wire" transform="translate(1483.2,750.5)" d="M-4,-3 L0,3 L4,-3"/>
+  </g>
+  <g><!-- week_edit_requests.decided_by -->
+    <path class="wire" d="M1590,657 L1590,842"/><path class="wire" d="M1597,665 L1583,665"/><circle class="opt" cx="1590" cy="674" r="4.5"/><path class="wire" d="M1583,842 L1590,829 L1597,842"/><circle class="opt" cx="1590" cy="824" r="4.5"/>
+    <rect x="1549.45" y="737.5" width="81.1" height="24" fill="#FFFFFF"/><text class="lbl" x="1584" y="754.5">decides</text><path class="wire" transform="translate(1619.55,750.5)" d="M-4,-3 L0,3 L4,-3"/>
+  </g>
+  <g><!-- week_edit_requests.submission_id -->
+    <path class="wire" d="M1150,1012 L1330,1012"/><path class="wire" d="M1158,1005 L1158,1019 M1163,1005 L1163,1019"/><path class="wire" d="M1330,1019 L1317,1012 L1330,1005"/><circle class="opt" cx="1312" cy="1012" r="4.5"/>
+    <rect x="1199.45" y="1000" width="81.1" height="24" fill="#FFFFFF"/><text class="lbl" x="1234" y="1017">targets</text><path class="wire" transform="translate(1269.55,1013)" d="M3,-4 L-3,0 L3,4"/>
+  </g>
+  <g><!-- processed_commands.submission_id -->
+    <path class="wire" d="M1150,1092 L1226,1092 Q1240,1092 1240,1106 L1240,1308 Q1240,1322 1254,1322 L1330,1322"/><path class="wire" d="M1158,1085 L1158,1099 M1163,1085 L1163,1099"/><path class="wire" d="M1330,1329 L1317,1322 L1330,1315"/><circle class="opt" cx="1312" cy="1322" r="4.5"/>
+    <rect x="1203.1" y="1195" width="73.8" height="24" fill="#FFFFFF"/><text class="lbl" x="1234" y="1212">yields</text><path class="wire" transform="translate(1265.9,1208)" d="M-3,-4 L3,0 L-3,4"/>
+  </g>
+  <g><!-- weekly_records.grade -->
+    <path class="wire" d="M1330,1533 L1150,1533"/><path class="wire" d="M1322,1540 L1322,1526 M1317,1540 L1317,1526"/><path class="wire" d="M1150,1526 L1163,1533 L1150,1540"/><circle class="opt" cx="1168" cy="1533" r="4.5"/>
+    <rect x="1206.75" y="1521" width="66.5" height="24" fill="#FFFFFF"/><text class="lbl" x="1234" y="1538">rates</text><path class="wire" transform="translate(1262.25,1534)" d="M3,-4 L-3,0 L3,4"/>
+  </g>
+  <g><!-- push_subscriptions.user_id -->
+    <path class="wire" d="M1710,467 L1876,467 Q1890,467 1890,453 L1890,234 Q1890,220 1904,220 L2070,220"/><path class="wire" d="M1718,460 L1718,474 M1723,460 L1723,474"/><path class="wire" d="M2070,227 L2057,220 L2070,213"/><circle class="opt" cx="2052" cy="220" r="4.5"/>
+    <rect x="1842.15" y="331.5" width="95.7" height="24" fill="#FFFFFF"/><text class="lbl" x="1884" y="348.5">registers</text><path class="wire" transform="translate(1926.85,344.5)" d="M-4,3 L0,-3 L4,3"/>
+  </g>
+  <g><!-- notifications.user_id -->
+    <path class="wire" d="M1710,495 L2070,495"/><path class="wire" d="M1718,488 L1718,502 M1723,488 L1723,502"/><path class="wire" d="M2070,502 L2057,495 L2070,488"/><circle class="opt" cx="2052" cy="495" r="4.5"/>
+    <rect x="1845.8" y="483" width="88.4" height="24" fill="#FFFFFF"/><text class="lbl" x="1884" y="500">receives</text><path class="wire" transform="translate(1923.2,496)" d="M-3,-4 L3,0 L-3,4"/>
+  </g>
+  <g><!-- audit_log.user_id -->
+    <path class="wire" d="M1710,523 L1996,523 Q2010,523 2010,537 L2010,836 Q2010,850 2024,850 L2070,850"/><path class="wire" d="M1718,516 L1718,530"/><circle class="opt" cx="1727" cy="523" r="4.5"/><path class="wire" d="M2070,857 L2057,850 L2070,843"/><circle class="opt" cx="2052" cy="850" r="4.5"/>
+    <rect x="1965.8" y="674.5" width="88.4" height="24" fill="#FFFFFF"/><text class="lbl" x="2004" y="691.5">triggers</text><path class="wire" transform="translate(2043.2,687.5)" d="M-4,-3 L0,3 L4,-3"/>
+  </g>
+  <g><!-- sessions.user_id -->
+    <path class="wire" d="M1710,551 L1934,551 Q1948,551 1948,565 L1948,1129 Q1948,1143 1962,1143 L2070,1143"/><path class="wire" d="M1718,544 L1718,558 M1723,544 L1723,558"/><path class="wire" d="M2070,1150 L2057,1143 L2070,1136"/><circle class="opt" cx="2052" cy="1143" r="4.5"/>
+    <rect x="1914.75" y="734.5" width="66.5" height="24" fill="#FFFFFF"/><text class="lbl" x="1942" y="751.5">opens</text><path class="wire" transform="translate(1970.25,747.5)" d="M-4,-3 L0,3 L4,-3"/>
+  </g>
+  <g><!-- settings.updated_by -->
+    <path class="wire" d="M1710,579 L1872,579 Q1886,579 1886,593 L1886,1422 Q1886,1436 1900,1436 L2070,1436"/><path class="wire" d="M1718,572 L1718,586"/><circle class="opt" cx="1727" cy="579" r="4.5"/><path class="wire" d="M2070,1443 L2057,1436 L2070,1429"/><circle class="opt" cx="2052" cy="1436" r="4.5"/>
+    <rect x="1845.45" y="794.5" width="81.1" height="24" fill="#FFFFFF"/><text class="lbl" x="1880" y="811.5">updates</text><path class="wire" transform="translate(1915.55,807.5)" d="M-4,-3 L0,3 L4,-3"/>
+  </g>
+  <g><!-- student_transfers.by_user_id -->
+    <path class="wire" d="M1710,607 L1808,607 Q1822,607 1822,621 L1822,1772 Q1822,1786 1808,1786 L414,1786 Q400,1786 400,1772 L400,1703"/><path class="wire" d="M1718,600 L1718,614 M1723,600 L1723,614"/><path class="wire" d="M407,1703 L400,1716 L393,1703"/><circle class="opt" cx="400" cy="1721" r="4.5"/>
+    <rect x="1195.8" y="1774" width="88.4" height="24" fill="#FFFFFF"/><text class="lbl" x="1234" y="1791">performs</text><path class="wire" transform="translate(1273.2,1787)" d="M3,-4 L-3,0 L3,4"/>
+  </g>
+  <g><!-- processed_commands.user_id -->
+    <path class="wire" d="M1710,635 L1748,635 Q1762,635 1762,649 L1762,1288 Q1762,1302 1748,1302 L1710,1302"/><path class="wire" d="M1718,628 L1718,642 M1723,628 L1723,642"/><path class="wire" d="M1710,1295 L1723,1302 L1710,1309"/><circle class="opt" cx="1728" cy="1302" r="4.5"/>
+    <rect x="1728.75" y="956.5" width="66.5" height="24" fill="#FFFFFF"/><text class="lbl" x="1756" y="973.5">sends</text><path class="wire" transform="translate(1784.25,969.5)" d="M-4,-3 L0,3 L4,-3"/>
+  </g>
+
+  <!-- Tables -->
+  <g transform="translate(210,150)">
+    <rect width="380" height="192" rx="14" fill="#FFFFFF"/><path d="M0,38 V14 A14,14 0 0 1 14,0 H366 A14,14 0 0 1 380,14 V38 Z" fill="#E7F6EF"/><path d="M0,38 H380" stroke="#A9D9C3" stroke-width="1.5"/>
+    <rect width="380" height="192" rx="14" fill="none" stroke="#A9D9C3" stroke-width="1.5"/><text class="name" x="16" y="25">teachers</text>
+    <text class="att pk" x="16" y="62">id</text><text class="ty" x="196" y="62">integer</text><text class="nn" x="284" y="62">NN</text><text class="key" x="366" y="62">PK</text>
+    <text class="att" x="16" y="85">full_name</text><text class="ty" x="196" y="85">text</text><text class="nn" x="284" y="85">NN</text>
+    <text class="att" x="16" y="108">phone</text><text class="ty" x="196" y="108">text</text>
+    <text class="att" x="16" y="131">branch_id</text><text class="ty" x="196" y="131">smallint</text><text class="nn" x="284" y="131">NN</text><text class="key" x="366" y="131">FK</text>
+    <text class="att" x="16" y="154">is_active</text><text class="ty" x="196" y="154">boolean</text><text class="nn" x="284" y="154">NN</text>
+    <text class="att" x="16" y="177">created_at</text><text class="ty" x="196" y="177">timestamptz</text><text class="nn" x="284" y="177">NN</text>
+  </g>
+  <g transform="translate(770,150)">
+    <rect width="380" height="146" rx="14" fill="#FFFFFF"/><path d="M0,38 V14 A14,14 0 0 1 14,0 H366 A14,14 0 0 1 380,14 V38 Z" fill="#E7F6EF"/><path d="M0,38 H380" stroke="#A9D9C3" stroke-width="1.5"/>
+    <rect width="380" height="146" rx="14" fill="none" stroke="#A9D9C3" stroke-width="1.5"/><text class="name" x="16" y="25">branches</text>
+    <text class="att pk" x="16" y="62">id</text><text class="ty" x="196" y="62">smallint</text><text class="nn" x="284" y="62">NN</text><text class="key" x="366" y="62">PK</text>
+    <text class="att" x="16" y="85">name</text><text class="ty" x="196" y="85">text</text><text class="nn" x="284" y="85">NN</text><text class="key" x="366" y="85">UQ</text>
+    <text class="att" x="16" y="108">status</text><text class="ty" x="196" y="108">text</text><text class="nn" x="284" y="108">NN</text>
+    <text class="att" x="16" y="131">created_at</text><text class="ty" x="196" y="131">timestamptz</text><text class="nn" x="284" y="131">NN</text>
+  </g>
+  <g transform="translate(1330,150)">
+    <rect width="380" height="133" rx="14" fill="#FFFFFF"/><path d="M0,38 V14 A14,14 0 0 1 14,0 H366 A14,14 0 0 1 380,14 V38 Z" fill="#F0ECFB"/><path d="M0,38 H380" stroke="#C8BBEA" stroke-width="1.5"/>
+    <rect width="380" height="133" rx="14" fill="none" stroke="#C8BBEA" stroke-width="1.5"/><text class="name" x="16" y="25">supervisor_branches</text>
+    <text class="att pk" x="16" y="62">user_id</text><text class="ty" x="196" y="62">integer</text><text class="nn" x="284" y="62">NN</text><text class="key" x="366" y="62">PK FK</text>
+    <text class="att pk" x="16" y="85">branch_id</text><text class="ty" x="196" y="85">smallint</text><text class="nn" x="284" y="85">NN</text><text class="key" x="366" y="85">PK FK UQ</text>
+    <path d="M0,100 H380" stroke="#C8BBEA" stroke-width="1" stroke-dasharray="3 4"/>
+    <text class="key" style="text-anchor:start" x="16" y="120">TR</text><text class="ix" x="44" y="120">supervisor_branches_role</text>
+  </g>
+  <g transform="translate(210,442)">
+    <rect width="380" height="271" rx="14" fill="#FFFFFF"/><path d="M0,38 V14 A14,14 0 0 1 14,0 H366 A14,14 0 0 1 380,14 V38 Z" fill="#E7F6EF"/><path d="M0,38 H380" stroke="#A9D9C3" stroke-width="1.5"/>
+    <rect width="380" height="271" rx="14" fill="none" stroke="#A9D9C3" stroke-width="1.5"/><text class="name" x="16" y="25">circles</text>
+    <text class="att pk" x="16" y="62">id</text><text class="ty" x="196" y="62">integer</text><text class="nn" x="284" y="62">NN</text><text class="key" x="366" y="62">PK</text>
+    <text class="att" x="16" y="85">branch_id</text><text class="ty" x="196" y="85">smallint</text><text class="nn" x="284" y="85">NN</text><text class="key" x="366" y="85">FK</text>
+    <text class="att" x="16" y="108">teacher_id</text><text class="ty" x="196" y="108">integer</text><text class="nn" x="284" y="108">NN</text><text class="key" x="366" y="108">FK</text>
+    <text class="att" x="16" y="131">name</text><text class="ty" x="196" y="131">text</text><text class="nn" x="284" y="131">NN</text>
+    <text class="att" x="16" y="154">gender</text><text class="ty" x="196" y="154">text</text><text class="nn" x="284" y="154">NN</text>
+    <text class="att" x="16" y="177">meeting_days</text><text class="ty" x="196" y="177">smallint</text><text class="nn" x="284" y="177">NN</text>
+    <text class="att" x="16" y="200">status</text><text class="ty" x="196" y="200">text</text><text class="nn" x="284" y="200">NN</text>
+    <text class="att" x="16" y="223">created_at</text><text class="ty" x="196" y="223">timestamptz</text><text class="nn" x="284" y="223">NN</text>
+    <path d="M0,238 H380" stroke="#A9D9C3" stroke-width="1" stroke-dasharray="3 4"/>
+    <text class="key" style="text-anchor:start" x="16" y="258">UQ</text><text class="ix" x="44" y="258">branch_id, name</text>
+  </g>
+  <g transform="translate(770,442)">
+    <rect width="380" height="330" rx="14" fill="#FFFFFF"/><path d="M0,38 V14 A14,14 0 0 1 14,0 H366 A14,14 0 0 1 380,14 V38 Z" fill="#FDECF1"/><path d="M0,38 H380" stroke="#EDB9C9" stroke-width="1.5"/>
+    <rect width="380" height="330" rx="14" fill="none" stroke="#EDB9C9" stroke-width="1.5"/><text class="name" x="16" y="25">monthly_reports</text>
+    <text class="att pk" x="16" y="62">circle_id</text><text class="ty" x="196" y="62">integer</text><text class="nn" x="284" y="62">NN</text><text class="key" x="366" y="62">PK FK</text>
+    <text class="att pk" x="16" y="85">month</text><text class="ty" x="196" y="85">text</text><text class="nn" x="284" y="85">NN</text><text class="key" x="366" y="85">PK</text>
+    <text class="att" x="16" y="108">status</text><text class="ty" x="196" y="108">text</text><text class="nn" x="284" y="108">NN</text>
+    <text class="att" x="16" y="131">supervisor_approved_by</text><text class="ty" x="196" y="131">integer</text><text class="key" x="366" y="131">FK</text>
+    <text class="att" x="16" y="154">supervisor_approved_at</text><text class="ty" x="196" y="154">timestamptz</text>
+    <text class="att" x="16" y="177">manager_approved_by</text><text class="ty" x="196" y="177">integer</text><text class="key" x="366" y="177">FK</text>
+    <text class="att" x="16" y="200">manager_approved_at</text><text class="ty" x="196" y="200">timestamptz</text>
+    <text class="att" x="16" y="223">returned_by</text><text class="ty" x="196" y="223">integer</text><text class="key" x="366" y="223">FK</text>
+    <text class="att" x="16" y="246">returned_at</text><text class="ty" x="196" y="246">timestamptz</text>
+    <text class="att" x="16" y="269">return_note</text><text class="ty" x="196" y="269">text</text>
+    <text class="att" x="16" y="292">snapshot</text><text class="ty" x="196" y="292">jsonb</text>
+    <text class="att" x="16" y="315">updated_at</text><text class="ty" x="196" y="315">timestamptz</text><text class="nn" x="284" y="315">NN</text>
+  </g>
+  <g transform="translate(1330,442)">
+    <rect width="380" height="215" rx="14" fill="#FFFFFF"/><path d="M0,38 V14 A14,14 0 0 1 14,0 H366 A14,14 0 0 1 380,14 V38 Z" fill="#F0ECFB"/><path d="M0,38 H380" stroke="#C8BBEA" stroke-width="1.5"/>
+    <rect width="380" height="215" rx="14" fill="none" stroke="#C8BBEA" stroke-width="1.5"/><text class="name" x="16" y="25">users</text>
+    <text class="att pk" x="16" y="62">id</text><text class="ty" x="196" y="62">integer</text><text class="nn" x="284" y="62">NN</text><text class="key" x="366" y="62">PK</text>
+    <text class="att" x="16" y="85">username</text><text class="ty" x="196" y="85">text</text><text class="nn" x="284" y="85">NN</text><text class="key" x="366" y="85">UQ</text>
+    <text class="att" x="16" y="108">display_name</text><text class="ty" x="196" y="108">text</text><text class="nn" x="284" y="108">NN</text>
+    <text class="att" x="16" y="131">role</text><text class="ty" x="196" y="131">text</text><text class="nn" x="284" y="131">NN</text>
+    <text class="att" x="16" y="154">password_hash</text><text class="ty" x="196" y="154">text</text><text class="nn" x="284" y="154">NN</text>
+    <text class="att" x="16" y="177">is_active</text><text class="ty" x="196" y="177">boolean</text><text class="nn" x="284" y="177">NN</text>
+    <text class="att" x="16" y="200">created_at</text><text class="ty" x="196" y="200">timestamptz</text><text class="nn" x="284" y="200">NN</text>
+  </g>
+  <g transform="translate(210,842)">
+    <rect width="380" height="541" rx="14" fill="#FFFFFF"/><path d="M0,38 V14 A14,14 0 0 1 14,0 H366 A14,14 0 0 1 380,14 V38 Z" fill="#FFF0E3"/><path d="M0,38 H380" stroke="#F0C9A4" stroke-width="1.5"/>
+    <rect width="380" height="541" rx="14" fill="none" stroke="#F0C9A4" stroke-width="1.5"/><text class="name" x="16" y="25">students</text>
+    <text class="att pk" x="16" y="62">id</text><text class="ty" x="196" y="62">integer</text><text class="nn" x="284" y="62">NN</text><text class="key" x="366" y="62">PK</text>
+    <text class="att" x="16" y="85">full_name</text><text class="ty" x="196" y="85">text</text><text class="nn" x="284" y="85">NN</text>
+    <text class="att" x="16" y="108">name_key</text><text class="ty" x="196" y="108">text</text><text class="nn" x="284" y="108">NN</text>
+    <text class="att" x="16" y="131">gender</text><text class="ty" x="196" y="131">text</text><text class="nn" x="284" y="131">NN</text>
+    <text class="att" x="16" y="154">birth_year</text><text class="ty" x="196" y="154">smallint</text>
+    <text class="att" x="16" y="177">circle_id</text><text class="ty" x="196" y="177">integer</text><text class="nn" x="284" y="177">NN</text><text class="key" x="366" y="177">FK</text>
+    <text class="att" x="16" y="200">guardian_phone</text><text class="ty" x="196" y="200">text</text>
+    <text class="att" x="16" y="223">enrolled_on</text><text class="ty" x="196" y="223">date</text><text class="nn" x="284" y="223">NN</text>
+    <text class="att" x="16" y="246">status</text><text class="ty" x="196" y="246">text</text><text class="nn" x="284" y="246">NN</text>
+    <text class="att" x="16" y="269">memorization_direction</text><text class="ty" x="196" y="269">text</text><text class="nn" x="284" y="269">NN</text>
+    <text class="att" x="16" y="292">notebook_order</text><text class="ty" x="196" y="292">integer</text><text class="nn" x="284" y="292">NN</text>
+    <text class="att" x="16" y="315">created_at</text><text class="ty" x="196" y="315">timestamptz</text><text class="nn" x="284" y="315">NN</text>
+    <text class="att" x="16" y="338">updated_at</text><text class="ty" x="196" y="338">timestamptz</text><text class="nn" x="284" y="338">NN</text>
+    <text class="att" x="16" y="361">initial_hifz_unit</text><text class="ty" x="196" y="361">text</text>
+    <text class="att" x="16" y="384">initial_hifz_from</text><text class="ty" x="196" y="384">smallint</text>
+    <text class="att" x="16" y="407">initial_hifz_to</text><text class="ty" x="196" y="407">smallint</text>
+    <text class="att" x="16" y="430">status_since</text><text class="ty" x="196" y="430">date</text>
+    <path d="M0,445 H380" stroke="#F0C9A4" stroke-width="1" stroke-dasharray="3 4"/>
+    <text class="key" style="text-anchor:start" x="16" y="465">IX</text><text class="ix" x="44" y="465">circle_id, notebook_order</text>
+    <text class="key" style="text-anchor:start" x="16" y="486">IX</text><text class="ix" x="44" y="486">name_key</text>
+    <text class="key" style="text-anchor:start" x="16" y="507">TR</text><text class="ix" x="44" y="507">students_no_delete</text>
+    <text class="key" style="text-anchor:start" x="16" y="528">TR</text><text class="ix" x="44" y="528">students_status_since</text>
+  </g>
+  <g transform="translate(770,842)">
+    <rect width="380" height="338" rx="14" fill="#FFFFFF"/><path d="M0,38 V14 A14,14 0 0 1 14,0 H366 A14,14 0 0 1 380,14 V38 Z" fill="#E8F1FD"/><path d="M0,38 H380" stroke="#AECBEF" stroke-width="1.5"/>
+    <rect width="380" height="338" rx="14" fill="none" stroke="#AECBEF" stroke-width="1.5"/><text class="name" x="16" y="25">week_submissions</text>
+    <text class="att pk" x="16" y="62">id</text><text class="ty" x="196" y="62">bigint</text><text class="nn" x="284" y="62">NN</text><text class="key" x="366" y="62">PK</text>
+    <text class="att" x="16" y="85">circle_id</text><text class="ty" x="196" y="85">integer</text><text class="nn" x="284" y="85">NN</text><text class="key" x="366" y="85">FK</text>
+    <text class="att" x="16" y="108">week_start</text><text class="ty" x="196" y="108">date</text><text class="nn" x="284" y="108">NN</text>
+    <text class="att" x="16" y="131">meeting_days</text><text class="ty" x="196" y="131">smallint</text><text class="nn" x="284" y="131">NN</text>
+    <text class="att" x="16" y="154">idempotency_key</text><text class="ty" x="196" y="154">uuid</text><text class="nn" x="284" y="154">NN</text>
+    <text class="att" x="16" y="177">submitted_by</text><text class="ty" x="196" y="177">integer</text><text class="nn" x="284" y="177">NN</text><text class="key" x="366" y="177">FK</text>
+    <text class="att" x="16" y="200">submitted_at</text><text class="ty" x="196" y="200">timestamptz</text><text class="nn" x="284" y="200">NN</text>
+    <text class="att" x="16" y="223">revision</text><text class="ty" x="196" y="223">smallint</text><text class="nn" x="284" y="223">NN</text>
+    <text class="att" x="16" y="246">locked_at</text><text class="ty" x="196" y="246">timestamptz</text>
+    <text class="att" x="16" y="269">source</text><text class="ty" x="196" y="269">text</text><text class="nn" x="284" y="269">NN</text>
+    <path d="M0,284 H380" stroke="#AECBEF" stroke-width="1" stroke-dasharray="3 4"/>
+    <text class="key" style="text-anchor:start" x="16" y="304">UQ</text><text class="ix" x="44" y="304">circle_id, week_start</text>
+    <text class="key" style="text-anchor:start" x="16" y="325">IX</text><text class="ix" x="44" y="325">week_start</text>
+  </g>
+  <g transform="translate(1330,842)">
+    <rect width="380" height="315" rx="14" fill="#FFFFFF"/><path d="M0,38 V14 A14,14 0 0 1 14,0 H366 A14,14 0 0 1 380,14 V38 Z" fill="#E8F1FD"/><path d="M0,38 H380" stroke="#AECBEF" stroke-width="1.5"/>
+    <rect width="380" height="315" rx="14" fill="none" stroke="#AECBEF" stroke-width="1.5"/><text class="name" x="16" y="25">week_edit_requests</text>
+    <text class="att pk" x="16" y="62">id</text><text class="ty" x="196" y="62">bigint</text><text class="nn" x="284" y="62">NN</text><text class="key" x="366" y="62">PK</text>
+    <text class="att" x="16" y="85">submission_id</text><text class="ty" x="196" y="85">bigint</text><text class="nn" x="284" y="85">NN</text><text class="key" x="366" y="85">FK</text>
+    <text class="att" x="16" y="108">revision</text><text class="ty" x="196" y="108">smallint</text><text class="nn" x="284" y="108">NN</text>
+    <text class="att" x="16" y="131">fields</text><text class="ty" x="196" y="131">text[]</text><text class="nn" x="284" y="131">NN</text>
+    <text class="att" x="16" y="154">status</text><text class="ty" x="196" y="154">text</text><text class="nn" x="284" y="154">NN</text>
+    <text class="att" x="16" y="177">requested_by</text><text class="ty" x="196" y="177">integer</text><text class="nn" x="284" y="177">NN</text><text class="key" x="366" y="177">FK</text>
+    <text class="att" x="16" y="200">requested_at</text><text class="ty" x="196" y="200">timestamptz</text><text class="nn" x="284" y="200">NN</text>
+    <text class="att" x="16" y="223">decided_by</text><text class="ty" x="196" y="223">integer</text><text class="key" x="366" y="223">FK</text>
+    <text class="att" x="16" y="246">decided_at</text><text class="ty" x="196" y="246">timestamptz</text>
+    <path d="M0,261 H380" stroke="#AECBEF" stroke-width="1" stroke-dasharray="3 4"/>
+    <text class="key" style="text-anchor:start" x="16" y="281">UX</text><text class="ix" x="44" y="281">submission_id  where status = 'pending'</text>
+    <text class="key" style="text-anchor:start" x="16" y="302">IX</text><text class="ix" x="44" y="302">submission_id, id desc</text>
+  </g>
+  <g transform="translate(210,1488)">
+    <rect width="380" height="215" rx="14" fill="#FFFFFF"/><path d="M0,38 V14 A14,14 0 0 1 14,0 H366 A14,14 0 0 1 380,14 V38 Z" fill="#FFF0E3"/><path d="M0,38 H380" stroke="#F0C9A4" stroke-width="1.5"/>
+    <rect width="380" height="215" rx="14" fill="none" stroke="#F0C9A4" stroke-width="1.5"/><text class="name" x="16" y="25">student_transfers</text>
+    <text class="att pk" x="16" y="62">id</text><text class="ty" x="196" y="62">bigint</text><text class="nn" x="284" y="62">NN</text><text class="key" x="366" y="62">PK</text>
+    <text class="att" x="16" y="85">student_id</text><text class="ty" x="196" y="85">integer</text><text class="nn" x="284" y="85">NN</text><text class="key" x="366" y="85">FK</text>
+    <text class="att" x="16" y="108">from_circle_id</text><text class="ty" x="196" y="108">integer</text><text class="nn" x="284" y="108">NN</text><text class="key" x="366" y="108">FK</text>
+    <text class="att" x="16" y="131">to_circle_id</text><text class="ty" x="196" y="131">integer</text><text class="nn" x="284" y="131">NN</text><text class="key" x="366" y="131">FK</text>
+    <text class="att" x="16" y="154">transferred_on</text><text class="ty" x="196" y="154">date</text><text class="nn" x="284" y="154">NN</text>
+    <text class="att" x="16" y="177">by_user_id</text><text class="ty" x="196" y="177">integer</text><text class="nn" x="284" y="177">NN</text><text class="key" x="366" y="177">FK</text>
+    <text class="att" x="16" y="200">created_at</text><text class="ty" x="196" y="200">timestamptz</text><text class="nn" x="284" y="200">NN</text>
+  </g>
+  <g transform="translate(770,1285)">
+    <rect width="380" height="451" rx="14" fill="#FFFFFF"/><path d="M0,38 V14 A14,14 0 0 1 14,0 H366 A14,14 0 0 1 380,14 V38 Z" fill="#E8F1FD"/><path d="M0,38 H380" stroke="#AECBEF" stroke-width="1.5"/>
+    <rect width="380" height="451" rx="14" fill="none" stroke="#AECBEF" stroke-width="1.5"/><text class="name" x="16" y="25">weekly_records</text>
+    <text class="att pk" x="16" y="62">submission_id</text><text class="ty" x="196" y="62">bigint</text><text class="nn" x="284" y="62">NN</text><text class="key" x="366" y="62">PK FK</text>
+    <text class="att pk" x="16" y="85">student_id</text><text class="ty" x="196" y="85">integer</text><text class="nn" x="284" y="85">NN</text><text class="key" x="366" y="85">PK FK</text>
+    <text class="att" x="16" y="108">week_start</text><text class="ty" x="196" y="108">date</text><text class="nn" x="284" y="108">NN</text>
+    <text class="att" x="16" y="131">absence_days</text><text class="ty" x="196" y="131">smallint</text><text class="nn" x="284" y="131">NN</text>
+    <text class="att" x="16" y="154">excuse_days</text><text class="ty" x="196" y="154">smallint</text><text class="nn" x="284" y="154">NN</text>
+    <text class="att" x="16" y="177">hifz_unit</text><text class="ty" x="196" y="177">text</text><text class="nn" x="284" y="177">NN</text>
+    <text class="att" x="16" y="200">hifz_from</text><text class="ty" x="196" y="200">smallint</text><text class="nn" x="284" y="200">NN</text>
+    <text class="att" x="16" y="223">hifz_to</text><text class="ty" x="196" y="223">smallint</text><text class="nn" x="284" y="223">NN</text>
+    <text class="att" x="16" y="246">review_unit</text><text class="ty" x="196" y="246">text</text>
+    <text class="att" x="16" y="269">review_from</text><text class="ty" x="196" y="269">smallint</text>
+    <text class="att" x="16" y="292">review_to</text><text class="ty" x="196" y="292">smallint</text>
+    <text class="att" x="16" y="315">grade</text><text class="ty" x="196" y="315">text</text><text class="nn" x="284" y="315">NN</text><text class="key" x="366" y="315">FK</text>
+    <text class="att" x="16" y="338">note</text><text class="ty" x="196" y="338">text</text>
+    <text class="att" x="16" y="361">regression_confirmed</text><text class="ty" x="196" y="361">boolean</text><text class="nn" x="284" y="361">NN</text>
+    <path d="M0,376 H380" stroke="#AECBEF" stroke-width="1" stroke-dasharray="3 4"/>
+    <text class="key" style="text-anchor:start" x="16" y="396">UQ</text><text class="ix" x="44" y="396">student_id, week_start</text>
+    <text class="key" style="text-anchor:start" x="16" y="417">IX</text><text class="ix" x="44" y="417">student_id, week_start desc</text>
+    <text class="key" style="text-anchor:start" x="16" y="438">TR</text><text class="ix" x="44" y="438">weekly_records_days</text>
+  </g>
+  <g transform="translate(1330,1232)">
+    <rect width="380" height="146" rx="14" fill="#FFFFFF"/><path d="M0,38 V14 A14,14 0 0 1 14,0 H366 A14,14 0 0 1 380,14 V38 Z" fill="#F1F5F9"/><path d="M0,38 H380" stroke="#CBD5E1" stroke-width="1.5"/>
+    <rect width="380" height="146" rx="14" fill="none" stroke="#CBD5E1" stroke-width="1.5"/><text class="name" x="16" y="25">processed_commands</text>
+    <text class="att pk" x="16" y="62">idempotency_key</text><text class="ty" x="196" y="62">uuid</text><text class="nn" x="284" y="62">NN</text><text class="key" x="366" y="62">PK</text>
+    <text class="att" x="16" y="85">submission_id</text><text class="ty" x="196" y="85">bigint</text><text class="nn" x="284" y="85">NN</text><text class="key" x="366" y="85">FK</text>
+    <text class="att" x="16" y="108">user_id</text><text class="ty" x="196" y="108">integer</text><text class="nn" x="284" y="108">NN</text><text class="key" x="366" y="108">FK</text>
+    <text class="att" x="16" y="131">processed_at</text><text class="ty" x="196" y="131">timestamptz</text><text class="nn" x="284" y="131">NN</text>
+  </g>
+  <g transform="translate(1330,1453)">
+    <rect width="380" height="146" rx="14" fill="#FFFFFF"/><path d="M0,38 V14 A14,14 0 0 1 14,0 H366 A14,14 0 0 1 380,14 V38 Z" fill="#E8F1FD"/><path d="M0,38 H380" stroke="#AECBEF" stroke-width="1.5"/>
+    <rect width="380" height="146" rx="14" fill="none" stroke="#AECBEF" stroke-width="1.5"/><text class="name" x="16" y="25">grade_scale</text>
+    <text class="att pk" x="16" y="62">code</text><text class="ty" x="196" y="62">text</text><text class="nn" x="284" y="62">NN</text><text class="key" x="366" y="62">PK</text>
+    <text class="att" x="16" y="85">label</text><text class="ty" x="196" y="85">text</text><text class="nn" x="284" y="85">NN</text><text class="key" x="366" y="85">UQ</text>
+    <text class="att" x="16" y="108">sort_order</text><text class="ty" x="196" y="108">smallint</text><text class="nn" x="284" y="108">NN</text>
+    <text class="att" x="16" y="131">is_active</text><text class="ty" x="196" y="131">boolean</text><text class="nn" x="284" y="131">NN</text>
+  </g>
+  <g transform="translate(2070,150)">
+    <rect width="380" height="225" rx="14" fill="#FFFFFF"/><path d="M0,38 V14 A14,14 0 0 1 14,0 H366 A14,14 0 0 1 380,14 V38 Z" fill="#F1F5F9"/><path d="M0,38 H380" stroke="#CBD5E1" stroke-width="1.5"/>
+    <rect width="380" height="225" rx="14" fill="none" stroke="#CBD5E1" stroke-width="1.5"/><text class="name" x="16" y="25">push_subscriptions</text>
+    <text class="att pk" x="16" y="62">id</text><text class="ty" x="196" y="62">bigint</text><text class="nn" x="284" y="62">NN</text><text class="key" x="366" y="62">PK</text>
+    <text class="att" x="16" y="85">user_id</text><text class="ty" x="196" y="85">integer</text><text class="nn" x="284" y="85">NN</text><text class="key" x="366" y="85">FK</text>
+    <text class="att" x="16" y="108">endpoint</text><text class="ty" x="196" y="108">text</text><text class="nn" x="284" y="108">NN</text><text class="key" x="366" y="108">UQ</text>
+    <text class="att" x="16" y="131">p256dh</text><text class="ty" x="196" y="131">text</text><text class="nn" x="284" y="131">NN</text>
+    <text class="att" x="16" y="154">auth</text><text class="ty" x="196" y="154">text</text><text class="nn" x="284" y="154">NN</text>
+    <text class="att" x="16" y="177">created_at</text><text class="ty" x="196" y="177">timestamptz</text><text class="nn" x="284" y="177">NN</text>
+    <path d="M0,192 H380" stroke="#CBD5E1" stroke-width="1" stroke-dasharray="3 4"/>
+    <text class="key" style="text-anchor:start" x="16" y="212">IX</text><text class="ix" x="44" y="212">user_id</text>
+  </g>
+  <g transform="translate(2070,420)">
+    <rect width="380" height="315" rx="14" fill="#FFFFFF"/><path d="M0,38 V14 A14,14 0 0 1 14,0 H366 A14,14 0 0 1 380,14 V38 Z" fill="#FDECF1"/><path d="M0,38 H380" stroke="#EDB9C9" stroke-width="1.5"/>
+    <rect width="380" height="315" rx="14" fill="none" stroke="#EDB9C9" stroke-width="1.5"/><text class="name" x="16" y="25">notifications</text>
+    <text class="att pk" x="16" y="62">id</text><text class="ty" x="196" y="62">bigint</text><text class="nn" x="284" y="62">NN</text><text class="key" x="366" y="62">PK</text>
+    <text class="att" x="16" y="85">user_id</text><text class="ty" x="196" y="85">integer</text><text class="nn" x="284" y="85">NN</text><text class="key" x="366" y="85">FK</text>
+    <text class="att" x="16" y="108">kind</text><text class="ty" x="196" y="108">text</text><text class="nn" x="284" y="108">NN</text>
+    <text class="att" x="16" y="131">title</text><text class="ty" x="196" y="131">text</text><text class="nn" x="284" y="131">NN</text>
+    <text class="att" x="16" y="154">body</text><text class="ty" x="196" y="154">text</text><text class="nn" x="284" y="154">NN</text>
+    <text class="att" x="16" y="177">link</text><text class="ty" x="196" y="177">text</text>
+    <text class="att" x="16" y="200">dedupe_key</text><text class="ty" x="196" y="200">text</text>
+    <text class="att" x="16" y="223">created_at</text><text class="ty" x="196" y="223">timestamptz</text><text class="nn" x="284" y="223">NN</text>
+    <text class="att" x="16" y="246">read_at</text><text class="ty" x="196" y="246">timestamptz</text>
+    <path d="M0,261 H380" stroke="#EDB9C9" stroke-width="1" stroke-dasharray="3 4"/>
+    <text class="key" style="text-anchor:start" x="16" y="281">UQ</text><text class="ix" x="44" y="281">user_id, dedupe_key</text>
+    <text class="key" style="text-anchor:start" x="16" y="302">IX</text><text class="ix" x="44" y="302">user_id, created_at desc</text>
+  </g>
+  <g transform="translate(2070,780)">
+    <rect width="380" height="248" rx="14" fill="#FFFFFF"/><path d="M0,38 V14 A14,14 0 0 1 14,0 H366 A14,14 0 0 1 380,14 V38 Z" fill="#F1F5F9"/><path d="M0,38 H380" stroke="#CBD5E1" stroke-width="1.5"/>
+    <rect width="380" height="248" rx="14" fill="none" stroke="#CBD5E1" stroke-width="1.5"/><text class="name" x="16" y="25">audit_log</text>
+    <text class="att pk" x="16" y="62">id</text><text class="ty" x="196" y="62">bigint</text><text class="nn" x="284" y="62">NN</text><text class="key" x="366" y="62">PK</text>
+    <text class="att" x="16" y="85">at</text><text class="ty" x="196" y="85">timestamptz</text><text class="nn" x="284" y="85">NN</text>
+    <text class="att" x="16" y="108">user_id</text><text class="ty" x="196" y="108">integer</text><text class="key" x="366" y="108">FK</text>
+    <text class="att" x="16" y="131">action</text><text class="ty" x="196" y="131">text</text><text class="nn" x="284" y="131">NN</text>
+    <text class="att" x="16" y="154">entity</text><text class="ty" x="196" y="154">text</text><text class="nn" x="284" y="154">NN</text>
+    <text class="att" x="16" y="177">entity_id</text><text class="ty" x="196" y="177">text</text>
+    <text class="att" x="16" y="200">details</text><text class="ty" x="196" y="200">jsonb</text>
+    <path d="M0,215 H380" stroke="#CBD5E1" stroke-width="1" stroke-dasharray="3 4"/>
+    <text class="key" style="text-anchor:start" x="16" y="235">IX</text><text class="ix" x="44" y="235">entity, entity_id</text>
+  </g>
+  <g transform="translate(2070,1073)">
+    <rect width="380" height="248" rx="14" fill="#FFFFFF"/><path d="M0,38 V14 A14,14 0 0 1 14,0 H366 A14,14 0 0 1 380,14 V38 Z" fill="#F1F5F9"/><path d="M0,38 H380" stroke="#CBD5E1" stroke-width="1.5"/>
+    <rect width="380" height="248" rx="14" fill="none" stroke="#CBD5E1" stroke-width="1.5"/><text class="name" x="16" y="25">sessions</text>
+    <text class="att pk" x="16" y="62">id</text><text class="ty" x="196" y="62">bigint</text><text class="nn" x="284" y="62">NN</text><text class="key" x="366" y="62">PK</text>
+    <text class="att" x="16" y="85">user_id</text><text class="ty" x="196" y="85">integer</text><text class="nn" x="284" y="85">NN</text><text class="key" x="366" y="85">FK</text>
+    <text class="att" x="16" y="108">token_hash</text><text class="ty" x="196" y="108">text</text><text class="nn" x="284" y="108">NN</text><text class="key" x="366" y="108">UQ</text>
+    <text class="att" x="16" y="131">created_at</text><text class="ty" x="196" y="131">timestamptz</text><text class="nn" x="284" y="131">NN</text>
+    <text class="att" x="16" y="154">expires_at</text><text class="ty" x="196" y="154">timestamptz</text><text class="nn" x="284" y="154">NN</text>
+    <text class="att" x="16" y="177">last_seen_at</text><text class="ty" x="196" y="177">timestamptz</text>
+    <text class="att" x="16" y="200">revoked_at</text><text class="ty" x="196" y="200">timestamptz</text>
+    <path d="M0,215 H380" stroke="#CBD5E1" stroke-width="1" stroke-dasharray="3 4"/>
+    <text class="key" style="text-anchor:start" x="16" y="235">IX</text><text class="ix" x="44" y="235">user_id</text>
+  </g>
+  <g transform="translate(2070,1366)">
+    <rect width="380" height="146" rx="14" fill="#FFFFFF"/><path d="M0,38 V14 A14,14 0 0 1 14,0 H366 A14,14 0 0 1 380,14 V38 Z" fill="#F1F5F9"/><path d="M0,38 H380" stroke="#CBD5E1" stroke-width="1.5"/>
+    <rect width="380" height="146" rx="14" fill="none" stroke="#CBD5E1" stroke-width="1.5"/><text class="name" x="16" y="25">settings</text>
+    <text class="att pk" x="16" y="62">key</text><text class="ty" x="196" y="62">text</text><text class="nn" x="284" y="62">NN</text><text class="key" x="366" y="62">PK</text>
+    <text class="att" x="16" y="85">value</text><text class="ty" x="196" y="85">jsonb</text><text class="nn" x="284" y="85">NN</text>
+    <text class="att" x="16" y="108">updated_by</text><text class="ty" x="196" y="108">integer</text><text class="key" x="366" y="108">FK</text>
+    <text class="att" x="16" y="131">updated_at</text><text class="ty" x="196" y="131">timestamptz</text><text class="nn" x="284" y="131">NN</text>
+  </g>
+  <g transform="translate(2070,1557)">
+    <rect width="380" height="100" rx="14" fill="#FFFFFF"/><path d="M0,38 V14 A14,14 0 0 1 14,0 H366 A14,14 0 0 1 380,14 V38 Z" fill="#F1F5F9"/><path d="M0,38 H380" stroke="#CBD5E1" stroke-width="1.5"/>
+    <rect width="380" height="100" rx="14" fill="none" stroke="#CBD5E1" stroke-width="1.5"/><text class="name" x="16" y="25">schema_migrations</text>
+    <text class="att pk" x="16" y="62">name</text><text class="ty" x="196" y="62">text</text><text class="nn" x="284" y="62">NN</text><text class="key" x="366" y="62">PK</text>
+    <text class="att" x="16" y="85">applied_at</text><text class="ty" x="196" y="85">timestamptz</text><text class="nn" x="284" y="85">NN</text>
+  </g>
+
+  <!-- Legend -->
+  <rect x="60" y="1836" width="2390" height="116" rx="16" fill="#F8FAFC"/>
+  <rect x="90" y="1854" width="26" height="18" rx="6" fill="#E7F6EF" stroke="#A9D9C3" stroke-width="1.5"/><text class="lg" x="128" y="1868">Teaching structure</text>
+  <rect x="390" y="1854" width="26" height="18" rx="6" fill="#FFF0E3" stroke="#F0C9A4" stroke-width="1.5"/><text class="lg" x="428" y="1868">Students</text>
+  <rect x="690" y="1854" width="26" height="18" rx="6" fill="#E8F1FD" stroke="#AECBEF" stroke-width="1.5"/><text class="lg" x="728" y="1868">Weekly follow-up</text>
+  <rect x="990" y="1854" width="26" height="18" rx="6" fill="#F0ECFB" stroke="#C8BBEA" stroke-width="1.5"/><text class="lg" x="1028" y="1868">Users and supervision</text>
+  <rect x="1290" y="1854" width="26" height="18" rx="6" fill="#FDECF1" stroke="#EDB9C9" stroke-width="1.5"/><text class="lg" x="1328" y="1868">Reports and notifications</text>
+  <rect x="1590" y="1854" width="26" height="18" rx="6" fill="#F1F5F9" stroke="#CBD5E1" stroke-width="1.5"/><text class="lg" x="1628" y="1868">Supporting and technical</text>
+  <text class="key" style="text-anchor:start" x="90" y="1900">PK</text><text class="lg" x="128" y="1900">Primary key</text>
+  <text class="key" style="text-anchor:start" x="390" y="1900">FK</text><text class="lg" x="428" y="1900">Foreign key</text>
+  <text class="key" style="text-anchor:start" x="690" y="1900">UQ</text><text class="lg" x="728" y="1900">Unique constraint</text>
+  <text class="key" style="text-anchor:start" x="990" y="1900">NN</text><text class="lg" x="1028" y="1900">NOT NULL</text>
+  <text class="key" style="text-anchor:start" x="1290" y="1900">IX</text><text class="lg" x="1328" y="1900">Index</text>
+  <text class="key" style="text-anchor:start" x="1590" y="1900">UX</text><text class="lg" x="1628" y="1900">Unique partial index</text>
+  <text class="key" style="text-anchor:start" x="1890" y="1900">TR</text><text class="lg" x="1928" y="1900">Trigger</text>
+  <path class="wire" d="M90,1927 H138"/><path class="wire" d="M98,1920 L98,1934 M103,1920 L103,1934"/><text class="lg" x="150" y="1932">Exactly one</text>
+  <path class="wire" d="M390,1927 H438"/><path class="wire" d="M398,1920 L398,1934"/><circle class="opt" cx="407" cy="1927" r="4.5"/><text class="lg" x="450" y="1932">Zero or one</text>
+  <path class="wire" d="M690,1927 H738"/><path class="wire" d="M690,1920 L703,1927 L690,1934"/><circle class="opt" cx="708" cy="1927" r="4.5"/><text class="lg" x="750" y="1932">Zero or many</text>
+  <path class="wire" transform="translate(1000,1927)" d="M-3,-4 L3,0 L-3,4"/><text class="lg" x="1028" y="1932">Verb reading direction</text>
+  <text class="foot" x="60" y="1996">Source: database migrations 0001–0006, all 19 tables. Not shown: default values and CHECK constraints (see the migration files). Every table has row level security enabled.</text>
+  <text class="foot" x="2450" y="1996" text-anchor="end">LLD-03 · v0.1 · 2026-12-08</text>
+</svg>

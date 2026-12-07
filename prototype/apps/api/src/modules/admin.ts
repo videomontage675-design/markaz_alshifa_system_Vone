@@ -155,6 +155,12 @@ export async function saveUser(db: Db, user: AuthUser, id: number | null, b: Rec
     }
     if (branchIds !== null) {
       if (role !== "supervisor" && branchIds.length) throw badRequest("الفروع تُربط بحسابات المشرفين فقط.");
+      // للفرع مشرف واحد، وللمشرف فروع. لا يُنقل الفرع من مشرفه بصمت.
+      const taken = await one<{ branch: string; supervisor: string }>(
+        q, `select b.name as branch, u.display_name as supervisor from supervisor_branches sb
+              join branches b on b.id = sb.branch_id join users u on u.id = sb.user_id
+             where sb.branch_id = any($1::smallint[]) and sb.user_id <> $2 order by b.id limit 1`, [branchIds, userId]);
+      if (taken) throw conflict(`فرع ${taken.branch} له مشرف: ${taken.supervisor}. أزل الفرع من حسابه أولاً.`);
       await q.query("delete from supervisor_branches where user_id = $1", [userId]);
       if (branchIds.length) {
         await q.query(

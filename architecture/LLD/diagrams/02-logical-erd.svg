@@ -1,0 +1,322 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1810 1760" width="1810" height="1760" role="img" aria-labelledby="t d">
+  <title id="t">Logical ERD: Circle Follow-up System</title>
+  <desc id="d">teachers.branch_id references branches; circles.branch_id references branches; circles.teacher_id references teachers; monthly_reports.circle_id references circles; week_submissions.circle_id references circles; students.circle_id references circles; weekly_records.student_id references students; weekly_records.submission_id references week_submissions; student_transfers.student_id references students; student_transfers.from_circle_id references circles; student_transfers.to_circle_id references circles; supervisor_branches.user_id references users; supervisor_branches.branch_id references branches; monthly_reports.manager_approved_by references users; monthly_reports.returned_by references users; monthly_reports.supervisor_approved_by references users; week_submissions.submitted_by references users; week_edit_requests.requested_by references users; week_edit_requests.decided_by references users; week_edit_requests.submission_id references week_submissions; weekly_records.grade references grade_scale; notifications.user_id references users; audit_log.user_id references users; settings.updated_by references users; student_transfers.by_user_id references users.</desc>
+  <defs><style>
+      @font-face { font-family: "Plex Arabic"; font-weight: 400; src: local("IBM Plex Sans Arabic"), url("../../_visual-system/fonts/IBMPlexSansArabic-Regular.ttf"); }
+      @font-face { font-family: "Plex Arabic"; font-weight: 500; src: local("IBM Plex Sans Arabic Medium"), url("../../_visual-system/fonts/IBMPlexSansArabic-Medium.ttf"); }
+      @font-face { font-family: "Plex Arabic"; font-weight: 600; src: local("IBM Plex Sans Arabic SemiBold"), url("../../_visual-system/fonts/IBMPlexSansArabic-SemiBold.ttf"); }
+      @font-face { font-family: "Plex Arabic"; font-weight: 700; src: local("IBM Plex Sans Arabic Bold"), url("../../_visual-system/fonts/IBMPlexSansArabic-Bold.ttf"); }
+      text { font-family: "Plex Arabic", "IBM Plex Sans Arabic", "IBM Plex Sans", "Segoe UI", sans-serif; fill: #334155; }
+      .title { font-size: 30px; font-weight: 700; fill: #0F172A; }  .sub { font-size: 16px; fill: #64748B; }  .chip { font-size: 14px; font-weight: 500; }
+      .name { font-size: 17px; font-weight: 600; fill: #0F172A; }  .att { font-size: 14px; }  .pk { font-weight: 600; fill: #0F172A; }
+      .key { font-size: 12.5px; font-weight: 600; fill: #64748B; text-anchor: end; }
+      .lbl { font-size: 14px; font-weight: 500; text-anchor: middle; }  .lg { font-size: 14px; }  .foot { font-size: 12.5px; fill: #64748B; }
+      .wire { fill: none; stroke: #8391A5; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }  .opt { fill: #FFFFFF; stroke: #8391A5; stroke-width: 1.7; }
+  </style></defs>
+  <rect width="1810" height="1760" fill="#FFFFFF"/>
+  <text class="title" x="60" y="70">Logical ERD: Circle Follow-up System</text>
+  <text class="sub" x="60" y="102">What does each table hold, and which keys connect them?</text>
+  <rect x="1640" y="46" width="110" height="34" rx="17" fill="#F1F5F9"/><text class="chip" x="1695" y="68" text-anchor="middle">Logical ERD</text>
+
+  <!-- Relationships -->
+  <g><!-- teachers.branch_id -->
+    <path class="wire" d="M640,205 L460,205"/><path class="wire" d="M632,212 L632,198 M627,212 L627,198"/><path class="wire" d="M460,198 L473,205 L460,212"/><circle class="opt" cx="478" cy="205" r="4.5"/>
+    <rect x="509.45" y="193" width="81.1" height="24" fill="#FFFFFF"/><text class="lbl" x="544" y="210">employs</text><path class="wire" transform="translate(579.55,206)" d="M3,-4 L-3,0 L3,4"/>
+  </g>
+  <g><!-- circles.branch_id -->
+    <path class="wire" d="M640,265 L564,265 Q550,265 550,279 L550,466 Q550,480 536,480 L460,480"/><path class="wire" d="M632,272 L632,258 M627,272 L627,258"/><path class="wire" d="M460,473 L473,480 L460,487"/><circle class="opt" cx="478" cy="480" r="4.5"/>
+    <rect x="524.05" y="360" width="51.9" height="24" fill="#FFFFFF"/><text class="lbl" x="544" y="377">has</text><path class="wire" transform="translate(564.95,373)" d="M-4,-3 L0,3 L4,-3"/>
+  </g>
+  <g><!-- circles.teacher_id -->
+    <path class="wire" d="M335,342 L335,440"/><path class="wire" d="M342,350 L328,350 M342,355 L328,355"/><path class="wire" d="M328,440 L335,427 L342,440"/><circle class="opt" cx="335" cy="422" r="4.5"/>
+    <rect x="294.45" y="379" width="81.1" height="24" fill="#FFFFFF"/><text class="lbl" x="329" y="396">teaches</text><path class="wire" transform="translate(364.55,392)" d="M-4,-3 L0,3 L4,-3"/>
+  </g>
+  <g><!-- monthly_reports.circle_id -->
+    <path class="wire" d="M460,580 L640,580"/><path class="wire" d="M468,573 L468,587 M473,573 L473,587"/><path class="wire" d="M640,587 L627,580 L640,573"/><circle class="opt" cx="622" cy="580" r="4.5"/>
+    <rect x="524.05" y="568" width="51.9" height="24" fill="#FFFFFF"/><text class="lbl" x="544" y="585">has</text><path class="wire" transform="translate(564.95,581)" d="M-3,-4 L3,0 L-3,4"/>
+  </g>
+  <g><!-- week_submissions.circle_id -->
+    <path class="wire" d="M460,640 L536,640 Q550,640 550,654 L550,896 Q550,910 564,910 L640,910"/><path class="wire" d="M468,633 L468,647 M473,633 L473,647"/><path class="wire" d="M640,917 L627,910 L640,903"/><circle class="opt" cx="622" cy="910" r="4.5"/>
+    <rect x="524.05" y="763" width="51.9" height="24" fill="#FFFFFF"/><text class="lbl" x="544" y="780">has</text><path class="wire" transform="translate(564.95,776)" d="M-4,-3 L0,3 L4,-3"/>
+  </g>
+  <g><!-- students.circle_id -->
+    <path class="wire" d="M335,678 L335,850"/><path class="wire" d="M342,686 L328,686 M342,691 L328,691"/><path class="wire" d="M328,850 L335,837 L342,850"/><circle class="opt" cx="335" cy="832" r="4.5"/>
+    <rect x="294.45" y="752" width="81.1" height="24" fill="#FFFFFF"/><text class="lbl" x="329" y="769">enrolls</text><path class="wire" transform="translate(364.55,765)" d="M-4,-3 L0,3 L4,-3"/>
+  </g>
+  <g><!-- weekly_records.student_id -->
+    <path class="wire" d="M460,1230 L536,1230 Q550,1230 550,1244 L550,1336 Q550,1350 564,1350 L640,1350"/><path class="wire" d="M468,1223 L468,1237 M473,1223 L473,1237"/><path class="wire" d="M640,1357 L627,1350 L640,1343"/><circle class="opt" cx="622" cy="1350" r="4.5"/>
+    <rect x="524.05" y="1278" width="51.9" height="24" fill="#FFFFFF"/><text class="lbl" x="544" y="1295">has</text><path class="wire" transform="translate(564.95,1291)" d="M-4,-3 L0,3 L4,-3"/>
+  </g>
+  <g><!-- weekly_records.submission_id -->
+    <path class="wire" d="M765,1134 L765,1240"/><path class="wire" d="M772,1142 L758,1142 M772,1147 L758,1147"/><path class="wire" d="M758,1240 L765,1227 L772,1240"/><circle class="opt" cx="765" cy="1222" r="4.5"/>
+    <rect x="720.8" y="1175" width="88.4" height="24" fill="#FFFFFF"/><text class="lbl" x="759" y="1192">contains</text><path class="wire" transform="translate(798.2,1188)" d="M-4,-3 L0,3 L4,-3"/>
+  </g>
+  <g><!-- student_transfers.student_id -->
+    <path class="wire" d="M335,1295 L335,1400"/><path class="wire" d="M342,1303 L328,1303 M342,1308 L328,1308"/><path class="wire" d="M328,1400 L335,1387 L342,1400"/><circle class="opt" cx="335" cy="1382" r="4.5"/>
+    <rect x="309.05" y="1335.5" width="51.9" height="24" fill="#FFFFFF"/><text class="lbl" x="329" y="1352.5">has</text><path class="wire" transform="translate(349.95,1348.5)" d="M-4,-3 L0,3 L4,-3"/>
+  </g>
+  <g><!-- student_transfers.from_circle_id -->
+    <path class="wire" d="M210,620 L164,620 Q150,620 150,634 L150,1446 Q150,1460 164,1460 L210,1460"/><path class="wire" d="M202,627 L202,613 M197,627 L197,613"/><path class="wire" d="M210,1467 L197,1460 L210,1453"/><circle class="opt" cx="192" cy="1460" r="4.5"/>
+    <rect x="120.4" y="988" width="59.2" height="24" fill="#FFFFFF"/><text class="lbl" x="144" y="1005">from</text><path class="wire" transform="translate(168.6,1001)" d="M-4,3 L0,-3 L4,3"/>
+  </g>
+  <g><!-- student_transfers.to_circle_id -->
+    <path class="wire" d="M210,520 L89,520 Q75,520 75,534 L75,1516 Q75,1530 89,1530 L210,1530"/><path class="wire" d="M202,527 L202,513 M197,527 L197,513"/><path class="wire" d="M210,1537 L197,1530 L210,1523"/><circle class="opt" cx="192" cy="1530" r="4.5"/>
+    <rect x="52.7" y="988" width="44.6" height="24" fill="#FFFFFF"/><text class="lbl" x="69" y="1005">to</text><path class="wire" transform="translate(86.3,1001)" d="M-4,3 L0,-3 L4,3"/>
+  </g>
+  <g><!-- supervisor_branches.user_id -->
+    <path class="wire" d="M1195,440 L1195,250"/><path class="wire" d="M1188,432 L1202,432 M1188,427 L1202,427"/><path class="wire" d="M1202,250 L1195,263 L1188,250"/><circle class="opt" cx="1195" cy="268" r="4.5"/>
+    <rect x="1161.75" y="333" width="66.5" height="24" fill="#FFFFFF"/><text class="lbl" x="1189" y="350">holds</text><path class="wire" transform="translate(1217.25,346)" d="M-4,3 L0,-3 L4,3"/>
+  </g>
+  <g><!-- supervisor_branches.branch_id -->
+    <path class="wire" d="M890,200 L1070,200"/><path class="wire" d="M898,193 L898,207 M903,193 L903,207"/><path class="wire" d="M1062,207 L1062,193"/><circle class="opt" cx="1053" cy="200" r="4.5"/>
+    <rect x="943.1" y="188" width="73.8" height="24" fill="#FFFFFF"/><text class="lbl" x="974" y="205">covers</text><path class="wire" transform="translate(1005.9,201)" d="M3,-4 L-3,0 L3,4"/>
+  </g>
+  <g><!-- monthly_reports.manager_approved_by -->
+    <path class="wire" d="M1070,500 L890,500"/><path class="wire" d="M1062,507 L1062,493"/><circle class="opt" cx="1053" cy="500" r="4.5"/><path class="wire" d="M890,493 L903,500 L890,507"/><circle class="opt" cx="908" cy="500" r="4.5"/>
+    <rect x="935.8" y="488" width="88.4" height="24" fill="#FFFFFF"/><text class="lbl" x="974" y="505">approves</text><path class="wire" transform="translate(1013.2,501)" d="M3,-4 L-3,0 L3,4"/>
+  </g>
+  <g><!-- monthly_reports.returned_by -->
+    <path class="wire" d="M1070,550 L890,550"/><path class="wire" d="M1062,557 L1062,543"/><circle class="opt" cx="1053" cy="550" r="4.5"/><path class="wire" d="M890,543 L903,550 L890,557"/><circle class="opt" cx="908" cy="550" r="4.5"/>
+    <rect x="939.45" y="538" width="81.1" height="24" fill="#FFFFFF"/><text class="lbl" x="974" y="555">returns</text><path class="wire" transform="translate(1009.55,551)" d="M3,-4 L-3,0 L3,4"/>
+  </g>
+  <g><!-- monthly_reports.supervisor_approved_by -->
+    <path class="wire" d="M1070,600 L890,600"/><path class="wire" d="M1062,607 L1062,593"/><circle class="opt" cx="1053" cy="600" r="4.5"/><path class="wire" d="M890,593 L903,600 L890,607"/><circle class="opt" cx="908" cy="600" r="4.5"/>
+    <rect x="943.1" y="588" width="73.8" height="24" fill="#FFFFFF"/><text class="lbl" x="974" y="605">legacy</text><path class="wire" transform="translate(1005.9,601)" d="M3,-4 L-3,0 L3,4"/>
+  </g>
+  <g><!-- week_submissions.submitted_by -->
+    <path class="wire" d="M1070,635 L994,635 Q980,635 980,649 L980,896 Q980,910 966,910 L890,910"/><path class="wire" d="M1062,642 L1062,628 M1057,642 L1057,628"/><path class="wire" d="M890,903 L903,910 L890,917"/><circle class="opt" cx="908" cy="910" r="4.5"/>
+    <rect x="939.45" y="768" width="81.1" height="24" fill="#FFFFFF"/><text class="lbl" x="974" y="785">submits</text><path class="wire" transform="translate(1009.55,781)" d="M-4,-3 L0,3 L4,-3"/>
+  </g>
+  <g><!-- week_edit_requests.requested_by -->
+    <path class="wire" d="M1145,655 L1145,850"/><path class="wire" d="M1152,663 L1138,663 M1152,668 L1138,668"/><path class="wire" d="M1138,850 L1145,837 L1152,850"/><circle class="opt" cx="1145" cy="832" r="4.5"/>
+    <rect x="1100.8" y="740.5" width="88.4" height="24" fill="#FFFFFF"/><text class="lbl" x="1139" y="757.5">requests</text><path class="wire" transform="translate(1178.2,753.5)" d="M-4,-3 L0,3 L4,-3"/>
+  </g>
+  <g><!-- week_edit_requests.decided_by -->
+    <path class="wire" d="M1245,655 L1245,850"/><path class="wire" d="M1252,663 L1238,663"/><circle class="opt" cx="1245" cy="672" r="4.5"/><path class="wire" d="M1238,850 L1245,837 L1252,850"/><circle class="opt" cx="1245" cy="832" r="4.5"/>
+    <rect x="1204.45" y="740.5" width="81.1" height="24" fill="#FFFFFF"/><text class="lbl" x="1239" y="757.5">decides</text><path class="wire" transform="translate(1274.55,753.5)" d="M-4,-3 L0,3 L4,-3"/>
+  </g>
+  <g><!-- week_edit_requests.submission_id -->
+    <path class="wire" d="M890,1020 L1070,1020"/><path class="wire" d="M898,1013 L898,1027 M903,1013 L903,1027"/><path class="wire" d="M1070,1027 L1057,1020 L1070,1013"/><circle class="opt" cx="1052" cy="1020" r="4.5"/>
+    <rect x="939.45" y="1008" width="81.1" height="24" fill="#FFFFFF"/><text class="lbl" x="974" y="1025">targets</text><path class="wire" transform="translate(1009.55,1021)" d="M3,-4 L-3,0 L3,4"/>
+  </g>
+  <g><!-- weekly_records.grade -->
+    <path class="wire" d="M1070,1470 L890,1470"/><path class="wire" d="M1062,1477 L1062,1463 M1057,1477 L1057,1463"/><path class="wire" d="M890,1463 L903,1470 L890,1477"/><circle class="opt" cx="908" cy="1470" r="4.5"/>
+    <rect x="946.75" y="1458" width="66.5" height="24" fill="#FFFFFF"/><text class="lbl" x="974" y="1475">rates</text><path class="wire" transform="translate(1002.25,1471)" d="M3,-4 L-3,0 L3,4"/>
+  </g>
+  <g><!-- notifications.user_id -->
+    <path class="wire" d="M1320,490 L1396,490 Q1410,490 1410,476 L1410,304 Q1410,290 1424,290 L1500,290"/><path class="wire" d="M1328,483 L1328,497 M1333,483 L1333,497"/><path class="wire" d="M1500,297 L1487,290 L1500,283"/><circle class="opt" cx="1482" cy="290" r="4.5"/>
+    <rect x="1365.8" y="378" width="88.4" height="24" fill="#FFFFFF"/><text class="lbl" x="1404" y="395">receives</text><path class="wire" transform="translate(1443.2,391)" d="M-4,3 L0,-3 L4,3"/>
+  </g>
+  <g><!-- audit_log.user_id -->
+    <path class="wire" d="M1320,560 L1500,560"/><path class="wire" d="M1328,553 L1328,567"/><circle class="opt" cx="1337" cy="560" r="4.5"/><path class="wire" d="M1500,567 L1487,560 L1500,553"/><circle class="opt" cx="1482" cy="560" r="4.5"/>
+    <rect x="1365.8" y="548" width="88.4" height="24" fill="#FFFFFF"/><text class="lbl" x="1404" y="565">triggers</text><path class="wire" transform="translate(1443.2,561)" d="M-3,-4 L3,0 L-3,4"/>
+  </g>
+  <g><!-- settings.updated_by -->
+    <path class="wire" d="M1320,600 L1421,600 Q1435,600 1435,614 L1435,906 Q1435,920 1449,920 L1500,920"/><path class="wire" d="M1328,593 L1328,607"/><circle class="opt" cx="1337" cy="600" r="4.5"/><path class="wire" d="M1500,927 L1487,920 L1500,913"/><circle class="opt" cx="1482" cy="920" r="4.5"/>
+    <rect x="1394.45" y="748" width="81.1" height="24" fill="#FFFFFF"/><text class="lbl" x="1429" y="765">updates</text><path class="wire" transform="translate(1464.55,761)" d="M-4,-3 L0,3 L4,-3"/>
+  </g>
+  <g><!-- student_transfers.by_user_id -->
+    <path class="wire" d="M1320,635 L1351,635 Q1365,635 1365,649 L1365,1651 Q1365,1665 1351,1665 L349,1665 Q335,1665 335,1651 L335,1615"/><path class="wire" d="M1328,628 L1328,642 M1333,628 L1333,642"/><path class="wire" d="M342,1615 L335,1628 L328,1615"/><circle class="opt" cx="335" cy="1633" r="4.5"/>
+    <rect x="935.8" y="1653" width="88.4" height="24" fill="#FFFFFF"/><text class="lbl" x="974" y="1670">performs</text><path class="wire" transform="translate(1013.2,1666)" d="M3,-4 L-3,0 L3,4"/>
+  </g>
+
+  <!-- Tables -->
+  <g transform="translate(210,150)">
+    <rect width="250" height="192" rx="14" fill="#FFFFFF"/><path d="M0,38 V14 A14,14 0 0 1 14,0 H236 A14,14 0 0 1 250,14 V38 Z" fill="#E7F6EF"/><path d="M0,38 H250" stroke="#A9D9C3" stroke-width="1.5"/>
+    <rect width="250" height="192" rx="14" fill="none" stroke="#A9D9C3" stroke-width="1.5"/><text class="name" x="16" y="25">teachers</text>
+    <text class="att pk" x="16" y="62">id</text><text class="key" x="234" y="62">PK</text>
+    <text class="att" x="16" y="85">full_name</text>
+    <text class="att" x="16" y="108">phone</text>
+    <text class="att" x="16" y="131">branch_id</text><text class="key" x="234" y="131">FK</text>
+    <text class="att" x="16" y="154">is_active</text>
+    <text class="att" x="16" y="177">created_at</text>
+  </g>
+  <g transform="translate(640,150)">
+    <rect width="250" height="146" rx="14" fill="#FFFFFF"/><path d="M0,38 V14 A14,14 0 0 1 14,0 H236 A14,14 0 0 1 250,14 V38 Z" fill="#E7F6EF"/><path d="M0,38 H250" stroke="#A9D9C3" stroke-width="1.5"/>
+    <rect width="250" height="146" rx="14" fill="none" stroke="#A9D9C3" stroke-width="1.5"/><text class="name" x="16" y="25">branches</text>
+    <text class="att pk" x="16" y="62">id</text><text class="key" x="234" y="62">PK</text>
+    <text class="att" x="16" y="85">name</text><text class="key" x="234" y="85">UQ</text>
+    <text class="att" x="16" y="108">status</text>
+    <text class="att" x="16" y="131">created_at</text>
+  </g>
+  <g transform="translate(1070,150)">
+    <rect width="250" height="100" rx="14" fill="#FFFFFF"/><path d="M0,38 V14 A14,14 0 0 1 14,0 H236 A14,14 0 0 1 250,14 V38 Z" fill="#F0ECFB"/><path d="M0,38 H250" stroke="#C8BBEA" stroke-width="1.5"/>
+    <rect width="250" height="100" rx="14" fill="none" stroke="#C8BBEA" stroke-width="1.5"/><text class="name" x="16" y="25">supervisor_branches</text>
+    <text class="att pk" x="16" y="62">user_id</text><text class="key" x="234" y="62">PK FK</text>
+    <text class="att pk" x="16" y="85">branch_id</text><text class="key" x="234" y="85">PK FK UQ</text>
+  </g>
+  <g transform="translate(1500,150)">
+    <rect width="250" height="261" rx="14" fill="#FFFFFF"/><path d="M0,38 V14 A14,14 0 0 1 14,0 H236 A14,14 0 0 1 250,14 V38 Z" fill="#FDECF1"/><path d="M0,38 H250" stroke="#EDB9C9" stroke-width="1.5"/>
+    <rect width="250" height="261" rx="14" fill="none" stroke="#EDB9C9" stroke-width="1.5"/><text class="name" x="16" y="25">notifications</text>
+    <text class="att pk" x="16" y="62">id</text><text class="key" x="234" y="62">PK</text>
+    <text class="att" x="16" y="85">user_id</text><text class="key" x="234" y="85">FK</text>
+    <text class="att" x="16" y="108">kind</text>
+    <text class="att" x="16" y="131">title</text>
+    <text class="att" x="16" y="154">body</text>
+    <text class="att" x="16" y="177">link</text>
+    <text class="att" x="16" y="200">dedupe_key</text>
+    <text class="att" x="16" y="223">created_at</text>
+    <text class="att" x="16" y="246">read_at</text>
+  </g>
+  <g transform="translate(210,440)">
+    <rect width="250" height="238" rx="14" fill="#FFFFFF"/><path d="M0,38 V14 A14,14 0 0 1 14,0 H236 A14,14 0 0 1 250,14 V38 Z" fill="#E7F6EF"/><path d="M0,38 H250" stroke="#A9D9C3" stroke-width="1.5"/>
+    <rect width="250" height="238" rx="14" fill="none" stroke="#A9D9C3" stroke-width="1.5"/><text class="name" x="16" y="25">circles</text>
+    <text class="att pk" x="16" y="62">id</text><text class="key" x="234" y="62">PK</text>
+    <text class="att" x="16" y="85">branch_id</text><text class="key" x="234" y="85">FK</text>
+    <text class="att" x="16" y="108">teacher_id</text><text class="key" x="234" y="108">FK</text>
+    <text class="att" x="16" y="131">name</text>
+    <text class="att" x="16" y="154">gender</text>
+    <text class="att" x="16" y="177">meeting_days</text>
+    <text class="att" x="16" y="200">status</text>
+    <text class="att" x="16" y="223">created_at</text>
+  </g>
+  <g transform="translate(640,440)">
+    <rect width="250" height="330" rx="14" fill="#FFFFFF"/><path d="M0,38 V14 A14,14 0 0 1 14,0 H236 A14,14 0 0 1 250,14 V38 Z" fill="#FDECF1"/><path d="M0,38 H250" stroke="#EDB9C9" stroke-width="1.5"/>
+    <rect width="250" height="330" rx="14" fill="none" stroke="#EDB9C9" stroke-width="1.5"/><text class="name" x="16" y="25">monthly_reports</text>
+    <text class="att pk" x="16" y="62">circle_id</text><text class="key" x="234" y="62">PK FK</text>
+    <text class="att pk" x="16" y="85">month</text><text class="key" x="234" y="85">PK</text>
+    <text class="att" x="16" y="108">status</text>
+    <text class="att" x="16" y="131">supervisor_approved_by</text><text class="key" x="234" y="131">FK</text>
+    <text class="att" x="16" y="154">supervisor_approved_at</text>
+    <text class="att" x="16" y="177">manager_approved_by</text><text class="key" x="234" y="177">FK</text>
+    <text class="att" x="16" y="200">manager_approved_at</text>
+    <text class="att" x="16" y="223">returned_by</text><text class="key" x="234" y="223">FK</text>
+    <text class="att" x="16" y="246">returned_at</text>
+    <text class="att" x="16" y="269">return_note</text>
+    <text class="att" x="16" y="292">snapshot</text>
+    <text class="att" x="16" y="315">updated_at</text>
+  </g>
+  <g transform="translate(1070,440)">
+    <rect width="250" height="215" rx="14" fill="#FFFFFF"/><path d="M0,38 V14 A14,14 0 0 1 14,0 H236 A14,14 0 0 1 250,14 V38 Z" fill="#F0ECFB"/><path d="M0,38 H250" stroke="#C8BBEA" stroke-width="1.5"/>
+    <rect width="250" height="215" rx="14" fill="none" stroke="#C8BBEA" stroke-width="1.5"/><text class="name" x="16" y="25">users</text>
+    <text class="att pk" x="16" y="62">id</text><text class="key" x="234" y="62">PK</text>
+    <text class="att" x="16" y="85">username</text><text class="key" x="234" y="85">UQ</text>
+    <text class="att" x="16" y="108">display_name</text>
+    <text class="att" x="16" y="131">role</text>
+    <text class="att" x="16" y="154">password_hash</text>
+    <text class="att" x="16" y="177">is_active</text>
+    <text class="att" x="16" y="200">created_at</text>
+  </g>
+  <g transform="translate(1500,440)">
+    <rect width="250" height="215" rx="14" fill="#FFFFFF"/><path d="M0,38 V14 A14,14 0 0 1 14,0 H236 A14,14 0 0 1 250,14 V38 Z" fill="#F1F5F9"/><path d="M0,38 H250" stroke="#CBD5E1" stroke-width="1.5"/>
+    <rect width="250" height="215" rx="14" fill="none" stroke="#CBD5E1" stroke-width="1.5"/><text class="name" x="16" y="25">audit_log</text>
+    <text class="att pk" x="16" y="62">id</text><text class="key" x="234" y="62">PK</text>
+    <text class="att" x="16" y="85">at</text>
+    <text class="att" x="16" y="108">user_id</text><text class="key" x="234" y="108">FK</text>
+    <text class="att" x="16" y="131">action</text>
+    <text class="att" x="16" y="154">entity</text>
+    <text class="att" x="16" y="177">entity_id</text>
+    <text class="att" x="16" y="200">details</text>
+  </g>
+  <g transform="translate(210,850)">
+    <rect width="250" height="445" rx="14" fill="#FFFFFF"/><path d="M0,38 V14 A14,14 0 0 1 14,0 H236 A14,14 0 0 1 250,14 V38 Z" fill="#FFF0E3"/><path d="M0,38 H250" stroke="#F0C9A4" stroke-width="1.5"/>
+    <rect width="250" height="445" rx="14" fill="none" stroke="#F0C9A4" stroke-width="1.5"/><text class="name" x="16" y="25">students</text>
+    <text class="att pk" x="16" y="62">id</text><text class="key" x="234" y="62">PK</text>
+    <text class="att" x="16" y="85">full_name</text>
+    <text class="att" x="16" y="108">name_key</text>
+    <text class="att" x="16" y="131">gender</text>
+    <text class="att" x="16" y="154">birth_year</text>
+    <text class="att" x="16" y="177">circle_id</text><text class="key" x="234" y="177">FK</text>
+    <text class="att" x="16" y="200">guardian_phone</text>
+    <text class="att" x="16" y="223">enrolled_on</text>
+    <text class="att" x="16" y="246">status</text>
+    <text class="att" x="16" y="269">memorization_direction</text>
+    <text class="att" x="16" y="292">notebook_order</text>
+    <text class="att" x="16" y="315">created_at</text>
+    <text class="att" x="16" y="338">updated_at</text>
+    <text class="att" x="16" y="361">initial_hifz_unit</text>
+    <text class="att" x="16" y="384">initial_hifz_from</text>
+    <text class="att" x="16" y="407">initial_hifz_to</text>
+    <text class="att" x="16" y="430">status_since</text>
+  </g>
+  <g transform="translate(640,850)">
+    <rect width="250" height="284" rx="14" fill="#FFFFFF"/><path d="M0,38 V14 A14,14 0 0 1 14,0 H236 A14,14 0 0 1 250,14 V38 Z" fill="#E8F1FD"/><path d="M0,38 H250" stroke="#AECBEF" stroke-width="1.5"/>
+    <rect width="250" height="284" rx="14" fill="none" stroke="#AECBEF" stroke-width="1.5"/><text class="name" x="16" y="25">week_submissions</text>
+    <text class="att pk" x="16" y="62">id</text><text class="key" x="234" y="62">PK</text>
+    <text class="att" x="16" y="85">circle_id</text><text class="key" x="234" y="85">FK</text>
+    <text class="att" x="16" y="108">week_start</text>
+    <text class="att" x="16" y="131">meeting_days</text>
+    <text class="att" x="16" y="154">idempotency_key</text>
+    <text class="att" x="16" y="177">submitted_by</text><text class="key" x="234" y="177">FK</text>
+    <text class="att" x="16" y="200">submitted_at</text>
+    <text class="att" x="16" y="223">revision</text>
+    <text class="att" x="16" y="246">locked_at</text>
+    <text class="att" x="16" y="269">source</text>
+  </g>
+  <g transform="translate(1070,850)">
+    <rect width="250" height="261" rx="14" fill="#FFFFFF"/><path d="M0,38 V14 A14,14 0 0 1 14,0 H236 A14,14 0 0 1 250,14 V38 Z" fill="#E8F1FD"/><path d="M0,38 H250" stroke="#AECBEF" stroke-width="1.5"/>
+    <rect width="250" height="261" rx="14" fill="none" stroke="#AECBEF" stroke-width="1.5"/><text class="name" x="16" y="25">week_edit_requests</text>
+    <text class="att pk" x="16" y="62">id</text><text class="key" x="234" y="62">PK</text>
+    <text class="att" x="16" y="85">submission_id</text><text class="key" x="234" y="85">FK</text>
+    <text class="att" x="16" y="108">revision</text>
+    <text class="att" x="16" y="131">fields</text>
+    <text class="att" x="16" y="154">status</text>
+    <text class="att" x="16" y="177">requested_by</text><text class="key" x="234" y="177">FK</text>
+    <text class="att" x="16" y="200">requested_at</text>
+    <text class="att" x="16" y="223">decided_by</text><text class="key" x="234" y="223">FK</text>
+    <text class="att" x="16" y="246">decided_at</text>
+  </g>
+  <g transform="translate(1500,850)">
+    <rect width="250" height="146" rx="14" fill="#FFFFFF"/><path d="M0,38 V14 A14,14 0 0 1 14,0 H236 A14,14 0 0 1 250,14 V38 Z" fill="#F1F5F9"/><path d="M0,38 H250" stroke="#CBD5E1" stroke-width="1.5"/>
+    <rect width="250" height="146" rx="14" fill="none" stroke="#CBD5E1" stroke-width="1.5"/><text class="name" x="16" y="25">settings</text>
+    <text class="att pk" x="16" y="62">key</text><text class="key" x="234" y="62">PK</text>
+    <text class="att" x="16" y="85">value</text>
+    <text class="att" x="16" y="108">updated_by</text><text class="key" x="234" y="108">FK</text>
+    <text class="att" x="16" y="131">updated_at</text>
+  </g>
+  <g transform="translate(210,1400)">
+    <rect width="250" height="215" rx="14" fill="#FFFFFF"/><path d="M0,38 V14 A14,14 0 0 1 14,0 H236 A14,14 0 0 1 250,14 V38 Z" fill="#FFF0E3"/><path d="M0,38 H250" stroke="#F0C9A4" stroke-width="1.5"/>
+    <rect width="250" height="215" rx="14" fill="none" stroke="#F0C9A4" stroke-width="1.5"/><text class="name" x="16" y="25">student_transfers</text>
+    <text class="att pk" x="16" y="62">id</text><text class="key" x="234" y="62">PK</text>
+    <text class="att" x="16" y="85">student_id</text><text class="key" x="234" y="85">FK</text>
+    <text class="att" x="16" y="108">from_circle_id</text><text class="key" x="234" y="108">FK</text>
+    <text class="att" x="16" y="131">to_circle_id</text><text class="key" x="234" y="131">FK</text>
+    <text class="att" x="16" y="154">transferred_on</text>
+    <text class="att" x="16" y="177">by_user_id</text><text class="key" x="234" y="177">FK</text>
+    <text class="att" x="16" y="200">created_at</text>
+  </g>
+  <g transform="translate(640,1240)">
+    <rect width="250" height="376" rx="14" fill="#FFFFFF"/><path d="M0,38 V14 A14,14 0 0 1 14,0 H236 A14,14 0 0 1 250,14 V38 Z" fill="#E8F1FD"/><path d="M0,38 H250" stroke="#AECBEF" stroke-width="1.5"/>
+    <rect width="250" height="376" rx="14" fill="none" stroke="#AECBEF" stroke-width="1.5"/><text class="name" x="16" y="25">weekly_records</text>
+    <text class="att pk" x="16" y="62">submission_id</text><text class="key" x="234" y="62">PK FK</text>
+    <text class="att pk" x="16" y="85">student_id</text><text class="key" x="234" y="85">PK FK</text>
+    <text class="att" x="16" y="108">week_start</text>
+    <text class="att" x="16" y="131">absence_days</text>
+    <text class="att" x="16" y="154">excuse_days</text>
+    <text class="att" x="16" y="177">hifz_unit</text>
+    <text class="att" x="16" y="200">hifz_from</text>
+    <text class="att" x="16" y="223">hifz_to</text>
+    <text class="att" x="16" y="246">review_unit</text>
+    <text class="att" x="16" y="269">review_from</text>
+    <text class="att" x="16" y="292">review_to</text>
+    <text class="att" x="16" y="315">grade</text><text class="key" x="234" y="315">FK</text>
+    <text class="att" x="16" y="338">note</text>
+    <text class="att" x="16" y="361">regression_confirmed</text>
+  </g>
+  <g transform="translate(1070,1400)">
+    <rect width="250" height="146" rx="14" fill="#FFFFFF"/><path d="M0,38 V14 A14,14 0 0 1 14,0 H236 A14,14 0 0 1 250,14 V38 Z" fill="#E8F1FD"/><path d="M0,38 H250" stroke="#AECBEF" stroke-width="1.5"/>
+    <rect width="250" height="146" rx="14" fill="none" stroke="#AECBEF" stroke-width="1.5"/><text class="name" x="16" y="25">grade_scale</text>
+    <text class="att pk" x="16" y="62">code</text><text class="key" x="234" y="62">PK</text>
+    <text class="att" x="16" y="85">label</text><text class="key" x="234" y="85">UQ</text>
+    <text class="att" x="16" y="108">sort_order</text>
+    <text class="att" x="16" y="131">is_active</text>
+  </g>
+
+  <!-- Legend -->
+  <rect x="1470" y="1120" width="280" height="496" rx="16" fill="#F8FAFC"/><text class="name" x="1494" y="1156">Legend</text>
+  <rect x="1494" y="1178" width="26" height="18" rx="6" fill="#E7F6EF" stroke="#A9D9C3" stroke-width="1.5"/><text class="lg" x="1556" y="1192">Teaching structure</text>
+  <rect x="1494" y="1210" width="26" height="18" rx="6" fill="#FFF0E3" stroke="#F0C9A4" stroke-width="1.5"/><text class="lg" x="1556" y="1224">Students</text>
+  <rect x="1494" y="1242" width="26" height="18" rx="6" fill="#E8F1FD" stroke="#AECBEF" stroke-width="1.5"/><text class="lg" x="1556" y="1256">Weekly follow-up</text>
+  <rect x="1494" y="1274" width="26" height="18" rx="6" fill="#F0ECFB" stroke="#C8BBEA" stroke-width="1.5"/><text class="lg" x="1556" y="1288">Users and supervision</text>
+  <rect x="1494" y="1306" width="26" height="18" rx="6" fill="#FDECF1" stroke="#EDB9C9" stroke-width="1.5"/><text class="lg" x="1556" y="1320">Reports and notifications</text>
+  <rect x="1494" y="1338" width="26" height="18" rx="6" fill="#F1F5F9" stroke="#CBD5E1" stroke-width="1.5"/><text class="lg" x="1556" y="1352">Supporting data</text>
+  <text class="key" style="text-anchor:start" x="1494" y="1394">PK</text><text class="lg" x="1556" y="1394">Primary key</text>
+  <text class="key" style="text-anchor:start" x="1494" y="1424">FK</text><text class="lg" x="1556" y="1424">Foreign key</text>
+  <text class="key" style="text-anchor:start" x="1494" y="1454">UQ</text><text class="lg" x="1556" y="1454">Unique value</text>
+  <path class="wire" d="M1494,1489 H1542"/><path class="wire" d="M1502,1482 L1502,1496 M1507,1482 L1507,1496"/><text class="lg" x="1556" y="1494">Exactly one</text>
+  <path class="wire" d="M1494,1519 H1542"/><path class="wire" d="M1502,1512 L1502,1526"/><circle class="opt" cx="1511" cy="1519" r="4.5"/><text class="lg" x="1556" y="1524">Zero or one</text>
+  <path class="wire" d="M1494,1549 H1542"/><path class="wire" d="M1494,1542 L1507,1549 L1494,1556"/><circle class="opt" cx="1512" cy="1549" r="4.5"/><text class="lg" x="1556" y="1554">Zero or many</text>
+  <path class="wire" transform="translate(1506,1579)" d="M-3,-4 L3,0 L-3,4"/><text class="lg" x="1556" y="1584">Verb reading direction</text>
+  <text class="foot" x="60" y="1724">Source: database migrations 0001–0006. Technical tables not shown: sessions, processed_commands, push_subscriptions, schema_migrations.</text>
+  <text class="foot" x="1750" y="1724" text-anchor="end">LLD-02 · v0.1 · 2026-12-08</text>
+</svg>

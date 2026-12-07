@@ -330,6 +330,30 @@ describe("قالب Excel (ق-04)", () => {
 });
 
 describe("الكشوف الأولى والإعداد (ق-01، ق-02)", () => {
+  it("للفرع مشرف واحد: لا يُربط بثانٍ حتى يُزال من الأول، وللمشرف أكثر من فرع", async () => {
+    const users = (await call("admin", "/admin/users")).body.users;
+    const wadi = users.find((u: any) => u.username === "sup.wadi");
+    const arari = users.find((u: any) => u.username === "sup.arari");
+    const set = (u: any, branchIds: number[]) => call("admin", `/admin/users/${u.id}`, "PATCH", { branchIds });
+    const moved = wadi.branchIds[0];
+    expect(wadi.branchIds.length).toBeGreaterThan(1);
+
+    const r = await set(arari, [...arari.branchIds, moved]);
+    expect(r.status).toBe(409);
+    expect(r.body.error.message).toContain(wadi.displayName);
+    const after = (await call("admin", "/admin/users")).body.users;
+    expect(after.find((u: any) => u.id === arari.id).branchIds).toEqual(arari.branchIds);
+    // والقاعدة نفسها ترفض
+    await expect(db.query("insert into supervisor_branches (user_id, branch_id) values ($1, $2)", [arari.id, moved]))
+      .rejects.toThrow(/supervisor_branches_one_per_branch/);
+
+    // بعد إزالته من الأول يُقبل، ثم نعيد الحال
+    expect((await set(wadi, wadi.branchIds.slice(1))).status).toBe(200);
+    expect((await set(arari, [...arari.branchIds, moved])).status).toBe(200);
+    expect((await set(arari, arari.branchIds)).status).toBe(200);
+    expect((await set(wadi, wadi.branchIds)).status).toBe(200);
+  });
+
   it("فرع تاسع بلا تعديل تقني: يظهر لمشرفه وللإدارة فقط", async () => {
     const br = (await call("admin", "/admin/branches", "POST", { name: "السرور الجديد" })).body;
     const users = (await call("admin", "/admin/users")).body.users;

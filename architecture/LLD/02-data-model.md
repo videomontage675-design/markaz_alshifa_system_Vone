@@ -10,41 +10,41 @@
 
 ## 1. مخطط الكيانات والعلاقات
 
-**السؤال الذي يجيب عنه:** ما الكيانات المخزنة، وكيف يرتبط بعضها ببعض؟
+### 1.1 المخطط المفاهيمي
 
-```mermaid
-%%{init: {"theme":"base","themeVariables":{"primaryColor":"#F7F1E6","primaryBorderColor":"#7A5C1F","primaryTextColor":"#241A12","lineColor":"#6B5A4A","fontFamily":"IBM Plex Sans Arabic, Segoe UI, Tahoma"}}}%%
-erDiagram
-    branches ||--o{ circles : "يضم"
-    branches ||--o{ teachers : "يعمل فيه"
-    branches ||--o{ supervisor_branches : ""
-    users ||--o{ supervisor_branches : "يشرف على"
-    users ||--o{ sessions : "يملك"
-    teachers ||--o{ circles : "يدرّس"
-    circles ||--o{ students : "الحلقة الحالية"
-    students ||--o{ student_transfers : "سجل النقل"
-    circles ||--o{ week_submissions : "أسابيعها"
-    users ||--o{ week_submissions : "رفعها"
-    week_submissions ||--|{ weekly_records : "يحوي"
-    week_submissions ||--o{ week_edit_requests : "طلبات تعديله"
-    students ||--o{ weekly_records : "سجله الأسبوعي"
-    grade_scale ||--o{ weekly_records : "التقدير"
+**السؤال الذي يجيب عنه:** ما الكيانات الأساسية في المركز، وما الذي يربط بعضها ببعض؟
 
-    branches { smallint id PK; text name UK; text status }
-    users { int id PK; text username UK; text role; text password_hash; bool is_active }
-    supervisor_branches { int user_id PK,FK; smallint branch_id PK,FK }
-    sessions { bigint id PK; int user_id FK; text token_hash UK; timestamptz expires_at; timestamptz revoked_at }
-    teachers { int id PK; text full_name; text phone; smallint branch_id FK }
-    circles { int id PK; smallint branch_id FK; int teacher_id FK; text name; text gender; smallint meeting_days }
-    students { int id PK "الرقم الفريد من 1001"; text full_name; text name_key; text status; text memorization_direction; int circle_id FK; int notebook_order }
-    student_transfers { bigint id PK; int student_id FK; int from_circle_id FK; int to_circle_id FK; date transferred_on }
-    week_submissions { bigint id PK; int circle_id FK; date week_start "سبت"; smallint meeting_days; uuid idempotency_key UK; smallint revision; timestamptz locked_at }
-    weekly_records { bigint submission_id PK,FK; int student_id PK,FK; date week_start; smallint absence_days; smallint excuse_days; text hifz_unit; smallint hifz_from; smallint hifz_to; text review_unit; text grade FK }
-    week_edit_requests { int id PK; bigint submission_id FK; smallint revision; text fields "مواضع الخطأ"; text status; int requested_by FK; int decided_by FK }
-    grade_scale { text code PK; text label; smallint sort_order }
-```
+![المخطط المفاهيمي](diagrams/01-conceptual-erd.png)
 
-الجداول المساندة غير الظاهرة في المخطط: `settings` (مفتاح وقيمة)، و`audit_log`، و`schema_migrations`.
+المصدر القابل للتحرير: [01-conceptual-erd.svg](diagrams/01-conceptual-erd.svg). يعرض مفاهيم العمل لا الجداول، ولذلك يختلف عن المخططين في §1.2 و§1.3:
+
+- **المشرف ومديرة المركز** كيانان هنا لاختلاف علاقاتهما، وهما دوران في جدول `users`.
+- **التقرير الشهري** مرتبط بالكشوف التي يلخصها (R21). أما في القاعدة فيرتبط بالحلقة والشهر مباشرة.
+- **نقل الطالب** يتم بين حلقتين: المنقول منها والمنقول إليها (R3).
+- **لا يظهر:** مسؤول النظام والإعدادات وسلم التقديرات والجلسات وسجل التدقيق (مساندة)، وتقرير الداعمين (يُحسب عند الطلب).
+- **للفرع مشرف واحد، وللمشرف أكثر من فرع** (قرار صاحب المشروع، 7 ديسمبر 2026). يفرضه قيد `supervisor_branches_one_per_branch` في الترحيل 0006.
+
+### 1.2 المخطط المنطقي
+
+**السؤال الذي يجيب عنه:** ماذا يحفظ كل جدول، وأي المفاتيح تربط الجداول؟
+
+![المخطط المنطقي](diagrams/02-logical-erd.png)
+
+المصدر القابل للتحرير: [02-logical-erd.svg](diagrams/02-logical-erd.svg). أسماء الجداول والأعمدة كما هي في القاعدة (الترحيلات 0001–0006)، دون أنواع البيانات.
+
+- **قيود فريدة من أكثر من عمود** لا تظهر في المخطط: `circles (branch_id, name)`، و`week_submissions (circle_id, week_start)`، و`weekly_records (student_id, week_start)`، و`notifications (user_id, dedupe_key)`.
+- **`legacy`** هو `supervisor_approved_by`: عمود تاريخي لا يُستعمل منذ R21.
+- **لا تظهر** الجداول التقنية: `sessions`، و`processed_commands`، و`push_subscriptions`، و`schema_migrations`.
+
+### 1.3 المخطط الفيزيائي
+
+**السؤال الذي يجيب عنه:** كيف بُنيت القاعدة فعلياً في PostgreSQL؟
+
+![المخطط الفيزيائي](diagrams/03-physical-erd.png)
+
+المصدر القابل للتحرير: [03-physical-erd.svg](diagrams/03-physical-erd.svg). يعرض الجداول الـ19 كلها بأنواع البيانات، و`NOT NULL`، والمفاتيح، والفهارس، والمشغّلات، كما هي بعد الترحيلات 0001–0006.
+
+لا تظهر القيم الافتراضية وقيود `CHECK`: مرجعها [ملفات الترحيل](../../prototype/db/migrations/)، ويُحدَّث المخطط مع كل ترحيل يغيّر الجداول.
 
 ## 2. تتبع القواعد إلى القيود
 

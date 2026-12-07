@@ -1,0 +1,203 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1720 1010" width="1720" height="1010" role="img" aria-labelledby="t d">
+  <title id="t">المخطط المفاهيمي للكيانات: نظام متابعة الحلقات</title>
+  <desc id="d">المعلم يعمل في الفرع، المشرف يشرف على الفرع، المشرف يتلقى الإشعار، المديرة تتلقى الإشعار، الفرع يضم الحلقة، المعلم يدرّس الحلقة، نقل الطالب يتم بين حلقتين، الحلقة يُرفع لها الكشف، المشرف يرفع الكشف، المشرف يقدّم طلب التعديل، طلب التعديل يخص الكشف، المديرة تبتّ في الطلب، الحلقة تضم الطالب، النقل يخص الطالب، الكشف يتضمن السجل، السجل يتابع الطالب، الكشف يُلخَّص في التقرير، المديرة تعتمد التقرير.</desc>
+  <defs>
+    <style>
+      @font-face { font-family: "Plex Arabic"; font-weight: 400; src: local("IBM Plex Sans Arabic"), url("../../_visual-system/fonts/IBMPlexSansArabic-Regular.ttf"); }
+      @font-face { font-family: "Plex Arabic"; font-weight: 500; src: local("IBM Plex Sans Arabic Medium"), url("../../_visual-system/fonts/IBMPlexSansArabic-Medium.ttf"); }
+      @font-face { font-family: "Plex Arabic"; font-weight: 600; src: local("IBM Plex Sans Arabic SemiBold"), url("../../_visual-system/fonts/IBMPlexSansArabic-SemiBold.ttf"); }
+      @font-face { font-family: "Plex Arabic"; font-weight: 700; src: local("IBM Plex Sans Arabic Bold"), url("../../_visual-system/fonts/IBMPlexSansArabic-Bold.ttf"); }
+      text { font-family: "Plex Arabic", "IBM Plex Sans Arabic", "Noto Sans Arabic", "Segoe UI", Tahoma, sans-serif; direction: rtl; unicode-bidi: plaintext; }
+      .title { font-size: 30px; font-weight: 700; fill: #0F172A; }
+      .sub   { font-size: 16px; fill: #64748B; }
+      .chip  { font-size: 14px; font-weight: 500; fill: #334155; }
+      .name  { font-size: 19px; font-weight: 600; fill: #0F172A; }
+      .lbl   { font-size: 15px; font-weight: 500; fill: #334155; }
+      .lg    { font-size: 14px; fill: #334155; }
+      .foot  { font-size: 12.5px; fill: #64748B; }
+      .wire  { fill: none; stroke: #8391A5; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+      .ico   { fill: none; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+      .org .card, .card.org { fill: #E7F6EF; stroke: #A9D9C3; stroke-width: 1.5; }  .org .dot { fill: #CDEBDD; }  .org .ico { stroke: #2F6F57; }
+      .stu .card, .card.stu { fill: #FFF0E3; stroke: #F0C9A4; stroke-width: 1.5; }  .stu .dot { fill: #FCDDC2; }  .stu .ico { stroke: #8F5524; }
+      .week .card, .card.week { fill: #E8F1FD; stroke: #AECBEF; stroke-width: 1.5; }  .week .dot { fill: #CFE1F8; }  .week .ico { stroke: #2F5C94; }
+      .ppl .card, .card.ppl { fill: #F0ECFB; stroke: #C8BBEA; stroke-width: 1.5; }  .ppl .dot { fill: #DED5F5; }  .ppl .ico { stroke: #5D4A96; }
+      .rep .card, .card.rep { fill: #FDECF1; stroke: #EDB9C9; stroke-width: 1.5; }  .rep .dot { fill: #F8D3DE; }  .rep .ico { stroke: #93405B; }
+    </style>
+  </defs>
+  <rect width="1720" height="1010" fill="#FFFFFF"/>
+
+  <!-- الرأس -->
+  <text class="title" x="1660" y="76">المخطط المفاهيمي: نظام متابعة الحلقات</text>
+  <text class="sub" x="1660" y="110">ما الكيانات الأساسية في المركز، وما الذي يربط بعضها ببعض؟</text>
+  <rect x="60" y="50" width="150" height="34" rx="17" fill="#F1F5F9"/>
+  <text class="chip" x="135" y="72" text-anchor="middle">Conceptual ERD</text>
+
+  <!-- العلاقات: الخط وطرفاه، ثم الفعل فوقه -->
+  <g><!-- المعلم يعمل في الفرع -->
+    <path class="wire" d="M1448,232 L1313,232"/><path class="wire" d="M1448,240 L1434,232 L1448,224 M1323,225 L1323,239"/>
+    <rect x="1341.5" y="218" width="78" height="28" fill="#FFFFFF"/>
+    <text class="lbl" x="1388.5" y="237" text-anchor="middle">يعمل في</text><path class="wire" transform="translate(1354.5,233)" d="M3,-4 L-3,0 L3,4"/>
+  </g>
+  <g><!-- المشرف يشرف على الفرع -->
+    <path class="wire" d="M966,232 L1101,232"/><path class="wire" d="M976,225 L976,239 M1101,240 L1087,232 L1101,224"/>
+    <rect x="987" y="218" width="93" height="28" fill="#FFFFFF"/>
+    <text class="lbl" x="1041.5" y="237" text-anchor="middle">يشرف على</text><path class="wire" transform="translate(1000,233)" d="M-3,-4 L3,0 L-3,4"/>
+  </g>
+  <g><!-- المشرف يتلقى الإشعار -->
+    <path class="wire" d="M754,232 L619,232"/><path class="wire" d="M744,239 L744,225 M619,224 L633,232 L619,240"/>
+    <rect x="654.5" y="218" width="64" height="28" fill="#FFFFFF"/>
+    <text class="lbl" x="694.5" y="237" text-anchor="middle">يتلقى</text><path class="wire" transform="translate(667.5,233)" d="M3,-4 L-3,0 L3,4"/>
+  </g>
+  <g><!-- المديرة تتلقى الإشعار -->
+    <path class="wire" d="M166,428 L166,250 Q166,232 184,232 L407,232"/><path class="wire" d="M159,418 L173,418 M407,240 L393,232 L407,224"/>
+    <rect x="126" y="338" width="64" height="28" fill="#FFFFFF"/>
+    <text class="lbl" x="166" y="357" text-anchor="middle">تتلقى</text><path class="wire" transform="translate(139,353)" d="M-4,3 L0,-3 L4,3"/>
+  </g>
+  <g><!-- الفرع يضم الحلقة -->
+    <path class="wire" d="M1207,276 L1207,428"/><path class="wire" d="M1214,286 L1200,286 M1199,428 L1207,414 L1215,428"/>
+    <rect x="1169" y="338" width="60" height="28" fill="#FFFFFF"/>
+    <text class="lbl" x="1207" y="357" text-anchor="middle">يضم</text><path class="wire" transform="translate(1182,353)" d="M-4,-3 L0,3 L4,-3"/>
+  </g>
+  <g><!-- المعلم يدرّس الحلقة -->
+    <path class="wire" d="M1554,276 L1554,434 Q1554,452 1536,452 L1313,452"/><path class="wire" d="M1561,286 L1547,286 M1313,444 L1327,452 L1313,460"/>
+    <rect x="1513" y="338" width="66" height="28" fill="#FFFFFF"/>
+    <text class="lbl" x="1554" y="357" text-anchor="middle">يدرّس</text><path class="wire" transform="translate(1526,353)" d="M-4,-3 L0,3 L4,-3"/>
+  </g>
+  <g><!-- نقل الطالب يتم بين حلقتين -->
+    <path class="wire" d="M1554,668 L1554,510 Q1554,492 1536,492 L1313,492"/><path class="wire" d="M1546,668 L1554,654 L1562,668 M1313,484 L1327,492 L1313,500"/>
+    <rect x="1509" y="578" width="74" height="28" fill="#FFFFFF"/>
+    <text class="lbl" x="1554" y="597" text-anchor="middle">يتم بين</text><path class="wire" transform="translate(1522,593)" d="M-4,3 L0,-3 L4,3"/>
+  </g>
+  <g><!-- الحلقة يُرفع لها الكشف -->
+    <path class="wire" d="M1101,472 L966,472"/><path class="wire" d="M1091,479 L1091,465 M966,464 L980,472 L966,480"/>
+    <rect x="995" y="458" width="77" height="28" fill="#FFFFFF"/>
+    <text class="lbl" x="1041.5" y="477" text-anchor="middle">يُرفع لها</text><path class="wire" transform="translate(1008,473)" d="M3,-4 L-3,0 L3,4"/>
+  </g>
+  <g><!-- المشرف يرفع الكشف -->
+    <path class="wire" d="M860,276 L860,428"/><path class="wire" d="M867,286 L853,286 M852,428 L860,414 L868,428"/>
+    <rect x="823" y="338" width="58" height="28" fill="#FFFFFF"/>
+    <text class="lbl" x="860" y="357" text-anchor="middle">يرفع</text><path class="wire" transform="translate(836,353)" d="M-4,-3 L0,3 L4,-3"/>
+  </g>
+  <g><!-- المشرف يقدّم طلب التعديل -->
+    <path class="wire" d="M798,276 L798,334 Q798,352 780,352 L531,352 Q513,352 513,370 L513,428"/><path class="wire" d="M805,286 L791,286 M505,428 L513,414 L521,428"/>
+    <rect x="625" y="338" width="61" height="28" fill="#FFFFFF"/>
+    <text class="lbl" x="663.5" y="357" text-anchor="middle">يقدّم</text><path class="wire" transform="translate(638,353)" d="M3,-4 L-3,0 L3,4"/>
+  </g>
+  <g><!-- طلب التعديل يخص الكشف -->
+    <path class="wire" d="M619,472 L754,472"/><path class="wire" d="M619,464 L633,472 L619,480 M744,479 L744,465"/>
+    <rect x="653.5" y="458" width="66" height="28" fill="#FFFFFF"/>
+    <text class="lbl" x="694.5" y="477" text-anchor="middle">يخص</text><path class="wire" transform="translate(666.5,473)" d="M-3,-4 L3,0 L-3,4"/>
+  </g>
+  <g><!-- المديرة تبتّ في الطلب -->
+    <path class="wire" d="M272,472 L407,472"/><path class="wire" d="M282,465 L282,479 M407,480 L393,472 L407,464"/>
+    <rect x="304.5" y="458" width="70" height="28" fill="#FFFFFF"/>
+    <text class="lbl" x="347.5" y="477" text-anchor="middle">تبتّ في</text><path class="wire" transform="translate(317.5,473)" d="M-3,-4 L3,0 L-3,4"/>
+  </g>
+  <g><!-- الحلقة تضم الطالب -->
+    <path class="wire" d="M1207,516 L1207,668"/><path class="wire" d="M1214,526 L1200,526 M1199,668 L1207,654 L1215,668"/>
+    <rect x="1169" y="578" width="60" height="28" fill="#FFFFFF"/>
+    <text class="lbl" x="1207" y="597" text-anchor="middle">تضم</text><path class="wire" transform="translate(1182,593)" d="M-4,-3 L0,3 L4,-3"/>
+  </g>
+  <g><!-- النقل يخص الطالب -->
+    <path class="wire" d="M1448,712 L1313,712"/><path class="wire" d="M1448,720 L1434,712 L1448,704 M1323,705 L1323,719"/>
+    <rect x="1347.5" y="698" width="66" height="28" fill="#FFFFFF"/>
+    <text class="lbl" x="1388.5" y="717" text-anchor="middle">يخص</text><path class="wire" transform="translate(1360.5,713)" d="M3,-4 L-3,0 L3,4"/>
+  </g>
+  <g><!-- الكشف يتضمن السجل -->
+    <path class="wire" d="M860,516 L860,668"/><path class="wire" d="M867,526 L853,526 M852,668 L860,654 L868,668"/>
+    <rect x="815" y="578" width="74" height="28" fill="#FFFFFF"/>
+    <text class="lbl" x="860" y="597" text-anchor="middle">يتضمن</text><path class="wire" transform="translate(828,593)" d="M-4,-3 L0,3 L4,-3"/>
+  </g>
+  <g><!-- السجل يتابع الطالب -->
+    <path class="wire" d="M966,712 L1101,712"/><path class="wire" d="M966,704 L980,712 L966,720 M1091,719 L1091,705"/>
+    <rect x="1004" y="698" width="59" height="28" fill="#FFFFFF"/>
+    <text class="lbl" x="1041.5" y="717" text-anchor="middle">يتابع</text><path class="wire" transform="translate(1017,713)" d="M-3,-4 L3,0 L-3,4"/>
+  </g>
+  <g><!-- الكشف يُلخَّص في التقرير -->
+    <path class="wire" d="M798,516 L798,574 Q798,592 780,592 L531,592 Q513,592 513,610 L513,668"/><path class="wire" d="M806,516 L798,530 L790,516 M506,658 L520,658"/>
+    <rect x="612.5" y="578" width="86" height="28" fill="#FFFFFF"/>
+    <text class="lbl" x="663.5" y="597" text-anchor="middle">يُلخَّص في</text><path class="wire" transform="translate(625.5,593)" d="M3,-4 L-3,0 L3,4"/>
+  </g>
+  <g><!-- المديرة تعتمد التقرير -->
+    <path class="wire" d="M166,516 L166,694 Q166,712 184,712 L407,712"/><path class="wire" d="M173,526 L159,526 M407,720 L393,712 L407,704"/>
+    <rect x="125" y="578" width="66" height="28" fill="#FFFFFF"/>
+    <text class="lbl" x="166" y="597" text-anchor="middle">تعتمد</text><path class="wire" transform="translate(138,593)" d="M-4,-3 L0,3 L4,-3"/>
+  </g>
+
+  <!-- الكيانات -->
+  <g class="org" transform="translate(1448,188)">
+    <rect class="card" width="212" height="88" rx="18"/><circle class="dot" cx="178" cy="44" r="20"/>
+    <g class="ico" transform="translate(167,33) scale(.917)"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></g>
+    <text class="name" x="79" y="50" text-anchor="middle">المعلم</text>
+  </g>
+  <g class="org" transform="translate(1101,188)">
+    <rect class="card" width="212" height="88" rx="18"/><circle class="dot" cx="178" cy="44" r="20"/>
+    <g class="ico" transform="translate(167,33) scale(.917)"><path d="M3 21h18"/><path d="M5 21V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v16"/><path d="M10 21v-4h4v4"/><path d="M9 7h.01M15 7h.01M9 12h.01M15 12h.01"/></g>
+    <text class="name" x="79" y="50" text-anchor="middle">الفرع</text>
+  </g>
+  <g class="ppl" transform="translate(754,188)">
+    <rect class="card" width="212" height="88" rx="18"/><circle class="dot" cx="178" cy="44" r="20"/>
+    <g class="ico" transform="translate(167,33) scale(.917)"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></g>
+    <text class="name" x="79" y="50" text-anchor="middle">المشرف</text>
+  </g>
+  <g class="rep" transform="translate(407,188)">
+    <rect class="card" width="212" height="88" rx="18"/><circle class="dot" cx="178" cy="44" r="20"/>
+    <g class="ico" transform="translate(167,33) scale(.917)"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></g>
+    <text class="name" x="79" y="50" text-anchor="middle">الإشعار</text>
+  </g>
+  <g class="org" transform="translate(1101,428)">
+    <rect class="card" width="212" height="88" rx="18"/><circle class="dot" cx="178" cy="44" r="20"/>
+    <g class="ico" transform="translate(167,33) scale(.917)"><circle cx="12" cy="12" r="3"/><circle cx="12" cy="4" r="2"/><circle cx="12" cy="20" r="2"/><circle cx="4" cy="12" r="2"/><circle cx="20" cy="12" r="2"/></g>
+    <text class="name" x="79" y="50" text-anchor="middle">الحلقة</text>
+  </g>
+  <g class="week" transform="translate(754,428)">
+    <rect class="card" width="212" height="88" rx="18"/><circle class="dot" cx="178" cy="44" r="20"/>
+    <g class="ico" transform="translate(167,33) scale(.917)"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></g>
+    <text class="name" x="79" y="50" text-anchor="middle">الكشف الأسبوعي</text>
+  </g>
+  <g class="week" transform="translate(407,428)">
+    <rect class="card" width="212" height="88" rx="18"/><circle class="dot" cx="178" cy="44" r="20"/>
+    <g class="ico" transform="translate(167,33) scale(.917)"><path d="M12 20h9"/><path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4Z"/></g>
+    <text class="name" x="79" y="50" text-anchor="middle">طلب التعديل</text>
+  </g>
+  <g class="ppl" transform="translate(60,428)">
+    <rect class="card" width="212" height="88" rx="18"/><circle class="dot" cx="178" cy="44" r="20"/>
+    <g class="ico" transform="translate(167,33) scale(.917)"><path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></g>
+    <text class="name" x="79" y="50" text-anchor="middle">مديرة المركز</text>
+  </g>
+  <g class="stu" transform="translate(1448,668)">
+    <rect class="card" width="212" height="88" rx="18"/><circle class="dot" cx="178" cy="44" r="20"/>
+    <g class="ico" transform="translate(167,33) scale(.917)"><path d="m16 3 4 4-4 4"/><path d="M20 7H4"/><path d="m8 21-4-4 4-4"/><path d="M4 17h16"/></g>
+    <text class="name" x="79" y="50" text-anchor="middle">نقل الطالب</text>
+  </g>
+  <g class="stu" transform="translate(1101,668)">
+    <rect class="card" width="212" height="88" rx="18"/><circle class="dot" cx="178" cy="44" r="20"/>
+    <g class="ico" transform="translate(167,33) scale(.917)"><path d="M22 10 12 5 2 10l10 5z"/><path d="M6 12v5c3 3 9 3 12 0v-5"/><path d="M22 10v6"/></g>
+    <text class="name" x="79" y="50" text-anchor="middle">الطالب</text>
+  </g>
+  <g class="week" transform="translate(754,668)">
+    <rect class="card" width="212" height="88" rx="18"/><circle class="dot" cx="178" cy="44" r="20"/>
+    <g class="ico" transform="translate(167,33) scale(.917)"><rect x="4" y="4" width="16" height="18" rx="2"/><path d="M9 2h6v4H9z"/><path d="m9 14 2 2 4-4"/></g>
+    <text class="name" x="79" y="50" text-anchor="middle">السجل الأسبوعي</text>
+  </g>
+  <g class="rep" transform="translate(407,668)">
+    <rect class="card" width="212" height="88" rx="18"/><circle class="dot" cx="178" cy="44" r="20"/>
+    <g class="ico" transform="translate(167,33) scale(.917)"><path d="M3 3v18h18"/><path d="M18 17V9M13 17V5M8 17v-3"/></g>
+    <text class="name" x="79" y="50" text-anchor="middle">التقرير الشهري</text>
+  </g>
+
+  <!-- المفتاح -->
+  <rect x="60" y="826" width="1600" height="104" rx="16" fill="#F8FAFC"/>
+  <rect class="card org" x="1604" y="847" width="26" height="18" rx="6"/><text class="lg" x="1594" y="861">الهيكل التعليمي</text>
+  <rect class="card stu" x="1304" y="847" width="26" height="18" rx="6"/><text class="lg" x="1294" y="861">الطالب وتنقّله</text>
+  <rect class="card week" x="1004" y="847" width="26" height="18" rx="6"/><text class="lg" x="994" y="861">المتابعة الأسبوعية</text>
+  <rect class="card ppl" x="704" y="847" width="26" height="18" rx="6"/><text class="lg" x="694" y="861">الإشراف والإدارة</text>
+  <rect class="card rep" x="404" y="847" width="26" height="18" rx="6"/><text class="lg" x="394" y="861">التقارير والإشعارات</text>
+  <path class="wire" d="M1580,900 L1630,900 M1590,893 L1590,907"/><text class="lg" x="1570" y="905">طرف «واحد»</text>
+  <path class="wire" d="M1280,900 L1330,900 M1280,892 L1294,900 L1280,908"/><text class="lg" x="1270" y="905">طرف «متعدد»</text>
+  <path class="wire" d="M990,896 L984,900 L990,904"/><text class="lg" x="970" y="905">اتجاه قراءة الفعل</text>
+
+  <!-- التذييل -->
+  <text class="foot" x="1660" y="972">المصدر: تحليل المتطلبات §2 (القواعد R3، R12، R16، R20، R21) · ترحيلات قاعدة البيانات 0001–0004</text>
+  <text class="foot" x="60" y="972" text-anchor="end">LLD-01 · v0.1 · 2026-12-07</text>
+</svg>

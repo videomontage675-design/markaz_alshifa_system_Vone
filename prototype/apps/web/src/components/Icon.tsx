@@ -1,0 +1,17 @@
+// أيقونات خطية بسيطة: تُفهم من النظرة الأولى في التنقل وفي أقسام الصفحة الرئيسية. ومعها اسم دائماً.
+const ICONS = {
+  home: "M4 11 12 4l8 7v8a1 1 0 0 1-1 1h-4v-6H9v6H5a1 1 0 0 1-1-1z",
+  chart: "M5 20V10m7 10V4m7 16v-7M3 20h18",
+  person: "M12 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM4 21c0-4.4 3.6-7 8-7s8 2.6 8 7",
+  report: "M7 3h7l5 5v12a1 1 0 0 1-1 1H7a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1zm7 0v5h5M9 13h6M9 17h6",
+  bell: "M6 16V11a6 6 0 0 1 12 0v5l2 2H4zm4 4h4",
+  gear: "M12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6zM12 2v3m0 14v3M4.9 4.9 7 7m10 10 2.1 2.1M2 12h3m14 0h3M4.9 19.1 7 17M17 7l2.1-2.1",
+  book: "M12 6.5C10 5 7 4.5 3 4.5V18.5c4 0 7 .5 9 2 2-1.5 5-2 9-2V4.5c-4 0-7 .5-9 2zm0 0v14",
+  away: "M10 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM2 21c0-4.4 3.6-7 8-7 1.3 0 2.5.2 3.6.6M16.5 16.5l5 5m0-5-5 5",
+  calendar: "M5 5h14a1 1 0 0 1 1 1v14a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1zM8 3v4m8-4v4M4 10h16",
+  table: "M4 4h16a1 1 0 0 1 1 1v14a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V5a1 1 0 0 1 1-1zM3 9.5h18M3 14.5h18M9.5 9.5V20",
+} as const;
+export type IconName = keyof typeof ICONS;
+export const NavIcon = ({ name }: { name: IconName }) => (
+  <svg className="nav-icon" viewBox="0 0 24 24" aria-hidden><path d={ICONS[name]} /></svg>
+);

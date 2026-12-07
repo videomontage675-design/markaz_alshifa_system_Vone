@@ -32,7 +32,7 @@ export function WeekEntry({ circleId, week, reviewing }: { circleId: number; wee
         <button className="btn btn-primary btn-sm" disabled={busy} onClick={() => { setBusy(true); void refresh().finally(() => setBusy(false)); }}>
           {busy ? "جارٍ التحديث…" : "حدّث البيانات"}
         </button>
-        <a href={href("")}>العودة إلى الحلقات</a>
+        <a href={href("circles")}>العودة إلى الحلقات</a>
       </Notice>
     );
   }
@@ -55,7 +55,7 @@ function Sent({ circle, week, queued, onFix }: { circle: CircleDTO; week: string
         <h1>لم يُقبل الكشف</h1>
         <Notice tone="error">{queued.failed.message}</Notice>
         <button className="btn btn-primary btn-big" onClick={onFix}>{isFinalRejection(queued) ? "اعرض الكشف المرفوع" : "صحّح الكشف"}</button>
-        <a className="btn btn-quiet btn-big" href={href("")}>العودة إلى الحلقات</a>
+        <a className="btn btn-quiet btn-big" href={href("circles")}>العودة إلى الحلقات</a>
       </section>
     );
   }
@@ -191,7 +191,7 @@ function EntryForm({ data, circle, week, submission, failed, reviewing, onSend }
 
   const bar = (
     <header className="entry-bar">
-      <a href={href(showReview ? `week/${circleId}/${week}` : "")}>→ {showReview ? "تعديل" : "رجوع"}</a>
+      <a href={href(showReview ? `week/${circleId}/${week}` : "circles")}>→ {showReview ? "تعديل" : "رجوع"}</a>
       <strong>{circle.name}</strong>
       <span>{weekLabel(week)}</span>
     </header>

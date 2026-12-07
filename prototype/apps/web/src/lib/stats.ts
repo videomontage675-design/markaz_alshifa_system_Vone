@@ -345,7 +345,7 @@ export function studentLists(m: Model): ListDef[] {
 
 // ═══ ما يحتاج متابعة ══════════════════════════════════════════════
 
-export interface Signal { id: string; title: string; detail: string; path: string }
+export interface Signal { id: string; title: string; detail: string; path: string; /** القسم الذي يظهر عليه في الرئيسية، وعدده */ section: "uploads" | "stats" | "students" | "dropouts"; count: number }
 
 /** أقل عدد يُقال معه «توقف حفظ نصف الحلقة». */
 const MIN_STUCK = 4;
@@ -363,7 +363,7 @@ export function signals(m: Model): Signal[] {
   const late = active.filter((c) => !sent.has(c.id));
   if (late.length) {
     out.push({
-      id: "late", title: arCount(late.length, { one: "كشف واحد لم يُرفع", two: "كشفان لم يُرفعا", few: "كشوف لم تُرفع", many: "كشفاً لم يُرفع" }),
+      id: "late", section: "uploads", count: late.length, title: arCount(late.length, { one: "كشف واحد لم يُرفع", two: "كشفان لم يُرفعا", few: "كشوف لم تُرفع", many: "كشفاً لم يُرفع" }),
       detail: `${weekLabel(m.dueWeek)}، وقد فات موعده. ${late.length <= 3 ? late.map((c) => `${c.name} في ${branch(c.branchId)}`).join("، ") : `في ${[...new Set(late.map((c) => branch(c.branchId)))].join("، ")}`}.`,
       path: `uploads/${m.dueWeek}`,
     });
@@ -372,7 +372,7 @@ export function signals(m: Model): Signal[] {
   const stuck = active.map((c) => { const l = counted.filter((s) => s.circleId === c.id); return { c, n: l.filter((s) => isStuck(m.byStudent.get(s.id) ?? [])).length, of: l.length }; })
     .filter((x) => x.n >= MIN_STUCK && x.n >= x.of / 2).sort((a, b) => b.n / b.of - a.n / a.of);
   for (const x of stuck.slice(0, 3)) {
-    out.push({ id: `stuck-${x.c.id}`, title: `${x.c.name}: توقف حفظ نصفها أو أكثر`, detail: `فرع ${branch(x.c.branchId)}. ${x.n} من ${x.of} حضروا ولم يتقدّم حفظهم منذ ${STALL_WEEKS} أسابيع.`, path: `students/stuck/c${x.c.id}` });
+    out.push({ id: `stuck-${x.c.id}`, section: "stats", count: 1, title: `${x.c.name}: توقف حفظ نصفها أو أكثر`, detail: `فرع ${branch(x.c.branchId)}. ${x.n} من ${x.of} حضروا ولم يتقدّم حفظهم منذ ${STALL_WEEKS} أسابيع.`, path: `students/stuck/c${x.c.id}` });
   }
   // 3) فرع هبط حضوره أو حفظه
   const p = m.main;
@@ -382,7 +382,7 @@ export function signals(m: Model): Signal[] {
       for (const [k, name, limit] of [["attendance", "حضور", DROP_ALERT], ["hifz", "تقدّم الحفظ في", HIFZ_DROP]] as const) {
         const now = rateOf(k, scopeFacts(m, sc, p.weeks), m.good), old = rateOf(k, scopeFacts(m, sc, p.previous.weeks), m.good);
         if (now === null || old === null || Math.round(old * 100) - Math.round(now * 100) < Math.round(limit * 100)) continue;
-        out.push({ id: `drop-${k}-${b.id}`, title: `هبط ${name} فرع ${b.name}`, detail: `${show(k, now)} ${p.phrase}، وكان ${show(k, old)} في ${p.previous.label}.`, path: `stats/${k}/b${b.id}/${p.key}` });
+        out.push({ id: `drop-${k}-${b.id}`, section: "stats", count: 1, title: `هبط ${name} فرع ${b.name}`, detail: `${show(k, now)} ${p.phrase}، وكان ${show(k, old)} في ${p.previous.label}.`, path: `stats/${k}/b${b.id}/${p.key}` });
       }
     }
   }
@@ -390,8 +390,8 @@ export function signals(m: Model): Signal[] {
   const lists = studentLists(m);
   const count = (k: ListKey) => counted.filter(lists.find((l) => l.key === k)!.test).length;
   const risk = count("risk"), gone = count("dropout");
-  if (risk) out.push({ id: "risk", title: arCount(risk, { one: "طالب واحد قد ينقطع", two: "طالبان قد ينقطعان", few: "طلاب قد ينقطعون", many: "طالباً قد ينقطعون" }), detail: "غياب كامل دون عذر في آخر أسبوعين. الاتصال الآن أسهل من إعادتهم لاحقاً.", path: "students/risk" });
-  if (gone) out.push({ id: "dropout", title: arCount(gone, { one: "طالب واحد منقطع", two: "طالبان منقطعان", few: "طلاب منقطعون", many: "طالباً منقطعاً" }), detail: lists[0]!.about + ".", path: "students/dropout" });
+  if (risk) out.push({ id: "risk", section: "students", count: risk, title: arCount(risk, { one: "طالب واحد قد ينقطع", two: "طالبان قد ينقطعان", few: "طلاب قد ينقطعون", many: "طالباً قد ينقطعون" }), detail: "غياب كامل دون عذر في آخر أسبوعين. الاتصال الآن أسهل من إعادتهم لاحقاً.", path: "students/risk" });
+  if (gone) out.push({ id: "dropout", section: "dropouts", count: gone, title: arCount(gone, { one: "طالب واحد منقطع", two: "طالبان منقطعان", few: "طلاب منقطعون", many: "طالباً منقطعاً" }), detail: lists[0]!.about + ".", path: "students/dropout" });
   return out;
 }
 

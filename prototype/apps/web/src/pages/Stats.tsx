@@ -1,6 +1,6 @@
 // البيانات والإحصاء: سؤال واحد (عن ماذا؟ لمن؟ أي فترة؟) وجوابه مكتوباً، ثم تفصيله. ولمس أي سطر يفتح ما تحته.
 import { href, replace } from "../lib/router";
-import { answer, measures, show, type By, type Model } from "../lib/stats";
+import { answer, measures, show, signals, type By, type Model } from "../lib/stats";
 import { ModelGate } from "../components/ModelGate";
 import { Bars } from "../components/Bars";
 import { Share } from "../components/Share";
@@ -15,6 +15,7 @@ export function Stats({ route }: { route: string[] }) {
 function View({ m, route }: { m: Model; route: string[] }) {
   const a = answer(m, route[1], route[2], route[3], route[4]);
   const { def, scope, period } = a;
+  const alerts = signals(m).filter((s) => s.section === "stats");
   const k = def.key;
   const path = (p: { m?: string; s?: string; p?: string; by?: string }) =>
     `stats/${p.m ?? k}/${p.s ?? scope.key}/${p.p ?? period?.key ?? route[3] ?? m.main?.key ?? "month"}/${p.by ?? a.by}`;
@@ -31,6 +32,12 @@ function View({ m, route }: { m: Model; route: string[] }) {
         back={scope.circle ? href(path({ s: `b${scope.branchId}`, by: "circle" })) : scope.key !== "all" ? href(path({ s: "all", by: "branch" })) : undefined}
         backLabel={scope.circle ? `كل حلقات ${branch?.name ?? ""}` : "كل الفروع"}
         sub={scope.circle && <>{teacher}، فرع {branch?.name}</>} />
+      {scope.key === "all" && alerts.length > 0 && (
+        <details className="more no-print" open={!route[1]}>
+          <summary>يحتاج متابعة ({alerts.length})</summary>
+          <ul className="plain-list">{alerts.map((s) => <li key={s.id}><a href={href(s.path)}><b>{s.title}<small>{s.detail}</small></b><span aria-hidden>‹</span></a></li>)}</ul>
+        </details>
+      )}
       <div className="halves">
         <div className="half">
           <div className="pick-three no-print" role="group" aria-label="عن ماذا؟">

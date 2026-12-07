@@ -317,7 +317,7 @@ export function Supporters() {
   );
   return (
     <>
-      <PageHead back={href("reports")} title="تقرير الداعمين" />
+      <PageHead back={href("reports")} stepBack title="تقرير الداعمين" />
       <p className="sub no-print">أرقام مجمّعة فقط، لا أسماء ولا صور. اختاري الفترة والفروع ثم أنشئي التقرير.</p>
       <form className="form no-print" onSubmit={(e) => { e.preventDefault(); void run(); }}>
         <div className="form-row">

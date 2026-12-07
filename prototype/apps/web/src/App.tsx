@@ -7,6 +7,7 @@ import { useRoute, href } from "./lib/router";
 import { shortStamp } from "./lib/format";
 import { Login } from "./pages/Login";
 import { Home } from "./pages/Home";
+import { EditRequests } from "./pages/ManagerHome";
 import { WeekEntry } from "./pages/WeekEntry";
 import { CirclePage } from "./pages/CirclePage";
 import { MonthlyList, MonthlyReport, Supporters, WeekReport } from "./pages/Reports";
@@ -171,6 +172,7 @@ function Page({ route, user }: { route: string[]; user: User }) {
     switch (a) {
       case "stats": return <Stats route={route} />;
       case "students": return b ? <StudentsList key={b} route={route} /> : <StudentsHome />;
+      case "requests": return <EditRequests />;
       case "reports": return <ReportsHub />;
       case "uploads": return <Uploads week={b} />;
       case "monthly": return <ManagerMonthly key={b} month={b} />;

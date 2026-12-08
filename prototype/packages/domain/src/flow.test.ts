@@ -3,7 +3,7 @@ import {
   completedJuz, JUZ_SURAH_BOUNDS,
   absentEntry, expectedReview, weekRoster,
   prefillEntry, exceptionsSummary, type StoredRecord, type StudentWeek,
-  deriveMonthly, parseLegacyRange, parsePositionCell, parseUnitCell, surahByName,
+  deriveMonthly, parseLegacyRange, parsePlaceCell, surahByName,
   todayAtCenter, isMonthOver, previousMonth, monthLabel,
   DEFAULT_GRADES,
 } from "./index";
@@ -156,14 +156,18 @@ describe("تحويل النص الحر (§6، ASR-15): لا يُخمَّن", () 
   });
 
   it("خانات Excel", () => {
-    expect(parseUnitCell("سورة")).toBe("surah");
-    expect(parseUnitCell("جزء")).toBe("juz");
-    expect(parseUnitCell("لا مراجعة")).toBe("none");
-    expect(parseUnitCell("صفحة")).toBeNull();
-    expect(parsePositionCell("surah", "الإخلاص")).toBe(112);
-    expect(parsePositionCell("surah", "67")).toBe(67);
-    expect(parsePositionCell("juz", "30")).toBe(30);
-    expect(parsePositionCell("juz", "31")).toBeNull();
+    const abasa = { unit: "surah", n: 80 } as const;
+    expect(parsePlaceCell("عبس 42")).toEqual({ ...abasa, ayah: 42 });
+    expect(parsePlaceCell("سورة عبس آية ٤٢")).toEqual({ ...abasa, ayah: 42 });
+    expect(parsePlaceCell("عبس")).toEqual(abasa);
+    expect(parsePlaceCell("آل عمران 5")).toEqual({ unit: "surah", n: 3, ayah: 5 });
+    expect(parsePlaceCell("42", abasa)).toEqual({ ...abasa, ayah: 42 });
+    expect(parsePlaceCell("42")).toBeNull();
+    expect(parsePlaceCell("عبس 1.5")).toBeNull();
+    expect(parsePlaceCell("الجزء 30")).toEqual({ unit: "juz", n: 30 });
+    expect(parsePlaceCell("30", { unit: "juz", n: 29 })).toEqual({ unit: "juz", n: 30 });
+    expect(parsePlaceCell("الجزء 31")).toBeNull();
+    expect(parsePlaceCell("لا مراجعة")).toBe("none");
     expect(surahByName("ال عمران")).toBe(3);
   });
 });

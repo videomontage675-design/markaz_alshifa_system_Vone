@@ -93,16 +93,23 @@ function single(text: string, hint?: Unit): { unit: Unit; n: number } | null {
   return s ? { unit: "surah", n: s } : null;
 }
 
-/** خانة «الوحدة» في Excel: «سورة» أو «جزء»؛ و«لا مراجعة» للمراجعة (R14). */
-export function parseUnitCell(text: string): Unit | "none" | null {
-  const t = normalizeArabic(text);
-  if (t === "سوره") return "surah";
-  if (t === "جزء") return "juz";
-  if (t === "لا مراجعه" || t === "لا يوجد") return "none";
-  return null;
-}
+/** موضع في خانة «من» أو «إلى» في Excel */
+export interface Place { unit: Unit; n: number; ayah?: number }
 
-/** خانة «من» أو «إلى» في Excel بحسب الوحدة: اسم السورة أو رقمها، أو رقم الجزء. */
-export function parsePositionCell(unit: Unit, text: string): number | null {
-  return unit === "surah" ? surahByName(text) : juzNumber(text);
+/**
+ * خانة «من» أو «إلى»: «عبس 42»، أو «عبس»، أو «الجزء 30»، أو «لا مراجعة» (R14).
+ * start: ما في «من»، فيُكتب في «إلى» رقم الآية وحده.
+ */
+export function parsePlaceCell(text: string, start?: Place): Place | "none" | null {
+  const t = normalizeArabic(text).replace(/[٠-٩]/g, (d) => String(d.charCodeAt(0) - 0x0660)).replace(/^سوره\s+/, "");
+  if (t === "لا مراجعه" || t === "لا يوجد") return "none";
+  if (/^\d+$/.test(t)) {
+    if (start?.unit === "surah") return { unit: "surah", n: start.n, ayah: Number(t) };
+    const juz = start ? juzNumber(t) : null;
+    return juz ? { unit: "juz", n: juz } : null;
+  }
+  if (/^(?:ال)?جزء\s/.test(t)) return single(t);
+  const m = /^(.*?[^\d\s])\s*(\d+)$/.exec(t);
+  const n = surahByName(m ? m[1]!.replace(/\s(?:ال)?ايه$/, "") : t);
+  return n ? { unit: "surah", n, ...(m && { ayah: Number(m[2]) }) } : null;
 }

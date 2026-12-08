@@ -211,6 +211,6 @@ describe("تصدير الجدول", () => {
     await wb.xlsx.load(await r.arrayBuffer());
     const ws = wb.worksheets[0]!;
     expect(ws.views[0]!.rightToLeft).toBe(true);
-    expect([ws.getCell("A5").value, ws.getCell("B5").value, ws.getCell("A6").value]).toEqual(["عناقب", 92, "=1+1"]);
+    expect([ws.getCell("A6").value, ws.getCell("B6").value, ws.getCell("A7").value]).toEqual(["عناقب", 92, "=1+1"]);
   });
 });

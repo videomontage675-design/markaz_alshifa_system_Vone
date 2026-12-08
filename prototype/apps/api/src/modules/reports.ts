@@ -364,9 +364,10 @@ export async function supportersReport(
         where c.branch_id = any($1::smallint[]) and s.week_start between $2 and $3 group by c.branch_id`,
       [ids, firstWeek, lastWeek]),
     // موضع كل طالب قبل الفترة، وفي أول كشف فيها، وفي آخر كشف
-    q.query<{ student_id: number; phase: "before" | "first" | "last"; unit: Unit; from: number; to: number }>(
+    q.query<{ student_id: number; phase: "before" | "first" | "last"; unit: Unit; from: number; to: number; fa: number | null; ta: number | null }>(
       `with r as (
-          select r.student_id, r.week_start, r.hifz_unit as unit, r.hifz_from as "from", r.hifz_to as "to"
+          select r.student_id, r.week_start, r.hifz_unit as unit, r.hifz_from as "from", r.hifz_to as "to",
+                 r.hifz_from_ayah as fa, r.hifz_to_ayah as ta
             from weekly_records r join students st on st.id = r.student_id join circles c on c.id = st.circle_id
            where c.branch_id = any($1::smallint[]) and r.week_start <= $3)
        (select distinct on (student_id) 'before' as phase, r.* from r where week_start < $2 order by student_id, week_start desc)
@@ -376,7 +377,7 @@ export async function supportersReport(
        (select distinct on (student_id) 'last' as phase, r.* from r where week_start >= $2 order by student_id, week_start desc)`,
       [ids, firstWeek, lastWeek]),
   ]);
-  const at = new Map(positions.map((p) => [`${p.student_id}:${p.phase}`, { unit: p.unit, from: p.from, to: p.to }]));
+  const at = new Map(positions.map((p) => [`${p.student_id}:${p.phase}`, toRange(p.unit, p.from, p.to, p.fa, p.ta)!]));
 
   const figures = (branchSet: Set<number>): SupportersFigures => {
     const mine = students.filter((s) => branchSet.has(s.branch_id));

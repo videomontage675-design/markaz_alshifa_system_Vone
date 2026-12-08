@@ -4,7 +4,7 @@
 // حدود الأجزاء بالسور (مصحف المدينة): السورة التي يبدأ فيها الجزء والتي ينتهي فيها.
 // والحساب محافظ: الجزء الذي ينتهي أو يبدأ في وسط سورة لا يُعدّ مكتملاً حتى تُحفظ تلك السورة كلها.
 import type { Direction, Range } from "./memorization";
-import { frontier } from "./memorization";
+import { frontier, reachedEnd } from "./memorization";
 import { JUZ_COUNT } from "./quran";
 
 /** [سورة البداية، سورة النهاية] لكل جزء من 1 إلى 30. */
@@ -20,7 +20,8 @@ export const JUZ_SURAH_BOUNDS: readonly (readonly [number, number])[] = [
  * - من الناس (backward): حُفظ من «من» حتى آخر المصحف.
  */
 export function completedJuz(position: Range, direction: Direction): number {
-  const f = frontier(position, direction);
+  // سورة لم تكتمل آياتها لا تُحسب محفوظة (ADR-0008)
+  const f = frontier(position, direction) + (reachedEnd(position) === false ? (direction === "forward" ? -1 : 1) : 0);
   if (position.unit === "juz") return direction === "forward" ? f : JUZ_COUNT - f + 1;
   return JUZ_SURAH_BOUNDS.filter(([start, end]) => (direction === "forward" ? f >= end : f <= start)).length;
 }

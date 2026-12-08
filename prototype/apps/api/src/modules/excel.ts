@@ -3,8 +3,8 @@
 // قراءة الملف تمر بالقواعد نفسها (ASR-05)، وكل خطأ برقم سطره وسببه بالعربية، ولا يُحفظ شيء حتى يُصحَّح.
 import ExcelJS from "exceljs";
 import {
-  JUZ_COUNT, MONTHLY_STATUS_LABELS, STALL_WEEKS, SURAHS, absentEntry, exceptionsSummary, isFourPartName, message, monthLabel, nameKey, normalizeArabic, parseLegacyRange,
-  parsePositionCell, parseUnitCell, prefillEntry, surahName, unitLabel, validateWeeklyEntry, weekLabel, weekRoster,
+  JUZ_COUNT, MONTHLY_STATUS_LABELS, STALL_WEEKS, SURAHS, absentEntry, ayahCount, exceptionsSummary, isFourPartName, message, monthLabel, nameKey, normalizeArabic, parseLegacyRange,
+  parsePositionCell, parseUnitCell, prefillEntry, reachedEnd, surahName, unitLabel, validateWeeklyEntry, weekLabel, weekRoster, wholeSurah,
   type Direction, type MonthlyDTO, type Range, type RosterRowPreview, type StoredRecord, type Unit,
   type WeekCommand, type WeekErrorDetail, type WeekPreview, type WeeklyEntry,
 } from "@alshifa/domain";
@@ -25,10 +25,18 @@ const META = "النظام";
 const HEADER_ROW = 7;
 const FIRST_ROW = 8;
 
-const COLS = ["الرقم", "الاسم رباعياً", "الغياب", "العذر", "الحفظ: الوحدة", "من", "إلى", "المراجعة: الوحدة", "من", "إلى", "التقدير", "ملاحظة"];
+const COLS = [
+  "الرقم", "الاسم رباعياً", "الغياب", "العذر", "الحفظ: الوحدة", "من", "إلى", "من آية", "إلى آية",
+  "المراجعة: الوحدة", "من", "إلى", "من آية", "إلى آية", "التقدير", "ملاحظة",
+];
+/** أول عمود في الحفظ والمراجعة (الوحدة)، ثم التقدير والملاحظة */
+const HIFZ = 5, REVIEW = 10, GRADE = 15, NOTE = 16;
 /** أسماء الخانات في رسائل الخطأ */
-const COL_NAMES = ["الرقم", "الاسم", "الغياب", "العذر", "وحدة الحفظ", "الحفظ «من»", "الحفظ «إلى»", "وحدة المراجعة", "المراجعة «من»", "المراجعة «إلى»", "التقدير", "الملاحظة"];
-const WIDTHS = [9, 34, 8, 8, 12, 14, 14, 14, 14, 14, 11, 26];
+const COL_NAMES = [
+  "الرقم", "الاسم", "الغياب", "العذر", "وحدة الحفظ", "الحفظ «من»", "الحفظ «إلى»", "الحفظ «من آية»", "الحفظ «إلى آية»",
+  "وحدة المراجعة", "المراجعة «من»", "المراجعة «إلى»", "المراجعة «من آية»", "المراجعة «إلى آية»", "التقدير", "الملاحظة",
+];
+const WIDTHS = [9, 34, 8, 8, 12, 14, 14, 8, 8, 14, 14, 14, 8, 8, 11, 26];
 
 const FILL = (argb: string): ExcelJS.Fill => ({ type: "pattern", pattern: "solid", fgColor: { argb } });
 const EDITABLE = FILL("FFFDF6E3"); // كريمي: الخانات التي يملؤها المشرف (§8: «ملونة»)
@@ -72,6 +80,9 @@ function brokenFormula(v: ExcelJS.CellValue): boolean {
 
 const unitName = (u: Unit) => (u === "surah" ? "سورة" : "جزء");
 const posCell = (u: Unit, n: number) => (u === "surah" ? surahName(n) : n);
+
+const rangeCells = (r: Range | null, none: string) =>
+  r ? [unitName(r.unit), posCell(r.unit, r.from), posCell(r.unit, r.to), r.fromAyah ?? "", r.toAyah ?? ""] : [none, "", "", "", ""];
 
 async function gradeList(q: Queryable) {
   return q.query<{ code: string; label: string }>("select code, label from grade_scale where is_active order by sort_order");
@@ -117,7 +128,7 @@ function templateEntry(st: RosterStudent, uploaded: StoredRecord | undefined, hi
 }
 
 const entryKey = (e: WeeklyEntry) => {
-  const r = (x: Range | null) => x && [x.unit, x.from, x.to];
+  const r = (x: Range | null) => x && [x.unit, x.from, x.to, x.fromAyah, x.toAyah];
   return JSON.stringify([e.absenceDays, e.excuseDays, r(e.hifz), r(e.review), e.grade, e.note ?? ""]);
 };
 
@@ -172,7 +183,7 @@ export async function weekTemplate(q: Queryable, user: AuthUser, circleId: numbe
     ["المعلم", circle.teacher_name], ["الأسبوع", `${weekLabel(weekStart)} (${weekStart})`],
     ["أيام الانعقاد", meetingDays], ["عدد الطلاب", students.length],
   ]);
-  ws.getCell(5, 1).value = "املأ الخانات الملونة فقط. الرقم والاسم لا يُعدَّلان. السور والأجزاء والتقدير من القوائم. ومن لم يراجع: اختر «لا مراجعة» وامسح «من» و«إلى» بعدها.";
+  ws.getCell(5, 1).value = "املأ الخانات الملونة فقط. الرقم والاسم لا يُعدَّلان. السور والأجزاء والتقدير من القوائم. الآيات لسورة واحدة: اتركها فارغة إن كانت السورة كاملة. ومن لم يراجع: اختر «لا مراجعة» وامسح ما بعدها.";
   ws.mergeCells(5, 1, 5, COLS.length);
   ws.getCell(5, 1).font = { name: FONT, italic: true, color: { argb: "FF6B5A4A" } };
   headRow(ws, COLS, WIDTHS);
@@ -183,8 +194,7 @@ export async function weekTemplate(q: Queryable, user: AuthUser, circleId: numbe
     const row = ws.getRow(r);
     row.values = [
       st.id, st.full_name, e.absenceDays, e.excuseDays,
-      e.hifz ? unitName(e.hifz.unit) : "", e.hifz ? posCell(e.hifz.unit, e.hifz.from) : "", e.hifz ? posCell(e.hifz.unit, e.hifz.to) : "",
-      e.review ? unitName(e.review.unit) : "لا مراجعة", e.review ? posCell(e.review.unit, e.review.from) : "", e.review ? posCell(e.review.unit, e.review.to) : "",
+      ...rangeCells(e.hifz, ""), ...rangeCells(e.review, "لا مراجعة"),
       gradeLabel.get(e.grade) ?? "", e.note ?? "",
     ];
     row.font = { name: FONT };
@@ -198,19 +208,22 @@ export async function weekTemplate(q: Queryable, user: AuthUser, circleId: numbe
       formulae: [0, meetingDays], errorTitle: "قيمة غير صحيحة", error: `عدد من 0 إلى ${meetingDays}` };
     row.getCell(3).dataValidation = days;
     row.getCell(4).dataValidation = days;
-    row.getCell(5).dataValidation = { type: "list", allowBlank: false, formulae: ['"سورة,جزء"'], showErrorMessage: true, error: "اختر سورة أو جزء" };
-    row.getCell(8).dataValidation = { type: "list", allowBlank: false, formulae: ['"سورة,جزء,لا مراجعة"'], showErrorMessage: true, error: "اختر من القائمة" };
-    for (const [unitCol, cols] of [[5, [6, 7]], [8, [9, 10]]] as const) {
+    row.getCell(HIFZ).dataValidation = { type: "list", allowBlank: false, formulae: ['"سورة,جزء"'], showErrorMessage: true, error: "اختر سورة أو جزء" };
+    row.getCell(REVIEW).dataValidation = { type: "list", allowBlank: false, formulae: ['"سورة,جزء,لا مراجعة"'], showErrorMessage: true, error: "اختر من القائمة" };
+    for (const unitCol of [HIFZ, REVIEW]) {
       const u = `$${String.fromCharCode(64 + unitCol)}${r}`;
-      for (const c of cols) {
+      for (const c of [unitCol + 3, unitCol + 4]) {
+        row.getCell(c).dataValidation = { type: "whole", operator: "between", allowBlank: true, showErrorMessage: true, formulae: [1, 286], errorTitle: "قيمة غير صحيحة", error: "رقم الآية، أو اتركها فارغة للسورة كاملة" };
+      }
+      for (const c of [unitCol + 1, unitCol + 2]) {
         row.getCell(c).dataValidation = {
           type: "list", allowBlank: true, showErrorMessage: true, error: "اختر من القائمة",
           formulae: [`IF(${u}="جزء",${lists.juz},${lists.surahs})`],
         };
       }
     }
-    row.getCell(11).dataValidation = { type: "list", allowBlank: false, formulae: [lists.grades], showErrorMessage: true, error: "اختر التقدير من القائمة" };
-    row.getCell(12).dataValidation = { type: "textLength", operator: "lessThanOrEqual", formulae: [200], allowBlank: true, showErrorMessage: true, error: "200 حرف على الأكثر" };
+    row.getCell(GRADE).dataValidation = { type: "list", allowBlank: false, formulae: [lists.grades], showErrorMessage: true, error: "اختر التقدير من القائمة" };
+    row.getCell(NOTE).dataValidation = { type: "textLength", operator: "lessThanOrEqual", formulae: [200], allowBlank: true, showErrorMessage: true, error: "200 حرف على الأكثر" };
   });
 
   const meta = wb.addWorksheet(META);
@@ -256,6 +269,7 @@ export async function parseWeekFile(
     rosterOf(q, circleId, weekStart, Boolean(open)), gradeList(q), loadWeekRecords(q, circleId, weekStart)]);
   const history = await historyOf(q, students.map((s) => s.id), weekStart);
   const byId = new Map(students.map((s) => [s.id, s]));
+  const uploadedOf = new Map(uploaded.map((r) => [r.studentId, r]));
   const gradeByLabel = new Map(grades.map((g) => [normalizeArabic(g.label), g.code]));
   const errors: WeekErrorDetail[] = [];
   /** تراجع يحتاج تأكيد المشرف (R8) */
@@ -289,18 +303,40 @@ export async function parseWeekFile(
       continue;
     }
 
+    const digits = (c: number) => cellText(row.getCell(c).value).replace(/[٠-٩]/g, (d) => String(d.charCodeAt(0) - 0x0660));
     const num = (c: number, column: string) => {
-      const t = cellText(row.getCell(c).value).replace(/[٠-٩]/g, (d) => String(d.charCodeAt(0) - 0x0660));
+      const t = digits(c);
       if (t === "") return 0; // §8: صفر افتراضياً
       const n = Number(t);
       if (!Number.isInteger(n) || n < 0) { err(r, message("XL_BAD_NUMBER", { value: t, column }), id); return NaN; }
       return n;
     };
-    const range = (uc: number, column: string, allowNone: boolean): Range | null | undefined => {
+    /** الآيات (ADR-0008). given: ما كتبه القالب في السطر، ليُعرف ما غيّره المشرف. */
+    const withAyat = (uc: number, column: string, p: Range, given: Range | null): Range | undefined => {
+      const texts = [digits(uc + 3), digits(uc + 4)];
+      const one = p.unit === "surah" && p.from === p.to;
+      const moved = !given || given.unit !== p.unit || given.from !== p.from || given.to !== p.to;
+      const untouched = given?.toAyah !== undefined && texts[0] === String(given.fromAyah) && texts[1] === String(given.toAyah);
+      if (moved && untouched) {
+        // غيّر السورة وترك آيات ما قبلها: الكاملة تبقى كاملة، وبعض السورة لا معنى له في غيرها
+        if (given!.fromAyah === 1 && reachedEnd(given!)) return one ? wholeSurah(p.from) : p;
+        err(r, message("XL_AYAH_STALE", { column }), id);
+        return undefined;
+      }
+      if (!texts[0] && !texts[1]) return one && (moved || given?.toAyah !== undefined) ? wholeSurah(p.from) : p;
+      if (!one) { err(r, message("XL_AYAH_ONE", { column }), id); return undefined; }
+      if (!texts[0] || !texts[1]) { err(r, message("XL_AYAH_HALF", { column }), id); return undefined; }
+      const max = ayahCount(p.from);
+      const bad = texts.find((t) => !/^\d+$/.test(t) || Number(t) < 1 || Number(t) > max);
+      if (bad !== undefined) { err(r, message("XL_BAD_AYAH", { value: bad, column, surah: surahName(p.from), max }), id); return undefined; }
+      return { ...p, fromAyah: Number(texts[0]), toAyah: Number(texts[1]) };
+    };
+    const given = templateEntry(st, uploadedOf.get(id), history.get(id)!, meetingDays);
+    const range = (uc: number, column: string, allowNone: boolean, was: Range | null): Range | null | undefined => {
       const ut = cellText(row.getCell(uc).value);
       const unit = parseUnitCell(ut);
       if (unit === "none" && allowNone) {
-        if (!cellText(row.getCell(uc + 1).value) && !cellText(row.getCell(uc + 2).value)) return null;
+        if ([1, 2, 3, 4].every((k) => !cellText(row.getCell(uc + k).value))) return null;
         err(r, message("XL_REVIEW_BOTH"), id);
         return undefined;
       }
@@ -317,16 +353,16 @@ export async function parseWeekFile(
         }
         return n;
       });
-      return ends[0] && ends[1] ? { unit, from: ends[0], to: ends[1] } : undefined;
+      return ends[0] && ends[1] ? withAyat(uc, column, { unit, from: ends[0], to: ends[1] }, was) : undefined;
     };
     const absenceDays = num(3, "الغياب");
     const excuseDays = num(4, "العذر");
-    const hifz = range(5, "الحفظ", false);
-    const review = range(8, "المراجعة", true);
-    const gradeText = cellText(row.getCell(11).value);
+    const hifz = range(HIFZ, "الحفظ", false, given.hifz);
+    const review = range(REVIEW, "المراجعة", true, given.review);
+    const gradeText = cellText(row.getCell(GRADE).value);
     const grade = gradeByLabel.get(normalizeArabic(gradeText));
     if (!grade) err(r, gradeText ? message("XL_BAD_GRADE", { value: gradeText }) : message("XL_BLANK", { column: "التقدير" }), id);
-    const note = cellText(row.getCell(12).value);
+    const note = cellText(row.getCell(NOTE).value);
     if (Number.isNaN(absenceDays) || Number.isNaN(excuseDays) || hifz === undefined || review === undefined || !grade) continue;
 
     const entry: WeeklyEntry = { absenceDays, excuseDays, hifz, review, grade, note, regressionConfirmed: confirmed.has(id) };
@@ -345,7 +381,6 @@ export async function parseWeekFile(
       regressions.map((x) => ({ row: x.row, studentId: x.studentId, message: message("XL_ROW", { row: x.row, reason: `${x.name}: ${message("HIFZ_REGRESSED")}` }) })),
       { regressions });
   }
-  const before = new Map(uploaded.map((r) => [r.studentId, r]));
   const entries = new Map(records.map(({ studentId, ...e }) => [studentId, e]));
   const stalled = new Set(exceptionsSummary(
     students.map((s) => ({ studentId: s.id, name: s.full_name, direction: s.direction, entry: entries.get(s.id)!, history: history.get(s.id)! })),
@@ -353,7 +388,7 @@ export async function parseWeekFile(
   return {
     command: { circleId, weekStart, meetingDays, records },
     preview: {
-      unchanged: students.every((s) => entryKey(entries.get(s.id)!) === entryKey(templateEntry(s, before.get(s.id), history.get(s.id)!, meetingDays))),
+      unchanged: students.every((s) => entryKey(entries.get(s.id)!) === entryKey(templateEntry(s, uploadedOf.get(s.id), history.get(s.id)!, meetingDays))),
       rows: students.map((s) => {
         const entry = entries.get(s.id)!;
         return {

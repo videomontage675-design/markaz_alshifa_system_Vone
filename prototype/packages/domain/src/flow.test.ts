@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import {
   completedJuz, JUZ_SURAH_BOUNDS,
-  absentEntry, expectedEntry, expectedReview, hifzReached, usualPace, weekRoster,
+  absentEntry, expectedReview, weekRoster,
   prefillEntry, exceptionsSummary, type StoredRecord, type StudentWeek,
   deriveMonthly, parseLegacyRange, parsePositionCell, parseUnitCell, surahByName,
   todayAtCenter, isMonthOver, previousMonth, monthLabel,
@@ -38,22 +38,6 @@ describe("الأسبوع المتوقع: يأتي جاهزاً، والمشرف 
     l.map((x, i) => rec(`2026-11-${28 - i * 7}`.replace(/-(\d)$/, "-0$1"), {
       hifz: s(x.h[0], x.h[1]), review: x.r ? s(...x.r) : null, grade: x.g ?? "good" }));
 
-  it("السرعة وسيط التقدم، فلا يغيّرها أسبوع شاذ", () => {
-    expect(usualPace(past({ h: [80] }, { h: [81] }, { h: [87] }, { h: [88] }), "backward")).toBe(1);
-    expect(usualPace(past({ h: [80] }, { h: [80] }, { h: [80] }, { h: [81] }), "backward")).toBe(0);
-    expect(usualPace(past({ h: [9] }, { h: [7] }, { h: [5] }), "forward")).toBe(2);
-    expect(usualPace(past({ h: [80] }), "backward")).toBe(1);
-  });
-  it("الحفظ: من بعد موضعه السابق، في اتجاه الطالب، وبترتيب المصحف", () => {
-    expect(expectedEntry(past({ h: [80] }, { h: [82] }, { h: [84] }), "backward").hifz).toEqual(s(78, 79));
-    expect(expectedEntry(past({ h: [7] }, { h: [6] }), "forward").hifz).toEqual(s(8));
-    expect(expectedEntry(past({ h: [80] }, { h: [80] }), "backward").hifz).toEqual(s(80));
-    expect(hifzReached(s(80), 82, "backward")).toEqual(s(82)); // تصحيح إلى الوراء
-  });
-  it("لا يتجاوز آخر المصحف، ولا تنبيه تراجع", () => {
-    expect(expectedEntry(past({ h: [114] }, { h: [113] }), "forward").hifz).toEqual(s(114));
-    expect(expectedEntry(past({ h: [1] }, { h: [2] }), "backward").hifz).toEqual(s(1));
-  });
   it("المراجعة: من يتابع يُتوقع له التالي، ويعود إلى البداية إن بلغ موضع حفظه", () => {
     expect(expectedReview(past({ h: [80], r: [105, 107] }, { h: [81], r: [108, 110] }), "backward")).toEqual(s(102, 104));
     expect(expectedReview(past({ h: [80], r: [82, 84] }, { h: [81], r: [85, 87] }), "backward")).toEqual(s(81));
@@ -65,9 +49,7 @@ describe("الأسبوع المتوقع: يأتي جاهزاً، والمشرف 
     expect(expectedReview(past({ h: [80] }, { h: [81], r: [100, 114] }), "backward")).toEqual(s(100, 114));
     expect(expectedReview(past({ h: [80] }), "backward")).toBeNull();
   });
-  it("التقدير كالسابق (R10)، والطالب الجديد يُختار تقديره، والغائب يبقى حيث هو", () => {
-    expect(expectedEntry(past({ h: [80], g: "weak" }), "backward")).toMatchObject({ grade: "weak", absenceDays: 0, excuseDays: 0, note: "" });
-    expect(expectedEntry([], "backward", s(78, 114))).toMatchObject({ hifz: s(78), grade: "" });
+  it("الغائب يبقى حيث هو", () => {
     expect(absentEntry(past({ h: [80, 82], r: [100, 114] }), "backward")).toEqual({ hifz: s(80), review: null });
     expect(absentEntry([], "backward")).toEqual({ hifz: null, review: null });
   });

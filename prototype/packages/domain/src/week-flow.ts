@@ -39,30 +39,12 @@ export function prefillEntry(prev: StoredRecord | undefined, direction: Directio
   };
 }
 
-// ═══ التوقع: بطاقة الطالب تأتي جاهزة، والمشرف يؤكدها بلمسة أو يغيّرها ═══
+// ═══ المراجعة المقترحة: يختارها المشرف بلمسة، ولا تُسجَّل وحدها (ADR-0008) ═══
 
 const sign = (d: Direction) => (d === "forward" ? 1 : -1);
 
-/** سرعة الطالب المعتادة: وسيط تقدمه بين أسابيعه الأخيرة. ومن لا يكفي تاريخه يُتوقع له تقدم واحد. */
-export function usualPace(history: readonly StoredRecord[], direction: Direction): number {
-  const steps: number[] = [];
-  for (let i = 0; i + 1 < history.length; i++) {
-    const now = history[i]!.hifz, before = history[i + 1]!.hifz;
-    if (now.unit === before.unit) steps.push(Math.max(0, sign(direction) * (frontier(now, direction) - frontier(before, direction))));
-  }
-  if (!steps.length) return 1;
-  steps.sort((a, b) => a - b);
-  return steps[Math.floor(steps.length / 2)]!;
-}
-
 /** نطاق من موضع إلى موضع بترتيب المصحف (R6) أياً كان الاتجاه. */
 export const spanRange = (unit: Range["unit"], a: number, b: number): Range => ({ unit, from: Math.min(a, b), to: Math.max(a, b) });
-
-/** ما يُسجَّل حين يصل الطالب إلى موضع: من بعد موضعه السابق حتى ما وصل إليه. */
-export function hifzReached(prev: Range, reached: number, direction: Direction): Range {
-  const f = frontier(prev, direction);
-  return sign(direction) * (reached - f) > 0 ? spanRange(prev.unit, f + sign(direction), reached) : { unit: prev.unit, from: reached, to: reached };
-}
 
 /**
  * المراجعة المتوقعة، من نمط الطالب نفسه:
@@ -87,19 +69,6 @@ export function expectedReview(history: readonly StoredRecord[], direction: Dire
   const from = d * (limit - next) >= 0 ? next : origin;
   const to = from + d * (last.to - last.from);
   return spanRange(last.unit, from, d * (limit - to) >= 0 ? to : limit);
-}
-
-/** الأسبوع المتوقع للطالب (ق-03، R10). التاريخ: الأسابيع السابقة لهذا الأسبوع، الأحدث أولاً. */
-export function expectedEntry(history: readonly StoredRecord[], direction: Direction, baseline?: Range | null): WeeklyEntry {
-  const prev = history[0];
-  if (!prev) return prefillEntry(undefined, direction, baseline);
-  const f = frontier(prev.hifz, direction);
-  const reached = Math.min(unitMax(prev.hifz.unit), Math.max(1, f + sign(direction) * usualPace(history, direction)));
-  return {
-    absenceDays: 0, excuseDays: 0,
-    hifz: hifzReached(prev.hifz, reached, direction),
-    review: expectedReview(history, direction), grade: prev.grade, note: "",
-  };
 }
 
 /** من غاب الأسبوع كله: يبقى حفظه حيث هو، ولا مراجعة (R15: لا خانة فارغة). */

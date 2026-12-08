@@ -4,7 +4,9 @@
 // كما في أمثلة §6 («من النبأ إلى الناس»). والاتجاه يحدد «حدّ التقدم»:
 //   - من البقرة (forward): الحد هو «إلى»، والتقدم أن يزيد.
 //   - من الناس (backward): الحد هو «من»، والتقدم أن ينقص.
-import { unitMax, type Unit } from "./quran";
+//
+// الآيات (ADR-0008) اختيارية، ولسورة واحدة فقط. وداخل السورة يتقدم الطالب من أولها إلى آخرها أياً كان اتجاهه.
+import { ayahCount, unitLabel, unitMax, type Unit } from "./quran";
 
 export type Direction = "forward" | "backward";
 
@@ -12,17 +14,42 @@ export interface Range {
   unit: Unit;
   from: number;
   to: number;
+  /** آيتا البداية والنهاية حين يكون الموضع سورة واحدة. غيابهما: السورة دون تحديد (كل سجل سابق) */
+  fromAyah?: number;
+  toAyah?: number;
 }
 
 export type Progress = "advanced" | "same" | "regressed" | "incomparable";
 
 export function isValidRange(r: Range): boolean {
   const max = unitMax(r.unit);
+  if (r.fromAyah !== undefined || r.toAyah !== undefined) {
+    if (r.unit !== "surah" || r.from !== r.to || !Number.isInteger(r.fromAyah) || !Number.isInteger(r.toAyah)
+      || r.fromAyah! < 1 || r.fromAyah! > r.toAyah! || r.toAyah! > ayahCount(r.from)) return false;
+  }
   return (
     Number.isInteger(r.from) && Number.isInteger(r.to) &&
     r.from >= 1 && r.to <= max && r.from <= r.to
   );
 }
+
+/** السورة كاملة: من أول آية إلى آخرها. */
+export const wholeSurah = (n: number): Range => ({ unit: "surah", from: n, to: n, fromAyah: 1, toAyah: ayahCount(n) });
+
+/** بلغ آخر السورة. undefined: لا آيات، فلا يُعرف. */
+export const reachedEnd = (r: Range): boolean | undefined => (r.toAyah === undefined ? undefined : r.toAyah >= ayahCount(r.to));
+
+/** «النبأ»، أو «البقرة 15 إلى 25». sep: بين سورتين. */
+export function rangeLabel(r: Range, sep: string): string {
+  const a = unitLabel(r.unit, r.from);
+  if (r.from !== r.to) return `${a}${sep}${unitLabel(r.unit, r.to)}`;
+  if (r.fromAyah === undefined || r.toAyah === undefined || (r.fromAyah === 1 && reachedEnd(r))) return a;
+  return r.fromAyah === r.toAyah ? `${a} ${r.toAyah}` : `${a} ${r.fromAyah} إلى ${r.toAyah}`;
+}
+
+/** ما وصل إليه: «النبأ»، أو «البقرة 25». */
+export const reachedLabel = (r: Range, direction: Direction): string =>
+  `${unitLabel(r.unit, frontier(r, direction))}${reachedEnd(r) === false ? ` ${r.toAyah}` : ""}`;
 
 export function frontier(r: Range, direction: Direction): number {
   return direction === "forward" ? r.to : r.from;
@@ -33,13 +60,19 @@ export function compareProgress(prev: Range, next: Range, direction: Direction):
   if (prev.unit !== next.unit) return "incomparable";
   const a = frontier(prev, direction);
   const b = frontier(next, direction);
-  if (a === b) return "same";
+  if (a === b) {
+    // السورة نفسها: آية النهاية تحكم إن عُرفت. ومن لم تُعرف آيته قبل هذا الأسبوع لا يُحكم له بشيء.
+    if (next.toAyah === undefined) return "same";
+    if (prev.toAyah === undefined) return "incomparable";
+    return next.toAyah === prev.toAyah ? "same" : next.toAyah > prev.toAyah ? "advanced" : "regressed";
+  }
   const forwardMove = b > a;
   return (direction === "forward") === forwardMove ? "advanced" : "regressed";
 }
 
-/** التعبئة المسبقة (ق-03): «من» الحفظ يبدأ مما انتهى إليه الطالب. */
+/** موضعه كما هو، لمن لم يتقدّم: ما انتهى إليه (ق-03). */
 export function prefillHifz(prev: Range, direction: Direction): Range {
   const f = frontier(prev, direction);
-  return { unit: prev.unit, from: f, to: f };
+  if (reachedEnd(prev)) return wholeSurah(f);
+  return { unit: prev.unit, from: f, to: f, ...(prev.toAyah !== undefined && { fromAyah: prev.toAyah, toAyah: prev.toAyah }) };
 }

@@ -5,8 +5,12 @@ import { VitePWA } from "vite-plugin-pwa";
 // VITE_BASE: مسار النشر على GitHub Pages، مثل /markaz_alshifa_system_Vone/
 const base = process.env.VITE_BASE ?? "/";
 
+/** رقم النسخة: وقت بنائها بتوقيت اليمن، مثل 2026.12.09-1430 */
+const version = new Date(Date.now() + 3 * 3600_000).toISOString().slice(0, 16).replace(/-/g, ".").replace("T", "-").replace(":", "");
+
 export default defineConfig({
   base,
+  define: { __APP_VERSION__: JSON.stringify(version) },
   plugins: [
     react(),
     // ADR-0002: تطبيق ويب تقدمي يعمل دون اتصال. الواجهة كلها (مع الخطوط) تُخزَّن عند أول فتح.

@@ -18,6 +18,7 @@ const ICONS = {
   table: "M4 4h16a1 1 0 0 1 1 1v14a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V5a1 1 0 0 1 1-1zM3 9.5h18M3 14.5h18M9.5 9.5V20",
   search: "M11 18a7 7 0 1 0 0-14 7 7 0 0 0 0 14zM16 16l5 5",
   print: "M7 9V3h10v6M7 18H4v-8h16v8h-3M7 14h10v7H7z",
+  refresh: "M20 11a8 8 0 1 0-2.3 6.3M20 4v7h-7",
   pen: "M4 20l1-4L16 5l3 3L8 19zM14 7l3 3",
 } as const;
 export type IconName = keyof typeof ICONS;

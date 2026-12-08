@@ -1,8 +1,9 @@
 import { Component, useEffect, useState, type ReactNode } from "react";
 import { api, setToken, type User } from "./lib/api";
 import { clearSession, loadSession, requestPersistence, saveSession, type Session } from "./lib/store";
-import { resetInsights } from "./lib/useInsights";
-import { reconnect, start, stop, useSync, wentOffline } from "./lib/sync";
+import { expireInsights, resetInsights } from "./lib/useInsights";
+import { reconnect, renewNow, start, stop, useSync, wentOffline } from "./lib/sync";
+import { checkForUpdate, typingDone, useUpdateWaiting } from "./lib/update";
 import { useRoute, href } from "./lib/router";
 import { shortStamp } from "./lib/format";
 import { Login } from "./pages/Login";
@@ -60,15 +61,17 @@ export function App() {
       setSession(s ?? null);
       if (s) void start(s);
     });
-    window.addEventListener("online", reconnect);
+    const online = () => void reconnect();
+    window.addEventListener("online", online);
     window.addEventListener("offline", wentOffline);
-    return () => { window.removeEventListener("online", reconnect); window.removeEventListener("offline", wentOffline); };
+    return () => { window.removeEventListener("online", online); window.removeEventListener("offline", wentOffline); };
   }, []);
 
   async function handleLogin(token: string, user: User) {
     const s = { token, user };
     await saveSession(s);
     void requestPersistence();
+    typingDone();
     setSession(s);
     await start(s);
   }
@@ -91,7 +94,7 @@ export function App() {
 
   const user = session.user;
   const pending = sync.outbox.filter((i) => !i.failed).length;
-  const status = !sync.online
+  const status = sync.renewing ? { state: "busy", text: "جارٍ التحديث…" } : !sync.online
     ? { state: "offline", text: pending ? `دون اتصال (${pending})` : "دون اتصال" }
     : sync.flushing ? { state: "busy", text: "جارٍ الإرسال…" }
       : pending ? { state: "offline", text: `بانتظار الإرسال (${pending})` }
@@ -103,6 +106,7 @@ export function App() {
     <div className="shell" data-task={route[0] === "week" ? "entry" : undefined}>
       <div className="top">
         <div className="demo-ribbon">نسخة تجريبية · بيانات وهمية</div>
+        <UpdateBar entering={route[0] === "week"} />
         <header className="statusbar">
           <a className="who" href={href("")}>
             <img src={`${import.meta.env.BASE_URL}logo-96.webp`} alt="" width={40} height={40} />
@@ -111,7 +115,9 @@ export function App() {
               <small>{user.displayName}</small>
             </span>
           </a>
-          <span className="sync" data-state={status.state} role="status"><span className="dot" aria-hidden />{status.text}</span>
+          <button className="sync" data-state={status.state} title="اضغط لتحديث البيانات" onClick={() => { expireInsights(); renewNow(); checkForUpdate(); }}>
+            <NavIcon name="refresh" /><span role="status">{status.text}</span>
+          </button>
           <a className="bell" href={href("notifications")} aria-current={section === "notifications" ? "page" : undefined}
             aria-label={`الإشعارات${unread ? `، ${unread} جديدة` : ""}`}>
             <NavIcon name="bell" />{unread > 0 && <span className="count num" aria-hidden>{unread > 99 ? "99+" : unread}</span>}
@@ -130,8 +136,9 @@ export function App() {
       <main className="content">
         {!sync.data
           ? sync.online ? <p className="sub">جارٍ تحميل بياناتك لأول مرة…</p>
-            : <Notice tone="warn">لم تُحمَّل بياناتك بعد، ولا يوجد اتصال. <button className="btn btn-primary btn-sm" onClick={reconnect}>أعد المحاولة</button></Notice>
+            : <Notice tone="warn">لم تُحمَّل بياناتك بعد، ولا يوجد اتصال. <button className="btn btn-primary btn-sm" onClick={renewNow}>أعد المحاولة</button></Notice>
           : <Guard key={IN_PLACE.has(route[0] ?? "") ? route.slice(0, route[0] === "students" ? 2 : 1).join("/") : route.join("/")}><Page route={route} user={user} /></Guard>}
+        {!route[0] && <Version />}
       </main>
       <Sheet open={leaving} title="هل تريد الخروج الآن؟" onClose={() => setLeaving(false)}
         footer={<><button className="btn btn-quiet" onClick={() => setLeaving(false)}>البقاء</button>
@@ -139,6 +146,20 @@ export function App() {
         {pending > 0 && <p>في الجهاز كشوف لم تُرسل بعد (<span className="num">{pending}</span>). تبقى محفوظة، وتُرسل حين تدخل بحسابك من جديد.</p>}
         {!sync.online && <p><b>لا يوجد اتصال الآن.</b> إن خرجت فلن تستطيع الدخول حتى يعود الاتصال.</p>}
       </Sheet>
+    </div>
+  );
+}
+
+/** رقم النسخة: يقرؤه المستخدم بالهاتف لمن يساعده، فيُعرف هل وصله التحديث. */
+const Version = () => <p className="version">النسخة <bdi className="num">{__APP_VERSION__}</bdi></p>;
+
+/** نسخة جديدة لم يأتِ وقت مناسب لتطبيقها (lib/update.ts): يقرر المستخدم. */
+function UpdateBar({ entering }: { entering: boolean }) {
+  if (!useUpdateWaiting()) return null;
+  return (
+    <div className="update-bar" role="status">
+      <span>يوجد تحديث للتطبيق.{entering && " ما أدخلته محفوظ."}</span>
+      <button className="btn btn-primary btn-sm" onClick={() => location.reload()}>حدّث الآن</button>
     </div>
   );
 }

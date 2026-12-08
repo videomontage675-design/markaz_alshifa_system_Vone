@@ -248,7 +248,7 @@ describe("التقرير الشهري واعتماده (ق-11، R16)", () => {
     expect(r.headers.get("Content-Disposition")).toContain("UTF-8''");
     const wb = new ExcelJS.Workbook();
     await wb.xlsx.load(r.body);
-    expect(wb.worksheets[0]!.getCell("A1").value).toContain("نوفمبر 2026");
+    expect(wb.worksheets[0]!.getCell("A3").value).toContain("نوفمبر 2026");
   });
 });
 
@@ -289,9 +289,12 @@ describe("قالب Excel (ق-04)", () => {
     await wb.xlsx.load(t.body);
     const ws = wb.getWorksheet("الأسبوع")!;
     expect(ws.views[0]!.rightToLeft).toBe(true);
-    expect(ws.getCell("A8").value).toBe(b.students.find((s) => s.circleId === circleId)!.id);
-    expect(ws.getCell("C8").protection?.locked).toBe(false);
-    expect(ws.getCell("O8").dataValidation?.type).toBe("list");
+    expect(ws.getCell("K10").value).toBe(b.students.find((s) => s.circleId === circleId)!.id);
+    expect(ws.getCell("C10").protection?.locked).toBe(false);
+    expect(ws.getCell("I10").dataValidation?.type).toBe("list");
+    expect([ws.getCell("E8").value, ws.getCell("E9").value, ws.getCell("F9").value]).toEqual(["الحفظ", "من", "إلى"]);
+    expect(ws.getImages()).toHaveLength(1);
+    expect(ws.getColumn(11).hidden).toBe(true);
     const r = await upload("sup.wadi", `/weeks/${circleId}/${WEEK}/import`, t.body, { final: "1" });
     expect(r.status).toBe(200);
     expect(r.body.submission.weekStart).toBe(WEEK);
@@ -306,15 +309,15 @@ describe("قالب Excel (ق-04)", () => {
     const wb = new ExcelJS.Workbook();
     await wb.xlsx.load(t.body);
     const ws = wb.getWorksheet("الأسبوع")!;
-    ws.getCell("C9").value = 9;
-    ws.getCell("F8").value = "سورة غير موجودة";
-    ws.getCell("O10").value = "ممتاز";
+    ws.getCell("C11").value = 9;
+    ws.getCell("E10").value = "سورة غير موجودة";
+    ws.getCell("I12").value = "ممتاز";
     const r = await upload("sup.wadi", `/weeks/${circleId}/${WEEK}/import`, await wb.xlsx.writeBuffer() as ArrayBuffer);
     expect(r.status).toBe(422);
     const msgs = r.body.error.details.map((d: any) => d.message).join("\n");
-    expect(msgs).toMatch(/السطر 8: «سورة غير موجودة»/);
-    expect(msgs).toMatch(/السطر 9: .*أيام انعقاد/);
-    expect(msgs).toMatch(/السطر 10: التقدير «ممتاز»/);
+    expect(msgs).toMatch(/السطر 10: «سورة غير موجودة»/);
+    expect(msgs).toMatch(/السطر 11: .*أيام انعقاد/);
+    expect(msgs).toMatch(/السطر 12: التقدير «ممتاز»/);
     const none = await db.query("select 1 from week_submissions where circle_id = $1 and week_start = $2", [circleId, WEEK]);
     expect(none).toHaveLength(0);
   });

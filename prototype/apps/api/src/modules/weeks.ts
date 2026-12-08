@@ -279,8 +279,4 @@ async function checkDropouts(
   return created;
 }
 
-/** نص موضع الحفظ للعرض والتصدير: «سورة الملك ← القلم»، أو «الجزء 2». */
-export function rangeText(r: Range | null, none = "لا مراجعة"): string {
-  return r ? rangeLabel(r, " ← ") : none;
-}
 

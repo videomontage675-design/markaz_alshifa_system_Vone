@@ -10,7 +10,7 @@ import { dismissFailed, enqueue, refresh, useSync } from "../lib/sync";
 import { loadDraft, saveDraft, type Draft, type OutboxItem } from "../lib/store";
 import { daysPhrase, rangeText, spanText } from "../lib/format";
 import {
-  asEntry, ayahInput, beforeOf, CONFIRM_LESS, equalRange, missedDays, missing, nextSurahs, notesOf, pickSpan, pickSurah, READY_NOTES, startEntry, stayed, suggestedReview, surahOrder, toggleNote, withMissed, type DraftEntry,
+  asEntry, ayahInput, beforeOf, CONFIRM_LESS, equalRange, missedDays, missing, nextSurahs, notesOf, pickSpan, pickSurah, READY_NOTES, oneReview, startEntry, stayed, surahOrder, toggleNote, withMissed, type DraftEntry,
 } from "../lib/entry";
 import { branchOf, isFinalRejection, nextTask } from "../lib/tasks";
 import { go, href } from "../lib/router";
@@ -307,7 +307,7 @@ function Card({ r, n, female, meetingDays, grades, current, problem, onEdit, onS
   const regressed = e.regressionConfirmed || r.issues.some((i) => i.code === "HIFZ_REGRESSED");
   const away = r.fullyAbsent && e.hifz !== null;
   const order = useMemo(() => surahOrder(before, d), [before, d]);
-  const suggested = useMemo(() => suggestedReview(r.history, d), [r.history, d]);
+  const suggested = useMemo(() => oneReview(r.history, d), [r.history, d]);
   const near = nextSurahs(before, d, 2);
   const days = (x: number) => (x === meetingDays ? "الأسبوع كله" : daysPhrase(x));
   const all = Array.from({ length: meetingDays }, (_, i) => i + 1);
@@ -336,7 +336,6 @@ function Card({ r, n, female, meetingDays, grades, current, problem, onEdit, onS
         onSurah={(x) => pickSurah(x, before, d)} onChange={(hifz) => onEdit({ ...e, hifz, regressionConfirmed: false })} />
       <RangeLine label="المراجعة" fromStart disabled={away} value={e.review} order={order} suggested={suggested}
         same={{ label: w("لم يراجع", "لم تراجع"), range: null }}
-        span={suggested && suggested.from !== suggested.to ? suggested : pickSpan("surah", d === "forward" ? 1 : 114, d === "forward" ? 2 : 113)}
         onSurah={wholeSurah} onChange={(review) => onEdit({ ...e, review })} />
 
       {regressed && !away && (
@@ -370,19 +369,23 @@ function Card({ r, n, female, meetingDays, grades, current, problem, onEdit, onS
 
 /**
  * سطر الحفظ أو المراجعة، ببنية واحدة: السورة، ومن آية، وإلى آية، و«كامل السورة» بنقرة.
- * لا تقبل الخانة رقم آية ليس في السورة. و«أكثر من سورة» تجعل السطر: من سورة، إلى سورة.
+ * لا تقبل الخانة رقم آية ليس في السورة. و«أكثر من سورة» للحفظ وحده، وتجعل السطر: من سورة، إلى سورة.
+ * والمراجعة سورة واحدة دائماً (ADR-0008، قاعدة 7). وما سُجّل قبلها من سورة إلى سورة يُعرض كما هو، و«سورة واحدة» تغيّره.
  */
 function RangeLine({ label, value, disabled, order, same, suggested, span, fromStart, onSurah, onChange }: {
   label: string; value: Range | null | undefined; disabled: boolean; order: number[];
   /** «لم يتقدّم» أو «لم يراجع» */
   same: { label: string; range: Range | null } | null;
-  suggested?: Range | null; span: Range;
+  suggested?: Range | null;
+  /** ما تبدأ به «أكثر من سورة». غائب: لا يُختار إلا سورة واحدة */
+  span?: Range;
   /** «كامل السورة» من أولها دائماً (المراجعة). والحفظ يكمل من آيته */
   fromStart?: boolean;
   onSurah: (n: number) => Range; onChange: (r: Range | null) => void;
 }) {
   const isSame = value !== undefined && same !== null && equalRange(value, same.range);
-  const many = !isSame && value?.unit === "surah" && value.from !== value.to ? value : null;
+  const several = !isSame && value?.unit === "surah" && value.from !== value.to ? value : null;
+  const many = span ? several : null;
   const one = !isSame && value?.unit === "surah" && value.from === value.to ? value : null;
   const max = one ? ayahCount(one.from) : 0;
   const start = (!fromStart && one?.fromAyah) || 1;
@@ -397,14 +400,14 @@ function RangeLine({ label, value, disabled, order, same, suggested, span, fromS
   const specials: Special[] = [
     ...(same ? [{ key: "same", label: same.label, pick: () => onChange(same.range) }] : []),
     ...(suggested ? [{ key: "suggested", label: `المتوقع: ${spanText(suggested, "")}`, pick: () => onChange(suggested) }] : []),
-    { key: "many", label: "أكثر من سورة…", pick: () => onChange(span) },
+    ...(span ? [{ key: "many", label: "أكثر من سورة…", pick: () => onChange(span) }] : []),
   ];
   return (
     <div className="ec-line" role="group" aria-label={label} data-many={many ? true : undefined}>
       <div className="ec-head">
         <b>{label}</b>{one && <small>آياتها <span className="num">{max}</span></small>}
         {one && <button type="button" aria-pressed={whole} disabled={disabled} onClick={() => onChange({ ...one, fromAyah: start, toAyah: max })}>{whole && "✓ "}{start > 1 ? "إلى آخر السورة" : "كامل السورة"}</button>}
-        {many && <button type="button" disabled={disabled} onClick={() => onChange(onSurah(many.from))}>سورة واحدة</button>}
+        {several && <button type="button" disabled={disabled} onClick={() => onChange(onSurah(several.from))}>سورة واحدة</button>}
       </div>
       {many ? (
         <>

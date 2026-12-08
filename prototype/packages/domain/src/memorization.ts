@@ -47,6 +47,13 @@ export function rangeLabel(r: Range, sep: string): string {
   return r.fromAyah === r.toAyah ? `${a} ${r.toAyah}` : `${a} ${r.fromAyah} إلى ${r.toAyah}`;
 }
 
+/** خانة واحدة من موضع: «عبس 42»، أو «عبس»، أو «الجزء 30». */
+export const placeText = (unit: Range["unit"], n: number, ayah?: number): string =>
+  `${unitLabel(unit, n)}${unit === "surah" && ayah !== undefined ? ` ${ayah}` : ""}`;
+/** خليتا «من» و«إلى» في الكشوف والتقارير. */
+export const placeCells = (r: Range | null, none = "لا مراجعة"): [string, string] =>
+  r ? [placeText(r.unit, r.from, r.fromAyah), placeText(r.unit, r.to, r.toAyah)] : [none, none === "—" ? none : ""];
+
 /** ما وصل إليه: «النبأ»، أو «البقرة 25». */
 export const reachedLabel = (r: Range, direction: Direction): string =>
   `${unitLabel(r.unit, frontier(r, direction))}${reachedEnd(r) === false ? ` ${r.toAyah}` : ""}`;

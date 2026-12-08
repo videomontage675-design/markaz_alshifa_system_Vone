@@ -28,3 +28,4 @@ export const ROLE_LABELS: Record<Role, string> = {
   admin: "مسؤول النظام",
   supervisor: "مشرف الفرع",
 };
+export * from "./report-doc";

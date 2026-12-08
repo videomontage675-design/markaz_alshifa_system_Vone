@@ -2,7 +2,8 @@
 // التصدير: Excel من الخادم، وPDF بالطباعة من المتصفح («حفظ بصيغة PDF») فتظهر العربية سليمة.
 import { useEffect, useState } from "react";
 import {
-  currentMonth, currentWeekStart, EDIT_FIELD_LABELS, EDIT_FIELDS, isMonthOver, MONTHLY_STATUS_LABELS, monthLabel, previousMonth, weekLabel, weeksOfMonth,
+  currentMonth, currentWeekStart, EDIT_FIELD_LABELS, EDIT_FIELDS, fromToColumns, isMonthOver, MONTHLY_STATUS_LABELS, monthLabel, numbered, placeCells, previousMonth,
+  SIGN_ALL, SIGN_MANAGER, weekLabel, weeksOfMonth,
   type EditField, type MonthlyDTO, type MonthlyListItem, type StoredRecord, type SubmissionDTO, type SupportersReportDTO, type WeeklyEntry,
 } from "@alshifa/domain";
 import type { User } from "../lib/api";
@@ -15,6 +16,8 @@ import { absenceChip, sheetTotals } from "../lib/sheet";
 import { href } from "../lib/router";
 import { Badge, Empty, Notice, PageHead, Sheet, SubTabs } from "../components/ui";
 import { NavIcon } from "../components/Icon";
+import { Paper } from "../components/Paper";
+import { Share } from "../components/Share";
 import { absenceText } from "../components/WeekSummary";
 import { SupervisorReportTabs } from "./Supervisor";
 
@@ -69,7 +72,6 @@ export function WeekReport({ circleId, week, supervisor = false }: { circleId: n
   const meetingDays = queued?.cmd.meetingDays ?? s?.meetingDays ?? 0;
   const req = s?.editRequest;
   const fieldsOf = (f: EditField[]) => f.map((x) => EDIT_FIELD_LABELS[x]).join("، ");
-  const absence = (r: WeeklyEntry) => (r.absenceDays + r.excuseDays === 0 ? "0" : !r.absenceDays ? `${r.excuseDays} بعذر` : r.excuseDays ? `${r.absenceDays} + ${r.excuseDays} بعذر` : String(r.absenceDays));
 
   const female = circle?.gender === "female";
   const totals = sheetTotals(records, meetingDays);
@@ -138,21 +140,18 @@ export function WeekReport({ circleId, week, supervisor = false }: { circleId: n
                   );
                 })}
               </ol>
-              {/* على الورق: الجدول كاملاً، لأنه أنسب للطباعة والمقارنة */}
-              <div className="sheet-print">
-                <p className="meta">{origin}الحضور <b>{pct(s?.attendanceRate ?? totals.rate, "—")}</b> · {days}</p>
-                <table className="report">
-                  <thead><tr><th>الاسم</th><th>الحفظ</th><th>المراجعة</th><th>الغياب</th><th>التقدير</th><th>ملاحظة</th></tr></thead>
-                  <tbody>
-                    {records.map((r) => (
-                      <tr key={r.studentId}>
-                        <td><b>{name(r.studentId)}</b></td><td>{rangeText(r.hifz)}</td><td>{rangeText(r.review, "لا")}</td>
-                        <td>{absence(r)}</td><td>{grade(r.grade)}</td><td>{r.note}</td>
-                      </tr>
-                    ))}
-                  </tbody>
-                </table>
-              </div>
+              <Paper doc={{
+                title: "التقرير الأسبوعي للحلقة", sub: `${weekLabel(week)} ${week.slice(0, 4)}`,
+                info: [["الفرع", branch ?? "—"], ["الحلقة", title], ["المعلم", teacher ?? "—"],
+                  ["أيام الانعقاد", meetingDays], ["عدد الطلاب", totals.students], ["الرفع", s ? `${dateTime(s.submittedAt)}، ${s.submittedBy}` : "لم يُرسل بعد"]],
+                ...numbered({
+                  columns: ["اسم الطالب", ...["حضور", "غياب", "عذر"].map((t) => ({ group: "الحضور", title: t })), ...fromToColumns("الحفظ"), ...fromToColumns("المراجعة"), "التقدير", "ملاحظة"],
+                  rows: records.map((r) => [name(r.studentId), Math.max(0, meetingDays - r.absenceDays - r.excuseDays), r.absenceDays, r.excuseDays,
+                    ...placeCells(r.hifz, "—"), ...placeCells(r.review), grade(r.grade), r.note ?? ""]),
+                }),
+                summary: `مجموع الغياب: ${records.reduce((n, r) => n + r.absenceDays, 0)}     مجموع العذر: ${records.reduce((n, r) => n + r.excuseDays, 0)}     نسبة الحضور: ${pct(s?.attendanceRate ?? totals.rate, "—")}`,
+                signatures: SIGN_ALL,
+              }} />
             </>
           ) : error || staleAt ? <Notice tone="error">أسماء هذا الكشف ليست على جهازك. افتحه حين يتوفر الاتصال.</Notice> : <p className="sub">جارٍ التحميل…</p>}
           <footer className="sheet-origin no-print">
@@ -327,6 +326,20 @@ export function MonthlyReport({ user, circleId, month }: { user: User; circleId:
           </tbody>
         </table>
       </div>
+      <Paper doc={{
+        title: "التقرير الشهري للحلقة", sub: `شهر ${monthLabel(month)}`,
+        info: [["الفرع", data.branchName], ["الحلقة", data.circleName], ["المعلم", data.teacherName],
+          ["الحالة", data.managerApproved ? `معتمد من ${data.managerApproved.by}` : statusLabel(data.status, month)],
+          ["الأسابيع الناقصة", data.report.missingWeeks.length ? data.report.missingWeeks.map((w) => weekLabel(w).replace("أسبوع ", "")).join("، ") : "لا يوجد"],
+          ["عدد الطلاب", data.report.rows.length]],
+        ...numbered({
+          columns: ["اسم الطالب", ...fromToColumns("آخر الحفظ"), ...fromToColumns("آخر المراجعة"), { group: "مجموع الأيام", title: "غياب" }, { group: "مجموع الأيام", title: "عذر" }, "آخر تقدير", "الأسابيع المسجلة"],
+          rows: data.report.rows.map((r) => [r.fullName, ...placeCells(r.hifz, "—"), ...placeCells(r.review, r.weeksRecorded ? undefined : "—"),
+            r.absenceTotal, r.excuseTotal, grade(r.lastGrade), `${r.weeksRecorded} من ${data.report.weeks.length}`]),
+        }),
+        summary: `مجموع الغياب: ${data.report.rows.reduce((n, r) => n + r.absenceTotal, 0)}     مجموع العذر: ${data.report.rows.reduce((n, r) => n + r.excuseTotal, 0)}`,
+        signatures: SIGN_ALL,
+      }} />
       {data.frozen && <p className="meta">نسخة مجمّدة يوم الاعتماد: لا تتغير بعده.</p>}
       <Sheet open={returning} title="إعادة التقرير إلى المشرف" onClose={() => setReturning(false)}
         footer={<><button className="btn btn-quiet" onClick={() => setReturning(false)}>إلغاء</button>
@@ -413,7 +426,17 @@ export function Supporters() {
             </table>
           </div>
           <p className="meta">أُعدّ في {dateTime(report.generatedAt)}. «الأجزاء المحفوظة» تُحسب من موضع حفظ كل طالب آخر الفترة. وعدد الطلاب والحلقات كما هو يوم إعداد التقرير.</p>
-          <div className="actions-row no-print"><button className="btn btn-primary" onClick={printPage}>طباعة أو حفظ PDF</button></div>
+          <Share doc={{
+            title: "تقرير الداعمين", sub: report.from === report.to ? monthLabel(report.from) : `من ${monthLabel(report.from)} إلى ${monthLabel(report.to)}`,
+            info: [["الطلاب", report.totals.students], ["الحلقات", report.totals.circles], ["نسبة الحضور", pct(report.totals.attendanceRate, "—")],
+              ["متوسط الأجزاء للطالب", report.totals.avgCompletedJuz ?? "—"], ["أجزاء أُكملت في الفترة", report.totals.juzGained], ["ختموا في الفترة", report.totals.khatim]],
+            ...numbered({
+              columns: ["الفرع", "الطلاب", "الحلقات", "الحضور", "متوسط الأجزاء", "أجزاء أُكملت", "ختموا"],
+              rows: report.perBranch.map((b) => [b.branch, b.students, b.circles, pct(b.attendanceRate, "—"), b.avgCompletedJuz ?? "—", b.juzGained, b.khatim]),
+            }),
+            note: "الأجزاء المحفوظة تُحسب من موضع حفظ كل طالب آخر الفترة. وعدد الطلاب والحلقات كما هو يوم إعداد التقرير.",
+            signatures: SIGN_MANAGER,
+          }} />
         </article>
       )}
     </>

@@ -47,6 +47,7 @@ const recentWeeks = () => { const cw = currentWeekStart(); return [0, -1, -2, -3
 
 /** لوحة أسبوع، من الخادم مع نسخة محفوظة على الجهاز (ق-08: تعمل بآخر بيانات عند ضعف الاتصال). */
 export function useDashboard(week: string | null | undefined) {
+  const { pulse } = useSync();
   const [d, setD] = useState<DashboardDTO | null>(null);
   const [stale, setStale] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
@@ -69,7 +70,7 @@ export function useDashboard(week: string | null | undefined) {
       }
     })();
     return () => { alive = false; };
-  }, [week]);
+  }, [week, pulse]);
   return { d, stale, error };
 }
 

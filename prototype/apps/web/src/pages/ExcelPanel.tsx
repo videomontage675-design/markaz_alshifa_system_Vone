@@ -95,7 +95,7 @@ export function ExcelPanel({ open, onClose, circleId, week, female, onDone }: {
           </button>
         </li>
         <li>
-          <p>عدّل الخانات الملونة فقط في Excel، ثم احفظ الملف.</p>
+          <p>عدّل في Excel ما تغيّر عند كل طالب، ثم احفظ الملف. في «من» و«إلى» اكتب السورة ورقم الآية، مثل: عبس 42.</p>
         </li>
         <li>
           <p>اختر الملف. نفحصه ونعرض لك ملخصه قبل الرفع.</p>

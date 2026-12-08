@@ -11,13 +11,16 @@ const FRESH_MS = 5 * 60_000;
 let mem: { facts: Fact[]; at: number; staleAt: string | null } | null = null;
 /** عند الخروج: لا تبقى بيانات حساب لحساب بعده. */
 export const resetInsights = () => { mem = null; };
+let expired = false;
+/** طلب المستخدم التحديث بنفسه: لا ننتظر الدقائق الخمس. */
+export const expireInsights = () => { expired = true; };
 
 export function useModel(): { model: Model | null; error: string | null; staleAt: string | null } {
-  const { data } = useSync();
+  const { data, pulse } = useSync();
   const [state, setState] = useState(mem);
   const [error, setError] = useState<string | null>(null);
   useEffect(() => {
-    if (mem && !mem.staleAt && Date.now() - mem.at < FRESH_MS) return;
+    if (!expired && mem && !mem.staleAt && Date.now() - mem.at < FRESH_MS) return;
     let alive = true;
     const put = (next: NonNullable<typeof mem>) => { if (alive) { mem = next; setState(next); } };
     void (async () => {
@@ -25,7 +28,9 @@ export function useModel(): { model: Model | null; error: string | null; staleAt
       if (cached) put({ facts: unpackFacts(cached.value), at: 0, staleAt: null });
       try {
         const fresh = await api<InsightsDTO>("/insights");
+        expired = false;
         put({ facts: unpackFacts(fresh), at: Date.now(), staleAt: null });
+        if (alive) setError(null);
         if (alive) await saveCached(KEY, fresh).catch(() => undefined);
       } catch (e) {
         if (!alive) return;
@@ -34,7 +39,7 @@ export function useModel(): { model: Model | null; error: string | null; staleAt
       }
     })();
     return () => { alive = false; };
-  }, []);
+  }, [pulse]);
   const model = useMemo(() => (state && data ? buildModel(data, state.facts) : null), [state, data]);
   return { model, error, staleAt: state?.staleAt ?? null };
 }

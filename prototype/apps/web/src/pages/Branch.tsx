@@ -1,18 +1,19 @@
 // النزول من «المتابعة» إلى الفرع ثم الحلقة (docs/ux-research-and-ia.md §4): لا بيانات جديدة،
 // بل عرض ما في الجهاز (الحلقات، ورفع آخر 12 أسبوعاً، والطلاب) بحسب سؤال المديرة: «أي حلقة في هذا الفرع تحتاجني؟»
 import { useState } from "react";
-import { addWeeks, currentWeekStart, latestDueWeek, weekLabel } from "@alshifa/domain";
+import { addWeeks, currentWeekStart, latestDueWeek, numbered, SIGN_MANAGER, weekLabel, type Bootstrap, type ReportSection } from "@alshifa/domain";
 import { useSync } from "../lib/sync";
 import { href } from "../lib/router";
 import { pct, studentsWord } from "../lib/format";
 import { arCount, circleTrend, delta, isPastDeadline, LOW_ATTENDANCE } from "../lib/insights";
+import { Share } from "../components/Share";
 import { Star } from "../components/Star";
 import { Delta, Empty, Kpi, Meter, Notice, PageHead, SectionHead, Sparkline } from "../components/ui";
 import { deadlineText, useDashboard, WeekPicker } from "./Home";
 
 const TREND_WEEKS = 8;
 
-export function BranchPage({ branchId }: { branchId: number }) {
+export function BranchPage({ branchId, excel }: { branchId: number; excel: boolean }) {
   const { data } = useSync();
   const deadline = data!.settings.upload_deadline;
   const cw = currentWeekStart();
@@ -89,12 +90,23 @@ export function BranchPage({ branchId }: { branchId: number }) {
           <DropoutRows ids={dropouts.map((s) => s.id)} />
         </section>
       )}
+      {rows.length > 0 && <Share excel={excel} doc={{
+        title: `التقرير الأسبوعي لفرع ${branch.name}`, sub: `${weekLabel(week)} ${week.slice(0, 4)}`,
+        info: [["حضور الفرع", pct(b?.attendanceRate, "—")], ["الحلقات التي رفعت", `${rows.filter((r) => r.sub).length} من ${circles.length}`], ["المنقطعون", dropouts.length]],
+        ...numbered({
+          heading: "الحلقات", columns: ["الحلقة", "المعلم", "الكشف", "الحضور", "المنقطعون", "الطلاب"],
+          rows: rows.map(({ c, sub, students }) => [c.name, data.teachers.find((t) => t.id === c.teacherId)?.fullName ?? "—",
+            sub ? (sub.locked ? "رُفع" : "مفتوح للتعديل") : late ? "متأخر" : "لم يُرفع", pct(sub?.attendanceRate, "—"), students.filter((s) => s.status === "dropout").length, students.length]),
+        }),
+        more: dropouts.length ? [dropoutSection(data, dropouts.map((s) => s.id))] : [],
+        signatures: SIGN_MANAGER,
+      }} />}
     </>
   );
 }
 
 /** المنقطعون في نطاق المستخدم: القرار هنا اتصال بولي الأمر أو بالمشرف (ق-09). */
-export function DropoutsPage({ canOpenBranch }: { canOpenBranch: boolean }) {
+export function DropoutsPage({ canOpenBranch, excel }: { canOpenBranch: boolean; excel: boolean }) {
   const { data } = useSync();
   if (!data) return null;
   const dropouts = data.students.filter((s) => s.status === "dropout");
@@ -110,9 +122,22 @@ export function DropoutsPage({ canOpenBranch }: { canOpenBranch: boolean }) {
           <DropoutRows ids={ids} />
         </section>
       ))}
+      {dropouts.length > 0 && <Share excel={excel} doc={{
+        title: "الطلاب المنقطعون", sub: `فروع: ${byBranch.map((x) => x.b.name).join("، ")}`, note: `من غاب ${data.settings.dropout_weeks} أسابيع متتالية دون عذر.`,
+        ...dropoutSection(data, byBranch.flatMap((x) => x.ids)), summary: `العدد: ${dropouts.length}`,
+      }} />}
     </>
   );
 }
+
+const dropoutSection = (data: Bootstrap, ids: number[]): ReportSection => numbered({
+  heading: "المنقطعون", columns: ["اسم الطالب", "الحلقة", "الفرع", "هاتف ولي الأمر"],
+  rows: ids.map((id) => {
+    const s = data.students.find((x) => x.id === id)!;
+    const c = data.circles.find((x) => x.id === s.circleId);
+    return [s.fullName, c?.name ?? "—", data.branches.find((b) => b.id === c?.branchId)?.name ?? "—", s.guardianPhone ?? "—"];
+  }),
+});
 
 function DropoutRows({ ids }: { ids: number[] }) {
   const { data } = useSync();

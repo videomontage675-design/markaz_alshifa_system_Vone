@@ -13,11 +13,15 @@ export interface SyncState {
   outbox: OutboxItem[];
   online: boolean;
   flushing: boolean;
+  /** طلب المستخدم التحديث بنفسه، ولم يكتمل */
+  renewing: boolean;
+  /** يزيد كلما جُدّدت البيانات والتطبيق مفتوح، فتعيد الصفحات المفتوحة قراءة ما يخصها (useFetch) */
+  pulse: number;
   /** الجلسة انتهت: يلزم الدخول من جديد، وكل ما في الجهاز باقٍ */
   authExpired: boolean;
 }
 
-let state: SyncState = { data: null, outbox: [], online: navigator.onLine, flushing: false, authExpired: false };
+let state: SyncState = { data: null, outbox: [], online: navigator.onLine, flushing: false, renewing: false, pulse: 0, authExpired: false };
 let userId: number | undefined;
 /** يزيد مع كل تغيير محلي للبيانات: تحديثٌ بدأ قبل التغيير لا يمحوه */
 let version = 0;
@@ -70,10 +74,14 @@ export function stop() {
   emit({ data: null, outbox: [], authExpired: false });
 }
 
+/** آخر محاولة تحديث بساعة الجهاز: ساعته قد تخالف ساعة الخادم في syncedAt */
+let triedAt = 0;
+
 /** يجلب بيانات الجهاز كلها من جديد. يعيد false إن تعذّر. */
 export async function refresh(): Promise<boolean> {
   const uid = userId;
   if (!uid) return false;
+  triedAt = Date.now();
   try {
     for (;;) {
       const at = version;
@@ -154,11 +162,27 @@ export async function dismissFailed(cmd: WeekCommand, dropDraft = false) {
   showOutbox(await changeOutbox((items) => items.filter((i) => i.cmd.idempotencyKey !== cmd.idempotencyKey)));
 }
 
-/** عاد الاتصال، أو عاد المستخدم إلى التطبيق: نجرّب الخادم، وهو يخبرنا بالحال. */
-export function reconnect() {
-  if (userId && !state.authExpired) void refresh().then(flush);
+let renewal: Promise<void> | null = null;
+/** عاد الاتصال، أو عاد المستخدم إلى التطبيق، أو مضت دقائق: نجرّب الخادم، وهو يخبرنا بالحال. */
+export function reconnect(): Promise<void> {
+  if (!userId || state.authExpired) return Promise.resolve();
+  renewal ??= refresh()
+    .then((ok) => { if (ok) emit({ pulse: state.pulse + 1 }); void flush(); })
+    .finally(() => { renewal = null; });
+  return renewal;
+}
+/** ضغط المستخدم «محدّث…»: التحديث نفسه، ويرى أنه جارٍ. */
+export function renewNow() {
+  if (state.renewing) return;
+  emit({ renewing: true });
+  // نصف ثانية على الأقل: على الاتصال السريع يرى أن ضغطته وصلت
+  void Promise.all([reconnect(), new Promise((r) => setTimeout(r, 500))]).finally(() => emit({ renewing: false }));
 }
 export const wentOffline = () => emit({ online: false });
+
+/** تحديث دوري والشاشة مفتوحة: يظهر ما رفعه غيره دون خروج ودخول. ولا يكون أثناء إدخال الأسبوع، فلا يتغير الكشف تحت يد المشرف. */
+const RENEW_MS = 5 * 60_000;
+const entering = () => /^#\/?week\//.test(location.hash);
 
 /** محاولة دورية ما دام الخادم غير متاح أو في الطابور شيء (الخادم المجاني قد يكون نائماً فيستيقظ بعد دقيقة). */
 let probing = false;
@@ -166,12 +190,13 @@ setInterval(() => {
   if (!userId || state.authExpired || probing) return;
   if (!state.online) { probing = true; void refresh().then((ok) => { probing = false; if (ok) void flush(); }); }
   else if (state.outbox.some((i) => !i.failed)) void flush();
+  else if (!document.hidden && !entering() && Date.now() - triedAt >= RENEW_MS) void reconnect();
 }, 30_000);
 
 // العودة إلى التطبيق بعد غياب: قد تكون المديرة ردّت على طلب، أو رفع مشرف آخر
 document.addEventListener("visibilitychange", () => {
   if (document.visibilityState !== "visible" || !state.data) return;
-  if (Date.now() - Date.parse(state.data.syncedAt) > 60_000) reconnect();
+  if (Date.now() - triedAt > 60_000) void reconnect();
 });
 
 export function updateData(fn: (b: Bootstrap) => Bootstrap) {

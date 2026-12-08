@@ -1,5 +1,5 @@
 // العميل يتصل بخادم التطبيق فقط، لا بـ Supabase (ن-1).
-import type { Role, WeekErrorDetail } from "@alshifa/domain";
+import type { ReportDoc, Role, WeekErrorDetail } from "@alshifa/domain";
 export type { Bootstrap } from "@alshifa/domain";
 
 export const API_URL: string = import.meta.env.VITE_API_URL ?? "http://localhost:8787";
@@ -41,7 +41,16 @@ const TIMEOUT_MS = 90_000;
 let onReach: (status: number | null) => void = () => undefined;
 export const setReachListener = (fn: typeof onReach) => { onReach = fn; };
 
+let inFlight = 0;
+/** طلبات لم يصل ردها: لا يُعاد فتح التطبيق قبلها (update.ts). */
+export const requestsInFlight = () => inFlight;
+
 async function request(path: string, init: RequestInit): Promise<Response> {
+  inFlight++;
+  try { return await send(path, init); } finally { inFlight--; }
+}
+
+async function send(path: string, init: RequestInit): Promise<Response> {
   let res: Response;
   const abort = new AbortController();
   // لا تُلغى المهلة عند وصول الرأس: تشمل قراءة المحتوى أيضاً
@@ -67,7 +76,10 @@ async function request(path: string, init: RequestInit): Promise<Response> {
 }
 
 /** انقطاع الشبكة أثناء قراءة الرد كانقطاعها قبله. */
-const body = <T>(p: Promise<T>): Promise<T> => p.catch(() => { onReach(null); throw new Offline(); });
+const body = <T>(p: Promise<T>): Promise<T> => {
+  inFlight++;
+  return p.catch(() => { onReach(null); throw new Offline(); }).finally(() => { inFlight--; });
+};
 
 export async function api<T>(path: string, opts: { method?: string; body?: unknown } = {}): Promise<T> {
   const res = await request(path, {
@@ -90,7 +102,7 @@ export async function uploadFile<T>(path: string, file: File, fields: Record<str
 /** تنزيل ملف (Excel) بالاسم الذي يقترحه الخادم. */
 export const download = (path: string) => save(path, { method: "GET" });
 /** جدول من الشاشة (الإحصاء، وقوائم الطلاب) بصيغة Excel. */
-export const downloadTable = (table: object) =>
+export const downloadTable = (table: ReportDoc) =>
   save("/export/table", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(table) });
 
 async function save(path: string, init: RequestInit): Promise<void> {

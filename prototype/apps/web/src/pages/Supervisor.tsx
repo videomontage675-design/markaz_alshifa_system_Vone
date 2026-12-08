@@ -1,4 +1,4 @@
-// شاشات المشرف: الرئيسية، و«حلقاتي» (كشوف الأسبوع)، وكشوف الأسابيع المرفوعة، واختيار حلقة لعمل آخر.
+// شاشات المشرف: الرئيسية، و«حلقاتي» (كشوف الأسبوع)، وكشوف الأسابيع المرفوعة، واختيار حلقة لملف Excel.
 import { useEffect, useState } from "react";
 import { addWeeks, currentMonth, currentWeekStart, monthLabel, monthOfWeek, previousMonth, weekLabel, type CircleDTO, type MonthlyListItem } from "@alshifa/domain";
 import { useSync } from "../lib/sync";
@@ -215,26 +215,24 @@ export function PastWeeks() {
   );
 }
 
-// ═══ اختيار حلقة لعمل آخر ════════════════════════════════════════
+// ═══ ملفات Excel: اختيار الحلقة ══════════════════════════════════
 
-export function PickCircle({ purpose }: { purpose: "students" | "excel" }) {
+export function PickExcel() {
   const { data, outbox, online } = useSync();
   const [excel, setExcel] = useState<number | null>(null);
   const week = currentWeekStart();
   if (!data) return null;
-  const isExcel = purpose === "excel";
   return (
     <div className="narrow">
-      <PageHead back={href("")} title={isExcel ? "ملفات Excel" : "الطلاب"} sub={isExcel ? `أدخل كشف الأسبوع بملف. اختر الحلقة. ${weekLabel(week)}` : "اختر الحلقة لترى طلابها، أو لتضيف طالباً أو تنقله."} />
-      {isExcel && !online && <Notice>العمل بملف Excel يحتاج اتصالاً.</Notice>}
+      <PageHead back={href("")} title="ملفات Excel" sub={`أدخل كشف الأسبوع بملف. اختر الحلقة. ${weekLabel(week)}`} />
+      {!online && <Notice>العمل بملف Excel يحتاج اتصالاً.</Notice>}
       <ul className="plain-list">
         {data.circles.filter((c) => c.status === "active").map((c) => {
           const st = sheetState(data, outbox, c.id, week);
           return (
             <li key={c.id}>
-              {!isExcel ? <a href={href(`circle/${c.id}`)}><Name c={c} /></a>
-                : isOpen(st) ? <button type="button" onClick={() => setExcel(c.id)}><Name c={c} /><span data-tone={STATE[st].tone}>{STATE[st].text}</span></button>
-                  : <a href={sheetHref(c.id, week, st)}><Name c={c} /><span data-tone={STATE[st].tone}>{STATE[st].text}</span></a>}
+              {isOpen(st) ? <button type="button" onClick={() => setExcel(c.id)}><Name c={c} /><span data-tone={STATE[st].tone}>{STATE[st].text}</span></button>
+                : <a href={sheetHref(c.id, week, st)}><Name c={c} /><span data-tone={STATE[st].tone}>{STATE[st].text}</span></a>}
             </li>
           );
         })}

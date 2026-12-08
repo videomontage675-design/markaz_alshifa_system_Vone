@@ -10,9 +10,12 @@ import { api, download, errorText } from "../lib/api";
 import { useFetch } from "../lib/useFetch";
 import { applySubmission, dismissFailed, refresh, useSync } from "../lib/sync";
 import { isFinalRejection } from "../lib/tasks";
-import { countNoun, dateTime, pct, rangeText, shortStamp } from "../lib/format";
+import { countNoun, dateTime, pct, rangeText, shortStamp, spanText } from "../lib/format";
+import { absenceChip, sheetTotals } from "../lib/sheet";
 import { href } from "../lib/router";
 import { Badge, Empty, Notice, PageHead, Sheet, SubTabs } from "../components/ui";
+import { NavIcon } from "../components/Icon";
+import { absenceText } from "../components/WeekSummary";
 import { SupervisorReportTabs } from "./Supervisor";
 
 const months = (n: number) => {
@@ -28,6 +31,7 @@ const Stale = ({ at }: { at: string | null }) => (at ? <Notice>دون اتصال
 /**
  * الكشف بعد رفعه: عرض وطباعة فقط (R16). المصدر: ما ينتظر الإرسال من الجهاز، ثم الخادم، ثم آخر بيانات في الجهاز.
  * ومنه يطلب المشرف التعديل إن وجد خطأ (R20).
+ * الشكل (اختاره صاحب المشروع): بطاقة ملخص، ثم الأفعال، ثم سطر لكل طالب يُفتح باللمس. والجدول للطباعة.
  */
 export function WeekReport({ circleId, week, supervisor = false }: { circleId: number; week: string; supervisor?: boolean }) {
   const { data: boot, outbox } = useSync();
@@ -67,8 +71,15 @@ export function WeekReport({ circleId, week, supervisor = false }: { circleId: n
   const fieldsOf = (f: EditField[]) => f.map((x) => EDIT_FIELD_LABELS[x]).join("، ");
   const absence = (r: WeeklyEntry) => (r.absenceDays + r.excuseDays === 0 ? "0" : !r.absenceDays ? `${r.excuseDays} بعذر` : r.excuseDays ? `${r.absenceDays} + ${r.excuseDays} بعذر` : String(r.absenceDays));
 
+  const female = circle?.gender === "female";
+  const totals = sheetTotals(records, meetingDays);
+  const open = supervisor && s && !s.locked;
+  const state = queued ? "بانتظار الإرسال" : !s?.locked ? "مفتوح للتعديل" : req?.status === "pending" ? "طُلب تعديله" : "✓ رُفع الكشف";
+  const origin = s ? <>رُفع {dateTime(s.submittedAt)} بواسطة {s.submittedBy}{s.revision > 1 && ` (بعد التعديل، النسخة ${s.revision})`} · </> : "لم يُرسل بعد · ";
+  const days = <>أيام الانعقاد <span className="num">{meetingDays}</span></>;
+
   return (
-    <>
+    <div className="narrow sheet-view">
       <PageHead back={href(supervisor ? `sheets/${week}` : circle ? `branch/${circle.branchId}` : "")} stepBack={!supervisor} title={`كشف ${title}`}
         sub={<>{weekLabel(week)} · فرع {branch} · {teacher}</>} />
       {inBox && isFinalRejection(inBox) && (
@@ -77,43 +88,81 @@ export function WeekReport({ circleId, week, supervisor = false }: { circleId: n
       )}
       {msg && <Notice tone="error">{msg}</Notice>}
       {queued && <Notice tone="warn">حُفظ هذا الكشف على جهازك، وسيُرسل وحده حين يتوفر الاتصال.</Notice>}
+      {/* الحال المعتاد «رُفع» في البطاقة، فلا تنبيه له */}
       {supervisor && s && (
         !s.locked ? <Notice tone="warn">هذا الكشف مفتوح للتعديل. عدّله ثم ارفعه من جديد.</Notice>
           : req?.status === "pending" ? <Notice tone="warn">أُرسل طلب التعديل إلى المديرة، لتصحيح: {fieldsOf(req.fields)}. سيصلك إشعار بردّها.</Notice>
-            : req?.status === "denied" ? <Notice>لم توافق المديرة على التعديل. الكشف باقٍ كما رفعته.</Notice>
-              : <Notice tone="ok">رُفع هذا الكشف. للعرض والطباعة فقط.</Notice>
+            : req?.status === "denied" && <Notice>لم توافق المديرة على التعديل. الكشف باقٍ كما رفعته.</Notice>
       )}
       {!s && !queued ? (error ? <Notice tone="error">{error}</Notice> : !server ? <p className="sub">جارٍ التحميل…</p> : <Empty>لم ترفع هذه الحلقة {weekLabel(week)} بعد.</Empty>) : (
         <>
-          <p className="meta">{s ? <>رُفع {dateTime(s.submittedAt)} بواسطة {s.submittedBy}{s.revision > 1 && ` (بعد التعديل، النسخة ${s.revision})`} · الحضور <b>{pct(s.attendanceRate)}</b> · </> : "لم يُرسل بعد · "}
-            أيام الانعقاد <span className="num">{meetingDays}</span></p>
-          {records.length ? (
-            <div className="table-wrap">
-              <table className="report sheet-table">
-                <thead><tr><th>الاسم</th><th>الحفظ</th><th>المراجعة</th><th>الغياب</th><th className="roomy">التقدير</th><th className="roomy">ملاحظة</th></tr></thead>
-                <tbody>
-                  {records.map((r) => (
-                    <tr key={r.studentId}>
-                      <td><b>{name(r.studentId)}</b><small className="tight">{grade(r.grade)}{r.note && `، ${r.note}`}</small></td>
-                      <td>{rangeText(r.hifz)}</td><td>{rangeText(r.review, "لا")}</td>
-                      <td data-tone={r.absenceDays ? "warn" : undefined}>{absence(r)}</td>
-                      <td className="roomy">{grade(r.grade)}</td><td className="roomy">{r.note}</td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
-            </div>
-          ) : error || staleAt ? <Notice tone="error">أسماء هذا الكشف ليست على جهازك. افتحه حين يتوفر الاتصال.</Notice> : <p className="sub">جارٍ التحميل…</p>}
+          {records.length > 0 && (
+            <section className="week-card no-print" aria-label="ملخص الكشف">
+              <p className="week-name">{state}</p>
+              <dl className="sheet-totals">
+                <div><dt>الحضور</dt><dd className="num">{pct(s?.attendanceRate ?? totals.rate, "—")}</dd></div>
+                <div><dt>{female ? "طالبة" : "طالب"}</dt><dd className="num">{totals.students}</dd></div>
+                <div><dt>{female ? "غبن" : "غابوا"}</dt><dd className="num">{totals.missed}</dd></div>
+              </dl>
+            </section>
+          )}
+          {/* الأفعال قبل القائمة: لا ينزل المشرف إلى آخر الكشف ليطبعه أو ليطلب تعديله */}
           <div className="sheet-actions no-print">
-            {supervisor && s && !s.locked && <a className="btn btn-primary btn-big" href={href(`week/${circleId}/${week}`)}>عدّل الكشف</a>}
-            <button className={`btn btn-big ${supervisor && s && !s.locked ? "btn-quiet" : "btn-primary"}`} disabled={!records.length} onClick={printPage}>طباعة أو حفظ PDF</button>
-            {supervisor && s?.locked && req?.status !== "pending" && <button className="btn btn-quiet btn-big" onClick={() => setAsking(true)}>وجدت خطأ، اطلب التعديل</button>}
-            {s && <button className="link" onClick={() => download(`/weeks/${circleId}/${week}/export.xlsx`).catch((e) => setMsg(errorText(e)))}>تنزيل الكشف بصيغة Excel</button>}
+            {open && <a className="btn btn-primary" href={href(`week/${circleId}/${week}`)}>عدّل الكشف</a>}
+            <button type="button" className="btn btn-quiet" disabled={!records.length} onClick={printPage}><NavIcon name="print" />طباعة</button>
+            {supervisor && s?.locked && req?.status !== "pending" && <button type="button" className="btn btn-quiet" onClick={() => setAsking(true)}><NavIcon name="pen" />اطلب التعديل</button>}
           </div>
+          {records.length ? (
+            <>
+              {/* على الشاشة: سطر لكل طالب بترتيب الدفتر، وتفاصيله باللمس */}
+              <ol className="sheet-rows no-print">
+                {records.map((r, i) => {
+                  const chip = absenceChip(r, meetingDays, female);
+                  return (
+                    <li key={r.studentId}>
+                      <details>
+                        <summary>
+                          <span className="ec-n num">{i + 1}</span>
+                          <span className="sr-name"><b>{name(r.studentId)}</b><small>{spanText(r.hifz, "لا حفظ")}</small></span>
+                          {chip && <span className="badge sr-closed" data-tone="warn">{chip}</span>}
+                          <span className="badge sr-opened">{grade(r.grade)}</span>
+                        </summary>
+                        <dl>
+                          <div><dt>الحفظ</dt><dd>{spanText(r.hifz, "لا حفظ")}</dd></div>
+                          <div><dt>المراجعة</dt><dd>{spanText(r.review, "لا مراجعة")}</dd></div>
+                          <div><dt>الغياب</dt><dd>{chip ? absenceText(r, female) : female ? "لم تغب" : "لم يغب"}</dd></div>
+                          {r.note && <div><dt>ملاحظة</dt><dd>{r.note}</dd></div>}
+                        </dl>
+                      </details>
+                    </li>
+                  );
+                })}
+              </ol>
+              {/* على الورق: الجدول كاملاً، لأنه أنسب للطباعة والمقارنة */}
+              <div className="sheet-print">
+                <p className="meta">{origin}الحضور <b>{pct(s?.attendanceRate ?? totals.rate, "—")}</b> · {days}</p>
+                <table className="report">
+                  <thead><tr><th>الاسم</th><th>الحفظ</th><th>المراجعة</th><th>الغياب</th><th>التقدير</th><th>ملاحظة</th></tr></thead>
+                  <tbody>
+                    {records.map((r) => (
+                      <tr key={r.studentId}>
+                        <td><b>{name(r.studentId)}</b></td><td>{rangeText(r.hifz)}</td><td>{rangeText(r.review, "لا")}</td>
+                        <td>{absence(r)}</td><td>{grade(r.grade)}</td><td>{r.note}</td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            </>
+          ) : error || staleAt ? <Notice tone="error">أسماء هذا الكشف ليست على جهازك. افتحه حين يتوفر الاتصال.</Notice> : <p className="sub">جارٍ التحميل…</p>}
+          <footer className="sheet-origin no-print">
+            <p className="meta">{origin}{days}</p>
+            {s && <button className="link" onClick={() => download(`/weeks/${circleId}/${week}/export.xlsx`).catch((e) => setMsg(errorText(e)))}>تنزيل الكشف بصيغة Excel</button>}
+          </footer>
         </>
       )}
       <AskEdit open={asking} onClose={() => setAsking(false)} circleId={circleId} week={week} />
-    </>
+    </div>
   );
 }
 

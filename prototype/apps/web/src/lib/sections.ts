@@ -17,7 +17,7 @@ export interface Section {
 
 export const SUPERVISOR_SECTIONS: Section[] = [
   { key: "circles", path: "circles", label: "حلقاتي", icon: "book" },
-  { key: "students", path: "pick/students", label: "الطلاب", icon: "person" },
+  { key: "students", path: "students", label: "الطلاب", icon: "person" },
   { key: "reports", path: "sheets", label: "التقارير", icon: "report" },
   { key: "dropouts", path: "dropouts", label: "المنقطعون", icon: "away" },
   { key: "weeks", path: "weeks", label: "أسابيع سابقة", icon: "calendar" },

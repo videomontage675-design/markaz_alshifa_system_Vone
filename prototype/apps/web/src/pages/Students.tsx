@@ -1,10 +1,11 @@
 // الطلاب عند المديرة: بحث بالاسم، وقوائم جاهزة لكل سؤال متكرر، وصفحة لكل طالب (ق-10).
 import { useState } from "react";
-import { isCounted, missedWeek, monthLabel, normalizeArabic, STUDENT_STATUS_LABELS, weekLabel, type Fact, type StudentDTO, type StudentHistoryDTO } from "@alshifa/domain";
+import { isCounted, missedWeek, monthLabel, STUDENT_STATUS_LABELS, weekLabel, type Fact, type StudentDTO, type StudentHistoryDTO } from "@alshifa/domain";
 import { useSync } from "../lib/sync";
 import { useFetch } from "../lib/useFetch";
 import { href, replace } from "../lib/router";
 import { rangeText, shortStamp } from "../lib/format";
+import { findStudents } from "../lib/students";
 import { absentStreak, answer, enrolled, isStuck, monthsOf, parseScope, RISK_WEEKS, show, studentLists, studentsPhrase, type Measure, type Model } from "../lib/stats";
 import { ModelGate } from "../components/ModelGate";
 import { Share } from "../components/Share";
@@ -29,10 +30,8 @@ export function StudentsHome() {
 
 function Finder({ m }: { m: Model }) {
   const [text, setText] = useState(lastSearch);
-  const words = normalizeArabic(text).split(" ").filter(Boolean);
-  const active = words.join("").length >= 2;
-  // كل كلمة في أي موضع من الاسم: «محمد القاسمي» يجد «محمد علي عمر القاسمي». ويشمل من ختم أو غادر.
-  const hits = active ? m.boot.students.filter((s) => { const n = normalizeArabic(s.fullName); return words.every((w) => n.includes(w)); }) : [];
+  const found = findStudents(m.boot.students, text);
+  const active = found !== null, hits = found ?? [];
   const counted = enrolled(m, parseScope(m, "all"));
   return (
     <div className="halves">

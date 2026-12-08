@@ -4,7 +4,7 @@
 //   - الخادم يعيد التحقق بالقواعد نفسها (ف-2)، ويرفض الأسبوع كله إن كان فيه خطأ.
 import {
   currentWeekStart, dropoutStreak, isSaturday, message, monthOfWeek, shouldAlertDropout,
-  unitLabel, validateWeeklyEntry, weekLabel, weekRoster,
+  rangeLabel, validateWeeklyEntry, weekLabel, weekRoster,
   type MessageCode, type Range, type StoredRecord, type WeekCommand, type WeekErrorDetail, type WeekResult, type WeeklyEntry,
 } from "@alshifa/domain";
 import type { Db, Queryable } from "../db/db";
@@ -12,7 +12,7 @@ import { one } from "../db/db";
 import type { AuthUser } from "../auth/sessions";
 import { ApiError, badRequest, conflict, forbidden, int, invalid } from "../http";
 import {
-  circleInScope, isMonthApproved, loadSettings, lockCircle, mapSubmission, pct, RECORD_COLS, submissionsQuery, toRecord, type CircleRow, type RecordRow,
+  circleInScope, isMonthApproved, loadSettings, lockCircle, mapSubmission, pct, RECORD_COLS, submissionsQuery, toRange, toRecord, type CircleRow, type RecordRow,
 } from "./common";
 import { deliverPushLater, managerIds, notify, supervisorIds, type Created } from "./notify";
 
@@ -31,7 +31,10 @@ export function parseCommand(body: unknown): WeekCommand {
     if ((x.unit !== "surah" && x.unit !== "juz") || !Number.isInteger(x.from) || !Number.isInteger(x.to)) {
       throw badRequest("صيغة الحفظ أو المراجعة غير صالحة.");
     }
-    return { unit: x.unit, from: x.from, to: x.to };
+    // الآيات اختيارية (ADR-0008): تطبيق لم يتحدّث بعد يرفع دونها
+    const ayat = x.fromAyah != null || x.toAyah != null;
+    if (ayat && (!Number.isInteger(x.fromAyah) || !Number.isInteger(x.toAyah))) throw badRequest("أرقام الآيات غير صالحة.");
+    return { unit: x.unit, from: x.from, to: x.to, ...(ayat && { fromAyah: x.fromAyah, toAyah: x.toAyah }) };
   };
   return {
     idempotencyKey: b.idempotencyKey.toLowerCase(),
@@ -135,12 +138,12 @@ export async function submitWeek(db: Db, user: AuthUser, cmd: WeekCommand, opts:
 
     // ٣. التحقق بالقواعد نفسها التي في الجوال (ق-06)
     const grades = (await q.query<{ code: string }>("select code from grade_scale where is_active")).map((g) => g.code);
-    const prevRows = await q.query<{ student_id: number; hifz_unit: "surah" | "juz"; hifz_from: number; hifz_to: number }>(
-      `select distinct on (student_id) student_id, hifz_unit, hifz_from, hifz_to from weekly_records
+    const prevRows = await q.query<{ student_id: number; hifz_unit: "surah" | "juz"; hifz_from: number; hifz_to: number; hifz_from_ayah: number | null; hifz_to_ayah: number | null }>(
+      `select distinct on (student_id) student_id, hifz_unit, hifz_from, hifz_to, hifz_from_ayah, hifz_to_ayah from weekly_records
         where student_id = any($1::int[]) and week_start < $2 order by student_id, week_start desc`,
       [[...expected], cmd.weekStart],
     );
-    const prev = new Map(prevRows.map((p) => [p.student_id, { unit: p.hifz_unit, from: p.hifz_from, to: p.hifz_to } as Range]));
+    const prev = new Map(prevRows.map((p) => [p.student_id, toRange(p.hifz_unit, p.hifz_from, p.hifz_to, p.hifz_from_ayah, p.hifz_to_ayah)!]));
     const byId = new Map(students.map((s) => [s.id, s]));
     const details: WeekErrorDetail[] = [];
     for (const r of cmd.records) {
@@ -209,19 +212,24 @@ async function insertRecords(q: Queryable, submissionId: number, cmd: WeekComman
   const rs = cmd.records;
   await q.query(
     `insert into weekly_records (submission_id, student_id, week_start, absence_days, excuse_days,
-        hifz_unit, hifz_from, hifz_to, review_unit, review_from, review_to, grade, note, regression_confirmed)
+        hifz_unit, hifz_from, hifz_to, review_unit, review_from, review_to, grade, note, regression_confirmed,
+        hifz_from_ayah, hifz_to_ayah, review_from_ayah, review_to_ayah)
      select $1, u.student_id, $2, u.absence_days, u.excuse_days, u.hifz_unit, u.hifz_from, u.hifz_to,
-            u.review_unit, u.review_from, u.review_to, u.grade, u.note, u.confirmed
+            u.review_unit, u.review_from, u.review_to, u.grade, u.note, u.confirmed,
+            u.hifz_from_ayah, u.hifz_to_ayah, u.review_from_ayah, u.review_to_ayah
        from unnest($3::int[], $4::smallint[], $5::smallint[], $6::text[], $7::smallint[], $8::smallint[],
-                   $9::text[], $10::smallint[], $11::smallint[], $12::text[], $13::text[], $14::boolean[])
+                   $9::text[], $10::smallint[], $11::smallint[], $12::text[], $13::text[], $14::boolean[],
+                   $15::smallint[], $16::smallint[], $17::smallint[], $18::smallint[])
          as u(student_id, absence_days, excuse_days, hifz_unit, hifz_from, hifz_to,
-              review_unit, review_from, review_to, grade, note, confirmed)`,
+              review_unit, review_from, review_to, grade, note, confirmed,
+              hifz_from_ayah, hifz_to_ayah, review_from_ayah, review_to_ayah)`,
     [
       submissionId, cmd.weekStart,
       rs.map((r) => r.studentId), rs.map((r) => r.absenceDays), rs.map((r) => r.excuseDays),
       rs.map((r) => r.hifz!.unit), rs.map((r) => r.hifz!.from), rs.map((r) => r.hifz!.to),
       rs.map((r) => r.review?.unit ?? null), rs.map((r) => r.review?.from ?? null), rs.map((r) => r.review?.to ?? null),
       rs.map((r) => r.grade), rs.map((r) => r.note || null), rs.map((r) => r.regressionConfirmed === true),
+      rs.map((r) => r.hifz!.fromAyah ?? null), rs.map((r) => r.hifz!.toAyah ?? null), rs.map((r) => r.review?.fromAyah ?? null), rs.map((r) => r.review?.toAyah ?? null),
     ],
   );
 }
@@ -273,8 +281,6 @@ async function checkDropouts(
 
 /** نص موضع الحفظ للعرض والتصدير: «سورة الملك ← القلم»، أو «الجزء 2». */
 export function rangeText(r: Range | null, none = "لا مراجعة"): string {
-  if (!r) return none;
-  const a = unitLabel(r.unit, r.from);
-  return r.from === r.to ? a : `${a} ← ${unitLabel(r.unit, r.to)}`;
+  return r ? rangeLabel(r, " ← ") : none;
 }
 

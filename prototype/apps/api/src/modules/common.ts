@@ -6,12 +6,13 @@ import { assertBranch, notFound } from "../http";
 
 /** أعمدة السجل الأسبوعي بالأسماء التي يقرؤها toRecord. يلزم ربط الرفع باسم s. */
 export const RECORD_COLS = `r.student_id, s.circle_id, r.week_start, r.absence_days, r.excuse_days,
-  r.hifz_unit, r.hifz_from, r.hifz_to, r.review_unit, r.review_from, r.review_to, r.grade, r.note`;
+  r.hifz_unit, r.hifz_from, r.hifz_to, r.hifz_from_ayah, r.hifz_to_ayah,
+  r.review_unit, r.review_from, r.review_to, r.review_from_ayah, r.review_to_ayah, r.grade, r.note`;
 
 export interface RecordRow {
   student_id: number; circle_id: number; week_start: string; absence_days: number; excuse_days: number;
-  hifz_unit: Unit; hifz_from: number; hifz_to: number;
-  review_unit: Unit | null; review_from: number | null; review_to: number | null;
+  hifz_unit: Unit; hifz_from: number; hifz_to: number; hifz_from_ayah: number | null; hifz_to_ayah: number | null;
+  review_unit: Unit | null; review_from: number | null; review_to: number | null; review_from_ayah: number | null; review_to_ayah: number | null;
   grade: string; note: string | null;
 }
 
@@ -21,14 +22,16 @@ export const toRecord = (r: RecordRow): StoredRecord => ({
   weekStart: r.week_start,
   absenceDays: r.absence_days,
   excuseDays: r.excuse_days,
-  hifz: { unit: r.hifz_unit, from: r.hifz_from, to: r.hifz_to },
-  review: r.review_unit ? { unit: r.review_unit, from: r.review_from!, to: r.review_to! } : null,
+  hifz: toRange(r.hifz_unit, r.hifz_from, r.hifz_to, r.hifz_from_ayah, r.hifz_to_ayah)!,
+  review: toRange(r.review_unit, r.review_from, r.review_to, r.review_from_ayah, r.review_to_ayah),
   grade: r.grade,
   note: r.note,
 });
 
-export const toRange = (unit: Unit | null, from: number | null, to: number | null): Range | null =>
-  unit ? { unit, from: from!, to: to! } : null;
+export function toRange(unit: Unit | null, from: number | null, to: number | null, fromAyah: number | null = null, toAyah: number | null = null): Range | null {
+  if (!unit) return null;
+  return { unit, from: from!, to: to!, ...(fromAyah !== null && toAyah !== null && { fromAyah, toAyah }) };
+}
 
 export async function loadSettings(q: Queryable): Promise<Bootstrap["settings"]> {
   const rows = await q.query<{ key: string; value: unknown }>("select key, value from settings");

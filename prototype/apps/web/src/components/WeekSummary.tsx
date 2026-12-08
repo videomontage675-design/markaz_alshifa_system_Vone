@@ -1,6 +1,6 @@
 // ملخص الكشف قبل رفعه (ق-13): واحد للإدخال من الواجهة ومن ملف Excel، لأن الرفع يقفل الكشف (R16).
 import type { ReactNode } from "react";
-import { compareProgress, unitLabel, type Direction, type WeeklyEntry, type WeekSummaryRow } from "@alshifa/domain";
+import { compareProgress, reachedLabel, type Direction, type WeeklyEntry, type WeekSummaryRow } from "@alshifa/domain";
 import { daysPhrase, spanText } from "../lib/format";
 import { missedDays } from "../lib/entry";
 
@@ -10,7 +10,7 @@ export function absenceText(e: WeeklyEntry, female: boolean): string {
 }
 
 export const reachedText = ({ hifz }: WeeklyEntry, direction: Direction) =>
-  hifz ? unitLabel(hifz.unit, direction === "forward" ? hifz.to : hifz.from) : "اختر الحفظ";
+  hifz ? reachedLabel(hifz, direction) : "اختر الحفظ";
 
 export function WeekSummary({ rows, female }: { rows: WeekSummaryRow[]; female: boolean }) {
   const w = (m: string, f: string) => (female ? f : m);

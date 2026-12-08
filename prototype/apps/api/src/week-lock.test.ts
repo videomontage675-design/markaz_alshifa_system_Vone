@@ -3,7 +3,7 @@ import { mkdtemp, copyFile, rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
-import { expectedEntry, weekRoster, type Bootstrap, type WeekCommand } from "@alshifa/domain";
+import { prefillEntry, weekRoster, type Bootstrap, type WeekCommand } from "@alshifa/domain";
 import { createApp } from "./app";
 import { createPgliteDb } from "./db/pglite";
 import { DEFAULT_MIGRATIONS_DIR, migrate } from "./db/migrate";
@@ -50,8 +50,8 @@ function command(b: Bootstrap, circleId: number, week = WEEK): WeekCommand {
     meetingDays: sub?.meetingDays ?? b.circles.find((c) => c.id === circleId)!.meetingDays,
     records: weekRoster(current, b.records.filter((r) => r.weekStart === week), circleId, Boolean(sub)).map((s) => ({
       studentId: s.id,
-      ...expectedEntry(b.records.filter((r) => r.studentId === s.id && r.weekStart < week)
-        .sort((x, y) => y.weekStart.localeCompare(x.weekStart)), s.direction, s.baseline),
+      ...prefillEntry(b.records.filter((r) => r.studentId === s.id && r.weekStart < week)
+        .sort((x, y) => y.weekStart.localeCompare(x.weekStart))[0], s.direction, s.baseline),
     })),
   };
 }
@@ -229,7 +229,7 @@ describe("ترحيل قاعدة فيها بيانات (0003)", () => {
       await old.query(
         `insert into monthly_reports (circle_id, month, status, supervisor_approved_by, supervisor_approved_at, return_note)
          values ($1, '2026-10', 'returned', $2, now(), 'x'), ($1, '2026-11', 'supervisor_approved', $2, now(), null)`, [c!.id, u!.id]);
-      expect(await migrate(old)).toEqual(["0003_week_lock_edit_requests.sql", "0004_status_since_reminders.sql", "0005_close_public_access.sql", "0006_one_supervisor_per_branch.sql"]);
+      expect(await migrate(old)).toEqual(["0003_week_lock_edit_requests.sql", "0004_status_since_reminders.sql", "0005_close_public_access.sql", "0006_one_supervisor_per_branch.sql", "0007_ayah_ranges.sql"]);
       expect(await old.query("select week_start, locked_at is not null as locked from week_submissions order by week_start"))
         .toEqual([{ week_start: "2026-10-31", locked: false }, { week_start: "2026-11-07", locked: true }]);
       expect(await old.query("select month, status, supervisor_approved_by as by from monthly_reports order by month"))

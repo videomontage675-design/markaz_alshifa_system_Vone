@@ -1,4 +1,4 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 2510 2036" width="2510" height="2036" role="img" aria-labelledby="t d">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 2510 2128" width="2510" height="2128" role="img" aria-labelledby="t d">
   <title id="t">Physical ERD: Circle Follow-up System</title>
   <desc id="d">teachers.branch_id references branches; circles.branch_id references branches; circles.teacher_id references teachers; monthly_reports.circle_id references circles; week_submissions.circle_id references circles; students.circle_id references circles; weekly_records.student_id references students; weekly_records.submission_id references week_submissions; student_transfers.student_id references students; student_transfers.from_circle_id references circles; student_transfers.to_circle_id references circles; supervisor_branches.user_id references users; supervisor_branches.branch_id references branches; monthly_reports.manager_approved_by references users; monthly_reports.returned_by references users; monthly_reports.supervisor_approved_by references users; week_submissions.submitted_by references users; week_edit_requests.requested_by references users; week_edit_requests.decided_by references users; week_edit_requests.submission_id references week_submissions; processed_commands.submission_id references week_submissions; weekly_records.grade references grade_scale; push_subscriptions.user_id references users; notifications.user_id references users; audit_log.user_id references users; sessions.user_id references users; settings.updated_by references users; student_transfers.by_user_id references users; processed_commands.user_id references users.</desc>
   <defs><style>
@@ -14,7 +14,7 @@
       .lbl { font-size: 14px; font-weight: 500; text-anchor: middle; }  .lg { font-size: 14px; }  .foot { font-size: 12.5px; fill: #64748B; }
       .wire { fill: none; stroke: #8391A5; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }  .opt { fill: #FFFFFF; stroke: #8391A5; stroke-width: 1.7; }
   </style></defs>
-  <rect width="2510" height="2036" fill="#FFFFFF"/>
+  <rect width="2510" height="2128" fill="#FFFFFF"/>
   <text class="title" x="60" y="70">Physical ERD: Circle Follow-up System</text>
   <text class="sub" x="60" y="102">How is the database actually built in PostgreSQL: columns, types, keys, indexes and triggers?</text>
   <rect x="2260" y="46" width="190" height="34" rx="17" fill="#F1F5F9"/><text class="chip" x="2355" y="68" text-anchor="middle">Physical ERD · PostgreSQL</text>
@@ -129,8 +129,8 @@
     <rect x="1845.45" y="794.5" width="81.1" height="24" fill="#FFFFFF"/><text class="lbl" x="1880" y="811.5">updates</text><path class="wire" transform="translate(1915.55,807.5)" d="M-4,-3 L0,3 L4,-3"/>
   </g>
   <g><!-- student_transfers.by_user_id -->
-    <path class="wire" d="M1710,607 L1808,607 Q1822,607 1822,621 L1822,1772 Q1822,1786 1808,1786 L414,1786 Q400,1786 400,1772 L400,1703"/><path class="wire" d="M1718,600 L1718,614 M1723,600 L1723,614"/><path class="wire" d="M407,1703 L400,1716 L393,1703"/><circle class="opt" cx="400" cy="1721" r="4.5"/>
-    <rect x="1195.8" y="1774" width="88.4" height="24" fill="#FFFFFF"/><text class="lbl" x="1234" y="1791">performs</text><path class="wire" transform="translate(1273.2,1787)" d="M3,-4 L-3,0 L3,4"/>
+    <path class="wire" d="M1710,607 L1808,607 Q1822,607 1822,621 L1822,1864 Q1822,1878 1808,1878 L414,1878 Q400,1878 400,1864 L400,1703"/><path class="wire" d="M1718,600 L1718,614 M1723,600 L1723,614"/><path class="wire" d="M407,1703 L400,1716 L393,1703"/><circle class="opt" cx="400" cy="1721" r="4.5"/>
+    <rect x="1195.8" y="1866" width="88.4" height="24" fill="#FFFFFF"/><text class="lbl" x="1234" y="1883">performs</text><path class="wire" transform="translate(1273.2,1879)" d="M3,-4 L-3,0 L3,4"/>
   </g>
   <g><!-- processed_commands.user_id -->
     <path class="wire" d="M1710,635 L1748,635 Q1762,635 1762,649 L1762,1288 Q1762,1302 1748,1302 L1710,1302"/><path class="wire" d="M1718,628 L1718,642 M1723,628 L1723,642"/><path class="wire" d="M1710,1295 L1723,1302 L1710,1309"/><circle class="opt" cx="1728" cy="1302" r="4.5"/>
@@ -276,8 +276,8 @@
     <text class="att" x="16" y="200">created_at</text><text class="ty" x="196" y="200">timestamptz</text><text class="nn" x="284" y="200">NN</text>
   </g>
   <g transform="translate(770,1285)">
-    <rect width="380" height="451" rx="14" fill="#FFFFFF"/><path d="M0,38 V14 A14,14 0 0 1 14,0 H366 A14,14 0 0 1 380,14 V38 Z" fill="#E8F1FD"/><path d="M0,38 H380" stroke="#AECBEF" stroke-width="1.5"/>
-    <rect width="380" height="451" rx="14" fill="none" stroke="#AECBEF" stroke-width="1.5"/><text class="name" x="16" y="25">weekly_records</text>
+    <rect width="380" height="543" rx="14" fill="#FFFFFF"/><path d="M0,38 V14 A14,14 0 0 1 14,0 H366 A14,14 0 0 1 380,14 V38 Z" fill="#E8F1FD"/><path d="M0,38 H380" stroke="#AECBEF" stroke-width="1.5"/>
+    <rect width="380" height="543" rx="14" fill="none" stroke="#AECBEF" stroke-width="1.5"/><text class="name" x="16" y="25">weekly_records</text>
     <text class="att pk" x="16" y="62">submission_id</text><text class="ty" x="196" y="62">bigint</text><text class="nn" x="284" y="62">NN</text><text class="key" x="366" y="62">PK FK</text>
     <text class="att pk" x="16" y="85">student_id</text><text class="ty" x="196" y="85">integer</text><text class="nn" x="284" y="85">NN</text><text class="key" x="366" y="85">PK FK</text>
     <text class="att" x="16" y="108">week_start</text><text class="ty" x="196" y="108">date</text><text class="nn" x="284" y="108">NN</text>
@@ -292,10 +292,14 @@
     <text class="att" x="16" y="315">grade</text><text class="ty" x="196" y="315">text</text><text class="nn" x="284" y="315">NN</text><text class="key" x="366" y="315">FK</text>
     <text class="att" x="16" y="338">note</text><text class="ty" x="196" y="338">text</text>
     <text class="att" x="16" y="361">regression_confirmed</text><text class="ty" x="196" y="361">boolean</text><text class="nn" x="284" y="361">NN</text>
-    <path d="M0,376 H380" stroke="#AECBEF" stroke-width="1" stroke-dasharray="3 4"/>
-    <text class="key" style="text-anchor:start" x="16" y="396">UQ</text><text class="ix" x="44" y="396">student_id, week_start</text>
-    <text class="key" style="text-anchor:start" x="16" y="417">IX</text><text class="ix" x="44" y="417">student_id, week_start desc</text>
-    <text class="key" style="text-anchor:start" x="16" y="438">TR</text><text class="ix" x="44" y="438">weekly_records_days</text>
+    <text class="att" x="16" y="384">hifz_from_ayah</text><text class="ty" x="196" y="384">smallint</text>
+    <text class="att" x="16" y="407">hifz_to_ayah</text><text class="ty" x="196" y="407">smallint</text>
+    <text class="att" x="16" y="430">review_from_ayah</text><text class="ty" x="196" y="430">smallint</text>
+    <text class="att" x="16" y="453">review_to_ayah</text><text class="ty" x="196" y="453">smallint</text>
+    <path d="M0,468 H380" stroke="#AECBEF" stroke-width="1" stroke-dasharray="3 4"/>
+    <text class="key" style="text-anchor:start" x="16" y="488">UQ</text><text class="ix" x="44" y="488">student_id, week_start</text>
+    <text class="key" style="text-anchor:start" x="16" y="509">IX</text><text class="ix" x="44" y="509">student_id, week_start desc</text>
+    <text class="key" style="text-anchor:start" x="16" y="530">TR</text><text class="ix" x="44" y="530">weekly_records_days</text>
   </g>
   <g transform="translate(1330,1232)">
     <rect width="380" height="146" rx="14" fill="#FFFFFF"/><path d="M0,38 V14 A14,14 0 0 1 14,0 H366 A14,14 0 0 1 380,14 V38 Z" fill="#F1F5F9"/><path d="M0,38 H380" stroke="#CBD5E1" stroke-width="1.5"/>
@@ -383,24 +387,24 @@
   </g>
 
   <!-- Legend -->
-  <rect x="60" y="1836" width="2390" height="116" rx="16" fill="#F8FAFC"/>
-  <rect x="90" y="1854" width="26" height="18" rx="6" fill="#E7F6EF" stroke="#A9D9C3" stroke-width="1.5"/><text class="lg" x="128" y="1868">Teaching structure</text>
-  <rect x="390" y="1854" width="26" height="18" rx="6" fill="#FFF0E3" stroke="#F0C9A4" stroke-width="1.5"/><text class="lg" x="428" y="1868">Students</text>
-  <rect x="690" y="1854" width="26" height="18" rx="6" fill="#E8F1FD" stroke="#AECBEF" stroke-width="1.5"/><text class="lg" x="728" y="1868">Weekly follow-up</text>
-  <rect x="990" y="1854" width="26" height="18" rx="6" fill="#F0ECFB" stroke="#C8BBEA" stroke-width="1.5"/><text class="lg" x="1028" y="1868">Users and supervision</text>
-  <rect x="1290" y="1854" width="26" height="18" rx="6" fill="#FDECF1" stroke="#EDB9C9" stroke-width="1.5"/><text class="lg" x="1328" y="1868">Reports and notifications</text>
-  <rect x="1590" y="1854" width="26" height="18" rx="6" fill="#F1F5F9" stroke="#CBD5E1" stroke-width="1.5"/><text class="lg" x="1628" y="1868">Supporting and technical</text>
-  <text class="key" style="text-anchor:start" x="90" y="1900">PK</text><text class="lg" x="128" y="1900">Primary key</text>
-  <text class="key" style="text-anchor:start" x="390" y="1900">FK</text><text class="lg" x="428" y="1900">Foreign key</text>
-  <text class="key" style="text-anchor:start" x="690" y="1900">UQ</text><text class="lg" x="728" y="1900">Unique constraint</text>
-  <text class="key" style="text-anchor:start" x="990" y="1900">NN</text><text class="lg" x="1028" y="1900">NOT NULL</text>
-  <text class="key" style="text-anchor:start" x="1290" y="1900">IX</text><text class="lg" x="1328" y="1900">Index</text>
-  <text class="key" style="text-anchor:start" x="1590" y="1900">UX</text><text class="lg" x="1628" y="1900">Unique partial index</text>
-  <text class="key" style="text-anchor:start" x="1890" y="1900">TR</text><text class="lg" x="1928" y="1900">Trigger</text>
-  <path class="wire" d="M90,1927 H138"/><path class="wire" d="M98,1920 L98,1934 M103,1920 L103,1934"/><text class="lg" x="150" y="1932">Exactly one</text>
-  <path class="wire" d="M390,1927 H438"/><path class="wire" d="M398,1920 L398,1934"/><circle class="opt" cx="407" cy="1927" r="4.5"/><text class="lg" x="450" y="1932">Zero or one</text>
-  <path class="wire" d="M690,1927 H738"/><path class="wire" d="M690,1920 L703,1927 L690,1934"/><circle class="opt" cx="708" cy="1927" r="4.5"/><text class="lg" x="750" y="1932">Zero or many</text>
-  <path class="wire" transform="translate(1000,1927)" d="M-3,-4 L3,0 L-3,4"/><text class="lg" x="1028" y="1932">Verb reading direction</text>
-  <text class="foot" x="60" y="1996">Source: database migrations 0001–0006, all 19 tables. Not shown: default values and CHECK constraints (see the migration files). Every table has row level security enabled.</text>
-  <text class="foot" x="2450" y="1996" text-anchor="end">LLD-03 · v0.1 · 2026-12-08</text>
+  <rect x="60" y="1928" width="2390" height="116" rx="16" fill="#F8FAFC"/>
+  <rect x="90" y="1946" width="26" height="18" rx="6" fill="#E7F6EF" stroke="#A9D9C3" stroke-width="1.5"/><text class="lg" x="128" y="1960">Teaching structure</text>
+  <rect x="390" y="1946" width="26" height="18" rx="6" fill="#FFF0E3" stroke="#F0C9A4" stroke-width="1.5"/><text class="lg" x="428" y="1960">Students</text>
+  <rect x="690" y="1946" width="26" height="18" rx="6" fill="#E8F1FD" stroke="#AECBEF" stroke-width="1.5"/><text class="lg" x="728" y="1960">Weekly follow-up</text>
+  <rect x="990" y="1946" width="26" height="18" rx="6" fill="#F0ECFB" stroke="#C8BBEA" stroke-width="1.5"/><text class="lg" x="1028" y="1960">Users and supervision</text>
+  <rect x="1290" y="1946" width="26" height="18" rx="6" fill="#FDECF1" stroke="#EDB9C9" stroke-width="1.5"/><text class="lg" x="1328" y="1960">Reports and notifications</text>
+  <rect x="1590" y="1946" width="26" height="18" rx="6" fill="#F1F5F9" stroke="#CBD5E1" stroke-width="1.5"/><text class="lg" x="1628" y="1960">Supporting and technical</text>
+  <text class="key" style="text-anchor:start" x="90" y="1992">PK</text><text class="lg" x="128" y="1992">Primary key</text>
+  <text class="key" style="text-anchor:start" x="390" y="1992">FK</text><text class="lg" x="428" y="1992">Foreign key</text>
+  <text class="key" style="text-anchor:start" x="690" y="1992">UQ</text><text class="lg" x="728" y="1992">Unique constraint</text>
+  <text class="key" style="text-anchor:start" x="990" y="1992">NN</text><text class="lg" x="1028" y="1992">NOT NULL</text>
+  <text class="key" style="text-anchor:start" x="1290" y="1992">IX</text><text class="lg" x="1328" y="1992">Index</text>
+  <text class="key" style="text-anchor:start" x="1590" y="1992">UX</text><text class="lg" x="1628" y="1992">Unique partial index</text>
+  <text class="key" style="text-anchor:start" x="1890" y="1992">TR</text><text class="lg" x="1928" y="1992">Trigger</text>
+  <path class="wire" d="M90,2019 H138"/><path class="wire" d="M98,2012 L98,2026 M103,2012 L103,2026"/><text class="lg" x="150" y="2024">Exactly one</text>
+  <path class="wire" d="M390,2019 H438"/><path class="wire" d="M398,2012 L398,2026"/><circle class="opt" cx="407" cy="2019" r="4.5"/><text class="lg" x="450" y="2024">Zero or one</text>
+  <path class="wire" d="M690,2019 H738"/><path class="wire" d="M690,2012 L703,2019 L690,2026"/><circle class="opt" cx="708" cy="2019" r="4.5"/><text class="lg" x="750" y="2024">Zero or many</text>
+  <path class="wire" transform="translate(1000,2019)" d="M-3,-4 L3,0 L-3,4"/><text class="lg" x="1028" y="2024">Verb reading direction</text>
+  <text class="foot" x="60" y="2088">Source: database migrations 0001–0007, all 19 tables. Not shown: default values and CHECK constraints (see the migration files). Every table has row level security enabled.</text>
+  <text class="foot" x="2450" y="2088" text-anchor="end">LLD-03 · v0.2 · 2026-12-08</text>
 </svg>

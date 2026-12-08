@@ -3,7 +3,7 @@ import {
   SURAHS, searchSurahs, surahName, unitLabel,
   normalizeArabic, nameKey, isFourPartName,
   isSaturday, weekStartOf, monthOfWeek, weeksOfMonth, addWeeks,
-  compareProgress, prefillHifz, isValidRange,
+  compareProgress, prefillHifz, isValidRange, rangeLabel, reachedLabel, AYAH_COUNTS, ayahCount, completedJuz, type Range,
   validateWeeklyEntry, canSubmit, type WeeklyEntry, type WeeklyContext,
   attendedDays, attendanceRate, dropoutStreak, shouldAlertDropout, isCounted,
   DEFAULT_GRADES,
@@ -160,5 +160,40 @@ describe("الحضور والانقطاع والعدّ (R5، R11، R18)", () => 
   });
   it("العدّ يشمل المنتظم والمنقطع فقط (ج-9)", () => {
     expect(["regular", "dropout", "transferred", "khatim", "left"].filter((s) => isCounted(s as never))).toEqual(["regular", "dropout"]);
+  });
+});
+
+describe("أرقام الآيات (ADR-0008)", () => {
+  const a = (n: number, fromAyah: number, toAyah: number): Range => ({ unit: "surah", from: n, to: n, fromAyah, toAyah });
+  const s = (from: number, to = from): Range => ({ unit: "surah", from, to });
+  it("عدد الآيات 6236، وفي مواضع معروفة", () => {
+    expect(AYAH_COUNTS).toHaveLength(114);
+    expect(AYAH_COUNTS.reduce((x, y) => x + y, 0)).toBe(6236);
+    expect([1, 2, 3, 18, 36, 55, 67, 78, 96, 108, 112, 114].map(ayahCount)).toEqual([7, 286, 200, 110, 83, 78, 30, 40, 19, 3, 4, 6]);
+  });
+  it("النطاق: سورة واحدة، وكلا الرقمين، ضمن آياتها", () => {
+    expect(isValidRange(a(78, 1, 40))).toBe(true);
+    for (const bad of [a(78, 1, 41), a(78, 0, 5), a(78, 9, 5), { ...s(78), fromAyah: 1 }, { ...s(78, 79), fromAyah: 1, toAyah: 2 }, { unit: "juz" as const, from: 1, to: 1, fromAyah: 1, toAyah: 2 }]) expect(isValidRange(bad)).toBe(false);
+  });
+  it("التقدّم داخل السورة بآية النهاية، في الاتجاهين", () => {
+    for (const d of ["forward", "backward"] as const) {
+      expect(compareProgress(a(2, 1, 14), a(2, 15, 25), d)).toBe("advanced");
+      expect(compareProgress(a(2, 1, 14), a(2, 14, 14), d)).toBe("same");
+      expect(compareProgress(a(2, 1, 14), a(2, 1, 10), d)).toBe("regressed");
+      expect(compareProgress(s(2), a(2, 1, 30), d)).toBe("incomparable"); // السجل القديم بلا آيات: لا حكم
+      expect(compareProgress(a(2, 1, 14), s(2), d)).toBe("same");
+      expect(compareProgress(s(2), s(2), d)).toBe("same");
+    }
+    expect(compareProgress(a(79, 1, 46), a(78, 1, 5), "backward")).toBe("advanced");
+  });
+  it("السورة التي لم تكتمل لا تُحسب في الأجزاء", () => {
+    expect(completedJuz(a(78, 1, 40), "backward")).toBe(1);
+    expect(completedJuz(a(78, 1, 20), "backward")).toBe(0);
+    expect(completedJuz(a(2, 1, 286), "forward")).toBe(2);
+    expect(completedJuz(a(2, 1, 100), "forward")).toBe(0);
+  });
+  it("النص كما يُقال", () => {
+    expect([a(78, 1, 40), a(2, 15, 25), a(2, 14, 14), s(93, 114), s(80)].map((r) => rangeLabel(r, " إلى "))).toEqual(["النبأ", "البقرة 15 إلى 25", "البقرة 14", "الضحى إلى الناس", "عبس"]);
+    expect([reachedLabel(a(2, 15, 25), "backward"), reachedLabel(a(78, 1, 40), "backward")]).toEqual(["البقرة 25", "النبأ"]);
   });
 });

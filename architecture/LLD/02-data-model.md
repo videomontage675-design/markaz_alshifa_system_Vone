@@ -30,7 +30,7 @@
 
 ![المخطط المنطقي](diagrams/02-logical-erd.png)
 
-المصدر القابل للتحرير: [02-logical-erd.svg](diagrams/02-logical-erd.svg). أسماء الجداول والأعمدة كما هي في القاعدة (الترحيلات 0001–0006)، دون أنواع البيانات.
+المصدر القابل للتحرير: [02-logical-erd.svg](diagrams/02-logical-erd.svg). أسماء الجداول والأعمدة كما هي في القاعدة (الترحيلات 0001–0007)، دون أنواع البيانات.
 
 - **قيود فريدة من أكثر من عمود** لا تظهر في المخطط: `circles (branch_id, name)`، و`week_submissions (circle_id, week_start)`، و`weekly_records (student_id, week_start)`، و`notifications (user_id, dedupe_key)`.
 - **`legacy`** هو `supervisor_approved_by`: عمود تاريخي لا يُستعمل منذ R21.
@@ -42,7 +42,7 @@
 
 ![المخطط الفيزيائي](diagrams/03-physical-erd.png)
 
-المصدر القابل للتحرير: [03-physical-erd.svg](diagrams/03-physical-erd.svg). يعرض الجداول الـ19 كلها بأنواع البيانات، و`NOT NULL`، والمفاتيح، والفهارس، والمشغّلات، كما هي بعد الترحيلات 0001–0006.
+المصدر القابل للتحرير: [03-physical-erd.svg](diagrams/03-physical-erd.svg). يعرض الجداول الـ19 كلها بأنواع البيانات، و`NOT NULL`، والمفاتيح، والفهارس، والمشغّلات، كما هي بعد الترحيلات 0001–0007.
 
 لا تظهر القيم الافتراضية وقيود `CHECK`: مرجعها [ملفات الترحيل](../../prototype/db/migrations/)، ويُحدَّث المخطط مع كل ترحيل يغيّر الجداول.
 
@@ -58,8 +58,8 @@
 | R4 لا حذف | — | مُشغّل `students_no_delete` يرفض الحذف |
 | R5 الحضور | `attendedDays()` | يُحسب ولا يُخزَّن |
 | R6 الغياب + العذر ≤ الانعقاد، و«من» ≤ «إلى» | `validateWeeklyEntry()` | مُشغّل `weekly_records_days`، وقيود `check` على النطاق |
-| R7 صيغة واحدة | `isValidRange()` | `hifz_unit` في (surah، juz)، والحدود 114 و30 |
-| R8 التراجع باتجاه الطالب | `compareProgress()` | `regression_confirmed` يحفظ تأكيد المشرف |
+| R7 صيغة واحدة، والآيات اختيارية ([ADR-0008](../ADR/ADR-0008-memorization-position.md)) | `isValidRange()`، `AYAH_COUNTS` | `hifz_unit` في (surah، juz)، والحدود 114 و30. والآيتان معاً أو لا شيء، ولسورة واحدة (`weekly_records_hifz_ayah`، `weekly_records_review_ayah`) |
+| R8 التراجع باتجاه الطالب، وفي السورة نفسها بآية النهاية | `compareProgress()` | `regression_confirmed` يحفظ تأكيد المشرف |
 | R11 المنقطع | `dropoutStreak()` | يُحسب من `weekly_records` المرفوعة |
 | R12 الرفع يستبدل | — | `unique (circle_id, week_start)`، و`idempotency_key` فريد |
 | R14 لا مراجعة | `review: null` | أعمدة المراجعة الثلاثة كلها فارغة أو كلها ممتلئة |

@@ -11,12 +11,13 @@ import { RECORD_COLS, toRange, toRecord, type RecordRow } from "./common";
 /** الأشهر الكاملة التي يقارن بينها الإحصاء، ومعها الشهر الجاري. */
 const MONTHS = 3;
 
-interface PrevCols { pu: Unit | null; pf: number | null; pt: number | null; bu: Unit | null; bf: number | null; bt: number | null; direction: Direction }
+interface PrevCols { pu: Unit | null; pf: number | null; pt: number | null; pfa: number | null; pta: number | null; bu: Unit | null; bf: number | null; bt: number | null; direction: Direction }
 /** موضع الطالب قبل كل أسبوع: كشفه السابق أياً كانت حلقته، وإلا الكشف الأول. */
 const PREV = `lag(r.hifz_unit) over w as pu, lag(r.hifz_from) over w as pf, lag(r.hifz_to) over w as pt,
+  lag(r.hifz_from_ayah) over w as pfa, lag(r.hifz_to_ayah) over w as pta,
   st.initial_hifz_unit as bu, st.initial_hifz_from as bf, st.initial_hifz_to as bt, st.memorization_direction as direction`;
 const advancedOf = (r: RecordRow & PrevCols) =>
-  advancedFrom(toRange(r.pu, r.pf, r.pt) ?? toRange(r.bu, r.bf, r.bt), { unit: r.hifz_unit, from: r.hifz_from, to: r.hifz_to }, r.direction);
+  advancedFrom(toRange(r.pu, r.pf, r.pt, r.pfa, r.pta) ?? toRange(r.bu, r.bf, r.bt), toRecord(r).hifz, r.direction);
 
 export async function insights(q: Queryable, user: AuthUser, now = new Date()): Promise<InsightsDTO> {
   requireRole(user, "manager");

@@ -1,7 +1,8 @@
 // التخزين المحلي الدائم على الجهاز (ADR-0002): IndexedDB، مع طلب «التخزين الدائم» من المتصفح.
 // ما يُحفظ هنا يبقى إن انقطع الاتصال أو الكهرباء أو أُغلق التطبيق (ق-05، §6: «حفظ تلقائي للمسودة»).
 import { createStore, del, get, keys, set, update } from "idb-keyval";
-import type { Bootstrap, WeekCommand, WeeklyEntry, WeekErrorDetail } from "@alshifa/domain";
+import type { Bootstrap, WeekCommand, WeekErrorDetail } from "@alshifa/domain";
+import type { DraftEntry } from "./entry";
 import type { User } from "./api";
 
 const db = createStore("alshifa", "kv");
@@ -35,8 +36,8 @@ export interface Draft {
   /** نسخة الكشف المرفوع التي بُنيت عليها، و0 لما لم يُرفع. إن تغيّرت النسخة أُهملت المسودة */
   revision: number;
   /** ما غيّره المشرف فقط. وغيره يُحسب من المتوقع أو من الكشف المرفوع */
-  entries: Record<number, WeeklyEntry>;
-  /** البطاقات المؤكدة (✓) */
+  entries: Record<number, DraftEntry>;
+  /** البطاقات المحفوظة (✓) */
   done: Record<number, boolean>;
 }
 const draftKey = (circleId: number, week: string) => `draft:${circleId}:${week}`;

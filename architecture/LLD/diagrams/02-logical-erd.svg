@@ -1,4 +1,4 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1810 1760" width="1810" height="1760" role="img" aria-labelledby="t d">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1810 1850" width="1810" height="1850" role="img" aria-labelledby="t d">
   <title id="t">Logical ERD: Circle Follow-up System</title>
   <desc id="d">teachers.branch_id references branches; circles.branch_id references branches; circles.teacher_id references teachers; monthly_reports.circle_id references circles; week_submissions.circle_id references circles; students.circle_id references circles; weekly_records.student_id references students; weekly_records.submission_id references week_submissions; student_transfers.student_id references students; student_transfers.from_circle_id references circles; student_transfers.to_circle_id references circles; supervisor_branches.user_id references users; supervisor_branches.branch_id references branches; monthly_reports.manager_approved_by references users; monthly_reports.returned_by references users; monthly_reports.supervisor_approved_by references users; week_submissions.submitted_by references users; week_edit_requests.requested_by references users; week_edit_requests.decided_by references users; week_edit_requests.submission_id references week_submissions; weekly_records.grade references grade_scale; notifications.user_id references users; audit_log.user_id references users; settings.updated_by references users; student_transfers.by_user_id references users.</desc>
   <defs><style>
@@ -13,7 +13,7 @@
       .lbl { font-size: 14px; font-weight: 500; text-anchor: middle; }  .lg { font-size: 14px; }  .foot { font-size: 12.5px; fill: #64748B; }
       .wire { fill: none; stroke: #8391A5; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }  .opt { fill: #FFFFFF; stroke: #8391A5; stroke-width: 1.7; }
   </style></defs>
-  <rect width="1810" height="1760" fill="#FFFFFF"/>
+  <rect width="1810" height="1850" fill="#FFFFFF"/>
   <text class="title" x="60" y="70">Logical ERD: Circle Follow-up System</text>
   <text class="sub" x="60" y="102">What does each table hold, and which keys connect them?</text>
   <rect x="1640" y="46" width="110" height="34" rx="17" fill="#F1F5F9"/><text class="chip" x="1695" y="68" text-anchor="middle">Logical ERD</text>
@@ -116,8 +116,8 @@
     <rect x="1394.45" y="748" width="81.1" height="24" fill="#FFFFFF"/><text class="lbl" x="1429" y="765">updates</text><path class="wire" transform="translate(1464.55,761)" d="M-4,-3 L0,3 L4,-3"/>
   </g>
   <g><!-- student_transfers.by_user_id -->
-    <path class="wire" d="M1320,635 L1351,635 Q1365,635 1365,649 L1365,1651 Q1365,1665 1351,1665 L349,1665 Q335,1665 335,1651 L335,1615"/><path class="wire" d="M1328,628 L1328,642 M1333,628 L1333,642"/><path class="wire" d="M342,1615 L335,1628 L328,1615"/><circle class="opt" cx="335" cy="1633" r="4.5"/>
-    <rect x="935.8" y="1653" width="88.4" height="24" fill="#FFFFFF"/><text class="lbl" x="974" y="1670">performs</text><path class="wire" transform="translate(1013.2,1666)" d="M3,-4 L-3,0 L3,4"/>
+    <path class="wire" d="M1320,635 L1351,635 Q1365,635 1365,649 L1365,1744 Q1365,1758 1351,1758 L349,1758 Q335,1758 335,1744 L335,1615"/><path class="wire" d="M1328,628 L1328,642 M1333,628 L1333,642"/><path class="wire" d="M342,1615 L335,1628 L328,1615"/><circle class="opt" cx="335" cy="1633" r="4.5"/>
+    <rect x="935.8" y="1746" width="88.4" height="24" fill="#FFFFFF"/><text class="lbl" x="974" y="1763">performs</text><path class="wire" transform="translate(1013.2,1759)" d="M3,-4 L-3,0 L3,4"/>
   </g>
 
   <!-- Tables -->
@@ -276,8 +276,8 @@
     <text class="att" x="16" y="200">created_at</text>
   </g>
   <g transform="translate(640,1240)">
-    <rect width="250" height="376" rx="14" fill="#FFFFFF"/><path d="M0,38 V14 A14,14 0 0 1 14,0 H236 A14,14 0 0 1 250,14 V38 Z" fill="#E8F1FD"/><path d="M0,38 H250" stroke="#AECBEF" stroke-width="1.5"/>
-    <rect width="250" height="376" rx="14" fill="none" stroke="#AECBEF" stroke-width="1.5"/><text class="name" x="16" y="25">weekly_records</text>
+    <rect width="250" height="468" rx="14" fill="#FFFFFF"/><path d="M0,38 V14 A14,14 0 0 1 14,0 H236 A14,14 0 0 1 250,14 V38 Z" fill="#E8F1FD"/><path d="M0,38 H250" stroke="#AECBEF" stroke-width="1.5"/>
+    <rect width="250" height="468" rx="14" fill="none" stroke="#AECBEF" stroke-width="1.5"/><text class="name" x="16" y="25">weekly_records</text>
     <text class="att pk" x="16" y="62">submission_id</text><text class="key" x="234" y="62">PK FK</text>
     <text class="att pk" x="16" y="85">student_id</text><text class="key" x="234" y="85">PK FK</text>
     <text class="att" x="16" y="108">week_start</text>
@@ -292,6 +292,10 @@
     <text class="att" x="16" y="315">grade</text><text class="key" x="234" y="315">FK</text>
     <text class="att" x="16" y="338">note</text>
     <text class="att" x="16" y="361">regression_confirmed</text>
+    <text class="att" x="16" y="384">hifz_from_ayah</text>
+    <text class="att" x="16" y="407">hifz_to_ayah</text>
+    <text class="att" x="16" y="430">review_from_ayah</text>
+    <text class="att" x="16" y="453">review_to_ayah</text>
   </g>
   <g transform="translate(1070,1400)">
     <rect width="250" height="146" rx="14" fill="#FFFFFF"/><path d="M0,38 V14 A14,14 0 0 1 14,0 H236 A14,14 0 0 1 250,14 V38 Z" fill="#E8F1FD"/><path d="M0,38 H250" stroke="#AECBEF" stroke-width="1.5"/>
@@ -317,6 +321,6 @@
   <path class="wire" d="M1494,1519 H1542"/><path class="wire" d="M1502,1512 L1502,1526"/><circle class="opt" cx="1511" cy="1519" r="4.5"/><text class="lg" x="1556" y="1524">Zero or one</text>
   <path class="wire" d="M1494,1549 H1542"/><path class="wire" d="M1494,1542 L1507,1549 L1494,1556"/><circle class="opt" cx="1512" cy="1549" r="4.5"/><text class="lg" x="1556" y="1554">Zero or many</text>
   <path class="wire" transform="translate(1506,1579)" d="M-3,-4 L3,0 L-3,4"/><text class="lg" x="1556" y="1584">Verb reading direction</text>
-  <text class="foot" x="60" y="1724">Source: database migrations 0001–0006. Technical tables not shown: sessions, processed_commands, push_subscriptions, schema_migrations.</text>
-  <text class="foot" x="1750" y="1724" text-anchor="end">LLD-02 · v0.1 · 2026-12-08</text>
+  <text class="foot" x="60" y="1814">Source: database migrations 0001–0007. Technical tables not shown: sessions, processed_commands, push_subscriptions, schema_migrations.</text>
+  <text class="foot" x="1750" y="1814" text-anchor="end">LLD-02 · v0.2 · 2026-12-08</text>
 </svg>

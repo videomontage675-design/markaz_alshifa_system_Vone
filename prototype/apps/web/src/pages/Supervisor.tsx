@@ -6,13 +6,13 @@ import { useFetch } from "../lib/useFetch";
 import { draftKeys, loadDraft } from "../lib/store";
 import { matchesCircle, openingBranch, SEARCH_FROM, sortSheets, type BranchChoice } from "../lib/circles";
 import { branchOf, sheetState, tasksOf, type SheetState, type Task } from "../lib/tasks";
-import { branchesText, isFresh, markSeen, sectionCounts, SUPERVISOR_SECTIONS } from "../lib/sections";
+import { branchesText, sectionCounts, SUPERVISOR_SECTIONS } from "../lib/sections";
 import type { User } from "../lib/api";
 import { pct, studentsWord } from "../lib/format";
 import { arCount, isPastDeadline } from "../lib/insights";
 import { go, href } from "../lib/router";
 import { Empty, Notice, PageHead, SubTabs } from "../components/ui";
-import { NavIcon } from "../components/Icon";
+import { Tiles } from "../components/Tiles";
 import { ExcelPanel } from "./ExcelPanel";
 import { deadlineText, WeekPicker } from "./Home";
 
@@ -120,21 +120,7 @@ export function SupervisorHome({ user }: { user: User }) {
         </a>
       )}
 
-      <nav aria-labelledby="home-sections">
-        <h2 id="home-sections" className="home-title">الأقسام</h2>
-        <ul className="tiles">
-          {SUPERVISOR_SECTIONS.map((s) => (
-            <li key={s.key}>
-              <a href={href(s.path)} onClick={() => markSeen(s, user.id, localStorage)}>
-                <span className="tile-icon"><NavIcon name={s.icon} /></span>
-                <span>{s.label}</span>
-                {isFresh(s, user.id, localStorage) ? <span className="tile-new">جديد</span>
-                  : (counts[s.key] ?? 0) > 0 && <span className="tile-count num" aria-label={`${counts[s.key]} تحتاج انتباهك`}>{counts[s.key]}</span>}
-              </a>
-            </li>
-          ))}
-        </ul>
-      </nav>
+      <Tiles sections={SUPERVISOR_SECTIONS} counts={counts} userId={user.id} />
     </div>
   );
 }

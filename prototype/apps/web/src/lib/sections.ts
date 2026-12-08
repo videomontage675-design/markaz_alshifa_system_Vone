@@ -1,7 +1,8 @@
-// أقسام الصفحة الرئيسية للمشرف: ثابتة المكان والترتيب، فيحفظها المستخدم. دوال صرفة لتُختبر وحدها.
+// أقسام الصفحة الرئيسية للمشرف وللمديرة: ثابتة المكان والترتيب، فيحفظها المستخدم. دوال صرفة لتُختبر وحدها.
 import type { Bootstrap } from "@alshifa/domain";
 import type { IconName } from "../components/Icon";
 import type { Task } from "./tasks";
+import type { Signal } from "./stats";
 
 export interface Section {
   key: string;
@@ -20,6 +21,26 @@ export const SUPERVISOR_SECTIONS: Section[] = [
   { key: "weeks", path: "weeks", label: "أسابيع سابقة", icon: "calendar" },
   { key: "excel", path: "pick/excel", label: "ملفات Excel", icon: "table" },
 ];
+
+export const MANAGER_SECTIONS: Section[] = [
+  { key: "monthly", path: "monthly", label: "اعتماد الشهر", icon: "check" },
+  { key: "uploads", path: "uploads", label: "متابعة الرفع", icon: "upload" },
+  { key: "students", path: "students", label: "الطلاب", icon: "person" },
+  { key: "stats", path: "stats", label: "الإحصاء", icon: "chart" },
+  { key: "dropouts", path: "dropouts", label: "المنقطعون", icon: "away" },
+  { key: "supporters", path: "supporters", label: "تقرير الداعمين", icon: "report" },
+];
+
+export interface Waiting { month: string; count: number }
+
+/** أقسام المديرة وأرقامها. وما عليه رقم يُفتح على موضعه: أقدم شهر ينتظر، والأسبوع الذي فات موعده. */
+export function managerSections(waiting: readonly Waiting[], list: readonly Signal[]): { sections: Section[]; counts: Record<string, number> } {
+  const counts: Record<string, number> = { monthly: waiting.reduce((n, w) => n + w.count, 0) };
+  for (const s of list) counts[s.section] = (counts[s.section] ?? 0) + s.count;
+  const late = list.find((s) => s.section === "uploads");
+  const path = (s: Section) => (s.key === "monthly" && waiting[0] ? `monthly/${waiting[0].month}` : s.key === "uploads" && late ? late.path : s.path);
+  return { sections: MANAGER_SECTIONS.map((s) => ({ ...s, path: path(s) })), counts };
+}
 
 /** ما يحتاج المشرف في كل قسم. كشوف الأسبوع التي لم يحن رفعها ليست منها: مكانها بطاقة الأسبوع. */
 export function sectionCounts(data: Bootstrap, tasks: readonly Task[], returned: number): Record<string, number> {

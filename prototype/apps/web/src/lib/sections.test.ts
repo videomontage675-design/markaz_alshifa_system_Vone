@@ -1,7 +1,8 @@
 import { describe, expect, it } from "vitest";
 import type { Bootstrap } from "@alshifa/domain";
-import { branchesText, isFresh, markSeen, sectionCounts, type Section } from "./sections";
+import { branchesText, isFresh, managerSections, markSeen, sectionCounts, type Section } from "./sections";
 import type { Task } from "./tasks";
+import type { Signal } from "./stats";
 
 const memory = () => { const m = new Map<string, string>(); return { getItem: (k: string) => m.get(k) ?? null, setItem: (k: string, v: string) => void m.set(k, v) }; };
 const section: Section = { key: "plan", path: "plan", label: "الخطة", icon: "book", fresh: true };
@@ -20,6 +21,17 @@ describe("أقسام الصفحة الرئيسية", () => {
     expect(isFresh(section, 1, s)).toBe(false);
     expect(isFresh(section, 2, s)).toBe(true);
     expect(isFresh({ ...section, fresh: undefined }, 2, s)).toBe(false);
+  });
+  it("أقسام المديرة: كل تنبيه رقم على قسمه، والقسم يُفتح على موضعه", () => {
+    const signal = (section: Signal["section"], count: number, path = ""): Signal => ({ id: `${section}${path}`, title: "", detail: "", path, section, count });
+    const { sections, counts } = managerSections([{ month: "2026-10", count: 2 }, { month: "2026-11", count: 15 }],
+      [signal("uploads", 3, "uploads/2026-11-28"), signal("stats", 1, "a"), signal("stats", 1, "b"), signal("dropouts", 4)]);
+    expect(counts).toEqual({ monthly: 17, uploads: 3, stats: 2, dropouts: 4 });
+    const path = (k: string) => sections.find((s) => s.key === k)!.path;
+    expect([path("monthly"), path("uploads"), path("stats")]).toEqual(["monthly/2026-10", "uploads/2026-11-28", "stats"]);
+    const quiet = managerSections([], []);
+    expect(quiet.counts).toEqual({ monthly: 0 });
+    expect(quiet.sections.map((s) => s.path)).toEqual(["monthly", "uploads", "students", "stats", "dropouts", "supporters"]);
   });
   it("أسماء الفروع", () => {
     expect(branchesText(["عناقب"])).toBe("فرع عناقب");

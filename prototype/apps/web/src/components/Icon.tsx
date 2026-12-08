@@ -9,6 +9,8 @@ const ICONS = {
   book: "M12 6.5C10 5 7 4.5 3 4.5V18.5c4 0 7 .5 9 2 2-1.5 5-2 9-2V4.5c-4 0-7 .5-9 2zm0 0v14",
   away: "M10 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM2 21c0-4.4 3.6-7 8-7 1.3 0 2.5.2 3.6.6M16.5 16.5l5 5m0-5-5 5",
   calendar: "M5 5h14a1 1 0 0 1 1 1v14a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1zM8 3v4m8-4v4M4 10h16",
+  check: "M5 4h14a1 1 0 0 1 1 1v14a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V5a1 1 0 0 1 1-1zM8 12.5l3 3 5-6",
+  upload: "M12 16V4m-5 5 5-5 5 5M4 16v4h16v-4",
   table: "M4 4h16a1 1 0 0 1 1 1v14a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V5a1 1 0 0 1 1-1zM3 9.5h18M3 14.5h18M9.5 9.5V20",
 } as const;
 export type IconName = keyof typeof ICONS;

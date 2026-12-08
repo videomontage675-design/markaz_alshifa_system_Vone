@@ -13,6 +13,7 @@ import { arCount, isPastDeadline } from "../lib/insights";
 import { circlesPhrase, measures, parseScope, scopeFacts, show, signals, studentLists, studentsPhrase, enrolled, type Model, type Period, type Scope } from "../lib/stats";
 import { Bars } from "../components/Bars";
 import { ModelGate } from "../components/ModelGate";
+import { Ring } from "../components/Ring";
 import { Share } from "../components/Share";
 import { Notice, PageHead } from "../components/ui";
 import { deadlineText, useDashboard, WeekPicker } from "./Home";
@@ -74,7 +75,6 @@ export function Uploads({ week: w }: { week?: string }) {
   const deadline = data!.settings.upload_deadline;
   const d = dash?.weekStart === week ? dash : null;
   const left = (d?.branches ?? []).filter((b) => b.notUploaded.length).sort((a, b) => b.notUploaded.length - a.notUploaded.length);
-  const full = (d?.branches ?? []).filter((b) => b.circles > 0 && !b.notUploaded.length);
   const n = left.reduce((a, b) => a + b.notUploaded.length, 0);
   const remind = async (branchId: number) => {
     setBusy(branchId); setFailed(null);
@@ -85,11 +85,19 @@ export function Uploads({ week: w }: { week?: string }) {
   };
   return (
     <div className="narrow">
-      <PageHead back={href("reports")} title={!d ? "كشوف الأسبوع" : n ? `بقي ${sheetsLeft(n)}` : "رُفعت كل الكشوف"}
-        sub={<>{weekLabel(week)}. {isPastDeadline(week, deadline) ? "انتهى موعد الرفع" : <>آخر موعد {deadlineText(week, deadline)}</>}.</>} />
+      <PageHead back={href("reports")} stepBack title="متابعة الرفع"
+        sub={<>{weekLabel(week)}{d && <>، {n ? `بقي ${sheetsLeft(n)}` : "رُفعت كل الكشوف"}</>}. {isPastDeadline(week, deadline) ? "كان الموعد" : "الموعد"} {deadlineText(week, deadline)}.</>} />
       <WeekPicker value={week} onChange={(x) => replace(`uploads/${x}`)} weeks={[0, -1, -2, -3].map((i) => addWeeks(cw, i))} />
       {stale && <Notice>دون اتصال: هذه آخر بيانات محفوظة ({shortStamp(stale)}).</Notice>}
       {!d && (error ? <Notice tone="error">{error}</Notice> : <p className="sub" role="status">جارٍ التحميل…</p>)}
+      {d && (
+        <ul className="branch-map" aria-label="ما رُفع في كل فرع">
+          {d.branches.filter((b) => b.circles > 0).map((b) => (
+            <li key={b.id}><a href={href(`branch/${b.id}`)}><Ring done={b.circles - b.notUploaded.length} of={b.circles} /><b>{b.name}</b></a></li>
+          ))}
+        </ul>
+      )}
+      {left.length > 0 && <h2 className="group-title">فروع بقي فيها كشوف</h2>}
       {left.length > 0 && (
         <ul className="remind-list">
           {left.map((b) => {
@@ -110,7 +118,6 @@ export function Uploads({ week: w }: { week?: string }) {
           })}
         </ul>
       )}
-      {full.length > 0 && <p className="say">{left.length ? "اكتملت" : "الفروع"}: {full.map((b) => b.name).join("، ")}.</p>}
     </div>
   );
 }
@@ -163,7 +170,7 @@ export function ManagerMonthly({ month: m }: { month?: string }) {
   );
   return (
     <div className="narrow">
-      <PageHead back={href("reports")} title={`تقارير ${monthLabel(month)}`} sub={over ? undefined : "لم ينتهِ الشهر بعد. تتغير التقارير مع كل كشف يُرفع."} />
+      <PageHead back={href("reports")} stepBack title={`تقارير ${monthLabel(month)}`} sub={over ? undefined : "لم ينتهِ الشهر بعد. تتغير التقارير مع كل كشف يُرفع."} />
       <label className="field no-print"><span>الشهر</span>
         <select className="input input-short" value={month} disabled={!!progress} onChange={(e) => { setMsg(null); replace(`monthly/${e.target.value}`); }}>{months.map((x) => <option key={x} value={x}>{monthLabel(x)}</option>)}</select></label>
       {staleAt && <Notice>دون اتصال: هذه آخر نسخة محفوظة ({shortStamp(staleAt)}).</Notice>}

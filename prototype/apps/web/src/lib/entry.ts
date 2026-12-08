@@ -49,6 +49,12 @@ export function suggestedReview(history: readonly StoredRecord[], d: Direction):
   return r && pickSpan(r.unit, r.from, r.to);
 }
 
+/** المتوقع في قائمة المراجعة: سورة واحدة أو جزء. ومن كان يراجع عدة سور لا يُقترح له نطاقها (ADR-0008، قاعدة 7). */
+export function oneReview(history: readonly StoredRecord[], d: Direction): Range | null {
+  const r = suggestedReview(history, d);
+  return r && r.from === r.to ? r : null;
+}
+
 /** كل السور بترتيب حفظه، بدءاً مما بعد موضعه. */
 export function surahOrder(before: Range | null, d: Direction): number[] {
   const start = nextSurahs(before, d, 1)[0] ?? (d === "forward" ? 1 : SURAH_COUNT);

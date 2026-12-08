@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { shortNames, validateWeeklyEntry, type Range, type StoredRecord, type StudentDTO } from "@alshifa/domain";
 import {
-  asEntry, ayahInput, missing, nextSurahs, pickSpan, pickSurah, startEntry, stayed, suggestedReview, surahOrder, toggleNote, withMissed, type DraftEntry,
+  asEntry, ayahInput, missing, nextSurahs, oneReview, pickSpan, pickSurah, startEntry, stayed, suggestedReview, surahOrder, toggleNote, withMissed, type DraftEntry,
 } from "./entry";
 
 const s = (from: number, to = from): Range => ({ unit: "surah", from, to });
@@ -49,6 +49,12 @@ describe("اختيار السورة (ADR-0008)", () => {
     expect(suggestedReview([rec(s(80), a(2, 260, 280))], "backward")).toEqual(a(2, 281, 286));
     expect(suggestedReview([rec(s(80), s(100, 104))], "backward")).toEqual(s(100, 104));
     expect(suggestedReview([], "backward")).toBeNull();
+  });
+  it("قائمة المراجعة لا تقترح من سورة إلى سورة", () => {
+    expect(oneReview([rec(s(80), s(95, 114))], "backward")).toBeNull();
+    expect(oneReview([rec(s(80), a(2, 200, 220))], "backward")).toEqual(a(2, 221, 241));
+    expect(oneReview([rec(j(5), j(30))], "backward")).toEqual(j(30));
+    expect(oneReview([], "backward")).toBeNull();
   });
   it("رقم الآية بالأرقام العربية أو الهندية، ولا يُقبل ما ليس في السورة", () => {
     expect([ayahInput("25", 78), ayahInput("٢٥", 78), ayahInput("", 78), ayahInput("40", 78)]).toEqual([25, 25, undefined, 40]);

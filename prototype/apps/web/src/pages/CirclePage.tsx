@@ -127,7 +127,7 @@ function StudentActions({ name, status, circleId, busy, onClose, onStatus, onTra
   );
 }
 
-function AddStudent({ circleId, defaultDirection, onClose, onAdded }: {
+export function AddStudent({ circleId, defaultDirection, onClose, onAdded }: {
   circleId: number; defaultDirection: Dir; onClose: () => void; onAdded: (name: string) => void;
 }) {
   const [f, setF] = useState({ fullName: "", birthYear: "", guardianPhone: "", direction: defaultDirection as Dir });

@@ -442,6 +442,32 @@ a.row-main:hover .title { text-decoration: underline; text-decoration-color: var
 .cc-bar span { display: block; block-size: 100%; border-radius: inherit; background: var(--mark); }
 .cc-go { flex: none; margin-inline-start: auto; font-weight: 700; color: var(--text-link); }
 
+/* ═══ الطلاب عند المشرف: بحث، ثم حلقات تُفتح في مكانها ═══ */
+.my-students { gap: var(--s4); }
+.find-box { position: relative; display: block; }
+.find-box .nav-icon { position: absolute; inset-block: 0; inset-inline-start: 14px; block-size: 100%; inline-size: 22px; pointer-events: none; }
+.find-box .input { padding-inline-start: 48px; border-radius: 14px; background: var(--surface); }
+.fold-circle { border: 1px solid var(--border); border-radius: var(--r-lg); background: var(--surface); box-shadow: var(--elev-1); overflow: hidden; }
+.fold-circle[data-open] { border-color: var(--mark); box-shadow: inset 0 0 0 1px var(--mark); }
+.fold-circle h2 { font: inherit; }
+.fold-circle h2 button { inline-size: 100%; min-block-size: 68px; padding: var(--s3) var(--s4); display: flex; align-items: center; gap: 10px; border: 0; background: none; color: var(--text); font: 400 var(--fs-md)/1.45 var(--font-body); text-align: start; cursor: pointer; }
+.fold-circle h2 b { font-size: var(--fs-lg); }
+.fold-circle h2 button::after { content: ""; flex: none; inline-size: 8px; block-size: 8px; margin-block-start: -4px; border: solid var(--text-link); border-width: 0 2px 2px 0; transform: rotate(45deg); }
+.fold-circle h2 [aria-expanded="true"]::after { margin-block-start: 4px; transform: rotate(-135deg); }
+.fold-circle :focus-visible { outline-offset: -3px; }
+.fold-circle .badge, .name-rows .badge { flex: none; }
+.name-rows { list-style: none; margin: 0; padding: 0; }
+.name-rows a { min-block-size: 60px; padding: var(--s2) var(--s4); display: flex; align-items: center; gap: 10px; color: var(--text); text-decoration: none; }
+.name-rows a:active { background: var(--surface-sunken); }
+.name-rows .go { flex: none; color: var(--text-link); font-weight: 700; }
+.fold-circle .name-rows li, .framed-rows li + li { border-block-start: 1px solid var(--border); }
+.framed-rows { border: 1px solid var(--border); border-radius: var(--r-lg); background: var(--surface); overflow: hidden; }
+.show-names { inline-size: 100%; min-block-size: var(--touch); border: 0; border-block-start: 1px solid var(--border); background: none; color: var(--text-link); font: 700 var(--fs-sm) var(--font-body); cursor: pointer; }
+.fold-actions { padding: var(--s3) var(--s4); display: grid; gap: var(--s1); justify-items: center; border-block-start: 1px solid var(--border); }
+.fold-actions .btn { inline-size: 100%; border-radius: 14px; font-size: var(--fs-sm); }
+.fold-actions .nav-icon { inline-size: 20px; block-size: 20px; }
+.fold-actions a { min-block-size: 44px; display: flex; align-items: center; font-size: var(--fs-sm); font-weight: 600; text-decoration: none; }
+
 /* ═══ بطاقة العمل البارز، والقائمة البسيطة ═══ */
 .next-card { display: grid; gap: var(--s4); padding: 20px; background: var(--surface); border: 2px solid var(--mark); border-radius: var(--r-lg); }
 .next-card h2 { font-size: 26px; line-height: 1.25; }

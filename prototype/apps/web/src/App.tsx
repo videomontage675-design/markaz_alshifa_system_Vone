@@ -12,12 +12,13 @@ import { WeekEntry } from "./pages/WeekEntry";
 import { CirclePage } from "./pages/CirclePage";
 import { MonthlyList, MonthlyReport, Supporters, WeekReport } from "./pages/Reports";
 import { Notifications } from "./pages/Notifications";
-import { Circles, PastWeeks, PickCircle, Sheets } from "./pages/Supervisor";
+import { Circles, PastWeeks, PickExcel, Sheets } from "./pages/Supervisor";
 import { Admin } from "./pages/Admin";
 import { BranchPage, DropoutsPage } from "./pages/Branch";
 import { ManagerMonthly, MakeReport, ReportsHub, Uploads } from "./pages/ManagerReports";
 import { Stats } from "./pages/Stats";
 import { StudentPage, StudentsHome, StudentsList } from "./pages/Students";
+import { MyStudents } from "./pages/MyStudents";
 import { Notice, Sheet } from "./components/ui";
 import { NavIcon, type IconName } from "./components/Icon";
 
@@ -183,7 +184,8 @@ function Page({ route, user }: { route: string[]; user: User }) {
     case "circles": return sup ? <Circles /> : <NotFound />;
     case "weeks": return sup ? <PastWeeks /> : <NotFound />;
     case "sheets": return sup ? <Sheets week={b} /> : <NotFound />;
-    case "pick": return sup && (b === "students" || b === "excel") ? <PickCircle purpose={b} /> : <NotFound />;
+    case "students": return sup ? <MyStudents /> : <NotFound />;
+    case "pick": return sup && b === "excel" ? <PickExcel /> : <NotFound />;
     case "report": return b === "week" && c && d ? <WeekReport key={`${c}/${d}`} circleId={n(c)} week={d} supervisor={sup} /> : <NotFound />;
     case "circle": return b ? <CirclePage circleId={n(b)} canEdit={user.role !== "manager"} /> : <NotFound />;
     case "monthly": return <MonthlyList key={b} month={b} user={user} />;

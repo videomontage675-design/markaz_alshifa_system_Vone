@@ -291,7 +291,7 @@ describe("قالب Excel (ق-04)", () => {
     expect(ws.views[0]!.rightToLeft).toBe(true);
     expect(ws.getCell("A8").value).toBe(b.students.find((s) => s.circleId === circleId)!.id);
     expect(ws.getCell("C8").protection?.locked).toBe(false);
-    expect(ws.getCell("O8").dataValidation?.type).toBe("list");
+    expect(ws.getCell("N8").dataValidation?.type).toBe("list");
     const r = await upload("sup.wadi", `/weeks/${circleId}/${WEEK}/import`, t.body, { final: "1" });
     expect(r.status).toBe(200);
     expect(r.body.submission.weekStart).toBe(WEEK);
@@ -308,7 +308,7 @@ describe("قالب Excel (ق-04)", () => {
     const ws = wb.getWorksheet("الأسبوع")!;
     ws.getCell("C9").value = 9;
     ws.getCell("F8").value = "سورة غير موجودة";
-    ws.getCell("O10").value = "ممتاز";
+    ws.getCell("N10").value = "ممتاز";
     const r = await upload("sup.wadi", `/weeks/${circleId}/${WEEK}/import`, await wb.xlsx.writeBuffer() as ArrayBuffer);
     expect(r.status).toBe(422);
     const msgs = r.body.error.details.map((d: any) => d.message).join("\n");

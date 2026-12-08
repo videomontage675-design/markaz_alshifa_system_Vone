@@ -92,7 +92,7 @@ describe("الملف كله", () => {
 
 describe("الأسطر والخانات: كل خطأ بسطره وسببه، ولا يُحفظ شيء", () => {
   const row12 = (id: ExcelJS.CellValue, name: string) => (ws: ExcelJS.Worksheet) => {
-    ws.getRow(12).values = [id, name, 0, 0, "سورة", "الناس", "الناس", "", "", "لا مراجعة", "", "", "", "", "جيد", ""];
+    ws.getRow(12).values = [id, name, 0, 0, "سورة", "الناس", "الناس", "", "", "لا مراجعة", "", "", "", "جيد", ""];
   };
   it.each<[string, (ws: ExcelJS.Worksheet, wb: ExcelJS.Workbook) => void, RegExp[]]>([
     ["سطر طالب محذوف", (ws) => { ws.spliceRows(9, 1); }, [/غير موجود في الملف/]],
@@ -114,16 +114,19 @@ describe("الأسطر والخانات: كل خطأ بسطره وسببه، و�
     ["حفظ فارغ", set({ E8: null, F9: null }), [/^السطر 8: الوحدة في خانة الحفظ/, /^السطر 9: خانة الحفظ «من» فارغة/]],
     ["سورة أو جزء غير معروف", set({ F8: "سورة ما", E9: "جزء", F9: 31, G9: 30 }),
       [/^السطر 8: «سورة ما» في خانة الحفظ «من» ليس اسم سورة/, /^السطر 9: «31» في خانة الحفظ «من» ليس رقم جزء/]],
-    ["«إلى» قبل «من»", set({ F8: "الناس", G8: "الفلق", J9: "سورة", K9: "الناس", L9: "البقرة" }), [/^السطر 8: في الحفظ: «إلى»/, /^السطر 9: في المراجعة: «إلى»/]],
-    ["آيات خارج السورة، أو ناقصة، أو لسورتين", set({
-      E8: "سورة", F8: "النبأ", G8: "النبأ", H8: 1, I8: 41, E9: "سورة", F9: "النبأ", G9: "النبأ", H9: 5, I9: null, J10: "سورة", K10: "الضحى", L10: "الناس", M10: 1, N10: 2,
-    }), [/^السطر 8: «41» في آيات الحفظ غير صحيح. سورة النبأ آياتها 40/, /^السطر 9: في الحفظ: اكتب «من آية» و«إلى آية» معاً/, /^السطر 10: في المراجعة: الآيات تُكتب لسورة واحدة/]],
-    ["«لا مراجعة» ومعها سور", set({ J8: "لا مراجعة", K8: "البقرة", L8: "البقرة" }), [/^السطر 8: اخترت «لا مراجعة» ومعها/]],
+    ["«إلى» قبل «من»", set({ F8: "الناس", G8: "الفلق" }), [/^السطر 8: في الحفظ: «إلى»/]],
+    ["مراجعة من سورة إلى سورة، أو جزأين، أو فارغة، أو غير معروفة", set({
+      J8: "سورة", K8: "الضحى إلى الناس", L8: null, M8: null, J9: "جزء", K9: "29 - 30", L9: null, M9: null, J10: "سورة", K10: null, J11: "سورة", K11: "سورة ما",
+    }), [/^السطر 8: في المراجعة أكثر من موضع: «الضحى إلى الناس»\. اختر سورة واحدة/, /^السطر 9: في المراجعة أكثر من موضع/, /^السطر 10: خانة المراجعة فارغة/, /^السطر 11: «سورة ما» في خانة المراجعة ليس اسم سورة/]],
+    ["آيات خارج السورة، أو ناقصة، أو لسورتين، أو لجزء", set({
+      E8: "سورة", F8: "النبأ", G8: "النبأ", H8: 1, I8: 41, E9: "سورة", F9: "النبأ", G9: "النبأ", H9: 5, I9: null, E10: "سورة", F10: "الضحى", G10: "الناس", H10: 1, I10: 2, J11: "جزء", K11: 30, L11: 1, M11: 2,
+    }), [/^السطر 8: «41» في آيات الحفظ غير صحيح. سورة النبأ آياتها 40/, /^السطر 9: في الحفظ: اكتب «من آية» و«إلى آية» معاً/, /^السطر 10: في الحفظ: الآيات تُكتب لسورة واحدة/, /^السطر 11: في المراجعة: الآيات تُكتب لسورة واحدة/]],
+    ["«لا مراجعة» ومعها سور", set({ J8: "لا مراجعة", K8: "البقرة" }), [/^السطر 8: اخترت «لا مراجعة» ومعها/]],
     ["مراجعة بلا وحدة", set({ J8: null }), [/^السطر 8: الوحدة في خانة المراجعة .*أو «لا مراجعة»/]],
-    ["تقدير فارغ أو من خارج القائمة", set({ O8: null, O9: "رائع" }), [/^السطر 8: خانة التقدير فارغة/, /^السطر 9: التقدير «رائع»/]],
-    ["ملاحظة طويلة", set({ P8: "م".repeat(201) }), [/^السطر 8: الملاحظة أطول من 200/]],
+    ["تقدير فارغ أو من خارج القائمة", set({ N8: null, N9: "رائع" }), [/^السطر 8: خانة التقدير فارغة/, /^السطر 9: التقدير «رائع»/]],
+    ["ملاحظة طويلة", set({ O8: "م".repeat(201) }), [/^السطر 8: الملاحظة أطول من 200/]],
     ["معادلات بلا نتيجة", set({
-      C8: { formula: "1/0", result: { error: "#DIV/0!" } } as ExcelJS.CellValue, P9: { error: "#REF!" } as ExcelJS.CellValue, D10: { formula: "1+1" } as ExcelJS.CellValue,
+      C8: { formula: "1/0", result: { error: "#DIV/0!" } } as ExcelJS.CellValue, O9: { error: "#REF!" } as ExcelJS.CellValue, D10: { formula: "1+1" } as ExcelJS.CellValue,
     }), [/^السطر 8: في خانة الغياب معادلة/, /^السطر 9: في خانة الملاحظة معادلة/, /^السطر 10: في خانة العذر معادلة/]],
   ])("%s", async (_, change, expected) => {
     const r = await upload(await edited(change), { final: "1" });
@@ -168,7 +171,7 @@ describe("القبول: فحص وملخص، ثم رفع وإقفال", () => {
   });
 
   it("الفارغ صفر، والأرقام العربية، والمعادلة الصحيحة تُقبل، ويظهر الغائب في الملخص", async () => {
-    const r = await upload(await edited(set({ C8: null, C9: "٢", C10: { formula: "1+1", result: 2 } as ExcelJS.CellValue, J11: "لا مراجعة", K11: null, L11: "" })));
+    const r = await upload(await edited(set({ C8: null, C9: "٢", C10: { formula: "1+1", result: 2 } as ExcelJS.CellValue, J11: "لا مراجعة", K11: null, L11: "", M11: "" })));
     expect(r.status).toBe(200);
     const p = r.body as WeekPreview;
     expect(p.unchanged).toBe(false);
@@ -182,7 +185,7 @@ describe("القبول: فحص وملخص، ثم رفع وإقفال", () => {
     const read = async (cells: Record<string, ExcelJS.CellValue>) => ((await upload(await edited(set({ E8: "سورة", F8: name, G8: name, ...cells })))).body as WeekPreview).rows[0]!.entry;
     expect((await read({ H8: "١", I8: 3 })).hifz).toEqual({ unit: "surah", from: surah, to: surah, fromAyah: 1, toAyah: 3 });
     expect((await read({})).hifz).toEqual(wholeSurah(surah));
-    expect((await read({ J8: "سورة", K8: "النبأ", L8: "النبأ", M8: 5, N8: 20 })).review).toEqual({ unit: "surah", from: 78, to: 78, fromAyah: 5, toAyah: 20 });
+    expect((await read({ J8: "سورة", K8: "النبأ", L8: 5, M8: 20 })).review).toEqual({ unit: "surah", from: 78, to: 78, fromAyah: 5, toAyah: 20 });
     const untouched = ((await upload(template)).body as WeekPreview).rows[0]!.entry;
     expect(untouched.hifz).not.toHaveProperty("fromAyah");
   });
@@ -210,6 +213,36 @@ describe("القبول: فحص وملخص، ثم رفع وإقفال", () => {
     } finally {
       await db.query("update weekly_records set hifz_unit = $3, hifz_from = $4, hifz_to = $5, hifz_from_ayah = null, hifz_to_ayah = null where student_id = $1 and week_start = $2",
         [id, last, old!.hifz_unit, old!.hifz_from, old!.hifz_to]);
+    }
+  });
+
+  it("المراجعة سورة واحدة (قاعدة 7): من راجع عدة سور يأتي أسبوعه الجديد بآخرها، وكشفه القديم يعود كما سُجّل", async () => {
+    const { id, direction } = students[0]!, last = "2026-11-28";
+    const cols = "review_unit, review_from, review_to, review_from_ayah, review_to_ayah";
+    const [old] = await db.query<Record<string, unknown>>(`select ${cols} from weekly_records where student_id = $1 and week_start = $2`, [id, last]);
+    const put = (v: unknown[]) => db.query(
+      "update weekly_records set review_unit = $3, review_from = $4, review_to = $5, review_from_ayah = $6, review_to_ayah = $7 where student_id = $1 and week_start = $2", [id, last, ...v]);
+    const lock = (v: string) => db.query(`update week_submissions set locked_at = ${v} where circle_id = $1 and week_start = $2`, [c0, last]);
+    try {
+      await put(["surah", 93, 114, null, null]);
+      const p = (await upload(await templateOf(c0))).body as WeekPreview;
+      expect(p.unchanged).toBe(true);
+      expect(p.rows[0]!.entry.review).toEqual(wholeSurah(direction === "forward" ? 114 : 93));
+
+      await lock("null");
+      const data = await templateOf(c0, last);
+      const confirm = students.map((s) => s.id).join(",");
+      const same = (await upload(data, { confirm }, { week: last })).body as WeekPreview;
+      expect(same.unchanged).toBe(true);
+      expect(same.rows[0]!.entry.review).toEqual({ unit: "surah", from: 93, to: 114 });
+      const wb = new ExcelJS.Workbook();
+      await wb.xlsx.load(data);
+      wb.getWorksheet("الأسبوع")!.getCell("K8").value = "التين";
+      const one = (await upload(await wb.xlsx.writeBuffer() as ArrayBuffer, { confirm }, { week: last })).body as WeekPreview;
+      expect(one.rows[0]!.entry.review).toEqual(wholeSurah(95));
+    } finally {
+      await lock("now()");
+      await put(Object.values(old!));
     }
   });
 

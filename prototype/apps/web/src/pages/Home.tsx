@@ -1,7 +1,7 @@
 // الشاشة الأولى بحسب الدور (docs/ux-research-and-ia.md §3):
 // المشرف: ترحيب، ثم حال أسبوعه، ثم أقسامه (Supervisor.tsx).
 // المديرة: ترحيب، ثم ما ينتظر قرارها، ثم أقسامها (ManagerHome.tsx).
-// مسؤول النظام: «هل يحتاج شيء تدخلي؟» — ما يحتاج قراراً أولاً، ثم المؤشرات وتغيّرها، ثم الفروع مرتبة بالحاجة (ق-08).
+// مسؤول النظام: ترحيب، ثم ما ينقص النظام، ثم أقسام الإعداد (AdminHome.tsx). و«المتابعة» (Overview): المؤشرات والفروع مرتبة بالحاجة (ق-08).
 import { useEffect, useState } from "react";
 import { addWeeks, currentWeekStart, deadlineOf, latestDueWeek, weekLabel, type DashboardDTO } from "@alshifa/domain";
 import type { User } from "../lib/api";
@@ -12,13 +12,14 @@ import { pct, shortStamp } from "../lib/format";
 import { href } from "../lib/router";
 import { arCount, byNeed, centerRate, delta, isPastDeadline, LOW_ATTENDANCE, managementAttention } from "../lib/insights";
 import { AttentionList, Delta, Kpi, Meter, Notice, PageHead, SectionHead } from "../components/ui";
+import { AdminHome } from "./AdminHome";
 import { ManagerHome } from "./ManagerHome";
 import { SupervisorHome } from "./Supervisor";
 
 export const WEEKDAYS = ["الأحد", "الاثنين", "الثلاثاء", "الأربعاء", "الخميس", "الجمعة", "السبت"];
 
 export function Home({ user }: { user: User }) {
-  return user.role === "supervisor" ? <SupervisorHome user={user} /> : user.role === "manager" ? <ManagerHome user={user} /> : <Overview />;
+  return user.role === "supervisor" ? <SupervisorHome user={user} /> : user.role === "manager" ? <ManagerHome user={user} /> : <AdminHome user={user} />;
 }
 
 export function WeekPicker({ value, onChange, weeks }: { value: string; onChange: (w: string) => void; weeks: string[] }) {
@@ -72,7 +73,7 @@ export function useDashboard(week: string | null | undefined) {
   return { d, stale, error };
 }
 
-function Overview() {
+export function Overview() {
   const { data } = useSync();
   const weeks = recentWeeks();
   const deadline = data!.settings.upload_deadline;

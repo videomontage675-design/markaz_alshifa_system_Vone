@@ -5,8 +5,7 @@ import { api, ApiFailure, download, errorText, uploadFile } from "../lib/api";
 import { refresh, useSync } from "../lib/sync";
 import { href } from "../lib/router";
 import { rangeText } from "../lib/format";
-import { AttentionList, Badge, Field, Notice, NumberChips, PageHead, Segmented, SectionHead, Sheet } from "../components/ui";
-import type { AttentionItem } from "../lib/insights";
+import { Badge, Field, Notice, NumberChips, PageHead, Segmented, Sheet } from "../components/ui";
 import { RangeEditor } from "../components/RangePicker";
 
 const TABS = [
@@ -30,53 +29,24 @@ function useAction() {
   return { run, busy, note };
 }
 
-export function Admin({ tab }: { tab?: string }) {
+/** arg: موضع بعينه داخل التبويب: new، أو رقم حلقة، أو branch-رقم الفرع الذي يحتاج مشرفاً. */
+export function Admin({ tab, arg }: { tab?: string; arg?: string }) {
   const current = (TABS.find(([k]) => k === tab)?.[0] ?? "branches") as Tab;
   const { online } = useSync();
   return (
     <>
       <PageHead title="الإعداد" />
-      <SetupGaps />
       <nav className="tabs" aria-label="أقسام الإعداد">
         {TABS.map(([k, label]) => <a key={k} href={href(`admin/${k}`)} aria-current={k === current ? "page" : undefined}>{label}</a>)}
       </nav>
       {!online && <Notice>لا يوجد اتصال. تعرض الصفحة آخر بيانات محفوظة، والتعديل متاح عند عودة الاتصال.</Notice>}
       {current === "branches" && <Branches />}
-      {current === "circles" && <Circles />}
+      {current === "circles" && <Circles arg={arg} />}
       {current === "teachers" && <Teachers />}
-      {current === "users" && <Users />}
+      {current === "users" && <Users arg={arg} />}
       {current === "settings" && <Settings />}
-      {current === "roster" && <Roster />}
+      {current === "roster" && <Roster arg={arg} />}
     </>
-  );
-}
-
-/** جاهزية الإعداد: ما ينقص ليعمل المشرفون، وكل بند يفتح التبويب الذي يُصلح فيه. */
-function SetupGaps() {
-  const { data } = useSync();
-  const [users, setUsers] = useState<UserDTO[] | null>(null);
-  useEffect(() => { api<{ users: UserDTO[] }>("/admin/users").then((r) => setUsers(r.users)).catch(() => undefined); }, []);
-  if (!data) return null;
-  const items: AttentionItem[] = [];
-  const branches = data.branches.filter((b) => b.status === "active");
-  const circles = data.circles.filter((c) => c.status === "active");
-  if (users) {
-    const covered = new Set(users.filter((u) => u.isActive && u.role === "supervisor").flatMap((u) => u.branchIds));
-    for (const b of branches.filter((x) => !covered.has(x.id)))
-      items.push({ id: `sup-${b.id}`, tone: "error", title: `فرع ${b.name} بلا مشرف`, detail: "لن يُرفع أسبوع لحلقاته حتى يُربط بمشرف.", href: href("admin/users"), action: "الحسابات" });
-  }
-  for (const b of branches.filter((x) => !circles.some((c) => c.branchId === x.id)))
-    items.push({ id: `cir-${b.id}`, tone: "warn", title: `فرع ${b.name} بلا حلقات`, href: href("admin/circles"), action: "الحلقات" });
-  for (const c of circles.filter((x) => !data.teachers.find((t) => t.id === x.teacherId)?.isActive))
-    items.push({ id: `tch-${c.id}`, tone: "warn", title: `معلم ${c.name} موقوف`, detail: "اختر للحلقة معلماً على رأس العمل.", href: href("admin/circles"), action: "الحلقات" });
-  for (const c of circles.filter((x) => !data.students.some((s) => s.circleId === x.id)))
-    items.push({ id: `std-${c.id}`, tone: "info", title: `${c.name} بلا طلاب`, detail: "ارفع كشفها الأول من Excel.", href: href("admin/roster"), action: "الكشوف الأولى" });
-  if (!items.length) return null;
-  return (
-    <section className="group">
-      <SectionHead title="ما ينقص الإعداد" count={items.length} />
-      <AttentionList items={items} empty="" />
-    </section>
   );
 }
 
@@ -179,18 +149,21 @@ function Teachers() {
 }
 
 // ─── الحلقات ─────────────────────────────────────────────────
-function Circles() {
+function Circles({ arg }: { arg?: string }) {
   const { data } = useSync();
   const { run, busy, note } = useAction();
   const blank = { name: "", branchId: 0, teacherId: 0, gender: "male" as "male" | "female", meetingDays: 4 };
   const [f, setF] = useState(blank);
-  const [edit, setEdit] = useState<{ id: number; branchId: number; name: string; teacherId: number; meetingDays: number; status: "active" | "inactive" } | null>(null);
+  const [edit, setEdit] = useState<{ id: number; branchId: number; name: string; teacherId: number; meetingDays: number; status: "active" | "inactive" } | null>(() => {
+    const c = data?.circles.find((x) => x.id === Number(arg));
+    return c ? { id: c.id, branchId: c.branchId, name: c.name, teacherId: c.teacherId, meetingDays: c.meetingDays, status: c.status } : null;
+  });
   if (!data) return null;
   const teachersOf = (branchId: number) => data.teachers.filter((t) => t.branchId === branchId && t.isActive);
   return (
     <section className="admin-section">
       {note}
-      <details className="add-box">
+      <details className="add-box" open={arg === "new"}>
         <summary className="btn btn-primary btn-sm">إضافة حلقة</summary>
         <form className="form" onSubmit={async (e) => {
           e.preventDefault();
@@ -258,19 +231,23 @@ function Circles() {
 }
 
 // ─── الحسابات ────────────────────────────────────────────────
-function Users() {
+function Users({ arg }: { arg?: string }) {
   const { data } = useSync();
   const { run, busy, note } = useAction();
   const [users, setUsers] = useState<UserDTO[] | null>(null);
   const [err, setErr] = useState<string | null>(null);
-  const [edit, setEdit] = useState<(Partial<UserDTO> & { password?: string }) | null>(null);
+  const [edit, setEdit] = useState<(Partial<UserDTO> & { password?: string }) | null>(arg === "new" ? { role: "supervisor", branchIds: [], password: "" } : null);
   const load = () => api<{ users: UserDTO[] }>("/admin/users").then((r) => setUsers(r.users)).catch((e) => setErr(errorText(e)));
   useEffect(() => { void load(); }, []);
   if (!data) return null;
   const isNew = edit && !edit.id;
+  const orphan = arg?.startsWith("branch-") ? data.branches.find((b) => b.id === Number(arg.slice(7))) : undefined;
+  const linked = orphan && users?.some((u) => u.isActive && u.role === "supervisor" && u.branchIds.includes(orphan.id));
   return (
     <section className="admin-section">
       {note}{err && <Notice tone="error">{err}</Notice>}
+      {orphan && users && !linked && <Notice>فرع {orphan.name} بلا مشرف. اضغط «تعديل» عند من سيشرف عليه وحدد الفرع، أو أضف حساباً جديداً.</Notice>}
+      {arg === "password" && <Notice>اضغط «تعديل» عند صاحب الحساب، واكتب كلمة المرور الجديدة.</Notice>}
       <button className="btn btn-primary btn-sm" onClick={() => setEdit({ role: "supervisor", branchIds: [], password: "" })}>إضافة حساب</button>
       {users && (
         <div className="table-wrap">
@@ -304,14 +281,12 @@ function Users() {
             <input className="input ltr" type="password" autoComplete="new-password" value={edit.password ?? ""} onChange={(e) => setEdit({ ...edit, password: e.target.value })} /></Field>
           {edit.role === "supervisor" && (
             <fieldset className="checks"><legend>فروع المشرف</legend>
-              {data.branches.map((b) => {
-                // للفرع مشرف واحد: ما له مشرف آخر لا يُختار حتى يُزال من حسابه
-                const other = users?.find((u) => u.id !== edit.id && u.branchIds.includes(b.id));
-                return (
+              {/* للفرع مشرف واحد: ما له مشرف آخر لا يُختار حتى يُزال من حسابه، ويأتي بعد المتاح */}
+              {data.branches.map((b) => ({ b, other: users?.find((u) => u.id !== edit.id && u.branchIds.includes(b.id)) }))
+                .sort((x, y) => Number(Boolean(x.other)) - Number(Boolean(y.other))).map(({ b, other }) => (
                   <label key={b.id}><input type="checkbox" disabled={Boolean(other)} checked={edit.branchIds?.includes(b.id) ?? false}
                     onChange={(e) => setEdit({ ...edit, branchIds: e.target.checked ? [...(edit.branchIds ?? []), b.id] : (edit.branchIds ?? []).filter((x) => x !== b.id) })} /> {b.name}{other && ` (مع ${other.displayName})`}</label>
-                );
-              })}
+              ))}
             </fieldset>
           )}
           {!isNew && <Segmented label="الحالة" value={edit.isActive ? "1" : "0"} onChange={(v) => setEdit({ ...edit, isActive: v === "1" })}
@@ -378,9 +353,9 @@ function Settings() {
 // ─── الكشوف الأولى (ق-02) ─────────────────────────────────────
 type RosterRow = RosterRowPreview & { confirmDuplicate: boolean; baseline: Range | null; unknownHifz: boolean };
 
-function Roster() {
+function Roster({ arg }: { arg?: string }) {
   const { data } = useSync();
-  const [circleId, setCircleId] = useState(0);
+  const [circleId, setCircleId] = useState(() => data?.circles.find((c) => c.id === Number(arg))?.id ?? 0);
   const [rows, setRows] = useState<RosterRow[] | null>(null);
   const [picking, setPicking] = useState<number | null>(null);
   const [busy, setBusy] = useState(false);

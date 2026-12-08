@@ -6,7 +6,7 @@ import { reconnect, start, stop, useSync, wentOffline } from "./lib/sync";
 import { useRoute, href } from "./lib/router";
 import { shortStamp } from "./lib/format";
 import { Login } from "./pages/Login";
-import { Home } from "./pages/Home";
+import { Home, Overview } from "./pages/Home";
 import { EditRequests } from "./pages/ManagerHome";
 import { WeekEntry } from "./pages/WeekEntry";
 import { CirclePage } from "./pages/CirclePage";
@@ -22,17 +22,17 @@ import { Notice, Sheet } from "./components/ui";
 import { NavIcon, type IconName } from "./components/Icon";
 
 // هندسة المعلومات (docs/ux-research-and-ia.md §4): ثلاثة أقسام أو أربعة لكل دور، باسم المهمة لا باسم البيانات،
-// ومستويان فقط: القسم، ثم صفحة داخله. وإشعارات المديرة والمشرف جرس في الشريط العلوي.
+// ومستويان فقط: القسم، ثم صفحة داخله. والإشعارات جرس في الشريط العلوي.
 const NAV: Record<User["role"], [string, string, IconName][]> = {
   supervisor: [["", "الرئيسية", "home"], ["circles", "حلقاتي", "book"], ["sheets", "التقارير", "report"]],
   manager: [["", "الرئيسية", "home"], ["stats", "الإحصاء", "chart"], ["students", "الطلاب", "person"], ["reports", "التقارير", "report"]],
-  admin: [["", "المتابعة", "chart"], ["admin", "الإعداد", "gear"], ["monthly", "التقارير", "report"], ["notifications", "الإشعارات", "bell"]],
+  admin: [["", "الرئيسية", "home"], ["admin", "الإعداد", "gear"], ["overview", "المتابعة", "chart"], ["monthly", "التقارير", "report"]],
 };
-/** القسم الذي تنتمي إليه كل صفحة، ليبقى موضع المستخدم ظاهراً في التنقل. */
+/** القسم الذي تنتمي إليه كل صفحة، ليبقى موضع المستخدم ظاهراً في التنقل. هذا لمسؤول النظام، وبعده المديرة والمشرف. */
 const SECTION: Record<string, string> = {
   monthly: "monthly", month: "monthly",
-  week: "", circle: "", report: "", branch: "", dropouts: "",
-  admin: "admin", notifications: "notifications",
+  overview: "overview", report: "overview", branch: "overview", dropouts: "overview", student: "overview",
+  admin: "admin", circle: "admin", notifications: "notifications",
 };
 const MANAGER_SECTION: Record<string, string> = {
   stats: "stats", branch: "reports", circle: "students", students: "students", student: "students", dropouts: "students",
@@ -111,12 +111,10 @@ export function App() {
             </span>
           </a>
           <span className="sync" data-state={status.state} role="status"><span className="dot" aria-hidden />{status.text}</span>
-          {user.role !== "admin" && (
-            <a className="bell" href={href("notifications")} aria-current={section === "notifications" ? "page" : undefined}
-              aria-label={`الإشعارات${unread ? `، ${unread} جديدة` : ""}`}>
-              <NavIcon name="bell" />{unread > 0 && <span className="count num" aria-hidden>{unread > 99 ? "99+" : unread}</span>}
-            </a>
-          )}
+          <a className="bell" href={href("notifications")} aria-current={section === "notifications" ? "page" : undefined}
+            aria-label={`الإشعارات${unread ? `، ${unread} جديدة` : ""}`}>
+            <NavIcon name="bell" />{unread > 0 && <span className="count num" aria-hidden>{unread > 99 ? "99+" : unread}</span>}
+          </a>
           <button className="link logout" onClick={() => (pending || !sync.online ? setLeaving(true) : logout())}>خروج</button>
         </header>
       </div>
@@ -125,7 +123,6 @@ export function App() {
             <a key={path} href={href(path)} aria-current={section === path ? "page" : undefined}>
               <NavIcon name={icon} />
               <span>{label}</span>
-              {path === "notifications" && unread > 0 && <span className="count num">{unread}</span>}
             </a>
           ))}
       </nav>
@@ -195,8 +192,9 @@ function Page({ route, user }: { route: string[]; user: User }) {
     case "student": return b ? <StudentPage id={n(b)} /> : <NotFound />;
     case "dropouts": return <DropoutsPage canOpenBranch={!sup} />;
     case "supporters": return user.role === "manager" ? <Supporters /> : <NotFound />;
+    case "overview": return user.role === "admin" ? <Overview /> : <NotFound />;
     case "notifications": return <Notifications />;
-    case "admin": return user.role === "admin" ? <Admin tab={b} /> : <NotFound />;
+    case "admin": return user.role === "admin" ? <Admin tab={b} arg={c} /> : <NotFound />;
     default: return <NotFound />;
   }
 }

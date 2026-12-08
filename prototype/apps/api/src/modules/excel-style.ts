@@ -33,7 +33,7 @@ export interface Official {
   /** سطر بعرض الجدول تحت البيانات. يعيد رقمه */
   summary(value: ExcelJS.CellValue): number;
   note(text: string): number;
-  signatures(): number;
+  signatures(who: readonly string[]): number;
 }
 
 export function officialSheet(wb: ExcelJS.Workbook, name: string, o: {
@@ -76,16 +76,21 @@ export function officialSheet(wb: ExcelJS.Workbook, name: string, o: {
   let acc = 0;
   leaves.forEach((c, i) => { acc += c.width; if (cuts.length < 3 && acc >= (total * cuts.length) / 3) cuts.push(i + 1); });
   cuts.push(n);
+  /** خانات الصف على أثلاثه. والجدول القليل الأعمدة لا أثلاث فيه: تُكتب كلها في خانة واحدة بعرضه */
+  const split = cuts.length === 4 && cuts.every((x, i) => !i || x > cuts[i - 1]!) && n > 4;
+  const thirds = (r: number, cells: (ExcelJS.RichText[] | null)[], style: Partial<ExcelJS.Style>) => {
+    if (split) return cells.forEach((c, k) => span(r, cuts[k]! + 1, r, cuts[k + 1]!, c && { richText: c }, style));
+    const gap: ExcelJS.RichText = { text: "          " };
+    span(r, 1, r, n, { richText: cells.flatMap((c, i) => (c ? [...(i && cells[i - 1] ? [gap] : []), ...c] : [])) }, style);
+  };
   ws.getRow(4).height = 6;
   let r = 5;
   const info = o.info ?? [];
   for (let i = 0; i < info.length; i += 3, r++) {
-    for (let k = 0; k < 3; k++) {
+    thirds(r, [0, 1, 2].map((k) => {
       const pair = info[i + k];
-      span(r, cuts[k]! + 1, r, cuts[k + 1]!, pair ? { richText: [
-        { text: `${pair[0]}:  `, font: font({ color: { argb: C.muted } }) }, { text: String(pair[1]), font: font({ bold: true }) },
-      ] } : null, { alignment: align("right"), fill: fill(C.cream), border: box(C.line) });
-    }
+      return pair ? [{ text: `${pair[0]}:  `, font: font({ color: { argb: C.muted } }) }, { text: String(pair[1]), font: font({ bold: true }) }] : null;
+    }), { alignment: align("right"), fill: fill(C.cream), border: box(C.line) });
     ws.getRow(r).height = 21;
   }
   if (o.note) {
@@ -149,10 +154,13 @@ export function officialSheet(wb: ExcelJS.Workbook, name: string, o: {
       ws.getRow(next).height = tall(text, 16) + 4;
       return next++;
     },
-    signatures() {
+    signatures(who) {
       ws.getRow(next++).height = 10;
-      ["توقيع المعلم", "توقيع المشرف", "اعتماد الإدارة"].forEach((who, k) =>
-        span(next, cuts[k]! + 1, next, cuts[k + 1]!, `${who}: ....................`, { font: font({ color: { argb: C.muted } }), alignment: align() }));
+      // التوقيع الواحد في آخر السطر
+      thirds(next, [0, 1, 2].map((k) => {
+        const name = who[k - 3 + who.length];
+        return name ? [{ text: `${name}: ....................`, font: font({ color: { argb: C.muted } }) }] : null;
+      }), { alignment: align() });
       ws.getRow(next).height = 26;
       return next++;
     },

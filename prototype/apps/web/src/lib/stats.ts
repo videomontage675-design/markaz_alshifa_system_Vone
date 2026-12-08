@@ -26,6 +26,16 @@ export interface Period {
   previous: { label: string; weeks: string[] } | null;
 }
 
+/** الفترة في التقرير المطبوع، بسنتها: «نوفمبر 2026». الشاشة تكتفي بالشهر، والورقة تُحفظ سنوات. */
+export function periodTitle({ key, label, weeks }: Period): string {
+  const first = weeks[0], last = weeks.at(-1);
+  if (!first || !last) return label;
+  if (key === "week") return `${label} ${first.slice(0, 4)}`;
+  const from = monthLabel(monthOfWeek(first)), to = monthLabel(monthOfWeek(last));
+  if (key === "now") return `${to} حتى الآن`;
+  return from === to ? to : `من ${from} إلى ${to}`;
+}
+
 export interface Model {
   boot: Bootstrap;
   facts: Fact[];

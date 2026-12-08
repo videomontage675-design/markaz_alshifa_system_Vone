@@ -3,9 +3,9 @@
 // قراءة الملف تمر بالقواعد نفسها (ASR-05)، وكل خطأ برقم سطره وسببه بالعربية، ولا يُحفظ شيء حتى يُصحَّح.
 import ExcelJS from "exceljs";
 import {
-  JUZ_COUNT, MONTHLY_STATUS_LABELS, STALL_WEEKS, SURAHS, absentEntry, ayahCount, exceptionsSummary, frontier, isFourPartName, message, monthLabel, nameKey, normalizeArabic, parseLegacyRange,
-  parsePlaceCell, prefillEntry, surahName, unitLabel, validateWeeklyEntry, weekLabel, weekRoster, wholeSurah,
-  type Direction, type MonthlyDTO, type Range, type RosterRowPreview, type StoredRecord, type Unit,
+  JUZ_COUNT, MONTHLY_STATUS_LABELS, SERIAL, SIGN_ALL, STALL_WEEKS, SURAHS, absentEntry, ayahCount, columnGroups, columnLooks, exceptionsSummary, frontier, isFourPartName, message, monthLabel, nameKey, normalizeArabic, parseLegacyRange,
+  parsePlaceCell, placeCells, placeText, prefillEntry, surahName, unitLabel, validateWeeklyEntry, weekLabel, weekRoster, wholeSurah,
+  type Direction, type MonthlyDTO, type Range, type ReportColumn, type ReportSection, type RosterRowPreview, type StoredRecord, type Unit,
   type WeekCommand, type WeekErrorDetail, type WeekPreview, type WeeklyEntry,
 } from "@alshifa/domain";
 import type { Queryable } from "../db/db";
@@ -70,10 +70,6 @@ function brokenFormula(v: ExcelJS.CellValue): boolean {
   return v.result === undefined || brokenFormula(v.result as ExcelJS.CellValue);
 }
 
-const placeText = (u: Unit, n: number, ayah?: number) => (u === "juz" ? `الجزء ${n}` : ayah === undefined ? surahName(n) : `${surahName(n)} ${ayah}`);
-/** خليتا «من» و«إلى»، في القالب والتقارير */
-const places = (r: Range | null, none = "لا مراجعة") =>
-  r ? [placeText(r.unit, r.from, r.fromAyah), placeText(r.unit, r.to, r.toAyah)] : [none, none === "—" ? none : ""];
 /** أسبوع جديد لمن راجع عدة سور: آخرها في اتجاه حفظه. */
 function lastReviewed(r: Range | null, d: Direction): Range | null {
   if (!r || r.from === r.to) return r;
@@ -156,7 +152,7 @@ export async function weekTemplate(q: Queryable, user: AuthUser, circleId: numbe
   const lists = addLists(wb, grades.map((g) => g.label));
   sheet.rows(students.map((st, i) => {
     const e = templateEntry(st, now.get(st.id), history.get(st.id)!, meetingDays);
-    return [i + 1, st.full_name, e.absenceDays, e.excuseDays, ...places(e.hifz, ""), ...places(e.review), gradeLabel.get(e.grade) ?? "", e.note ?? ""];
+    return [i + 1, st.full_name, e.absenceDays, e.excuseDays, ...placeCells(e.hifz, ""), ...placeCells(e.review), gradeLabel.get(e.grade) ?? "", e.note ?? ""];
   }));
   students.forEach((st, i) => {
     const row = ws.getRow(first + i);
@@ -186,7 +182,7 @@ export async function weekTemplate(q: Queryable, user: AuthUser, circleId: numbe
     result: totalsText(students.length, sum(ABSENCE), sum(EXCUSE), meetingDays),
   } : "لا طلاب في هذه الحلقة")];
   foot.push(sheet.note("الأسماء مقفلة، وبقية الخانات للمشرف. «من» و«إلى»: اختر السورة من القائمة، ثم اكتب رقم الآية بعدها. المراجعة سورة واحدة أو جزء: آخر ما راجعه الطالب. ومن لم يراجع: اختر «لا مراجعة» وامسح «إلى»."));
-  foot.push(sheet.signatures());
+  foot.push(sheet.signatures(SIGN_ALL));
   for (const r of foot) ws.getCell(r, ID).value = FOOT;
   ws.getColumn(ID).hidden = true;
 
@@ -285,7 +281,7 @@ export async function parseWeekFile(
       const texts = [cellText(row.getCell(from).value), cellText(row.getCell(from + 1).value)] as const;
       const fail = (code: Parameters<typeof message>[0], values: Record<string, string | number> = {}) => { err(r, message(code, { column, ...values }), id); return undefined; };
       // لم يُمسّ: يبقى كما كان، ولو كان سجلاً قديماً بلا آيات أو من سورة إلى سورة
-      if (was && places(was).every((t, k) => t === texts[k])) return was;
+      if (was && placeCells(was).every((t, k) => t === texts[k])) return was;
       const a = parsePlaceCell(texts[0]);
       if (a === "none" && isReview) return texts[1] ? fail("XL_REVIEW_BOTH") : null;
       const start = a && a !== "none" ? a : undefined;
@@ -384,9 +380,9 @@ export async function weekReportXlsx(q: Queryable, user: AuthUser, circleId: num
     ],
   });
   sheet.rows(records.map((r, i) => [i + 1, name.get(r.studentId) ?? "", Math.max(0, md - r.absenceDays - r.excuseDays), r.absenceDays, r.excuseDays,
-    ...places(r.hifz), ...places(r.review), label.get(r.grade) ?? r.grade, r.note ?? ""]));
+    ...placeCells(r.hifz), ...placeCells(r.review), label.get(r.grade) ?? r.grade, r.note ?? ""]));
   sheet.summary(totalsText(records.length, absent, excused, md));
-  sheet.signatures();
+  sheet.signatures(SIGN_ALL);
   return { buffer: await wb.xlsx.writeBuffer() as ArrayBuffer, filename: `تقرير-أسبوعي-${circle.name}-${weekStart}.xlsx` };
 }
 
@@ -407,10 +403,10 @@ export async function monthlyXlsx(m: MonthlyDTO, grades: { code: string; label: 
       { title: "آخر تقدير", width: 12 }, { title: "الأسابيع المسجلة", width: 11 },
     ],
   });
-  sheet.rows(rows.map((r, i) => [i + 1, r.fullName, ...places(r.hifz, "—"), ...places(r.review, r.weeksRecorded ? undefined : "—"),
+  sheet.rows(rows.map((r, i) => [i + 1, r.fullName, ...placeCells(r.hifz, "—"), ...placeCells(r.review, r.weeksRecorded ? undefined : "—"),
     r.absenceTotal, r.excuseTotal, r.lastGrade ? (label.get(r.lastGrade) ?? r.lastGrade) : "—", r.weeksRecorded]));
   sheet.summary(`عدد الطلاب: ${rows.length}     مجموع الغياب: ${rows.reduce((n, r) => n + r.absenceTotal, 0)}     مجموع العذر: ${rows.reduce((n, r) => n + r.excuseTotal, 0)}`);
-  sheet.signatures();
+  sheet.signatures(SIGN_ALL);
   return { buffer: await wb.xlsx.writeBuffer() as ArrayBuffer, filename: `تقرير-شهري-${m.circleName}-${m.month}.xlsx` };
 }
 
@@ -491,26 +487,51 @@ export async function previewRoster(q: Queryable, user: AuthUser, circleId: numb
   return out;
 }
 
-// ═══ جدول من شاشة الإدارة (الإحصاء، وقوائم الطلاب) ════════════════
+// ═══ تقارير الشاشة (الإحصاء، والطلاب، والفروع، والداعمون) ════════════════
 
-/** الجدول كما تراه المديرة. القيم نصوص وأعداد فقط، فلا تُكتب معادلة. */
+const clip = (v: unknown, max: number) => (typeof v === "string" ? v.slice(0, max) : "");
+const list = (v: unknown, max: number): unknown[] => (Array.isArray(v) ? v.slice(0, max) : []);
+
+function readSection(v: unknown): ReportSection {
+  const bad = () => badRequest("الجدول غير صالح.");
+  const b = (v && typeof v === "object" ? v : {}) as Record<string, unknown>;
+  if (!Array.isArray(b.columns) || !b.columns.length || b.columns.length > 12 || !Array.isArray(b.rows) || b.rows.length > 5000) throw bad();
+  const columns = b.columns.map((c): ReportColumn => (c && typeof c === "object" ? { group: str(c.group, "العمود", 60), title: str(c.title, "العمود", 60) } : str(c, "العمود", 60)));
+  const rows = b.rows.map((r) => {
+    if (!Array.isArray(r) || r.length !== columns.length) throw bad();
+    return r.map((x) => (typeof x === "number" ? x : String(x ?? "").slice(0, 300)));
+  });
+  return { heading: clip(b.heading, 100), columns, rows };
+}
+
+/** التقرير كما تراه المديرة (ReportDoc)، وكل جدول في ورقة. القيم نصوص وأعداد فقط، فلا تُكتب معادلة. */
 export async function tableXlsx(b: Record<string, unknown>) {
   const title = str(b.title, "العنوان", 150);
-  const sub = typeof b.sub === "string" ? b.sub.slice(0, 500) : "";
-  const cols = Array.isArray(b.columns) ? b.columns.map((c) => str(c, "العمود", 60)) : [];
-  if (!cols.length || cols.length > 12 || !Array.isArray(b.rows) || b.rows.length > 5000) throw badRequest("الجدول غير صالح.");
-  const rows = b.rows.map((r) => {
-    if (!Array.isArray(r) || r.length !== cols.length) throw badRequest("الجدول غير صالح.");
-    return r.map((v) => (typeof v === "number" ? v : String(v ?? "").slice(0, 300)));
-  });
+  const sub = clip(b.sub, 500), summary = clip(b.summary, 300);
+  const info = list(b.info, 9).flatMap((p): [string, string | number][] => (Array.isArray(p) ? [[clip(p[0], 60), typeof p[1] === "number" ? p[1] : clip(p[1], 150)]] : []));
+  const signatures = list(b.signatures, 3).map((s) => clip(s, 40));
+  const sections = [b, ...list(b.more, 8)].map(readSection);
   const wb = new ExcelJS.Workbook();
-  const sheet = officialSheet(wb, "البيانات", {
-    title, sub,
-    columns: cols.map((c, i) => ({
-      title: c, width: Math.min(40, Math.max(12, c.length + 2, ...rows.slice(0, 200).map((r) => String(r[i]).length + 2))),
-      text: rows.some((r) => typeof r[i] === "string" && r[i].length > 14), bold: i === 0,
-    })),
+  const used = new Set<string>();
+  sections.forEach((s, k) => {
+    // اسم الورقة في Excel: 31 حرفاً على الأكثر، دون رموز، ولا يتكرر
+    let name = (s.heading ?? "").replace(/[\\/:*?[\]']/g, " ").trim().slice(0, 28) || (k ? `جدول ${k + 1}` : "التقرير");
+    if (used.has(name)) name = `${name.slice(0, 25)} ${k + 1}`;
+    used.add(name);
+    const looks = columnLooks(s);
+    let next = 0;
+    const leaf = (t: string): Col => {
+      const i = next++;
+      const width = t === SERIAL ? 6 : Math.min(45, Math.max(12, t.length + 3, ...s.rows.slice(0, 200).map((r) => String(r[i]).length + 3)));
+      return { title: t, width, ...looks[i]! };
+    };
+    const sheet = officialSheet(wb, name, {
+      title, sub: k ? [s.heading, sub].filter(Boolean).join(" · ") : sub, ...(!k && { info, note: clip(b.note, 1500) }),
+      columns: columnGroups(s.columns).map((g) => (g.group ? { title: g.group, cols: g.titles.map(leaf) } : leaf(g.titles[0]!))),
+    });
+    sheet.rows(s.rows);
+    if (!k && summary) sheet.summary(summary);
+    if (!k && signatures.length) sheet.signatures(signatures);
   });
-  sheet.rows(rows);
   return { buffer: await wb.xlsx.writeBuffer() as ArrayBuffer, filename: `${title.replace(/[\\/:*?"<>|]/g, " ")}.xlsx` };
 }

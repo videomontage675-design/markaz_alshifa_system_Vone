@@ -1,6 +1,6 @@
 // الطلاب عند المديرة: بحث بالاسم، وقوائم جاهزة لكل سؤال متكرر، وصفحة لكل طالب (ق-10).
 import { useState } from "react";
-import { isCounted, missedWeek, monthLabel, STUDENT_STATUS_LABELS, weekLabel, type Fact, type StudentDTO, type StudentHistoryDTO } from "@alshifa/domain";
+import { fromToColumns, numbered, placeCells, isCounted, missedWeek, monthLabel, STUDENT_STATUS_LABELS, weekLabel, type Fact, type StudentDTO, type StudentHistoryDTO } from "@alshifa/domain";
 import { useSync } from "../lib/sync";
 import { useFetch } from "../lib/useFetch";
 import { href, replace } from "../lib/router";
@@ -106,14 +106,18 @@ function ListView({ m, route }: { m: Model; route: string[] }) {
           </select></label>}
       </div>
       <section className="group">
-        <h2 className="group-title" role="status">{list.length ? studentsPhrase(list.length) : "لا أحد في هذه القائمة"}{scope.key !== "all" && <span className="print-only"> في {scope.name}</span>}</h2>
+        <h2 className="group-title" role="status">{list.length ? studentsPhrase(list.length) : "لا أحد في هذه القائمة"}</h2>
         <ul className="plain-list">{list.slice(0, limit).map((s) => <Row key={s.id} m={m} s={s} />)}</ul>
         {list.length > limit && <button className="btn btn-quiet" onClick={() => setLimit(limit + PAGE)}>اعرضي المزيد</button>}
       </section>
-      {list.length > 0 && <Share beforePrint={() => setLimit(Infinity)} table={() => ({
-        title, sub: `${about}. ${scope.key === "all" ? "كل الفروع" : scope.name}`, columns: ["الرقم", "الاسم", "الحلقة", "الفرع", "المعلم", "هاتف ولي الأمر"],
-        rows: list.map((s) => { const p = place(m, s); return [s.id, s.fullName, p.circle, p.branch, p.teacher, s.guardianPhone ?? ""]; }),
-      })} />}
+      {list.length > 0 && <Share doc={{
+        title, sub: `${scope.key === "all" ? "كل الفروع" : scope.name}${gender === "both" ? "" : gender === "male" ? " · بنون" : " · بنات"}`, note: about,
+        ...numbered({
+          columns: ["اسم الطالب", "الحلقة", "الفرع", "المعلم", "هاتف ولي الأمر"],
+          rows: list.map((s) => { const p = place(m, s); return [s.fullName, p.circle, p.branch, p.teacher, s.guardianPhone ?? "—"]; }),
+        }),
+        summary: `العدد: ${list.length}`,
+      }} />}
     </div>
   );
 }
@@ -122,7 +126,7 @@ function ListView({ m, route }: { m: Model; route: string[] }) {
 
 const RECENT = 6;
 
-export function StudentPage({ id }: { id: number }) {
+export function StudentPage({ id, excel }: { id: number; excel: boolean }) {
   const { data: boot } = useSync();
   const { data, error, staleAt } = useFetch<StudentHistoryDTO>(`/students/${id}/history`);
   const [all, setAll] = useState(false);
@@ -180,7 +184,19 @@ export function StudentPage({ id }: { id: number }) {
           <ul className="pairs">{data.transfers.map((t, i) => <li key={i}><span>من {t.from} إلى {t.to}</span><span className="sub">{shortDate(t.on)}</span></li>)}</ul>
         </section>
       )}
-      <Share />
+      <Share excel={excel} doc={{
+        title: `سجل ${f ? "الطالبة" : "الطالب"}`, sub: s.fullName, note: state ?? undefined,
+        info: [["الفرع", s.branchName], ["الحلقة", s.circleName], ["المعلم", s.teacherName],
+          ["الحالة", STUDENT_STATUS_LABELS[s.status]], ["العمر", age === null ? "—" : show("age", age)], ["الأسابيع المسجلة", data.weeks.length]],
+        heading: "حسب الأسبوع",
+        columns: ["الأسبوع", ...fromToColumns("الحفظ"), ...fromToColumns("المراجعة"), { group: "الأيام", title: "غياب" }, { group: "الأيام", title: "عذر" }, "التقدير", "ملاحظة"],
+        rows: data.weeks.map((w) => [`${weekLabel(w.weekStart).replace("أسبوع ", "")} ${w.weekStart.slice(0, 4)}`,
+          ...(missedWeek(w) ? ["غياب كامل", "", "", ""] : [...placeCells(w.hifz, "—"), ...placeCells(w.review)]), w.absenceDays, w.excuseDays, missedWeek(w) ? "—" : grade(w.grade), w.note ?? ""]),
+        more: [
+          ...(facts.length ? [{ heading: "حسب الشهر", columns: ["الشهر", "الحضور", "تقدّم الحفظ", "المراجعة"], rows: monthsOf(facts).map((x) => [monthLabel(x.month), show("attendance", x.attendance), of(x.advanced), of(x.reviewed)]) }] : []),
+          ...(data.transfers.length ? [{ heading: "النقل بين الحلقات", columns: ["من", "إلى", "التاريخ"], rows: data.transfers.map((t) => [t.from, t.to, shortDate(t.on)]) }] : []),
+        ],
+      }} />
     </div>
   );
 }

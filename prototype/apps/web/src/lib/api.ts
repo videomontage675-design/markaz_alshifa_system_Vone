@@ -1,5 +1,5 @@
 // العميل يتصل بخادم التطبيق فقط، لا بـ Supabase (ن-1).
-import type { Role, WeekErrorDetail } from "@alshifa/domain";
+import type { ReportDoc, Role, WeekErrorDetail } from "@alshifa/domain";
 export type { Bootstrap } from "@alshifa/domain";
 
 export const API_URL: string = import.meta.env.VITE_API_URL ?? "http://localhost:8787";
@@ -102,7 +102,7 @@ export async function uploadFile<T>(path: string, file: File, fields: Record<str
 /** تنزيل ملف (Excel) بالاسم الذي يقترحه الخادم. */
 export const download = (path: string) => save(path, { method: "GET" });
 /** جدول من الشاشة (الإحصاء، وقوائم الطلاب) بصيغة Excel. */
-export const downloadTable = (table: object) =>
+export const downloadTable = (table: ReportDoc) =>
   save("/export/table", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(table) });
 
 async function save(path: string, init: RequestInit): Promise<void> {

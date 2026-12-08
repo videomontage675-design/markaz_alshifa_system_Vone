@@ -211,9 +211,9 @@ function Page({ route, user }: { route: string[]; user: User }) {
     case "circle": return b ? <CirclePage circleId={n(b)} canEdit={user.role !== "manager"} /> : <NotFound />;
     case "monthly": return <MonthlyList key={b} month={b} user={user} />;
     case "month": return b && c ? <MonthlyReport user={user} circleId={n(b)} month={c} /> : <NotFound />;
-    case "branch": return b && user.role !== "supervisor" ? <BranchPage key={b} branchId={n(b)} /> : <NotFound />;
-    case "student": return b ? <StudentPage id={n(b)} /> : <NotFound />;
-    case "dropouts": return <DropoutsPage canOpenBranch={!sup} />;
+    case "branch": return b && user.role !== "supervisor" ? <BranchPage key={b} branchId={n(b)} excel={user.role === "manager"} /> : <NotFound />;
+    case "student": return b ? <StudentPage id={n(b)} excel={user.role === "manager"} /> : <NotFound />;
+    case "dropouts": return <DropoutsPage canOpenBranch={!sup} excel={user.role === "manager"} />;
     case "supporters": return user.role === "manager" ? <Supporters /> : <NotFound />;
     case "overview": return user.role === "admin" ? <Overview /> : <NotFound />;
     case "notifications": return <Notifications />;

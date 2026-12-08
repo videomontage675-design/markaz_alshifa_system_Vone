@@ -1,7 +1,7 @@
 // التقارير عند المديرة: متابعة ما رُفع وما اعتُمد، واعتماد الشهر دفعة واحدة، وتقارير جاهزة للطباعة.
 import { useState } from "react";
 import {
-  addWeeks, currentMonth, currentWeekStart, isCounted, isMonthOver, MONTHLY_STATUS_LABELS, monthlyConcerns, monthLabel, monthOfWeek, previousMonth, rateOf, weekLabel, weeksOfMonth,
+  addWeeks, currentMonth, currentWeekStart, isCounted, isMonthOver, MONTHLY_STATUS_LABELS, monthlyConcerns, monthLabel, monthOfWeek, numbered, previousMonth, rateOf, SIGN_MANAGER, weekLabel, weeksOfMonth,
   type BulkApproval, type MonthlyListItem, type RateKey, type SupportersReportDTO,
 } from "@alshifa/domain";
 import { api, errorText } from "../lib/api";
@@ -10,7 +10,7 @@ import { useFetch } from "../lib/useFetch";
 import { href, replace } from "../lib/router";
 import { pct, shortStamp } from "../lib/format";
 import { arCount, isPastDeadline } from "../lib/insights";
-import { circlesPhrase, measures, parseScope, scopeFacts, show, signals, studentLists, studentsPhrase, enrolled, type Model, type Period, type Scope } from "../lib/stats";
+import { circlesPhrase, measures, parseScope, periodTitle, scopeFacts, show, signals, studentLists, studentsPhrase, enrolled, type Model, type Period, type Scope } from "../lib/stats";
 import { Bars } from "../components/Bars";
 import { ModelGate } from "../components/ModelGate";
 import { Ring } from "../components/Ring";
@@ -117,6 +117,17 @@ export function Uploads({ week: w }: { week?: string }) {
             );
           })}
         </ul>
+      )}
+      {d && d.branches.length > 0 && (
+        <Share doc={{
+          title: "متابعة رفع الكشوف", sub: `${weekLabel(week)} ${week.slice(0, 4)}`,
+          info: [["الحلقات", d.branches.reduce((a, b) => a + b.circles, 0)], ["رُفع", d.branches.reduce((a, b) => a + b.circles - b.notUploaded.length, 0)], ["بقي", n]],
+          ...numbered({
+            columns: ["الفرع", "الحلقات", "رُفع", "بقي", "الحلقات التي لم ترفع"],
+            rows: d.branches.filter((b) => b.circles > 0).map((b) => [b.name, b.circles, b.circles - b.notUploaded.length, b.notUploaded.length, b.notUploaded.map((c) => c.name).join("، ") || "—"]),
+          }),
+          signatures: SIGN_MANAGER,
+        }} />
       )}
     </div>
   );
@@ -303,10 +314,23 @@ function Report({ m, period, scope }: { m: Model; period: Period; scope: Scope }
           <p className="sub">{l.about}.</p>
           <ul className="pairs">{l.who.map((s) => <li key={s.id}><span>{s.fullName}</span><span className="sub">{m.circles.get(s.circleId)?.name}</span></li>)}</ul></section>
       ))}
-      <Share table={() => ({
-        title: `${isBranch ? `تقرير ${scope.name}` : "تقرير المركز"} ${period.label}`, sub: text, columns: columns.map((c, i) => (i > 1 ? `${c} %` : c)),
-        rows: data.map((r) => [r.name, r.n, ...r.v.map((v) => (v === null ? "لا بيانات" : Math.round(v * 100)))]),
-      })} />
+      <Share doc={{
+        title: isBranch ? `تقرير ${scope.name}` : "تقرير المركز", sub: periodTitle(period), note: text,
+        info: [["الطلاب", students.length], ["أجزاء أُكملت", mine ? mine.juzGained : "—"], ["الحضور", show("attendance", rate("attendance", scope))]],
+        ...numbered({
+          heading: isBranch ? "حلقات الفرع" : "الفروع", columns: [columns[0]!, ...(isBranch ? ["المعلم"] : []), ...columns.slice(1)],
+          rows: data.map((r) => [r.name, ...(isBranch ? [r.sub ?? "—"] : []), r.n, ...r.v.map((v, i) => show(KEYS[i]!, v))]),
+        }),
+        more: [
+          ...(isBranch ? [{
+            heading: "الفرع والمركز", columns: ["المؤشر", "الفرع", ...(period.previous ? [`الفرع في ${period.previous.label}`] : []), "المركز"],
+            rows: KEYS.map((k) => [title(k), show(k, rate(k, scope)), ...(period.previous ? [show(k, rate(k, scope, period.previous.weeks))] : []), show(k, rate(k, center))]),
+          }] : []),
+          ...(!isBranch && follow.length ? [{ heading: "يحتاج متابعة الآن", columns: ["الأمر", "التفاصيل"], rows: follow.map((s) => [s.title, s.detail]) }] : []),
+          ...(isBranch ? lists.map((l) => numbered({ heading: l.title, columns: ["اسم الطالب", "الحلقة"], rows: l.who.map((s) => [s.fullName, m.circles.get(s.circleId)?.name ?? "—"]) })) : []),
+        ],
+        signatures: SIGN_MANAGER,
+      }} />
     </article>
   );
 }

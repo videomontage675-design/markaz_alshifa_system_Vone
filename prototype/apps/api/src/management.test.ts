@@ -213,4 +213,23 @@ describe("تصدير الجدول", () => {
     expect(ws.views[0]!.rightToLeft).toBe(true);
     expect([ws.getCell("A6").value, ws.getCell("B6").value, ws.getCell("A7").value]).toEqual(["عناقب", 92, "=1+1"]);
   });
+
+  it("التقرير الكامل: بيانات وأعمدة مقسّمة وتوقيع، وكل جدول في ورقة باسم مقبول", async () => {
+    const small = { heading: "التوزيع: [1/2]", columns: ["الفئة", "العدد"], rows: [["جيد", 3]] };
+    const r = await raw("manager", "/export/table", "POST", {
+      title: "سجل الطالب", sub: "زيد", info: [["الفرع", "وبرة"], ["الحلقة", "الفرقان"], ["المعلم", "صالح"]], note: "يحضر.", summary: "العدد: 1", signatures: ["اعتماد الإدارة"],
+      columns: ["م", "الأسبوع", { group: "الحفظ", title: "من" }, { group: "الحفظ", title: "إلى" }, "التقدير"], rows: [[1, "5 ديسمبر", "عبس 1", "عبس 42", "جيد"]],
+      more: [small, small, { ...small, columns: ["م", "الشهر", "الحضور"], rows: [[1, "نوفمبر", "90%"]] }],
+    });
+    expect(r.status).toBe(200);
+    const wb = new ExcelJS.Workbook();
+    await wb.xlsx.load(await r.arrayBuffer());
+    expect(new Set(wb.worksheets.map((w) => w.name)).size).toBe(4);
+    const all = JSON.stringify(wb.worksheets[0]!.getSheetValues());
+    for (const t of ["الفرقان", "الحفظ", "عبس 42", "اعتماد الإدارة", "العدد: 1"]) expect(all).toContain(t);
+    const few = await raw("manager", "/export/table", "POST", { title: "ت", sub: "", info: [["أ", 1], ["ب", 2], ["ج", 3]], signatures: ["اعتماد الإدارة"], ...small });
+    const one = new ExcelJS.Workbook();
+    await one.xlsx.load(await few.arrayBuffer());
+    expect(one.worksheets[0]!.columnCount).toBe(2);
+  });
 });

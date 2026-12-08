@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import type { Bootstrap, Fact, StudentDTO } from "@alshifa/domain";
-import { absentStreak, answer, buildModel, isStuck, monthsOf, signals, studentLists, type ListKey } from "./stats";
+import { absentStreak, answer, buildModel, isStuck, monthsOf, periodTitle, signals, studentLists, type ListKey } from "./stats";
 
 // الآن: الاثنين 7 ديسمبر 2026. آخر أسبوع حلّ موعده 28 نوفمبر، وآخر شهر مكتمل نوفمبر.
 const NOW = new Date("2026-12-07T09:00:00Z");
@@ -37,6 +37,16 @@ describe("الفترات", () => {
     expect(answer(m, "attendance", "all", undefined, undefined)).toMatchObject({ value: null, people: 0, lowest: null });
     expect(answer(m, "count", "all", undefined, undefined).text).toContain("طالب واحد");
     expect(studentLists(m).find((l) => l.key === "absent")!.test(st(1, 1))).toBe(false);
+  });
+});
+
+describe("عنوان الفترة في الورقة", () => {
+  const title = (key: "week" | "now" | "month" | "quarter", label: string, weeks: string[]) => periodTitle({ key, label, phrase: "", weeks, previous: null });
+  it("يحمل السنة دائماً", () => {
+    expect(title("week", "أسبوع 28 نوفمبر", ["2026-11-28"])).toBe("أسبوع 28 نوفمبر 2026");
+    expect(title("month", "نوفمبر", ["2026-11-07", "2026-11-14"])).toBe("نوفمبر 2026");
+    expect(title("now", "ديسمبر حتى الآن", ["2026-12-05"])).toBe("ديسمبر 2026 حتى الآن");
+    expect(title("quarter", "من نوفمبر إلى يناير", ["2026-11-07", "2027-01-09"])).toBe("من نوفمبر 2026 إلى يناير 2027");
   });
 });
 

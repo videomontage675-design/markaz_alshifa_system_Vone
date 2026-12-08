@@ -1,6 +1,7 @@
 // البيانات والإحصاء: سؤال واحد (عن ماذا؟ لمن؟ أي فترة؟) وجوابه مكتوباً، ثم تفصيله. ولمس أي سطر يفتح ما تحته.
+import { numbered, type ReportSection } from "@alshifa/domain";
 import { href, replace } from "../lib/router";
-import { answer, measures, show, signals, type By, type Model } from "../lib/stats";
+import { answer, measures, periodTitle, show, signals, type By, type Model } from "../lib/stats";
 import { ModelGate } from "../components/ModelGate";
 import { Bars } from "../components/Bars";
 import { Share } from "../components/Share";
@@ -25,6 +26,17 @@ function View({ m, route }: { m: Model; route: string[] }) {
   const extremes = a.rows.filter((r) => r.value !== null).length > 1;
   const single = k === "count" && scope.circle !== null;
   const word = k === "count" ? ["المجموع", "الأكبر", "الأصغر"] : ["المتوسط", "الأعلى", "الأقل"];
+
+  const sections: ReportSection[] = [
+    ...(!single && a.rows.length ? [numbered({
+      heading: a.by === "student" ? "الطلاب" : `المقارنة ${BY_LABEL[a.by]}`,
+      columns: [a.by === "student" ? "الطالب" : a.by === "gender" ? "البنون والبنات" : a.by === "circle" ? "الحلقة" : "الفرع",
+        ...(a.by === "circle" ? [scope.branchId === null ? "الفرع والمعلم" : "المعلم"] : []), def.title],
+      rows: a.rows.map((r) => [r.label, ...(a.by === "circle" ? [r.sub ?? ""] : []), show(k, r.value)]),
+    })] : []),
+    ...(a.people > 0 ? [{ heading: "توزيع الطلاب", columns: ["الفئة", "عدد الطلاب", "النسبة"], rows: a.buckets.map((b) => [b.label, b.ids.length, `${Math.round((b.ids.length / a.people) * 100)}%`]) }] : []),
+    ...(a.trend.length > 1 ? [{ heading: "التغيّر من شهر إلى شهر", columns: ["الشهر", def.title], rows: a.trend.map((t) => [t.label, show(k, t.value)]) }] : []),
+  ];
 
   return (
     <>
@@ -112,11 +124,11 @@ function View({ m, route }: { m: Model; route: string[] }) {
               </ul>
             </details>
           )}
-          <Share table={single ? undefined : () => ({
-            title: `${def.title}، ${scope.name}`, sub: `${period ? `${period.label}. ` : ""}${a.text}`,
-            columns: [a.by === "student" ? "الطالب" : a.by === "gender" ? "البنون والبنات" : a.by === "circle" ? "الحلقة" : "الفرع", ...(a.by === "circle" ? [scope.branchId === null ? "الفرع والمعلم" : "المعلم"] : []), `${def.title}${def.unit === "%" ? " %" : ""}`],
-            rows: a.rows.map((r) => [r.label, ...(a.by === "circle" ? [r.sub ?? ""] : []), r.value === null ? "لا بيانات" : Math.round(def.unit === "%" ? r.value * 100 : r.value)]),
-          })} />
+          <Share doc={{
+            title: `إحصاء: ${def.title}`, sub: [scope.name, teacher, period && periodTitle(period)].filter(Boolean).join(" · "), note: a.text,
+            info: a.value !== null && !single && extremes ? [[word[0]!, show(k, a.value)], [word[1]!, show(k, a.highest!.value)], [word[2]!, show(k, a.lowest!.value)]] : undefined,
+            ...(sections[0] ?? { columns: [], rows: [] }), more: sections.slice(1),
+          }} />
         </div>
       </div>
     </>

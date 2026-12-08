@@ -23,7 +23,7 @@ export function ManagerHome({ user }: { user: User }) {
   const failed = (requests.error && !requests.data) || (months.error && !months.data);
   const { sections, counts } = managerSections(waiting, model ? signals(model) : []);
   return (
-    <div className="home manager-home">
+    <div className="home wide-home">
       <header className="greet"><p>السلام عليكم</p><h1>{user.displayName}</h1></header>
       <div className="home-main">
         {failed && <Notice tone="error">تعذّر تحميل ما ينتظرك. {requests.error ?? months.error}</Notice>}

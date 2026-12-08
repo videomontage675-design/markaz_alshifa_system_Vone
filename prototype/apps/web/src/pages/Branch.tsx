@@ -103,7 +103,7 @@ export function DropoutsPage({ canOpenBranch }: { canOpenBranch: boolean }) {
     .filter((x) => x.ids.length);
   return (
     <>
-      <PageHead back={href("")} title="المنقطعون" sub={<>من غاب {data.settings.dropout_weeks} أسابيع متتالية دون عذر. تعود حالته «منتظم» وحدها حين يحضر.</>} />
+      <PageHead back={href("")} stepBack title="المنقطعون" sub={<>من غاب {data.settings.dropout_weeks} أسابيع متتالية دون عذر. تعود حالته «منتظم» وحدها حين يحضر.</>} />
       {byBranch.length === 0 ? <Empty>لا طلاب منقطعون الآن.</Empty> : byBranch.map(({ b, ids }) => (
         <section key={b.id} className="group">
           <SectionHead title={`فرع ${b.name}`} count={ids.length} link={canOpenBranch ? { href: href(`branch/${b.id}`), label: "افتح الفرع" } : undefined} />

@@ -11,6 +11,8 @@ export interface Section {
   icon: IconName;
   /** قسم أُضيف حديثاً: تظهر عليه «جديد» حتى يُفتح أول مرة على هذا الجهاز. تُزال العلامة من هنا في الإصدار التالي. */
   fresh?: boolean;
+  /** عدد ما في القسم، بجانب اسمه */
+  total?: number;
 }
 
 export const SUPERVISOR_SECTIONS: Section[] = [

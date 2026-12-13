@@ -1,7 +1,7 @@
 // النزول من «المتابعة» إلى الفرع ثم الحلقة (docs/ux-research-and-ia.md §4): لا بيانات جديدة،
 // بل عرض ما في الجهاز (الحلقات، ورفع آخر 12 أسبوعاً، والطلاب) بحسب سؤال المديرة: «أي حلقة في هذا الفرع تحتاجني؟»
 import { useState } from "react";
-import { addWeeks, currentWeekStart, latestDueWeek, numbered, SIGN_MANAGER, weekLabel, type Bootstrap, type ReportSection } from "@alshifa/domain";
+import { addWeeks, latestDueWeek, numbered, SIGN_MANAGER, weekLabel, type Bootstrap, type ReportSection } from "@alshifa/domain";
 import { useSync } from "../lib/sync";
 import { href } from "../lib/router";
 import { pct, studentsWord } from "../lib/format";
@@ -16,8 +16,6 @@ const TREND_WEEKS = 8;
 export function BranchPage({ branchId, excel }: { branchId: number; excel: boolean }) {
   const { data } = useSync();
   const deadline = data!.settings.upload_deadline;
-  const cw = currentWeekStart();
-  const weeks = [0, -1, -2, -3].map((n) => addWeeks(cw, n));
   const [week, setWeek] = useState(() => latestDueWeek(deadline));
   const cur = useDashboard(week);
   const prev = useDashboard(addWeeks(week, -1));
@@ -41,7 +39,7 @@ export function BranchPage({ branchId, excel }: { branchId: number; excel: boole
     <>
       <PageHead back={href("")} stepBack title={`فرع ${branch.name}`}
         sub={<>{arCount(circles.length, { one: "حلقة واحدة", two: "حلقتان", few: "حلقات", many: "حلقة" })} · {studentsWord(rows.reduce((a, r) => a + r.students.length, 0))} · {late ? "انتهى موعد الرفع" : <>آخر موعد {deadlineText(week, deadline)}</>}</>} />
-      <WeekPicker value={week} onChange={setWeek} weeks={weeks} />
+      <WeekPicker value={week} onChange={setWeek} />
 
       <dl className="kpis">
         <Kpi label="حضور الفرع" value={pct(b?.attendanceRate, "—")} tone={b?.attendanceRate != null && b.attendanceRate < LOW_ATTENDANCE ? "warn" : undefined}
@@ -91,7 +89,7 @@ export function BranchPage({ branchId, excel }: { branchId: number; excel: boole
         </section>
       )}
       {rows.length > 0 && <Share excel={excel} doc={{
-        title: `التقرير الأسبوعي لفرع ${branch.name}`, sub: `${weekLabel(week)} ${week.slice(0, 4)}`,
+        title: `التقرير الأسبوعي لفرع ${branch.name}`, sub: weekLabel(week),
         info: [["حضور الفرع", pct(b?.attendanceRate, "—")], ["الحلقات التي رفعت", `${rows.filter((r) => r.sub).length} من ${circles.length}`], ["المنقطعون", dropouts.length]],
         ...numbered({
           heading: "الحلقات", columns: ["الحلقة", "المعلم", "الكشف", "الحضور", "المنقطعون", "الطلاب"],

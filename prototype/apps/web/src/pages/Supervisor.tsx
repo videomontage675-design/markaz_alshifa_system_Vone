@@ -1,6 +1,6 @@
 // شاشات المشرف: الرئيسية، و«حلقاتي» (كشوف الأسبوع)، وكشوف الأسابيع المرفوعة، واختيار حلقة لملف Excel.
 import { useEffect, useState } from "react";
-import { addWeeks, currentMonth, currentWeekStart, monthLabel, monthOfWeek, previousMonth, weekLabel, type CircleDTO, type MonthlyListItem } from "@alshifa/domain";
+import { addWeeks, currentMonth, currentWeekStart, monthLabel, monthOfWeek, previousMonth, spanText, weekLabel, weekTitle, type CircleDTO, type MonthlyListItem, type PeriodChoice } from "@alshifa/domain";
 import { useSync } from "../lib/sync";
 import { useFetch } from "../lib/useFetch";
 import { draftKeys, loadDraft } from "../lib/store";
@@ -15,6 +15,8 @@ import { Empty, Notice, PageHead, SubTabs } from "../components/ui";
 import { Tiles } from "../components/Tiles";
 import { ExcelPanel } from "./ExcelPanel";
 import { deadlineText, WeekPicker } from "./Home";
+import { RangeReport } from "./ManagerReports";
+import { checkPeriod, PeriodPicker, savedChoice } from "../components/PeriodPicker";
 
 /** بيانات الجهاز تحمل ما رُفع في آخر 12 أسبوعاً. */
 const WEEKS_KNOWN = 12;
@@ -97,7 +99,8 @@ export function SupervisorHome({ user }: { user: User }) {
 
       {active.length > 0 ? (
         <section className="week-card" aria-label="هذا الأسبوع">
-          <p className="week-name">{weekLabel(week)}</p>
+          <p className="week-name">{weekTitle(week)}</p>
+          <p className="week-dates">{spanText(week, week, data.settings.study_last_day)}</p>
           <h2>{!left ? "اكتمل هذا الأسبوع، شكراً لك" : done ? `أنجزت ${done} من ${arCount(active.length, { ...CIRCLES, two: "حلقتين" })}` : `لديك ${arCount(active.length, CIRCLES)} هذا الأسبوع`}</h2>
           {done > 0 && <div className="week-bar" aria-hidden><span style={{ inlineSize: `${(done / active.length) * 100}%` }} /></div>}
           {left > 0 && <p className="week-due">{isPastDeadline(week, deadline) ? "كان موعد الرفع" : "موعد الرفع"}: {deadlineText(week, deadline)}</p>}
@@ -246,8 +249,8 @@ export function PickExcel() {
 
 // ═══ التقارير: كشوف الأسابيع ═════════════════════════════════════
 
-const TABS: [string, string][] = [["sheets", "كشوف الأسابيع"], ["monthly", "التقارير الشهرية"]];
-export const SupervisorReportTabs = ({ current }: { current: "sheets" | "monthly" }) => <SubTabs items={TABS} current={current} label="أنواع التقارير" />;
+const TABS: [string, string][] = [["sheets", "الكشوف"], ["period", "تقرير فترة"], ["monthly", "التقارير الشهرية"]];
+export const SupervisorReportTabs = ({ current }: { current: "sheets" | "period" | "monthly" }) => <SubTabs items={TABS} current={current} label="أنواع التقارير" />;
 
 export function Sheets({ week: w }: { week?: string }) {
   const { data, outbox } = useSync();
@@ -261,7 +264,7 @@ export function Sheets({ week: w }: { week?: string }) {
     <div className="narrow">
       <PageHead title="التقارير" />
       <SupervisorReportTabs current="sheets" />
-      <WeekPicker value={week} weeks={weeks} onChange={(x) => go(`sheets/${x}`)} />
+      <WeekPicker value={week} oldest={weeks.at(-1)} onChange={(x) => go(`sheets/${x}`)} />
       <p className="sub">الكشوف التي رفعتها، للعرض والطباعة وطلب التعديل.</p>
       {rows.length ? (
         <ul className="plain-list">
@@ -270,6 +273,27 @@ export function Sheets({ week: w }: { week?: string }) {
           ))}
         </ul>
       ) : <Empty>لم ترفع أي حلقة في {weekLabel(week)}.</Empty>}
+    </div>
+  );
+}
+
+// ═══ تقرير فترة (R25): أي فترة في حدود ما يضبطه مسؤول النظام ═══════════
+
+export function SupervisorPeriod({ branch: b }: { branch?: string }) {
+  const { data } = useSync();
+  const [choice, setChoice] = useState<PeriodChoice>(() => savedChoice({ kind: "preset", preset: "month" }));
+  if (!data) return null;
+  const branches = data.branches.filter((x) => x.status === "active");
+  const branch = branches.find((x) => x.id === Number(b)) ?? branches[0];
+  const period = checkPeriod(choice, "supervisor", data.settings);
+  return (
+    <div className="narrow wide-table">
+      <PageHead title="التقارير" />
+      <SupervisorReportTabs current="period" />
+      {branches.length > 1 && branch && <label className="field no-print"><span>أي فرع؟</span>
+        <select className="input" value={branch.id} onChange={(e) => go(`period/${e.target.value}`)}>{branches.map((x) => <option key={x.id} value={x.id}>{x.name}</option>)}</select></label>}
+      <PeriodPicker role="supervisor" value={choice} onChange={setChoice} />
+      {branch && !period.error && <RangeReport key={`${branch.id}/${period.weeks[0]}/${period.weeks.at(-1)}`} weeks={period.weeks} name={period.name} scopeKey={`b${branch.id}`} role="supervisor" />}
     </div>
   );
 }

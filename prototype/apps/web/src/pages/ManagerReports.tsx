@@ -1,7 +1,7 @@
 // التقارير عند المديرة: متابعة ما رُفع وما اعتُمد، واعتماد الشهر دفعة واحدة، وتقارير جاهزة للطباعة.
 import { useState } from "react";
 import {
-  addWeeks, currentMonth, currentWeekStart, isCounted, isMonthOver, MONTHLY_STATUS_LABELS, monthlyConcerns, monthLabel, monthOfWeek, numbered, previousMonth, rateOf, SIGN_MANAGER, weekLabel, weeksOfMonth,
+  addWeeks, currentMonth, currentWeekStart, isCounted, isMonthOver, MONTHLY_STATUS_LABELS, monthlyConcerns, monthLabel, monthOfWeek, numbered, previousMonth, previousWeeks, rateOf, SIGN_ALL, SIGN_MANAGER, spanText, weekLabel, weeksOfMonth, type PeriodChoice,
   type BulkApproval, type MonthlyListItem, type RateKey, type SupportersReportDTO,
 } from "@alshifa/domain";
 import { api, errorText } from "../lib/api";
@@ -12,7 +12,8 @@ import { pct, shortStamp } from "../lib/format";
 import { arCount, isPastDeadline } from "../lib/insights";
 import { circlesPhrase, measures, parseScope, periodTitle, scopeFacts, show, signals, studentLists, studentsPhrase, enrolled, type Model, type Period, type Scope } from "../lib/stats";
 import { Bars } from "../components/Bars";
-import { ModelGate } from "../components/ModelGate";
+import { checkPeriod, MonthPicker, PeriodPicker, savedChoice } from "../components/PeriodPicker";
+import { RangeGate } from "../components/ModelGate";
 import { Ring } from "../components/Ring";
 import { Share } from "../components/Share";
 import { Notice, PageHead } from "../components/ui";
@@ -87,7 +88,7 @@ export function Uploads({ week: w }: { week?: string }) {
     <div className="narrow">
       <PageHead back={href("reports")} stepBack title="متابعة الرفع"
         sub={<>{weekLabel(week)}{d && <>، {n ? `بقي ${sheetsLeft(n)}` : "رُفعت كل الكشوف"}</>}. {isPastDeadline(week, deadline) ? "كان الموعد" : "الموعد"} {deadlineText(week, deadline)}.</>} />
-      <WeekPicker value={week} onChange={(x) => replace(`uploads/${x}`)} weeks={[0, -1, -2, -3].map((i) => addWeeks(cw, i))} />
+      <WeekPicker value={week} onChange={(x) => replace(`uploads/${x}`)} />
       {stale && <Notice>دون اتصال: هذه آخر بيانات محفوظة ({shortStamp(stale)}).</Notice>}
       {!d && (error ? <Notice tone="error">{error}</Notice> : <p className="sub" role="status">جارٍ التحميل…</p>)}
       {d && (
@@ -120,7 +121,7 @@ export function Uploads({ week: w }: { week?: string }) {
       )}
       {d && d.branches.length > 0 && (
         <Share doc={{
-          title: "متابعة رفع الكشوف", sub: `${weekLabel(week)} ${week.slice(0, 4)}`,
+          title: "متابعة رفع الكشوف", sub: weekLabel(week),
           info: [["الحلقات", d.branches.reduce((a, b) => a + b.circles, 0)], ["رُفع", d.branches.reduce((a, b) => a + b.circles - b.notUploaded.length, 0)], ["بقي", n]],
           ...numbered({
             columns: ["الفرع", "الحلقات", "رُفع", "بقي", "الحلقات التي لم ترفع"],
@@ -153,9 +154,6 @@ export function ManagerMonthly({ month: m }: { month?: string }) {
   const sound = turn.filter((i) => !monthlyConcerns(i).length);
   const look = turn.filter((i) => monthlyConcerns(i).length);
   const rest = items.filter((i) => !turn.includes(i));
-  const months = [currentMonth(), last];
-  while (months.length < 5) months.push(previousMonth(months.at(-1)!));
-  if (!months.includes(month)) months.push(month);
 
   const approveAll = async () => {
     const ids = sound.map((i) => i.circleId);
@@ -182,8 +180,7 @@ export function ManagerMonthly({ month: m }: { month?: string }) {
   return (
     <div className="narrow">
       <PageHead back={href("reports")} stepBack title={`تقارير ${monthLabel(month)}`} sub={over ? undefined : "لم ينتهِ الشهر بعد. تتغير التقارير مع كل كشف يُرفع."} />
-      <label className="field no-print"><span>الشهر</span>
-        <select className="input input-short" value={month} disabled={!!progress} onChange={(e) => { setMsg(null); replace(`monthly/${e.target.value}`); }}>{months.map((x) => <option key={x} value={x}>{monthLabel(x)}</option>)}</select></label>
+      <MonthPicker value={month} disabled={!!progress} onChange={(x) => { setMsg(null); replace(`monthly/${x}`); }} />
       {staleAt && <Notice>دون اتصال: هذه آخر نسخة محفوظة ({shortStamp(staleAt)}).</Notice>}
       {!data && (error ? <Notice tone="error">{error}</Notice> : <p className="sub" role="status">جارٍ التحميل…</p>)}
       <div aria-live="polite">{msg && <Notice tone={msg.tone}>{msg.text}</Notice>}</div>
@@ -222,42 +219,51 @@ export function ManagerMonthly({ month: m }: { month?: string }) {
 const KEYS: RateKey[] = ["attendance", "hifz", "review", "grade"];
 const juzPhrase = (n: number) => arCount(n, { one: "جزءاً واحداً", two: "جزأين", few: "أجزاء", many: "جزءاً" });
 
-/** make/center/<الفترة>، أو make/branch/<الفرع>/<الفترة> */
+/** make/center، أو make/branch/<الفرع>. والفترة يختارها المستخدم (R25). */
 export function MakeReport({ route }: { route: string[] }) {
-  return <ModelGate>{(m) => <Maker m={m} route={route} />}</ModelGate>;
-}
-
-function Maker({ m, route }: { m: Model; route: string[] }) {
+  const { data } = useSync();
+  const [choice, setChoice] = useState<PeriodChoice>(() => savedChoice({ kind: "preset", preset: "last_month" }));
+  if (!data) return null;
   const isBranch = route[1] === "branch";
-  const periods = m.periods.filter((p) => p.key !== "week");
-  const period = periods.find((p) => p.key === route[isBranch ? 3 : 2]) ?? periods.find((p) => p.key === "month") ?? periods[0];
-  const branches = m.boot.branches.filter((b) => b.status === "active");
+  const branches = data.branches.filter((b) => b.status === "active");
   const branch = isBranch ? branches.find((b) => b.id === Number(route[2])) ?? branches[0] : undefined;
-  if (!period || (isBranch && !branch)) return <><PageHead back={href("reports")} title="تقرير جديد" /><Notice>لا كشوف مرفوعة تكفي لإعداد تقرير بعد.</Notice></>;
-  const path = (p: string, b = branch?.id) => (isBranch ? `make/branch/${b}/${p}` : `make/center/${p}`);
+  const period = checkPeriod(choice, "manager", data.settings);
   return (
     <div className="narrow wide-table">
-      <PageHead back={href("reports")} title={branch ? `تقرير فرع ${branch.name}` : "تقرير المركز"} sub={period.label} />
-      <div className="pick-two no-print">
-        {branch && <label className="field"><span>أي فرع؟</span>
-          <select className="input" value={branch.id} onChange={(e) => replace(path(period.key, Number(e.target.value)))}>{branches.map((b) => <option key={b.id} value={b.id}>{b.name}</option>)}</select></label>}
-        <label className="field"><span>أي فترة؟</span>
-          <select className="input" value={period.key} onChange={(e) => replace(path(e.target.value))}>{periods.map((p) => <option key={p.key} value={p.key}>{p.label}</option>)}</select></label>
-      </div>
-      <Report key={`${branch?.id}/${period.key}`} m={m} period={period} scope={parseScope(m, branch ? `b${branch.id}` : "all")} />
+      <PageHead back={href("reports")} title={branch ? `تقرير فرع ${branch.name}` : "تقرير المركز"} sub={period.weeks.length ? spanText(period.weeks[0]!, period.weeks.at(-1)!, data.settings.study_last_day) : undefined} />
+      {branch && <label className="field no-print"><span>أي فرع؟</span>
+        <select className="input" value={branch.id} onChange={(e) => replace(`make/branch/${e.target.value}`)}>{branches.map((b) => <option key={b.id} value={b.id}>{b.name}</option>)}</select></label>}
+      <PeriodPicker role="manager" value={choice} onChange={setChoice} />
+      {!period.error && <RangeReport key={`${branch?.id}/${period.weeks[0]}/${period.weeks.at(-1)}`} weeks={period.weeks} name={period.name} scopeKey={branch ? `b${branch.id}` : "all"} role="manager" />}
     </div>
   );
 }
 
-function Report({ m, period, scope }: { m: Model; period: Period; scope: Scope }) {
+/** التقرير لفترة مختارة: تُحمَّل أسابيعها من الخادم، ثم يُبنى التقرير نفسه للمديرة والمشرف. */
+export function RangeReport({ weeks, name, scopeKey, role }: { weeks: string[]; name: string; scopeKey: string; role: "manager" | "supervisor" }) {
+  return (
+    <RangeGate weeks={weeks} name={name}>{(m) => {
+      const scope = parseScope(m, scopeKey);
+      if (!scopeFacts(m, scope, weeks).length) return <Notice>لا كشوف مرفوعة في هذه الفترة.</Notice>;
+      return <Report m={m} period={m.main!} scope={scope} role={role} />;
+    }}</RangeGate>
+  );
+}
+
+function Report({ m, period, scope, role }: { m: Model; period: Period; scope: Scope; role: "manager" | "supervisor" }) {
   const center = parseScope(m, "all");
   const isBranch = scope.branchId !== null;
+  // المشرف يرى فرعه وحده: لا مقارنة بالمركز، ولا أجزاء مكتملة (تُحسب في تقرير الداعمين للمديرة)
+  const manager = role === "manager";
   const defs = measures(m);
   const title = (k: RateKey) => defs.find((d) => d.key === k)!.title;
   const rate = (k: RateKey, s: Scope, weeks = period.weeks) => rateOf(k, scopeFacts(m, s, weeks), m.good);
   const active = m.boot.branches.filter((b) => b.status === "active");
   const students = enrolled(m, scope);
-  const juz = useJuz(monthOfWeek(period.weeks[0]!), monthOfWeek(period.weeks.at(-1)!), active.map((b) => b.id));
+  const fromM = monthOfWeek(period.weeks[0]!), toM = monthOfWeek(period.weeks.at(-1)!);
+  // الأجزاء تُحسب بالأشهر الكاملة: إن لم تطابقها الفترة لا نعرض رقماً قد يضلّل
+  const wholeMonths = period.weeks.join() === months(fromM, toM).flatMap(weeksOfMonth).join();
+  const juz = useJuz(manager && wholeMonths ? fromM : null, toM, active.map((b) => b.id));
   const mine = isBranch ? juz?.perBranch.find((b) => b.branch === m.boot.branches.find((x) => x.id === scope.branchId)!.name) : juz?.totals;
   const now = rate("hifz", scope), old = period.previous ? rate("hifz", scope, period.previous.weeks) : null, all = rate("hifz", center);
 
@@ -270,7 +276,7 @@ function Report({ m, period, scope }: { m: Model; period: Period; scope: Scope }
   const text = [
     `في ${scope.name} ${studentsPhrase(students.length)} في ${circlesPhrase(new Set(students.map((s) => s.circleId)).size)}.`,
     mine ? (mine.juzGained ? `أكملوا ${juzPhrase(mine.juzGained)} ${period.phrase}.` : `لم يُكمل أحد جزءاً جديداً ${period.phrase}.`) : "",
-    now === null ? "" : `تقدّم كل أسبوع حفظ ${show("hifz", now)} منهم في المتوسط${isBranch && all !== null ? `، ومتوسط المركز ${show("hifz", all)}` : ""}${old !== null ? `${isBranch ? ". و" : "، و"}${show("hifz", old) === show("hifz", now) ? `هي نسبة ${period.previous!.label} نفسها` : `كانت النسبة ${show("hifz", old)} في ${period.previous!.label}`}` : ""}.`,
+    now === null ? "" : `تقدّم كل أسبوع حفظ ${show("hifz", now)} منهم في المتوسط${manager && isBranch && all !== null ? `، ومتوسط المركز ${show("hifz", all)}` : ""}${old !== null ? `${isBranch ? ". و" : "، و"}${show("hifz", old) === show("hifz", now) ? `هي نسبة ${period.previous!.label} نفسها` : `كانت النسبة ${show("hifz", old)} في ${period.previous!.label}`}` : ""}.`,
     !isBranch && best && best.d > 0 ? `أكثر الفروع تحسناً في الحفظ ${best.name} (من ${best.from} إلى ${best.to}).` : "",
     !isBranch && worst && worst.d < 0 ? `وأكثرها انخفاضاً ${worst.name} (من ${worst.from} إلى ${worst.to}).` : "",
   ].filter(Boolean).join(" ");
@@ -288,13 +294,13 @@ function Report({ m, period, scope }: { m: Model; period: Period; scope: Scope }
       <p className="lead">{text}</p>
       <dl className="three-figures framed">
         <div><dt>الطلاب</dt><dd className="num">{students.length}</dd></div>
-        <div><dt>أجزاء أُكملت</dt><dd className="num">{mine ? mine.juzGained : "—"}</dd></div>
+        {manager && <div><dt>أجزاء أُكملت</dt><dd className="num">{mine ? mine.juzGained : "—"}</dd></div>}
         <div><dt>الحضور</dt><dd className="num">{show("attendance", rate("attendance", scope))}</dd></div>
       </dl>
       {isBranch && (
         <div className="table-wrap"><table className="report">
-          <thead><tr><th></th><th>الفرع</th>{period.previous && <th>الفرع في {period.previous.label}</th>}<th>المركز</th></tr></thead>
-          <tbody>{KEYS.map((k) => <tr key={k}><td>{title(k)}</td><td className="num"><b>{show(k, rate(k, scope))}</b></td>{period.previous && <td className="num">{show(k, rate(k, scope, period.previous.weeks))}</td>}<td className="num">{show(k, rate(k, center))}</td></tr>)}</tbody>
+          <thead><tr><th></th><th>الفرع</th>{period.previous && <th>الفرع في {period.previous.label}</th>}{manager && <th>المركز</th>}</tr></thead>
+          <tbody>{KEYS.map((k) => <tr key={k}><td>{title(k)}</td><td className="num"><b>{show(k, rate(k, scope))}</b></td>{period.previous && <td className="num">{show(k, rate(k, scope, period.previous.weeks))}</td>}{manager && <td className="num">{show(k, rate(k, center))}</td>}</tr>)}</tbody>
         </table></div>
       )}
       <section className="group">
@@ -316,27 +322,29 @@ function Report({ m, period, scope }: { m: Model; period: Period; scope: Scope }
       ))}
       <Share doc={{
         title: isBranch ? `تقرير ${scope.name}` : "تقرير المركز", sub: periodTitle(period), note: text,
-        info: [["الطلاب", students.length], ["أجزاء أُكملت", mine ? mine.juzGained : "—"], ["الحضور", show("attendance", rate("attendance", scope))]],
+        info: [["الطلاب", students.length], ...(manager ? [["أجزاء أُكملت", mine ? mine.juzGained : "—"] as [string, string | number]] : []), ["الحضور", show("attendance", rate("attendance", scope))]],
         ...numbered({
           heading: isBranch ? "حلقات الفرع" : "الفروع", columns: [columns[0]!, ...(isBranch ? ["المعلم"] : []), ...columns.slice(1)],
           rows: data.map((r) => [r.name, ...(isBranch ? [r.sub ?? "—"] : []), r.n, ...r.v.map((v, i) => show(KEYS[i]!, v))]),
         }),
         more: [
           ...(isBranch ? [{
-            heading: "الفرع والمركز", columns: ["المؤشر", "الفرع", ...(period.previous ? [`الفرع في ${period.previous.label}`] : []), "المركز"],
-            rows: KEYS.map((k) => [title(k), show(k, rate(k, scope)), ...(period.previous ? [show(k, rate(k, scope, period.previous.weeks))] : []), show(k, rate(k, center))]),
+            heading: manager ? "الفرع والمركز" : "الفرع", columns: ["المؤشر", "الفرع", ...(period.previous ? [`الفرع في ${period.previous.label}`] : []), ...(manager ? ["المركز"] : [])],
+            rows: KEYS.map((k) => [title(k), show(k, rate(k, scope)), ...(period.previous ? [show(k, rate(k, scope, period.previous.weeks))] : []), ...(manager ? [show(k, rate(k, center))] : [])]),
           }] : []),
           ...(!isBranch && follow.length ? [{ heading: "يحتاج متابعة الآن", columns: ["الأمر", "التفاصيل"], rows: follow.map((s) => [s.title, s.detail]) }] : []),
           ...(isBranch ? lists.map((l) => numbered({ heading: l.title, columns: ["اسم الطالب", "الحلقة"], rows: l.who.map((s) => [s.fullName, m.circles.get(s.circleId)?.name ?? "—"]) })) : []),
         ],
-        signatures: SIGN_MANAGER,
+        signatures: manager ? SIGN_MANAGER : SIGN_ALL.slice(1),
       }} />
     </article>
   );
 }
 
+const months = (from: string, to: string) => { const out = [to]; while (out[0]! > from) out.unshift(previousMonth(out[0]!)); return out; };
+
 /** الأجزاء المكتملة تُحسب في الخادم (تحتاج مواضع الحفظ). ودون اتصال يبقى مكانها فارغاً. */
-function useJuz(from: string, to: string, branchIds: number[]) {
-  const { data } = useFetch<SupportersReportDTO>(`/reports/supporters?from=${from}&to=${to}&branches=${branchIds.join(",")}`);
+function useJuz(from: string | null, to: string, branchIds: number[]) {
+  const { data } = useFetch<SupportersReportDTO>(from ? `/reports/supporters?from=${from}&to=${to}&branches=${branchIds.join(",")}` : null);
   return data;
 }

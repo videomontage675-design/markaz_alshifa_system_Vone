@@ -226,7 +226,11 @@ export function createApp(db: Db, config: AppConfig) {
     const b = await json(c);
     return c.json(await remindBranch(db, c.get("user"), int(b.branchId, "الفرع", 1), isoDate(b.weekStart, "الأسبوع"), now()));
   });
-  a.get("/insights", async (c) => c.json(await insights(db, c.get("user"), now())));
+  a.get("/insights", async (c) => {
+    const from = c.req.query("from"), to = c.req.query("to");
+    const range = from || to ? { from: isoDate(from, "بداية الفترة"), to: isoDate(to, "نهاية الفترة") } : undefined;
+    return c.json(await insights(db, c.get("user"), now(), range));
+  });
   a.post("/export/table", async (c) => {
     requireRole(c.get("user"), "manager");
     const r = await tableXlsx(await json(c));

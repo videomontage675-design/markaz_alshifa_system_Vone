@@ -37,10 +37,10 @@ export function monthLabel(month: string): string {
   return `${MONTHS_AR[m - 1]} ${y}`;
 }
 
-/** «السبت 5 ديسمبر» — بداية الأسبوع بصيغة يفهمها المشرف. */
+/** «أسبوع 05/12/2026»: بداية الأسبوع (السبت) بالتاريخ الرقمي (R26). */
 export function weekLabel(weekStart: IsoDate): string {
-  const [, m, d] = weekStart.split("-").map(Number) as [number, number, number];
-  return `أسبوع ${d} ${MONTHS_AR[m - 1]}`;
+  const [y, m, d] = weekStart.split("-");
+  return `أسبوع ${d}/${m}/${y}`;
 }
 
 /** «YYYY-MM-DD HH:MM» الآن بتوقيت المركز. */

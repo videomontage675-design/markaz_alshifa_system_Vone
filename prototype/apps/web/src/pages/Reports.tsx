@@ -13,13 +13,14 @@ import { applySubmission, dismissFailed, refresh, useSync } from "../lib/sync";
 import { isFinalRejection } from "../lib/tasks";
 import { countNoun, dateTime, pct, rangeText, shortStamp, spanText } from "../lib/format";
 import { absenceChip, sheetTotals } from "../lib/sheet";
-import { href } from "../lib/router";
+import { go, href } from "../lib/router";
 import { Badge, Empty, Notice, PageHead, Sheet, SubTabs } from "../components/ui";
 import { NavIcon } from "../components/Icon";
 import { Paper } from "../components/Paper";
 import { Share } from "../components/Share";
 import { absenceText } from "../components/WeekSummary";
 import { SupervisorReportTabs } from "./Supervisor";
+import { MonthPicker } from "../components/PeriodPicker";
 
 const months = (n: number) => {
   const out = [previousMonth(currentMonth())];
@@ -141,7 +142,7 @@ export function WeekReport({ circleId, week, supervisor = false }: { circleId: n
                 })}
               </ol>
               <Paper doc={{
-                title: "التقرير الأسبوعي للحلقة", sub: `${weekLabel(week)} ${week.slice(0, 4)}`,
+                title: "التقرير الأسبوعي للحلقة", sub: weekLabel(week),
                 info: [["الفرع", branch ?? "—"], ["الحلقة", title], ["المعلم", teacher ?? "—"],
                   ["أيام الانعقاد", meetingDays], ["عدد الطلاب", totals.students], ["الرفع", s ? `${dateTime(s.submittedAt)}، ${s.submittedBy}` : "لم يُرسل بعد"]],
                 ...numbered({
@@ -231,11 +232,7 @@ export function MonthlyList({ month: m, user }: { month?: string; user: User }) 
     <>
       <PageHead title="التقارير" />
       {user.role === "supervisor" && <SupervisorReportTabs current="monthly" />}
-      <div className="week-picker" role="radiogroup" aria-label="الشهر">
-        {months(4).map((x) => (
-          <a key={x} role="radio" aria-checked={x === month} data-on={x === month} href={href(`monthly/${x}`)}>{monthLabel(x)}</a>
-        ))}
-      </div>
+      <MonthPicker value={month} onChange={(x) => go(`monthly/${x}`)} />
       <Stale at={staleAt} />
       {error && !data && <Notice tone="error">{error}</Notice>}
       {mine.length > 0 && (
@@ -384,9 +381,9 @@ export function Supporters() {
       <form className="form no-print" onSubmit={(e) => { e.preventDefault(); void run(); }}>
         <div className="form-row">
           <label className="field"><span>من شهر</span>
-            <select className="input" value={from} onChange={(e) => setFrom(e.target.value)}>{ms.map((m) => <option key={m} value={m}>{monthLabel(m)}</option>)}</select></label>
+            <input className="input ltr" lang="en-GB" type="month" max={currentMonth()} value={from} required onChange={(e) => setFrom(e.target.value)} /></label>
           <label className="field"><span>إلى شهر</span>
-            <select className="input" value={to} onChange={(e) => setTo(e.target.value)}>{ms.map((m) => <option key={m} value={m}>{monthLabel(m)}</option>)}</select></label>
+            <input className="input ltr" lang="en-GB" type="month" max={currentMonth()} value={to} required onChange={(e) => setTo(e.target.value)} /></label>
         </div>
         <fieldset className="checks"><legend>الفروع</legend>
           {all.map((b) => (

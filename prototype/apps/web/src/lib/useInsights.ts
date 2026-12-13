@@ -10,7 +10,7 @@ const KEY = "insights";
 const FRESH_MS = 5 * 60_000;
 let mem: { facts: Fact[]; at: number; staleAt: string | null } | null = null;
 /** عند الخروج: لا تبقى بيانات حساب لحساب بعده. */
-export const resetInsights = () => { mem = null; };
+export const resetInsights = () => { mem = null; ranges.clear(); };
 let expired = false;
 /** طلب المستخدم التحديث بنفسه: لا ننتظر الدقائق الخمس. */
 export const expireInsights = () => { expired = true; };
@@ -42,4 +42,28 @@ export function useModel(): { model: Model | null; error: string | null; staleAt
   }, [pulse]);
   const model = useMemo(() => (state && data ? buildModel(data, state.facts) : null), [state, data]);
   return { model, error, staleAt: state?.staleAt ?? null };
+}
+
+// ═══ فترة يختارها المستخدم (R25) ═══════════════════════════════════
+// الخادم يعيد أسابيع الفترة والفترة السابقة لها بطولها، ويرفض ما تجاوز حد الدور.
+const ranges = new Map<string, Fact[]>();
+
+export function useRangeModel(weeks: readonly string[]): { model: Model | null; error: string | null } {
+  const { data } = useSync();
+  const key = weeks.length ? `${weeks[0]}_${weeks.at(-1)}` : "";
+  const [facts, setFacts] = useState<{ key: string; facts: Fact[] } | null>(() => (ranges.has(key) ? { key, facts: ranges.get(key)! } : null));
+  const [error, setError] = useState<string | null>(null);
+  useEffect(() => {
+    if (!key) return;
+    if (ranges.has(key)) { setFacts({ key, facts: ranges.get(key)! }); setError(null); return; }
+    let alive = true;
+    setError(null);
+    api<InsightsDTO>(`/insights?from=${weeks[0]}&to=${weeks.at(-1)}`)
+      .then((d) => { const f = unpackFacts(d); ranges.set(key, f); if (alive) setFacts({ key, facts: f }); })
+      .catch((e) => { if (alive) setError(e instanceof Offline ? "الفترة المختارة تحتاج اتصالاً بالإنترنت." : errorText(e)); });
+    return () => { alive = false; };
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [key]);
+  const model = useMemo(() => (facts?.key === key && data ? buildModel(data, facts.facts) : null), [facts, key, data]);
+  return { model, error };
 }

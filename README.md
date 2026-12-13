@@ -107,7 +107,7 @@ Out of scope for version 1, by decision: photos and media, salaries and expenses
 | M4 Excel and setup | Weekly Excel template round trip, initial roster upload with duplicate detection, setup and settings screens | Done |
 | M5 Readiness | Encrypted daily backup, restore and migration drill, performance tuning, demo script | **Not started** |
 
-All 13 user stories in the version 1 requirements are implemented. 252 automated tests pass.
+All 13 user stories in the version 1 requirements are implemented. 266 automated tests pass.
 
 Before any real data goes in:
 
@@ -237,7 +237,7 @@ npx web-push generate-vapid-keys
 │       ├── ci.yml                  ← type-check, test and build on every push and pull request
 │       └── pages.yml               ← deploys the web app to GitHub Pages
 ├── architecture/                   ← architecture work (Arabic)
-│   ├── 00-analysis/                ← requirements analysis: facts, rules R1–R24, ASRs, open questions
+│   ├── 00-analysis/                ← requirements analysis: facts, rules R1–R26, ASRs, open questions
 │   ├── ADR/                        ← architecture decision records
 │   ├── HLD/                        ← high-level design and its diagrams
 │   ├── LLD/                        ← data model and ERDs
@@ -321,13 +321,14 @@ Each decision is recorded as an ADR with its context, the alternatives actually 
 
 ## Domain rules
 
-The business rules are written **once** in [prototype/packages/domain](prototype/packages/domain) and used by the web app (offline), the Excel reader and the server. The full catalogue, R1 to R24, with the source of each rule, is in [architecture/00-analysis/requirements-analysis.md](architecture/00-analysis/requirements-analysis.md). The ones that matter most day to day:
+The business rules are written **once** in [prototype/packages/domain](prototype/packages/domain) and used by the web app (offline), the Excel reader and the server. The full catalogue, R1 to R26, with the source of each rule, is in [architecture/00-analysis/requirements-analysis.md](architecture/00-analysis/requirements-analysis.md). The ones that matter most day to day:
 
 - **Every student has one unique ID** and is never registered twice. A duplicate four-part name in the same branch warns and waits for confirmation.
 - **A student is never deleted.** Only their status changes: regular, dropout, transferred, completed (*khatim*), left. Their memorization record follows them if they move circles.
 - **Attendance = meeting days − absences − excused days**, and absences + excused days cannot exceed the meeting days. The number of meeting days is stored inside every weekly record, because a circle's days can change.
 - **Memorization and review** are always "unit + from + to", picked from the 114 surahs and 30 juz', never free text. A backward step from last week warns and needs confirmation, measured in the student's own direction (from Al-Baqarah or from An-Nas).
-- **The week starts on Saturday** and belongs to the month its Saturday falls in.
+- **The week starts on Saturday** and belongs to the month its Saturday falls in. It is shown with numeric dates from Saturday to the last study day (Wednesday by default, a setting), for example "from Saturday 12/12/2026 to Wednesday 16/12/2026".
+- **Work time is fixed, reporting time is free.** Uploading a week and approving a month stay fixed units of accountability. Reports can be viewed, printed and exported for any period: ready choices (this week, this month, last month, last 3 months, the school year) or date to date and month to month. A period always becomes whole weeks (a week counts if its Saturday is inside it). The longest period per role and the school-year start are settings the admin changes at any time.
 - **A circle that has not uploaded shows "not uploaded", never zero.**
 - **Upload is the supervisor's approval** and locks the sheet. Corrections go through an edit request that the director approves (the sheet then opens for one more upload) or refuses.
 - **Dropout** = N consecutive weeks of full absence without excuse (N is a setting, initially 4). An excuse breaks the streak; a week that was never uploaded neither adds to it nor breaks it.
@@ -354,7 +355,7 @@ Sessions last 30 days; tokens are stored only as SHA-256 hashes. Access to each 
 | Weeks | `PUT /weeks` (upload a whole week, idempotent) · `GET /weeks/:circleId/:weekStart` · `GET …/template.xlsx` · `POST …/import` · `GET …/export.xlsx` |
 | Edit requests | `POST /weeks/:circleId/:weekStart/edit-request` · `GET /edit-requests` · `POST /edit-requests/:id/decide` |
 | Students and circles | `POST /students` · `GET /students/:id/history` · `PATCH /students/:id` · `POST /students/:id/transfer` · `PUT /circles/:id/order` · `GET /circles/directory` |
-| Follow-up | `GET /dashboard` · `POST /reminders` · `GET /insights` · `POST /export/table` |
+| Follow-up | `GET /dashboard` · `POST /reminders` · `GET /insights?from=&to=` (weekly facts for a period, checked against the role's limit) · `POST /export/table` |
 | Monthly reports | `GET /monthly` · `GET /monthly/waiting` · `POST /monthly/approve-sound` · `GET /monthly/:circleId/:month` · `POST …/approve` · `POST …/return` · `GET …/export.xlsx` |
 | Donor report | `GET /reports/supporters` · `POST /reports/supporters` |
 | Notifications | `GET /notifications` · `POST /notifications/read` · `GET /push/key` · `POST /push/subscribe` · `POST /push/unsubscribe` |
@@ -384,7 +385,7 @@ Current migrations: core tables (0001), weeks, reports and notifications (0002),
 
 ```bash
 cd prototype
-npm test             # 21 test files, 252 tests
+npm test             # 22 test files, 266 tests
 npm run typecheck
 ```
 
@@ -444,7 +445,7 @@ Most project documents are in Arabic.
 | Document | What it answers |
 |---|---|
 | [Requirements v1 (Word)](<1.3وثيقة متطلبات الإصدار الأول - مركز الشفاء.docx>) | The approved problem, goals, scope, 13 user stories, Excel template, pilot plan and decisions |
-| [Requirements analysis](architecture/00-analysis/requirements-analysis.md) | Facts with architectural impact, rules R1–R24, ASRs, settled and open questions, risks |
+| [Requirements analysis](architecture/00-analysis/requirements-analysis.md) | Facts with architectural impact, rules R1–R26, ASRs, settled and open questions, risks |
 | [Architecture workspace](architecture/README.md) | Phases, approval gates, document plan and conventions |
 | [ADR index](architecture/ADR/README.md) | Every decision and its status |
 | [Security and protection strategy](architecture/HLD/07-cross-cutting-security.md) | Authentication, authorization, data and device protection, backup, monitoring and incident response |

@@ -1,6 +1,6 @@
 // الإعداد (ق-01، ق-02، م غ-10): لمسؤول النظام. كل شيء بيانات تُضبط من هنا دون أي تعديل تقني.
 import { useEffect, useState, type FormEvent, type ReactNode } from "react";
-import { ROLE_LABELS, type Range, type Role, type RosterRowPreview, type UserDTO } from "@alshifa/domain";
+import { ROLE_LABELS, type PeriodLimit, type Range, type Role, type RosterRowPreview, type UserDTO } from "@alshifa/domain";
 import { api, ApiFailure, download, errorText, uploadFile } from "../lib/api";
 import { refresh, useSync } from "../lib/sync";
 import { href } from "../lib/router";
@@ -298,6 +298,26 @@ function Users({ arg }: { arg?: string }) {
 }
 
 // ─── الإعدادات وسلّم التقدير ──────────────────────────────────
+const MONTH_NAMES = ["يناير", "فبراير", "مارس", "أبريل", "مايو", "يونيو", "يوليو", "أغسطس", "سبتمبر", "أكتوبر", "نوفمبر", "ديسمبر"];
+
+/** حد الفترة: عدد ووحدة، أو بلا حد. */
+function LimitField({ label, value, onChange }: { label: string; value: PeriodLimit | null; onChange: (v: PeriodLimit | null) => void }) {
+  return (
+    <div className="form-row">
+      <Field label={label}>
+        <select className="input" value={value ? value.unit : "none"} onChange={(e) => {
+          const u = e.target.value;
+          onChange(u === "none" ? null : { unit: u as PeriodLimit["unit"], count: value?.count ?? (u === "week" ? 4 : 3) });
+        }}>
+          <option value="month">بالأشهر</option>
+          <option value="week">بالأسابيع</option>
+          <option value="none">بلا حد</option>
+        </select></Field>
+      {value && <Field label="العدد"><input className="input ltr" lang="en-GB" type="number" min={1} max={value.unit === "week" ? 104 : 60} value={value.count}
+        onChange={(e) => onChange({ ...value, count: Math.max(1, Number(e.target.value) || 1) })} /></Field>}
+    </div>
+  );
+}
 function Settings() {
   const { data } = useSync();
   const { run, busy, note } = useAction();
@@ -326,6 +346,26 @@ function Settings() {
         <div className="field"><span>اتجاه الحفظ الافتراضي للطالب الجديد</span>
           <Segmented label="الاتجاه الافتراضي" value={s.default_direction} onChange={(default_direction) => setS({ ...s, default_direction })}
             options={[{ value: "backward", label: "من الناس" }, { value: "forward", label: "من البقرة" }]} /></div>
+        <h3 className="group-title">الأسبوع الدراسي والتقارير</h3>
+        <p className="sub">يبدأ الأسبوع السبت دائماً. ويُعرض بتاريخ بدايته وآخر يوم دراسي فيه.</p>
+        <Field label="آخر يوم دراسي في الأسبوع">
+          <select className="input" value={s.study_last_day} onChange={(e) => setS({ ...s, study_last_day: Number(e.target.value) })}>
+            {[0, 1, 2, 3, 4, 5].map((i) => <option key={i} value={i}>{WEEKDAYS[i]}</option>)}
+          </select></Field>
+        <div className="form-row">
+          <Field label="بداية العام الدراسي: الشهر">
+            <select className="input" value={s.school_year_start?.month ?? ""} onChange={(e) => setS({ ...s, school_year_start: e.target.value ? { month: Number(e.target.value), day: s.school_year_start?.day ?? 1 } : null })}>
+              <option value="">لم تُضبط</option>
+              {MONTH_NAMES.map((m, i) => <option key={i} value={i + 1}>{m}</option>)}
+            </select></Field>
+          <Field label="اليوم">
+            <select className="input" value={s.school_year_start?.day ?? 1} disabled={!s.school_year_start}
+              onChange={(e) => setS({ ...s, school_year_start: { month: s.school_year_start!.month, day: Number(e.target.value) } })}>
+              {Array.from({ length: 31 }, (_, i) => i + 1).map((d) => <option key={d} value={d}>{d}</option>)}
+            </select></Field>
+        </div>
+        <LimitField label="أطول فترة تقرير للمشرف" value={s.report_max.supervisor} onChange={(v) => setS({ ...s, report_max: { ...s.report_max, supervisor: v } })} />
+        <LimitField label="أطول فترة تقرير للمديرة" value={s.report_max.manager} onChange={(v) => setS({ ...s, report_max: { ...s.report_max, manager: v } })} />
         <button className="btn btn-primary" disabled={busy}>حفظ الإعدادات</button>
       </form>
       {grades && (

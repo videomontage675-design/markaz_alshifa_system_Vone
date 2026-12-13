@@ -1,22 +1,39 @@
 // البيانات والإحصاء: سؤال واحد (عن ماذا؟ لمن؟ أي فترة؟) وجوابه مكتوباً، ثم تفصيله. ولمس أي سطر يفتح ما تحته.
 import { numbered, type ReportSection } from "@alshifa/domain";
 import { href, replace } from "../lib/router";
-import { answer, measures, periodTitle, show, signals, type By, type Model } from "../lib/stats";
-import { ModelGate } from "../components/ModelGate";
+import { useState, type ReactNode } from "react";
+import type { PeriodChoice } from "@alshifa/domain";
+import { answer, measures, periodTitle, rangeKey, show, signals, type By, type Model, type Signal } from "../lib/stats";
+import { RangeGate } from "../components/ModelGate";
+import { checkPeriod, PeriodPicker, savedChoice } from "../components/PeriodPicker";
+import { useSync } from "../lib/sync";
+import { useModel } from "../lib/useInsights";
 import { Bars } from "../components/Bars";
 import { Share } from "../components/Share";
 import { PageHead } from "../components/ui";
 
 const BY_LABEL: Record<By, string> = { branch: "بين الفروع", circle: "بين الحلقات والمعلمين", gender: "بين البنين والبنات", student: "بين الطلاب" };
 
+/** الفترة يختارها المستخدم (R25)، و«يحتاج متابعة» يبقى عن الآن. */
 export function Stats({ route }: { route: string[] }) {
-  return <ModelGate>{(m) => <View m={m} route={route} />}</ModelGate>;
+  const { data } = useSync();
+  const [choice, setChoice] = useState<PeriodChoice>(() => savedChoice({ kind: "preset", preset: "last_month" }));
+  const { model: now } = useModel();
+  if (!data) return null;
+  const p = checkPeriod(choice, "manager", data.settings);
+  const picker = <PeriodPicker role="manager" value={choice} onChange={setChoice} />;
+  const alerts = now ? signals(now).filter((s) => s.section === "stats") : [];
+  if (p.error) return <><PageHead title="البيانات والإحصاء" />{picker}</>;
+  return (
+    <RangeGate key={rangeKey(p.weeks)} weeks={p.weeks} name={p.name}>
+      {(m) => <View m={m} route={route} picker={picker} alerts={alerts} />}
+    </RangeGate>
+  );
 }
 
-function View({ m, route }: { m: Model; route: string[] }) {
-  const a = answer(m, route[1], route[2], route[3], route[4]);
+function View({ m, route, picker, alerts }: { m: Model; route: string[]; picker: ReactNode; alerts: Signal[] }) {
+  const a = answer(m, route[1], route[2], "custom", route[4]);
   const { def, scope, period } = a;
-  const alerts = signals(m).filter((s) => s.section === "stats");
   const k = def.key;
   const path = (p: { m?: string; s?: string; p?: string; by?: string }) =>
     `stats/${p.m ?? k}/${p.s ?? scope.key}/${p.p ?? period?.key ?? route[3] ?? m.main?.key ?? "month"}/${p.by ?? a.by}`;
@@ -64,11 +81,8 @@ function View({ m, route }: { m: Model; route: string[] }) {
                   {m.boot.circles.filter((c) => c.branchId === branch.id && (c.status === "active" || c.id === scope.circle?.id)).map((c) => <option key={c.id} value={`c${c.id}`}>{c.name}</option>)}
                 </optgroup>}
               </select></label>
-            {period && <label className="field"><span>أي فترة؟</span>
-              <select className="input" value={period.key} onChange={(e) => replace(path({ p: e.target.value }))}>
-                {m.periods.map((p) => <option key={p.key} value={p.key}>{p.label}</option>)}
-              </select></label>}
           </div>
+          {period && picker}
           <section className="next-card answer" aria-live="polite">
             <p className="lead">{a.text}</p>
             {a.value !== null && !single && extremes && (
@@ -84,7 +98,7 @@ function View({ m, route }: { m: Model; route: string[] }) {
             <section className="group">
               <h2 className="group-title">كيف يتوزع الطلاب؟</h2>
               <Bars max={a.people} rows={a.buckets.map((b) => ({
-                key: String(b.id), label: b.label, value: b.ids.length, href: b.ids.length ? href(`students/by-${k}-${period?.key ?? "now"}-${b.id}/${scope.key}`) : undefined,
+                key: String(b.id), label: b.label, value: b.ids.length, href: b.ids.length ? href(`students/by-${k}-${period ? rangeKey(period.weeks) : "now"}-${b.id}/${scope.key}`) : undefined,
                 text: <>{b.ids.length} <small>({b.ids.length && b.ids.length / a.people < 0.005 ? "أقل من 1" : Math.round((b.ids.length / a.people) * 100)}%)</small></>,
               }))} />
               {k === "grade" && <p className="sub">حسب آخر تقدير لكل طالب في الفترة.</p>}

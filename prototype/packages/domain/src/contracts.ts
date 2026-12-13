@@ -6,6 +6,7 @@ import type { StudentStatus } from "./attendance";
 import type { StoredRecord } from "./week-flow";
 import type { WeeklyEntry } from "./weekly";
 import type { Role } from "./index";
+import type { TimeSettings } from "./period";
 
 export interface BranchDTO { id: number; name: string; status: "active" | "suspended" }
 export interface TeacherDTO { id: number; fullName: string; phone: string | null; branchId: number; isActive: boolean }
@@ -65,7 +66,7 @@ export interface Bootstrap {
   circles: CircleDTO[];
   students: StudentDTO[];
   grades: { code: string; label: string }[];
-  settings: { dropout_weeks: number; upload_deadline: { weekday: number; time: string }; default_direction: Direction };
+  settings: { dropout_weeks: number; upload_deadline: { weekday: number; time: string }; default_direction: Direction } & TimeSettings;
   /** رفع الأسابيع في النطاق، لآخر 12 أسبوعاً */
   submissions: SubmissionDTO[];
   /** للمشرف: آخر 4 أسابيع مرفوعة لكل طالب (للتوقع وملخص الاستثناءات دون اتصال)، وكل كشف مفتوح للتعديل وما قبله، وما قبل كل أسبوع لم يُرفع */

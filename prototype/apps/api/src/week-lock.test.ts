@@ -193,7 +193,7 @@ describe("التقرير الشهري (R21)", () => {
     await ask(circleId, "2026-11-28");
     const r = await month("manager", "approve");
     expect(r.status).toBe(409);
-    expect(r.body.error.message).toContain("أسبوع 28 نوفمبر");
+    expect(r.body.error.message).toContain("أسبوع 28/11/2026");
     const [item] = (await call("manager", "/edit-requests")).body.items;
     await call("manager", `/edit-requests/${item.id}/decide`, "POST", { allow: true });
     expect((await month("manager", "approve")).status).toBe(409); // سُمح به ولم يُرفع بعد

@@ -3,7 +3,7 @@
 // المديرة: ترحيب، ثم ما ينتظر قرارها، ثم أقسامها (ManagerHome.tsx).
 // مسؤول النظام: ترحيب، ثم ما ينقص النظام، ثم أقسام الإعداد (AdminHome.tsx). و«المتابعة» (Overview): المؤشرات والفروع مرتبة بالحاجة (ق-08).
 import { useEffect, useState } from "react";
-import { addWeeks, currentWeekStart, deadlineOf, latestDueWeek, weekLabel, type DashboardDTO } from "@alshifa/domain";
+import { addWeeks, currentWeekStart, deadlineOf, latestDueWeek, spanText, todayAtCenter, weekLabel, weekStartOf, weekTitle, type DashboardDTO } from "@alshifa/domain";
 import type { User } from "../lib/api";
 import { api, errorText, Offline } from "../lib/api";
 import { useSync } from "../lib/sync";
@@ -22,14 +22,30 @@ export function Home({ user }: { user: User }) {
   return user.role === "supervisor" ? <SupervisorHome user={user} /> : user.role === "manager" ? <ManagerHome user={user} /> : <AdminHome user={user} />;
 }
 
-export function WeekPicker({ value, onChange, weeks }: { value: string; onChange: (w: string) => void; weeks: string[] }) {
+/**
+ * اختيار الأسبوع (R26): «هذا الأسبوع» بلمسة، وأي أسبوع آخر بحقل التاريخ. أي يوم يُختار يُعرض أسبوعه كاملاً.
+ * oldest: أقدم أسبوع يُختار، إن كانت البيانات في الجهاز وحده. ودونه يُختار أي أسبوع مضى.
+ */
+export function WeekPicker({ value, onChange, oldest }: { value: string; onChange: (w: string) => void; oldest?: string }) {
+  const { data } = useSync();
+  const last = data?.settings.study_last_day ?? 3;
+  const cw = currentWeekStart();
   return (
-    <div className="week-picker" role="radiogroup" aria-label="الأسبوع">
-      {weeks.map((w, i) => (
-        <button key={w} type="button" role="radio" aria-checked={w === value} data-on={w === value} onClick={() => onChange(w)}>
-          {i === 0 ? "هذا الأسبوع" : i === 1 ? "الأسبوع الماضي" : weekLabel(w).replace("أسبوع ", "")}
-        </button>
-      ))}
+    <div className="week-choose">
+      <div className="period-controls">
+        <button type="button" className="pill" data-on={value === cw} aria-pressed={value === cw} onClick={() => onChange(cw)}>هذا الأسبوع</button>
+        <label className="date-field">
+          <span>أسبوع آخر:</span>
+          {value === cw && <span className="date-placeholder" aria-hidden>اختر تاريخاً</span>}
+          <input type="date" className="ltr" lang="en-GB" data-empty={value === cw} min={oldest} max={todayAtCenter()} value={value === cw ? "" : value}
+            aria-label="اختر يوماً من الأسبوع" onChange={(e) => { if (e.target.value) onChange(weekStartOf(e.target.value)); }} />
+        </label>
+      </div>
+      <p className="hint">اختر أي يوم، ويظهر الأسبوع الذي فيه.</p>
+      <div className="period-card" role="status">
+        <b>{weekTitle(value)}</b>
+        <span className="period-dates">{spanText(value, value, last)}</span>
+      </div>
     </div>
   );
 }
@@ -41,7 +57,6 @@ export function deadlineText(week: string, d: { weekday: number; time: string })
   return <>{WEEKDAYS[d.weekday]} <span className="num">{Number(dl.slice(8, 10))}/{Number(dl.slice(5, 7))}</span>، الساعة <span className="num">{h % 12 || 12}{m > 0 && `:${String(m).padStart(2, "0")}`}</span> {h < 12 ? "صباحاً" : "مساءً"}</>;
 }
 
-const recentWeeks = () => { const cw = currentWeekStart(); return [0, -1, -2, -3].map((n) => addWeeks(cw, n)); };
 
 // ═══ مسؤول النظام: المتابعة ══════════════════════════════════════════════
 
@@ -76,7 +91,6 @@ export function useDashboard(week: string | null | undefined) {
 
 export function Overview() {
   const { data } = useSync();
-  const weeks = recentWeeks();
   const deadline = data!.settings.upload_deadline;
   const [week, setWeek] = useState(() => latestDueWeek(deadline));
   const cur = useDashboard(week);
@@ -98,7 +112,7 @@ export function Overview() {
   return (
     <>
       <PageHead title="المتابعة" sub={d && <>{weekLabel(week)} · {late ? "انتهى موعد الرفع" : <>آخر موعد للرفع {deadlineText(week, deadline)}</>}</>} />
-      <WeekPicker value={week} onChange={setWeek} weeks={weeks} />
+      <WeekPicker value={week} onChange={setWeek} />
       {cur.stale && <Notice>دون اتصال: تعرض الصفحة آخر بيانات محفوظة ({shortStamp(cur.stale)}).</Notice>}
       {cur.error && !d && <Notice tone="error">{cur.error}</Notice>}
       {!d && !cur.error && <p className="sub">جارٍ التحميل…</p>}

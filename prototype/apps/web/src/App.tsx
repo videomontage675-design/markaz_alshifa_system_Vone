@@ -13,7 +13,7 @@ import { WeekEntry } from "./pages/WeekEntry";
 import { CirclePage } from "./pages/CirclePage";
 import { MonthlyList, MonthlyReport, Supporters, WeekReport } from "./pages/Reports";
 import { Notifications } from "./pages/Notifications";
-import { Circles, PastWeeks, PickExcel, Sheets } from "./pages/Supervisor";
+import { Circles, PastWeeks, PickExcel, Sheets, SupervisorPeriod } from "./pages/Supervisor";
 import { Admin } from "./pages/Admin";
 import { BranchPage, DropoutsPage } from "./pages/Branch";
 import { ManagerMonthly, MakeReport, ReportsHub, Uploads } from "./pages/ManagerReports";
@@ -44,7 +44,7 @@ const MANAGER_SECTION: Record<string, string> = {
 /** عند المشرف: كشف الأسبوع والتقرير الشهري كلاهما في «التقارير»، والإدخال في «حلقاتي»، وبقية الأقسام تُفتح من الرئيسية. */
 const SUPERVISOR_SECTION: Record<string, string> = {
   circles: "circles", week: "circles", at: "circles",
-  sheets: "sheets", report: "sheets", monthly: "sheets", month: "sheets",
+  sheets: "sheets", period: "sheets", report: "sheets", monthly: "sheets", month: "sheets",
   notifications: "notifications",
 };
 const sectionOf = (role: User["role"], page = "") =>
@@ -205,6 +205,7 @@ function Page({ route, user }: { route: string[]; user: User }) {
     case "circles": return sup ? <Circles /> : <NotFound />;
     case "weeks": return sup ? <PastWeeks /> : <NotFound />;
     case "sheets": return sup ? <Sheets week={b} /> : <NotFound />;
+    case "period": return sup ? <SupervisorPeriod key={b} branch={b} /> : <NotFound />;
     case "students": return sup ? <MyStudents /> : <NotFound />;
     case "pick": return sup && b === "excel" ? <PickExcel /> : <NotFound />;
     case "report": return b === "week" && c && d ? <WeekReport key={`${c}/${d}`} circleId={n(c)} week={d} supervisor={sup} /> : <NotFound />;

@@ -1,0 +1,233 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1520 1120" width="1520" height="1120">
+  <title>المعمارية العامة: حاويات نظام متابعة الحلقات</title>
+  <defs>
+    <style>
+      @font-face { font-family: "Plex Arabic"; font-weight: 400; src: local("IBM Plex Sans Arabic"), url("../../_visual-system/fonts/IBMPlexSansArabic-Regular.ttf"); }
+      @font-face { font-family: "Plex Arabic"; font-weight: 500; src: local("IBM Plex Sans Arabic Medium"), url("../../_visual-system/fonts/IBMPlexSansArabic-Medium.ttf"); }
+      @font-face { font-family: "Plex Arabic"; font-weight: 600; src: local("IBM Plex Sans Arabic SemiBold"), url("../../_visual-system/fonts/IBMPlexSansArabic-SemiBold.ttf"); }
+      @font-face { font-family: "Plex Arabic"; font-weight: 700; src: local("IBM Plex Sans Arabic Bold"), url("../../_visual-system/fonts/IBMPlexSansArabic-Bold.ttf"); }
+      text { font-family: "Plex Arabic", "IBM Plex Sans Arabic", "Noto Sans Arabic", "Segoe UI", Tahoma, sans-serif; direction: rtl; unicode-bidi: plaintext; }
+      .title  { font-size: 30px; font-weight: 700; fill: #0F172A; }
+      .sub    { font-size: 16px; font-weight: 400; fill: #64748B; }
+      .name   { font-size: 19px; font-weight: 600; fill: #0F172A; }
+      .meta   { font-size: 13.5px; font-weight: 400; fill: #64748B; }
+      .chip   { font-size: 12.5px; font-weight: 500; }
+      .lbl    { font-size: 13.5px; font-weight: 500; fill: #334155; }
+      .frm    { font-size: 13.5px; font-weight: 600; fill: #475569; }
+      .bnd    { font-size: 13.5px; font-weight: 600; fill: #B45309; }
+      .bnd-2  { font-size: 12.5px; font-weight: 400; fill: #B45309; }
+      .lg-h   { font-size: 14px; font-weight: 600; fill: #0F172A; }
+      .lg     { font-size: 13px; font-weight: 400; fill: #334155; }
+      .foot   { font-size: 12px; font-weight: 400; fill: #94A3B8; }
+      .ico    { fill: none; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+      .card   { fill: #FFFFFF; stroke: #1E3A5F; stroke-width: 1.6; }
+      .cont   { fill: #E8EEF7; stroke: #1E3A5F; stroke-width: 1.6; }
+      .store  { fill: #E6F4F1; stroke: #0F766E; stroke-width: 1.6; }
+      .ext    { fill: #F5F3F0; stroke: #857E74; stroke-width: 1.4; }
+      .frame  { fill: none; stroke: #94A3B8; stroke-width: 1.5; stroke-dasharray: 7 6; }
+      .wire   { fill: none; stroke: #475569; stroke-width: 2; }
+      .async  { fill: none; stroke: #475569; stroke-width: 2; stroke-dasharray: 7 6; }
+    </style>
+
+    <marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="9" markerHeight="9" orient="auto-start-reverse">
+      <path d="M0,1 L9,5 L0,9 Z" fill="#475569"/>
+    </marker>
+
+    <!-- أيقونات Lucide (ISC) على شبكة 24 -->
+    <g id="i-user"><path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></g>
+    <g id="i-users"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></g>
+    <g id="i-wrench"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/></g>
+    <g id="i-layers"><path d="M12.83 2.18a2 2 0 0 0-1.66 0L2.6 6.08a1 1 0 0 0 0 1.83l8.58 3.91a2 2 0 0 0 1.66 0l8.58-3.9a1 1 0 0 0 0-1.83Z"/><path d="m22 17.65-9.17 4.16a2 2 0 0 1-1.66 0L2 17.65"/><path d="m22 12.65-9.17 4.16a2 2 0 0 1-1.66 0L2 12.65"/></g>
+    <g id="i-phone"><rect width="14" height="20" x="5" y="2" rx="2" ry="2"/><path d="M12 18h.01"/></g>
+    <g id="i-wifi-off"><path d="M12 20h.01"/><path d="M8.5 16.429a5 5 0 0 1 7 0"/><path d="M5 12.859a10 10 0 0 1 5.17-2.69"/><path d="M19 12.859a10 10 0 0 0-2.007-1.523"/><path d="M2 8.82a15 15 0 0 1 4.177-2.643"/><path d="M22 8.82a15 15 0 0 0-11.288-3.764"/><path d="m2 2 20 20"/></g>
+    <g id="i-shield"><path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z"/><path d="m9 12 2 2 4-4"/></g>
+    <g id="i-database"><ellipse cx="12" cy="5" rx="9" ry="3"/><path d="M3 5V19A9 3 0 0 0 21 19V5"/><path d="M3 12A9 3 0 0 0 21 12"/></g>
+
+    <filter id="lift" x="-10%" y="-10%" width="120%" height="130%">
+      <feDropShadow dx="0" dy="2" stdDeviation="3" flood-color="#0F172A" flood-opacity="0.07"/>
+    </filter>
+  </defs>
+
+  <rect width="1520" height="1120" fill="#FFFFFF"/>
+
+  <!-- ═══ الرأس ═══ -->
+  <text class="title" x="1470" y="66" text-anchor="start">المعمارية العامة: حاويات النظام</text>
+  <text class="sub" x="1470" y="98" text-anchor="start">من أي أجزاء يتكوّن النظام، وأين يعمل كل جزء، وكيف تتصل الأجزاء؟</text>
+  <g transform="translate(50,46)">
+    <rect width="186" height="30" rx="15" fill="#E8EEF7"/>
+    <text class="chip" x="93" y="20" text-anchor="middle" fill="#1E3A5F" style="direction:ltr">C4 · Level 2 · Containers</text>
+  </g>
+
+  <!-- ═══ الحدود (تُرسم أولاً) ═══ -->
+  <rect class="frame" x="310" y="250" width="1180" height="580" rx="18" style="stroke:#64748B"/>
+  <text class="frm" x="330" y="818" text-anchor="end" style="fill:#1E3A5F">حدود النظام: نظام متابعة الحلقات</text>
+
+  <rect class="frame" x="860" y="290" width="610" height="510" rx="18"/>
+  <text class="frm" x="1290" y="786" text-anchor="start">جهاز المستخدم: جوال أو حاسوب</text>
+
+  <rect class="frame" x="340" y="290" width="280" height="310" rx="18"/>
+  <text class="frm" x="600" y="316" text-anchor="start">Vercel · دالة واحدة · منطقة dub1</text>
+
+  <!-- ═══ الموصلات ═══ -->
+  <!-- المستخدمون ← التطبيق -->
+  <path class="wire" d="M1375,206 V366" marker-end="url(#arr)"/>
+  <text class="lbl" x="1363" y="236" text-anchor="start">يستعمل</text>
+  <path class="wire" d="M1175,206 V366" marker-end="url(#arr)"/>
+  <text class="lbl" x="1163" y="236" text-anchor="start">يستعمل</text>
+  <path class="wire" d="M975,206 V366" marker-end="url(#arr)"/>
+  <text class="lbl" x="963" y="236" text-anchor="start">يستعمل</text>
+
+  <!-- التطبيق ⇄ الخادم -->
+  <path class="wire" d="M880,398 H604" marker-end="url(#arr)"/>
+  <text class="lbl" x="760" y="360" text-anchor="middle">يطلب البيانات وينفّذ الأوامر</text>
+  <text class="lbl" x="760" y="382" text-anchor="middle" style="direction:ltr">HTTPS · JSON · cookie</text>
+
+  <path class="async" d="M880,470 H604" marker-end="url(#arr)"/>
+  <text class="lbl" x="760" y="432" text-anchor="middle">يرفع الأسبوع من الطابور</text>
+  <text class="lbl" x="760" y="454" text-anchor="middle">عند الاتصال، بمفتاح عدم تكرار</text>
+
+  <path class="wire" d="M600,506 H876" marker-end="url(#arr)"/>
+  <text class="lbl" x="760" y="532" text-anchor="middle">بيانات فروعه فقط،</text>
+  <text class="lbl" x="760" y="554" text-anchor="middle">والتقارير، وملفات Excel</text>
+
+  <!-- داخل الجهاز -->
+  <path class="wire" d="M1015,520 V582" marker-end="url(#arr)"/>
+  <text class="lbl" x="1003" y="556" text-anchor="start">يحفظ المسودة والطابور</text>
+  <path class="wire" d="M1315,590 V524" marker-end="url(#arr)"/>
+  <text class="lbl" x="1303" y="562" text-anchor="start">يقدّم الواجهة دون اتصال</text>
+
+  <!-- الخادم ← القاعدة -->
+  <path class="wire" d="M470,560 V666" marker-end="url(#arr)"/>
+  <text class="lbl" x="482" y="622" text-anchor="end">يقرأ ويكتب</text>
+  <text class="lbl" x="482" y="644" text-anchor="end" style="direction:ltr">SQL · TLS · 6543</text>
+
+  <!-- الخادم ⇢ خدمة Web Push ⇢ عامل الخدمة -->
+  <path class="async" d="M360,420 H226" marker-end="url(#arr)"/>
+  <text class="lbl" x="265" y="406" text-anchor="middle">يرسل التنبيه</text>
+  <text class="lbl" x="265" y="442" text-anchor="middle" style="direction:ltr">VAPID</text>
+  <path class="async" d="M135,500 V870 H1315 V724" marker-end="url(#arr)"/>
+  <text class="lbl" x="760" y="896" text-anchor="middle">يوصل التنبيه إلى الجهاز ولو كان التطبيق مغلقاً</text>
+
+  <!-- حدّ الثقة -->
+  <path d="M645,296 V590" stroke="#B45309" stroke-width="2" stroke-dasharray="3 5" stroke-linecap="round" fill="none"/>
+  <g transform="translate(736,600) scale(0.75)"><use href="#i-shield" class="ico" stroke="#B45309"/></g>
+  <text class="bnd" x="728" y="616" text-anchor="start">حدّ الثقة</text>
+  <text class="bnd-2" x="840" y="638" text-anchor="start">الخادم يتحقق من الجلسة</text>
+  <text class="bnd-2" x="840" y="658" text-anchor="start">ونطاق الفروع في كل طلب</text>
+
+  <!-- ═══ المستخدمون ═══ -->
+  <g filter="url(#lift)">
+    <rect class="card" x="1280" y="130" width="190" height="76" rx="14"/>
+    <rect class="card" x="1080" y="130" width="190" height="76" rx="14"/>
+    <rect class="card" x="880" y="130" width="190" height="76" rx="14"/>
+  </g>
+  <circle cx="1436" cy="168" r="22" fill="#E8EEF7"/>
+  <g transform="translate(1425.2,157.2) scale(0.9)"><use href="#i-user" class="ico" stroke="#1E3A5F"/></g>
+  <text class="name" x="1404" y="162" text-anchor="start">المشرف</text>
+  <text class="meta" x="1404" y="186" text-anchor="start">جوال · فروعه فقط</text>
+
+  <circle cx="1236" cy="168" r="22" fill="#E8EEF7"/>
+  <g transform="translate(1225.2,157.2) scale(0.9)"><use href="#i-user" class="ico" stroke="#1E3A5F"/></g>
+  <text class="name" x="1204" y="162" text-anchor="start">المديرة</text>
+  <text class="meta" x="1204" y="186" text-anchor="start">حاسوب أو جوال</text>
+
+  <circle cx="1036" cy="168" r="22" fill="#E8EEF7"/>
+  <g transform="translate(1025.2,157.2) scale(0.9)"><use href="#i-wrench" class="ico" stroke="#1E3A5F"/></g>
+  <text class="name" x="1004" y="162" text-anchor="start">مسؤول النظام</text>
+  <text class="meta" x="1004" y="186" text-anchor="start">حاسوب</text>
+
+  <!-- ═══ تطبيق الويب التقدمي ═══ -->
+  <rect class="cont" x="880" y="370" width="570" height="150" rx="14" filter="url(#lift)"/>
+  <circle cx="1416" cy="406" r="22" fill="#FFFFFF"/>
+  <g transform="translate(1405.2,395.2) scale(0.9)"><use href="#i-phone" class="ico" stroke="#1E3A5F"/></g>
+  <text class="name" x="1384" y="404" text-anchor="start">تطبيق الويب التقدمي (PWA)</text>
+  <text class="meta" x="1384" y="430" text-anchor="start">React + Vite · TypeScript · واجهة واحدة لكل الأدوار</text>
+  <text class="meta" x="1384" y="452" text-anchor="start">يتحقق من الإدخال بقواعد حزمة domain المشتركة</text>
+  <text class="meta" x="1384" y="474" text-anchor="start">الإدخال الأسبوعي، والتقارير، والإعداد</text>
+  <g transform="translate(900,482)">
+    <rect width="124" height="26" rx="13" fill="#FFFFFF" stroke="#1E3A5F" stroke-width="1"/>
+    <text class="chip" x="62" y="18" text-anchor="middle" fill="#1E3A5F" style="direction:ltr">GitHub Pages</text>
+  </g>
+
+  <!-- ═══ عامل الخدمة ═══ -->
+  <rect class="cont" x="1180" y="594" width="270" height="126" rx="14" filter="url(#lift)"/>
+  <circle cx="1416" cy="628" r="22" fill="#FFFFFF"/>
+  <g transform="translate(1405.2,617.2) scale(0.9)"><use href="#i-wifi-off" class="ico" stroke="#1E3A5F"/></g>
+  <text class="name" x="1384" y="626" text-anchor="start">عامل الخدمة</text>
+  <text class="meta" x="1384" y="648" text-anchor="start" style="direction:ltr;text-anchor:end">Service Worker</text>
+  <text class="meta" x="1430" y="680" text-anchor="start">يخزّن الواجهة للعمل دون اتصال</text>
+  <text class="meta" x="1430" y="702" text-anchor="start">ويستقبل التنبيهات (Web Push)</text>
+
+  <!-- ═══ التخزين المحلي ═══ -->
+  <g filter="url(#lift)">
+    <path class="store" d="M880,598 a135,14 0 0 1 270,0 V722 a135,14 0 0 1 -270,0 Z"/>
+    <path d="M880,598 a135,14 0 0 0 270,0" fill="none" stroke="#0F766E" stroke-width="1.6"/>
+  </g>
+  <text class="name" x="1130" y="644" text-anchor="start">التخزين المحلي</text>
+  <text class="meta" x="1130" y="668" text-anchor="start" style="direction:ltr;text-anchor:end">IndexedDB · persistent</text>
+  <text class="meta" x="1130" y="692" text-anchor="start">المسودات، وطابور الرفع (Outbox)</text>
+  <text class="meta" x="1130" y="714" text-anchor="start">وبيانات فروع المستخدم فقط</text>
+
+  <!-- ═══ الخادم ═══ -->
+  <rect class="cont" x="360" y="330" width="240" height="230" rx="14" filter="url(#lift)"/>
+  <circle cx="566" cy="364" r="22" fill="#FFFFFF"/>
+  <g transform="translate(555.2,353.2) scale(0.9)"><use href="#i-layers" class="ico" stroke="#1E3A5F"/></g>
+  <text class="name" x="534" y="362" text-anchor="start">خادم التطبيق</text>
+  <text class="meta" x="534" y="384" text-anchor="start">متكامل معياري</text>
+  <text class="meta" x="584" y="414" text-anchor="start" style="direction:ltr;text-anchor:end">Node.js + Hono · TypeScript</text>
+  <text class="meta" x="584" y="436" text-anchor="start">وحداته بحسب المجال:</text>
+  <g class="chip" fill="#1E3A5F" text-anchor="middle">
+    <rect x="512" y="448" width="72" height="24" rx="12" fill="#FFFFFF" stroke="#1E3A5F" stroke-width="1"/><text x="548" y="465">الأسابيع</text>
+    <rect x="436" y="448" width="72" height="24" rx="12" fill="#FFFFFF" stroke="#1E3A5F" stroke-width="1"/><text x="472" y="465">الطلاب</text>
+    <rect x="376" y="448" width="56" height="24" rx="12" fill="#FFFFFF" stroke="#1E3A5F" stroke-width="1"/><text x="404" y="465" style="direction:ltr">Excel</text>
+    <rect x="512" y="478" width="72" height="24" rx="12" fill="#FFFFFF" stroke="#1E3A5F" stroke-width="1"/><text x="548" y="495">التقارير</text>
+    <rect x="398" y="478" width="110" height="24" rx="12" fill="#FFFFFF" stroke="#1E3A5F" stroke-width="1"/><text x="453" y="495">طلبات التعديل</text>
+    <rect x="496" y="508" width="88" height="24" rx="12" fill="#FFFFFF" stroke="#1E3A5F" stroke-width="1"/><text x="540" y="525">الإشعارات</text>
+    <rect x="420" y="508" width="72" height="24" rx="12" fill="#FFFFFF" stroke="#1E3A5F" stroke-width="1"/><text x="456" y="525">الإدارة</text>
+  </g>
+
+  <!-- ═══ قاعدة البيانات ═══ -->
+  <g filter="url(#lift)">
+    <path class="store" d="M340,684 a140,14 0 0 1 280,0 V788 a140,14 0 0 1 -280,0 Z"/>
+    <path d="M340,684 a140,14 0 0 0 280,0" fill="none" stroke="#0F766E" stroke-width="1.6"/>
+  </g>
+  <circle cx="584" cy="724" r="20" fill="#FFFFFF"/>
+  <g transform="translate(573.2,713.2) scale(0.9)"><use href="#i-database" class="ico" stroke="#0F766E"/></g>
+  <text class="name" x="554" y="724" text-anchor="start">قاعدة البيانات</text>
+  <text class="meta" x="554" y="748" text-anchor="start" style="direction:ltr;text-anchor:end">PostgreSQL · Supabase · eu-west-1</text>
+  <text class="meta" x="600" y="776" text-anchor="start">ترحيلات SQL مرقّمة · لا وصول عام إليها</text>
+
+  <!-- ═══ خدمة Web Push (خارجية) ═══ -->
+  <rect class="ext" x="40" y="360" width="186" height="140" rx="14" filter="url(#lift)"/>
+  <text class="name" x="206" y="396" text-anchor="start">خدمة Web Push</text>
+  <text class="meta" x="206" y="422" text-anchor="start">تابعة لمصنّع المتصفح</text>
+  <text class="meta" x="206" y="446" text-anchor="start">مجانية، بلا حساب لدينا</text>
+  <text class="meta" x="206" y="470" text-anchor="start">نظام خارجي</text>
+
+  <!-- ═══ المفتاح ═══ -->
+  <g transform="translate(860,930)">
+    <rect width="610" height="150" rx="14" fill="#F8FAFC" stroke="#E2E8F0"/>
+    <text class="lg-h" x="586" y="30" text-anchor="start">المفتاح</text>
+
+    <rect x="556" y="44" width="30" height="20" rx="5" fill="#E8EEF7" stroke="#1E3A5F" stroke-width="1.6"/>
+    <text class="lg" x="544" y="59" text-anchor="start">حاوية أو مستخدم له حساب</text>
+    <path d="M556,84 a15,5 0 0 1 30,0 V98 a15,5 0 0 1 -30,0 Z" fill="#E6F4F1" stroke="#0F766E" stroke-width="1.4"/>
+    <text class="lg" x="544" y="96" text-anchor="start">مخزن بيانات</text>
+    <rect x="556" y="114" width="30" height="20" rx="5" fill="#F5F3F0" stroke="#857E74" stroke-width="1.4"/>
+    <text class="lg" x="544" y="129" text-anchor="start">نظام خارجي بلا حساب</text>
+
+    <rect x="346" y="44" width="30" height="20" rx="6" fill="none" stroke="#94A3B8" stroke-width="1.5" stroke-dasharray="5 4"/>
+    <text class="lg" x="334" y="59" text-anchor="start">حدّ: جهاز أو خادم أو النظام</text>
+    <path d="M378,92 H344" class="wire" marker-end="url(#arr)"/>
+    <text class="lg" x="334" y="96" text-anchor="start">طلب متزامن</text>
+    <path d="M378,124 H344" class="async" marker-end="url(#arr)"/>
+    <text class="lg" x="334" y="129" text-anchor="start">غير متزامن أو مؤجل</text>
+
+    <path d="M150,54 H112" stroke="#B45309" stroke-width="2" stroke-dasharray="3 5" stroke-linecap="round"/>
+    <text class="lg" x="100" y="59" text-anchor="start">حدّ الثقة</text>
+  </g>
+
+  <!-- ═══ التذييل ═══ -->
+  <text class="foot" x="1470" y="1104" text-anchor="start">المصدر: ADR-0001، 0002، 0003، 0005، 0006، 0007، 0013، 0015 · النسخ الاحتياطي اليومي (ADR-0015) لم يُنفَّذ بعد فلا يظهر</text>
+  <text class="foot" x="50" y="1104" text-anchor="start" style="direction:ltr">HLD-02 · v0.1 · 2026-12-09</text>
+</svg>

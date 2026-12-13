@@ -6,8 +6,8 @@ import { useFetch } from "../lib/useFetch";
 import { href, replace } from "../lib/router";
 import { rangeText, shortStamp } from "../lib/format";
 import { findStudents } from "../lib/students";
-import { absentStreak, answer, enrolled, isStuck, monthsOf, parseScope, RISK_WEEKS, show, studentLists, studentsPhrase, type Measure, type Model } from "../lib/stats";
-import { ModelGate } from "../components/ModelGate";
+import { absentStreak, answer, enrolled, isStuck, monthsOf, parseRangeKey, parseScope, RISK_WEEKS, show, studentLists, studentsPhrase, type Measure, type Model } from "../lib/stats";
+import { ModelGate, RangeGate } from "../components/ModelGate";
 import { Share } from "../components/Share";
 import { Empty, Notice, PageHead } from "../components/ui";
 
@@ -59,6 +59,9 @@ const PAGE = 30;
 
 /** students/<القائمة>/<النطاق>/<بنون أو بنات>. والقائمة جاهزة، أو شريحة من توزيع الإحصاء: by-attendance-month-2. */
 export function StudentsList({ route }: { route: string[] }) {
+  // شريحة من إحصاء فترة مختارة: by-attendance-r20261003.20261212-2
+  const weeks = parseRangeKey(route[1]?.split("-")[2]);
+  if (weeks) return <RangeGate weeks={weeks} name="فترة مختارة">{(m) => <ListView m={m} route={route} />}</RangeGate>;
   return <ModelGate>{(m) => <ListView m={m} route={route} />}</ModelGate>;
 }
 
@@ -76,12 +79,13 @@ function ListView({ m, route }: { m: Model; route: string[] }) {
     base = enrolled(m, scope).filter(ready.test);
   } else {
     const [, measure, period, id] = key.split("-");
-    const a = answer(m, measure as Measure, scope.key, period, undefined);
+    const range = parseRangeKey(period) ? "custom" : period;
+    const a = answer(m, measure as Measure, scope.key, range, undefined);
     // الشريحة قد تخلو في فرع آخر: اسمها من المركز كله
-    const named = a.buckets.find((b) => b.id === Number(id)) ?? answer(m, measure, "all", period, undefined).buckets.find((b) => b.id === Number(id));
+    const named = a.buckets.find((b) => b.id === Number(id)) ?? answer(m, measure, "all", range, undefined).buckets.find((b) => b.id === Number(id));
     if (!key.startsWith("by-") || !named) return <Notice>هذه القائمة غير موجودة. <a href={href("students")}>العودة إلى الطلاب</a></Notice>;
     title = `${a.def.label}: ${named.label}`;
-    about = a.period ? a.period.label : a.def.about;
+    about = a.period ? (a.period.span ?? a.period.label) : a.def.about;
     base = (a.buckets.find((b) => b.id === Number(id))?.ids ?? []).flatMap((x) => m.students.get(x) ?? []);
   }
   const list = base.filter((s) => gender === "both" || s.gender === gender).sort((a, b) => a.fullName.localeCompare(b.fullName, "ar"));
@@ -190,7 +194,7 @@ export function StudentPage({ id, excel }: { id: number; excel: boolean }) {
           ["الحالة", STUDENT_STATUS_LABELS[s.status]], ["العمر", age === null ? "—" : show("age", age)], ["الأسابيع المسجلة", data.weeks.length]],
         heading: "حسب الأسبوع",
         columns: ["الأسبوع", ...fromToColumns("الحفظ"), ...fromToColumns("المراجعة"), { group: "الأيام", title: "غياب" }, { group: "الأيام", title: "عذر" }, "التقدير", "ملاحظة"],
-        rows: data.weeks.map((w) => [`${weekLabel(w.weekStart).replace("أسبوع ", "")} ${w.weekStart.slice(0, 4)}`,
+        rows: data.weeks.map((w) => [weekLabel(w.weekStart).replace("أسبوع ", ""),
           ...(missedWeek(w) ? ["غياب كامل", "", "", ""] : [...placeCells(w.hifz, "—"), ...placeCells(w.review)]), w.absenceDays, w.excuseDays, missedWeek(w) ? "—" : grade(w.grade), w.note ?? ""]),
         more: [
           ...(facts.length ? [{ heading: "حسب الشهر", columns: ["الشهر", "الحضور", "تقدّم الحفظ", "المراجعة"], rows: monthsOf(facts).map((x) => [monthLabel(x.month), show("attendance", x.attendance), of(x.advanced), of(x.reviewed)]) }] : []),

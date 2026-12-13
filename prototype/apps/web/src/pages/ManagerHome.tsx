@@ -1,7 +1,7 @@
 // رئيسية المديرة: ترحيب، ثم ما ينتظر قرارها، ثم أقسامها، ثم حال المركز في ثلاثة أرقام.
 // والتنبيهات («هبط…») في أقسامها، وعلى القسم عددها: لا تستقبلها عند الدخول ولا تضيع.
 import { useState } from "react";
-import { currentWeekStart, EDIT_FIELD_LABELS, monthLabel, rateOf, weekLabel, type EditRequestItem, type RateKey } from "@alshifa/domain";
+import { currentWeekStart, EDIT_FIELD_LABELS, monthLabel, rateOf, spanText, weekLabel, weekTitle, type EditRequestItem, type RateKey } from "@alshifa/domain";
 import { api, errorText, type User } from "../lib/api";
 import { useFetch } from "../lib/useFetch";
 import { useSync } from "../lib/sync";
@@ -68,7 +68,8 @@ function Quiet() {
   const sent = active.filter((c) => data.submissions.some((s) => s.circleId === c.id && s.weekStart === week)).length;
   return (
     <section className="week-card">
-      <p className="week-name">{weekLabel(week)}</p>
+      <p className="week-name">{weekTitle(week)}</p>
+      <p className="week-dates">{spanText(week, week, data.settings.study_last_day)}</p>
       <h2>لا شيء ينتظر قرارك</h2>
       {active.length > 0 && (
         <>

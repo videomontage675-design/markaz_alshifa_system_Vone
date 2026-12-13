@@ -1,7 +1,7 @@
 // إحصاء الإدارة: النسب والمقارنة والتوزيع وقوائم الطلاب، كلها من حقائق الأسابيع المرفوعة (packages/domain/insights).
 // دوال صرفة بلا واجهة، لتُختبر وحدها. كل عتبة هنا [افتراض] يُؤكَّد مع المديرة في التجربة.
 import {
-  currentMonth, DROP_ALERT, isCounted, latestDueWeek, missedUnexcused, missedWeek, monthLabel, monthOfWeek, previousMonth, rateOf, STALL_WEEKS,
+  currentMonth, DROP_ALERT, isCounted, isSaturday, previousWeeks, weeksBetween, latestDueWeek, missedUnexcused, missedWeek, monthLabel, monthOfWeek, previousMonth, rateOf, STALL_WEEKS,
   todayAtCenter, weekLabel, weeksOfMonth,
   type Bootstrap, type CircleDTO, type Fact, type RateKey, type StudentDTO,
 } from "@alshifa/domain";
@@ -11,7 +11,7 @@ import { arCount, LOW_ATTENDANCE } from "./insights";
 export const RISK_WEEKS = 2;
 
 export type Measure = RateKey | "count" | "age";
-export type PeriodKey = "week" | "now" | "month" | "quarter";
+export type PeriodKey = "week" | "now" | "month" | "quarter" | "custom";
 export type By = "branch" | "circle" | "gender" | "student";
 /** all، أو b3 (فرع)، أو c12 (حلقة) */
 export type ScopeKey = string;
@@ -24,13 +24,16 @@ export interface Period {
   phrase: string;
   weeks: string[];
   previous: { label: string; weeks: string[] } | null;
+  /** للفترة المختارة: «من السبت … إلى الأربعاء …» */
+  span?: string;
 }
 
 /** الفترة في التقرير المطبوع، بسنتها: «نوفمبر 2026». الشاشة تكتفي بالشهر، والورقة تُحفظ سنوات. */
-export function periodTitle({ key, label, weeks }: Period): string {
+export function periodTitle({ key, label, weeks, span }: Period): string {
+  if (span) return `${label}: ${span}`;
   const first = weeks[0], last = weeks.at(-1);
   if (!first || !last) return label;
-  if (key === "week") return `${label} ${first.slice(0, 4)}`;
+  if (key === "week") return label; // التاريخ الرقمي يحمل السنة
   const from = monthLabel(monthOfWeek(first)), to = monthLabel(monthOfWeek(last));
   if (key === "now") return `${to} حتى الآن`;
   return from === to ? to : `من ${from} إلى ${to}`;
@@ -54,6 +57,29 @@ export interface Model {
 }
 
 export const shortMonth = (m: string) => monthLabel(m).replace(/ \d+$/, "");
+
+// ═══ فترة يختارها المستخدم (R25) ═════════════════════════════════════
+
+/** مفتاح الفترة في الرابط: r20261003.20261212 (لا شرطة فيه، فلا يختلط بأجزاء الرابط). */
+export const rangeKey = (weeks: readonly string[]) => `r${weeks[0]!.replaceAll("-", "")}.${weeks.at(-1)!.replaceAll("-", "")}`;
+export function parseRangeKey(k: string | undefined): string[] | null {
+  const x = /^r(\d{4})(\d{2})(\d{2})\.(\d{4})(\d{2})(\d{2})$/.exec(k ?? "");
+  if (!x) return null;
+  const from = `${x[1]}-${x[2]}-${x[3]}`, to = `${x[4]}-${x[5]}-${x[6]}`;
+  return isSaturday(from) && isSaturday(to) && from <= to ? weeksBetween(from, to) : null;
+}
+
+/** النموذج على فترة مختارة: فترة واحدة هي الأساس، ومقارنتها بما قبلها بطولها، وأشهرها للتغيّر من شهر إلى شهر. */
+export function withRange(m: Model, weeks: string[], name: string, span: string): Model {
+  const prev = previousWeeks(weeks);
+  const inPrev = new Set(prev), inMain = new Set(weeks);
+  const period: Period = {
+    key: "custom", label: name, phrase: "في هذه الفترة", span, weeks,
+    previous: m.facts.some((f) => inPrev.has(f.week)) ? { label: "الفترة السابقة", weeks: prev } : null,
+  };
+  const months = [...new Set(weeks.map(monthOfWeek))].filter((x) => m.facts.some((f) => inMain.has(f.week) && monthOfWeek(f.week) === x));
+  return { ...m, periods: [period], main: period, months };
+}
 
 export function buildModel(boot: Bootstrap, facts: Fact[], now = new Date()): Model {
   const dueWeek = latestDueWeek(boot.settings.upload_deadline, now);
@@ -304,7 +330,7 @@ export function answer(m: Model, measure: string | undefined, scopeKey: string |
     def, scope, period, by, byOptions, value, previous, text, highest, lowest, rows, buckets: b,
     average: k === "count" ? mean(known.map((g) => g.value!)) : value,
     people: b.reduce((n, x) => n + x.ids.length, 0),
-    trend: def.fixed ? [] : m.months.map((x) => ({ label: shortMonth(x), value: valueOf(m, k, scopeFacts(m, scope, weeksOfMonth(x)), []) })),
+    trend: def.fixed ? [] : m.months.map((x) => ({ label: shortMonth(x), value: valueOf(m, k, scopeFacts(m, scope, weeksOfMonth(x).filter((w) => !period?.span || period.weeks.includes(w))), []) })),
     median: mid,
     spread: !known.length ? null : def.unit === "%" ? arCount(diff, { one: "نقطة واحدة", two: "نقطتان", few: "نقاط", many: "نقطة" }) : show(k, diff),
     missingSheets: period ? m.boot.circles.filter((c) => c.status === "active" && taught.has(c.id))

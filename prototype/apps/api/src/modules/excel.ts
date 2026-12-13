@@ -126,7 +126,7 @@ const entryKey = (e: WeeklyEntry) => {
   return JSON.stringify([e.absenceDays, e.excuseDays, r(e.hifz), r(e.review), e.grade, e.note ?? ""]);
 };
 
-const weekTitle = (weekStart: string) => `${weekLabel(weekStart)} ${weekStart.slice(0, 4)}`;
+const weekTitle = (weekStart: string) => weekLabel(weekStart);
 const totalsText = (students: number, absent: number, excused: number, meetingDays: number) =>
   `عدد الطلاب: ${students}     مجموع الغياب: ${absent}     مجموع العذر: ${excused}     نسبة الحضور: ${pct(students ? Math.max(0, 1 - (absent + excused) / (meetingDays * students)) : null)}`;
 

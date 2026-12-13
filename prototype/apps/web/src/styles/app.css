@@ -969,3 +969,31 @@ a.kpi:hover { border-color: var(--mark); }
   .kpis:has(> :nth-child(3):last-child) .kpi dd { font-size: var(--fs-xl); }
 }
 .admin-section .report td { vertical-align: middle; }
+
+/* ═══ اختيار الأسبوع والفترة (R25، R26): زر للحاضر، وحقل تاريخ لما سواه ═══ */
+.week-choose, .period-choose { display: grid; gap: var(--s2); margin-block-end: var(--s3); }
+.period-controls { display: flex; gap: var(--s2); align-items: stretch; flex-wrap: wrap; }
+.period-chips { display: flex; flex-wrap: wrap; gap: var(--s2); }
+.pill {
+  min-height: 44px; padding: 0 var(--s4); border-radius: var(--r-pill); border: 1.5px solid var(--border-strong);
+  background: var(--surface); font: 600 var(--fs-sm) var(--font-body); color: var(--ink); cursor: pointer; white-space: nowrap;
+}
+.pill[data-on="true"] { background: var(--brown-900); border-color: var(--brown-900); color: var(--cream); }
+.pill:disabled { opacity: .45; cursor: default; }
+.date-field {
+  flex: 1 1 14rem; display: flex; align-items: center; gap: var(--s2); min-height: 44px; padding: 0 var(--s3);
+  border: 1.5px solid var(--border-strong); border-radius: var(--r-sm); background: var(--surface); color: var(--muted); font-size: var(--fs-sm);
+}
+.date-field input { flex: 1; min-width: 0; border: 0; background: transparent; font: inherit; color: var(--ink); min-height: 40px; }
+.week-choose .hint, .period-choose .hint { font-size: var(--fs-xs); color: var(--muted); margin: 0; }
+.period-card { display: grid; gap: 2px; padding: var(--s3) var(--s4); border-radius: var(--r-lg); background: var(--cream); border: 1px solid var(--line); }
+.period-card b { font-size: var(--fs-lg); }
+.period-name { font-size: var(--fs-sm); color: var(--gold-deep); font-weight: 700; }
+.period-dates { font-size: var(--fs-sm); font-weight: 600; }
+.period-error { color: var(--error); font-size: var(--fs-sm); font-weight: 600; }
+.period-custom { display: grid; gap: var(--s2); padding: var(--s3); border: 1px dashed var(--border-strong); border-radius: var(--r-lg); }
+.week-dates { font-size: var(--fs-sm); opacity: .9; margin-block-start: -4px; }
+.date-field { position: relative; }
+/* الحقل فارغ: النص «اختر تاريخاً» ظاهر، والحقل الأصلي فوقه شفافاً فتفتح اللمسة تقويم الجوال */
+.date-field input[data-empty="true"] { position: absolute; inset: 0; opacity: 0; cursor: pointer; }
+.date-placeholder { flex: 1; color: var(--gold-deep); font-weight: 700; text-decoration: underline; text-underline-offset: 4px; }

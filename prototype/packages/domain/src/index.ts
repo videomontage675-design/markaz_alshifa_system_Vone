@@ -10,6 +10,7 @@ export * from "./juz";
 export * from "./week-flow";
 export * from "./monthly";
 export * from "./insights";
+export * from "./period";
 export * from "./legacy";
 export type * from "./contracts";
 

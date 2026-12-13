@@ -1,5 +1,5 @@
 // أدوات مشتركة بين الوحدات: قراءة السجلات، والإعدادات، والحلقة ضمن نطاق المستخدم.
-import { monthOfWeek, type Bootstrap, type Range, type StoredRecord, type SubmissionDTO, type Unit } from "@alshifa/domain";
+import { monthOfWeek, timeSettingsFrom, type Bootstrap, type Range, type StoredRecord, type SubmissionDTO, type Unit } from "@alshifa/domain";
 import { one, type Queryable } from "../db/db";
 import type { AuthUser } from "../auth/sessions";
 import { assertBranch, notFound } from "../http";
@@ -40,6 +40,7 @@ export async function loadSettings(q: Queryable): Promise<Bootstrap["settings"]>
     dropout_weeks: Number(s.dropout_weeks ?? 4),
     upload_deadline: (s.upload_deadline as Bootstrap["settings"]["upload_deadline"]) ?? { weekday: 4, time: "20:00" },
     default_direction: (s.default_direction as "forward" | "backward") ?? "backward",
+    ...timeSettingsFrom(s),
   };
 }
 

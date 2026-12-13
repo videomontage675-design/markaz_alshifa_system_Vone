@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import type { Bootstrap, Fact, StudentDTO } from "@alshifa/domain";
+import { DEFAULT_TIME_SETTINGS, type Bootstrap, type Fact, type StudentDTO } from "@alshifa/domain";
 import { absentStreak, answer, buildModel, isStuck, monthsOf, periodTitle, signals, studentLists, type ListKey } from "./stats";
 
 // الآن: الاثنين 7 ديسمبر 2026. آخر أسبوع حلّ موعده 28 نوفمبر، وآخر شهر مكتمل نوفمبر.
@@ -16,7 +16,7 @@ const boot = (students: StudentDTO[], weeks = [...OCT, ...NOV]): Bootstrap => ({
   branches: [{ id: 1, name: "عناقب", status: "active" }, { id: 2, name: "الوادي", status: "active" }],
   circles: [circle(1, 1), circle(2, 1), circle(3, 2)], teachers: [{ id: 1, fullName: "الأستاذ علي" }], students,
   grades: [{ code: "a", label: "جيد جداً" }, { code: "b", label: "جيد" }, { code: "c", label: "متوسط" }, { code: "d", label: "ضعيف" }],
-  settings: { dropout_weeks: 4, upload_deadline: { weekday: 4, time: "20:00" }, default_direction: "backward" },
+  settings: { dropout_weeks: 4, upload_deadline: { weekday: 4, time: "20:00" }, default_direction: "backward", ...DEFAULT_TIME_SETTINGS },
   submissions: [1, 2, 3].flatMap((circleId) => weeks.map((weekStart) => ({ circleId, weekStart }))), records: [],
 } as unknown as Bootstrap);
 const fact = (studentId: number, circleId: number, week: string, p: Partial<Fact> = {}): Fact => ({
@@ -43,7 +43,7 @@ describe("الفترات", () => {
 describe("عنوان الفترة في الورقة", () => {
   const title = (key: "week" | "now" | "month" | "quarter", label: string, weeks: string[]) => periodTitle({ key, label, phrase: "", weeks, previous: null });
   it("يحمل السنة دائماً", () => {
-    expect(title("week", "أسبوع 28 نوفمبر", ["2026-11-28"])).toBe("أسبوع 28 نوفمبر 2026");
+    expect(title("week", "أسبوع 28/11/2026", ["2026-11-28"])).toBe("أسبوع 28/11/2026");
     expect(title("month", "نوفمبر", ["2026-11-07", "2026-11-14"])).toBe("نوفمبر 2026");
     expect(title("now", "ديسمبر حتى الآن", ["2026-12-05"])).toBe("ديسمبر 2026 حتى الآن");
     expect(title("quarter", "من نوفمبر إلى يناير", ["2026-11-07", "2027-01-09"])).toBe("من نوفمبر 2026 إلى يناير 2027");

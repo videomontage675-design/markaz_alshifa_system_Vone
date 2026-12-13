@@ -50,10 +50,53 @@ describe("المنقطعون في أسبوعهم (R11)", () => {
 });
 
 describe("بيانات الإحصاء", () => {
-  it("للمديرة وحدها، وتبدأ من ثلاثة أشهر كاملة قبل الشهر الجاري", async () => {
-    for (const u of ["sup.anaqib", "admin"]) expect((await call(u, "/insights")).status).toBe(403);
+  it("للمديرة والمشرف لا للمسؤول، وتبدأ من ثلاثة أشهر كاملة قبل الشهر الجاري", async () => {
+    expect((await call("admin", "/insights")).status).toBe(403);
     const { weeks } = (await call("manager", "/insights")).body;
     expect([weeks[0], weeks.at(-1)]).toEqual(["2026-09-05", "2026-12-05"]);
+  });
+
+  it("المشرف يرى فرعه وحده", async () => {
+    const mine = new Set(b.circles.filter((c) => c.branchId === b.branches.find((x) => x.name === "عناقب")!.id).map((c) => c.id));
+    const facts = unpackFacts((await call("sup.anaqib", "/insights")).body);
+    expect(facts.length).toBeGreaterThan(0);
+    expect(facts.every((f) => mine.has(f.circleId))).toBe(true);
+  });
+});
+
+describe("فترات التقارير (R25)", () => {
+  it("تعيد أسابيع الفترة والفترة السابقة بطولها", async () => {
+    const r = await call("manager", "/insights?from=2026-11-07&to=2026-11-28");
+    expect(r.status).toBe(200);
+    expect([r.body.weeks[0], r.body.weeks.at(-1), r.body.weeks.length]).toEqual(["2026-10-10", "2026-11-28", 8]);
+  });
+
+  it("ترفض ما لا يصح: نهاية في المستقبل، وبداية ليست سبتاً، وبداية بعد النهاية", async () => {
+    for (const q of ["from=2026-11-07&to=2026-12-12", "from=2026-11-08&to=2026-11-28", "from=2026-11-28&to=2026-11-07"]) {
+      expect((await call("manager", `/insights?${q}`)).status).toBe(400);
+    }
+  });
+
+  it("حد المشرف من الإعدادات، يغيّره المسؤول متى شاء", async () => {
+    const long = "/insights?from=2026-09-05&to=2026-12-05"; // أربعة أشهر
+    expect((await call("sup.anaqib", long)).status).toBe(400); // الحد الأولي 3 أشهر
+    expect((await call("manager", long)).status).toBe(200); // المديرة بلا حد
+    expect((await call("admin", "/admin/settings", "PUT", { report_max: { supervisor: { count: 2, unit: "week" }, manager: { count: 1, unit: "month" } } })).status).toBe(200);
+    expect((await call("sup.anaqib", "/insights?from=2026-11-21&to=2026-11-28")).status).toBe(200);
+    expect((await call("sup.anaqib", "/insights?from=2026-11-14&to=2026-11-28")).status).toBe(400);
+    expect((await call("manager", long)).status).toBe(400);
+    expect((await call("admin", "/admin/settings", "PUT", { report_max: { supervisor: { count: 6, unit: "month" }, manager: null } })).status).toBe(200);
+    expect((await call("sup.anaqib", long)).status).toBe(200);
+  });
+
+  it("إعدادات الزمن تُحفظ وتصل إلى الأجهزة، والقيم الخاطئة تُرفض", async () => {
+    expect((await call("admin", "/admin/settings", "PUT", { study_last_day: 2, school_year_start: { month: 9, day: 1 } })).status).toBe(200);
+    const s = (await call("sup.anaqib", "/sync/bootstrap")).body.settings;
+    expect([s.study_last_day, s.school_year_start]).toEqual([2, { month: 9, day: 1 }]);
+    for (const bad of [{ study_last_day: 9 }, { school_year_start: { month: 2, day: 30 } }, { report_max: { supervisor: { count: 0, unit: "month" }, manager: null } }]) {
+      expect((await call("admin", "/admin/settings", "PUT", bad)).status).toBe(400);
+    }
+    await call("admin", "/admin/settings", "PUT", { study_last_day: 3, school_year_start: null, report_max: { supervisor: { count: 3, unit: "month" }, manager: null } });
   });
 
   it("الحضور المحسوب منها يطابق لوحة الفروع والتقرير الشهري", async () => {

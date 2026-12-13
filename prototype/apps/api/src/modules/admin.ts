@@ -1,6 +1,6 @@
 // إعداد المركز (ق-01، م غ-10): الفروع والحلقات والمعلمون والحسابات والإعدادات، لمسؤول النظام وحده.
 // كل شيء بيانات لا شيفرة: إضافة فرع تاسع لا تحتاج تعديلاً تقنياً.
-import type { UserDTO } from "@alshifa/domain";
+import type { PeriodLimit, UserDTO } from "@alshifa/domain";
 import type { Db, Queryable } from "../db/db";
 import { one } from "../db/db";
 import type { AuthUser } from "../auth/sessions";
@@ -184,6 +184,28 @@ export async function saveSettings(db: Db, user: AuthUser, b: Record<string, unk
     const time = typeof d?.time === "string" && /^([01]\d|2[0-3]):[0-5]\d$/.test(d.time) ? d.time : null;
     if (!time) throw badRequest("وقت موعد الرفع غير صحيح.");
     values.push(["upload_deadline", { weekday: int(d.weekday, "يوم موعد الرفع", 0, 6), time }]);
+  }
+  // إعدادات الزمن (R25، R26): مرنة، يغيّرها المسؤول متى شاء
+  if (b.study_last_day !== undefined) values.push(["study_last_day", int(b.study_last_day, "آخر يوم دراسي", 0, 6)]);
+  if (b.school_year_start !== undefined) {
+    const y = b.school_year_start as { month?: unknown; day?: unknown } | null;
+    if (y === null) values.push(["school_year_start", null]);
+    else {
+      const month = int(y?.month, "شهر بداية العام الدراسي", 1, 12);
+      const day = int(y?.day, "يوم بداية العام الدراسي", 1, [31, 29, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31][month - 1]!);
+      values.push(["school_year_start", { month, day }]);
+    }
+  }
+  if (b.report_max !== undefined) {
+    const r = b.report_max as Record<string, unknown> | null;
+    if (!r || typeof r !== "object") throw badRequest("أطول فترة للتقارير غير صحيحة.");
+    const limit = (v: unknown, who: string): PeriodLimit | null => {
+      if (v === null) return null;
+      const l = v as { count?: unknown; unit?: unknown };
+      const unit = oneOf(l?.unit, ["week", "month"] as const, `وحدة أطول فترة ${who}`);
+      return { unit, count: int(l?.count, `أطول فترة ${who}`, 1, unit === "week" ? 104 : 60) };
+    };
+    values.push(["report_max", { supervisor: limit(r.supervisor, "للمشرف"), manager: limit(r.manager, "للمديرة") }]);
   }
   await db.tx(async (q) => {
     for (const [key, value] of values) {

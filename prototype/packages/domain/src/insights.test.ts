@@ -51,5 +51,7 @@ describe("ما يحتاج نظر المديرة في التقرير الشهري
   it("النقص، وطلب التعديل، وهبوط 10 نقاط كما تظهر على الشاشة", () => {
     expect(monthlyConcerns({ missingWeeks: 1, editOpen: true, attendanceRate: 0.804, previousRate: 0.896 })).toEqual(["missing", "edit_open", "drop"]);
     expect(monthlyConcerns({ ...ok, attendanceRate: 0.83 })).toEqual([]);
+    // الحد من إعدادات المسؤول: 5 نقاط تجعل هبوط 0.83 تنبيهاً
+    expect(monthlyConcerns({ ...ok, attendanceRate: 0.83 }, 0.05)).toEqual(["drop"]);
   });
 });

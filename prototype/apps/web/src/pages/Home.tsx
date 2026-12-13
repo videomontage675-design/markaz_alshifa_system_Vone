@@ -10,7 +10,7 @@ import { useSync } from "../lib/sync";
 import { loadCached, saveCached } from "../lib/store";
 import { pct, shortStamp } from "../lib/format";
 import { href } from "../lib/router";
-import { arCount, byNeed, centerRate, delta, isPastDeadline, LOW_ATTENDANCE, managementAttention } from "../lib/insights";
+import { arCount, byNeed, centerRate, delta, isPastDeadline, lowOf, dropOf, managementAttention } from "../lib/insights";
 import { AttentionList, Delta, Kpi, Meter, Notice, PageHead, SectionHead } from "../components/ui";
 import { AdminHome } from "./AdminHome";
 import { ManagerHome } from "./ManagerHome";
@@ -101,7 +101,7 @@ export function Overview() {
   const late = isPastDeadline(week, deadline);
 
   const attention = d ? managementAttention({
-    branches: d.branches, previous: p?.branches ?? null, pastDeadline: late,
+    branches: d.branches, previous: p?.branches ?? null, pastDeadline: late, drop: dropOf(data!.settings),
   }) : [];
 
   const total = d?.branches.reduce((a, b) => ({ students: a.students + b.students, flagged: a.flagged + b.flagged, missing: a.missing + b.notUploaded.length, circles: a.circles + b.circles }), { students: 0, flagged: 0, missing: 0, circles: 0 });
@@ -125,7 +125,7 @@ export function Overview() {
           </section>
 
           <dl className="kpis">
-            <Kpi label="الحضور في المركز" value={pct(rate, "—")} tone={rate !== null && rate < LOW_ATTENDANCE ? "warn" : undefined}
+            <Kpi label="الحضور في المركز" value={pct(rate, "—")} tone={rate !== null && rate < lowOf(data!.settings) ? "warn" : undefined}
               foot={<Delta value={delta(rate, prevRate)} />} />
             <Kpi label="الحلقات التي رفعت" value={total.circles - total.missing} of={total.circles}
               tone={late && total.missing ? "error" : undefined}
@@ -147,7 +147,7 @@ export function Overview() {
                   return (
                     <tr key={b.id} data-tone={late && b.notUploaded.length ? "error" : undefined}>
                       <th scope="row"><a href={href(`branch/${b.id}`)}>{b.name}</a></th>
-                      <td data-label="الحضور" data-wide><Meter value={b.attendanceRate} low={LOW_ATTENDANCE} /></td>
+                      <td data-label="الحضور" data-wide><Meter value={b.attendanceRate} low={lowOf(data!.settings)} /></td>
                       <td data-label="التغيّر"><Delta value={delta(b.attendanceRate, pb?.attendanceRate)} />{!pb || pb.attendanceRate === null || b.attendanceRate === null ? <span className="sub">—</span> : null}</td>
                       <td data-label="الرفع" className="num" data-tone={late && b.notUploaded.length ? "error" : undefined}>
                         {up}/{b.circles}{b.notUploaded.length > 0 && <span className="sub"> · {late ? "متأخرة" : "لم ترفع"}: {b.notUploaded.map((c) => c.name).join("، ")}</span>}

@@ -93,10 +93,18 @@ describe("فترات التقارير (R25)", () => {
     expect((await call("admin", "/admin/settings", "PUT", { study_last_day: 2, school_year_start: { month: 9, day: 1 } })).status).toBe(200);
     const s = (await call("sup.anaqib", "/sync/bootstrap")).body.settings;
     expect([s.study_last_day, s.school_year_start]).toEqual([2, { month: 9, day: 1 }]);
-    for (const bad of [{ study_last_day: 9 }, { school_year_start: { month: 2, day: 30 } }, { report_max: { supervisor: { count: 0, unit: "month" }, manager: null } }]) {
+    for (const bad of [{ study_last_day: 9 }, { school_year_start: { month: 2, day: 30 } }, { report_max: { supervisor: { count: 0, unit: "month" }, manager: null } }, { low_attendance: 0 }, { drop_alert: 101 }]) {
       expect((await call("admin", "/admin/settings", "PUT", bad)).status).toBe(400);
     }
     await call("admin", "/admin/settings", "PUT", { study_last_day: 3, school_year_start: null, report_max: { supervisor: { count: 3, unit: "month" }, manager: null } });
+  });
+
+  it("حدّا التنبيه على الحضور يضبطهما المسؤول ويصلان إلى الأجهزة", async () => {
+    expect((await call("manager", "/sync/bootstrap")).body.settings).toMatchObject({ low_attendance: 75, drop_alert: 10 });
+    expect((await call("admin", "/admin/settings", "PUT", { low_attendance: 80, drop_alert: 5 })).status).toBe(200);
+    expect((await call("manager", "/sync/bootstrap")).body.settings).toMatchObject({ low_attendance: 80, drop_alert: 5 });
+    expect((await call("manager", "/admin/settings", "PUT", { low_attendance: 50 })).status).toBe(403);
+    await call("admin", "/admin/settings", "PUT", { low_attendance: 75, drop_alert: 10 });
   });
 
   it("الحضور المحسوب منها يطابق لوحة الفروع والتقرير الشهري", async () => {

@@ -63,18 +63,18 @@ export const MONTHLY_STATUS_LABELS: Record<MonthlyStatus, string> = {
   returned: "أُعيد إلى المشرف",
 };
 
-/** [افتراض يُؤكَّد مع المديرة] هبوط الحضور 10 نقاط فأكثر يستحق النظر. */
+/** القيمة الأولية لحد هبوط الحضور (10 نقاط). والحد الفعلي يضبطه مسؤول النظام (drop_alert في الإعدادات). */
 export const DROP_ALERT = 0.10;
 
 export type MonthlyConcern = "missing" | "edit_open" | "drop";
 
 /** ما يجعل التقرير يحتاج نظر المديرة قبل اعتماده. والسليم (بلا شيء) يُعتمد مع غيره دفعة واحدة. */
-export function monthlyConcerns(i: { missingWeeks: number; editOpen: boolean; attendanceRate: number | null; previousRate: number | null }): MonthlyConcern[] {
+export function monthlyConcerns(i: { missingWeeks: number; editOpen: boolean; attendanceRate: number | null; previousRate: number | null }, drop: number = DROP_ALERT): MonthlyConcern[] {
   const out: MonthlyConcern[] = [];
   if (i.missingWeeks > 0) out.push("missing");
   if (i.editOpen) out.push("edit_open");
   // بالنقاط المعروضة على الشاشة، فلا يختلف الحكم عما تراه المديرة
   if (i.attendanceRate !== null && i.previousRate !== null
-    && Math.round(i.previousRate * 100) - Math.round(i.attendanceRate * 100) >= Math.round(DROP_ALERT * 100)) out.push("drop");
+    && Math.round(i.previousRate * 100) - Math.round(i.attendanceRate * 100) >= Math.round(drop * 100)) out.push("drop");
   return out;
 }

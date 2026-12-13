@@ -5,7 +5,7 @@ import { addWeeks, latestDueWeek, numbered, SIGN_MANAGER, weekLabel, type Bootst
 import { useSync } from "../lib/sync";
 import { href } from "../lib/router";
 import { pct, studentsWord } from "../lib/format";
-import { arCount, circleTrend, delta, isPastDeadline, LOW_ATTENDANCE } from "../lib/insights";
+import { arCount, circleTrend, delta, isPastDeadline, lowOf } from "../lib/insights";
 import { Share } from "../components/Share";
 import { Star } from "../components/Star";
 import { Delta, Empty, Kpi, Meter, Notice, PageHead, SectionHead, Sparkline } from "../components/ui";
@@ -42,7 +42,7 @@ export function BranchPage({ branchId, excel }: { branchId: number; excel: boole
       <WeekPicker value={week} onChange={setWeek} />
 
       <dl className="kpis">
-        <Kpi label="حضور الفرع" value={pct(b?.attendanceRate, "—")} tone={b?.attendanceRate != null && b.attendanceRate < LOW_ATTENDANCE ? "warn" : undefined}
+        <Kpi label="حضور الفرع" value={pct(b?.attendanceRate, "—")} tone={b?.attendanceRate != null && b.attendanceRate < lowOf(data!.settings) ? "warn" : undefined}
           foot={<Delta value={delta(b?.attendanceRate, pb?.attendanceRate)} />} />
         <Kpi label="الحلقات التي رفعت" value={rows.filter((r) => r.sub).length} of={circles.length}
           tone={late && rows.some((r) => !r.sub) ? "error" : undefined} />
@@ -70,7 +70,7 @@ export function BranchPage({ branchId, excel }: { branchId: number; excel: boole
                       <span className="status-inline"><Star state={sub ? "submitted" : "pending"} />
                         {sub ? (sub.locked ? "رُفع" : "مفتوح للتعديل") : late ? "متأخرة" : "لم ترفع"}</span>
                     </td>
-                    <td data-label="الحضور" data-wide><Meter value={sub?.attendanceRate ?? null} low={LOW_ATTENDANCE} /></td>
+                    <td data-label="الحضور" data-wide><Meter value={sub?.attendanceRate ?? null} low={lowOf(data!.settings)} /></td>
                     <td data-label="الاتجاه"><Sparkline values={trend} label={`حضور ${c.name} في آخر ${TREND_WEEKS} أسابيع: ${trend.map((v) => pct(v, "لم ترفع")).join("، ")}`} /></td>
                     <td data-label="المنقطعون" className="num" data-tone={drop ? "warn" : undefined}>{drop}</td>
                     <td data-label="الطلاب" className="num">{students.length}</td>

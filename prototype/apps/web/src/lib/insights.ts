@@ -3,7 +3,11 @@
 import { DROP_ALERT, deadlineOf, nowAtCenter, type DashboardBranch, type SubmissionDTO } from "@alshifa/domain";
 
 /** [افتراض] حضور دون 75% يُلوَّن تحذيراً في المقياس. */
+/** القيمة الأولية لحد الحضور المنخفض. والحد الفعلي من إعدادات المسؤول: lowOf(settings). */
 export const LOW_ATTENDANCE = 0.75;
+/** حدّا التنبيه كما ضبطهما المسؤول، كنسبتين (0.75، 0.10). */
+export const lowOf = (s: { low_attendance?: number }) => (s.low_attendance ?? LOW_ATTENDANCE * 100) / 100;
+export const dropOf = (s: { drop_alert?: number }) => (s.drop_alert ?? DROP_ALERT * 100) / 100;
 
 /** العدد مع المعدود بالعربية الصحيحة: 1، 2، 3–10، 11+. */
 export function arCount(n: number, f: { one: string; two: string; few: string; many: string }): string {
@@ -66,6 +70,8 @@ export function managementAttention(input: {
   branches: DashboardBranch[];
   previous: DashboardBranch[] | null;
   pastDeadline: boolean;
+  /** حد الهبوط كنسبة؛ الأولي 0.10 */
+  drop?: number;
 }): AttentionItem[] {
   const out: AttentionItem[] = [];
   const { branches, previous } = input;
@@ -85,7 +91,7 @@ export function managementAttention(input: {
   for (const b of branches) {
     const p = previous?.find((x) => x.id === b.id);
     const d = delta(b.attendanceRate, p?.attendanceRate);
-    if (d !== null && d <= -DROP_ALERT) {
+    if (d !== null && Math.round(-d * 100) >= Math.round((input.drop ?? DROP_ALERT) * 100)) {
       out.push({
         id: `drop-${b.id}`, tone: "warn",
         title: `فرع ${b.name}: هبط الحضور ${Math.round(-d * 100)} نقطة عن الأسبوع السابق`,

@@ -9,7 +9,7 @@ import { useSync } from "../lib/sync";
 import { useFetch } from "../lib/useFetch";
 import { href, replace } from "../lib/router";
 import { pct, shortStamp } from "../lib/format";
-import { arCount, isPastDeadline } from "../lib/insights";
+import { arCount, dropOf, isPastDeadline } from "../lib/insights";
 import { circlesPhrase, measures, parseScope, periodTitle, scopeFacts, show, signals, studentLists, studentsPhrase, enrolled, type Model, type Period, type Scope } from "../lib/stats";
 import { Bars } from "../components/Bars";
 import { checkPeriod, MonthPicker, PeriodPicker, savedChoice } from "../components/PeriodPicker";
@@ -138,7 +138,7 @@ export function Uploads({ week: w }: { week?: string }) {
 
 const CHUNK = 10;
 
-const reasons = (i: MonthlyListItem) => monthlyConcerns(i).map((c) =>
+const reasons = (i: MonthlyListItem, drop: number) => monthlyConcerns(i, drop).map((c) =>
   c === "missing" ? `لم يُرفع ${arCount(i.missingWeeks, { one: "أسبوع واحد", two: "أسبوعان", few: "أسابيع", many: "أسبوعاً" })}`
     : c === "edit_open" ? "فيه كشف ينتظر التعديل" : `هبط الحضور من ${pct(i.previousRate)} إلى ${pct(i.attendanceRate)}`).join("، ");
 
@@ -151,8 +151,9 @@ export function ManagerMonthly({ month: m }: { month?: string }) {
   const items = data?.items ?? [];
   const over = isMonthOver(month);
   const turn = items.filter((i) => i.status === "draft" && over && i.missingWeeks < weeksOfMonth(month).length);
-  const sound = turn.filter((i) => !monthlyConcerns(i).length);
-  const look = turn.filter((i) => monthlyConcerns(i).length);
+  const drop = dropOf(useSync().data!.settings);
+  const sound = turn.filter((i) => !monthlyConcerns(i, drop).length);
+  const look = turn.filter((i) => monthlyConcerns(i, drop).length);
   const rest = items.filter((i) => !turn.includes(i));
 
   const approveAll = async () => {
@@ -199,7 +200,7 @@ export function ManagerMonthly({ month: m }: { month?: string }) {
           )}
           <section className="group">
             <h2 className="group-title">{look.length ? <>تحتاج نظرك <span className="num count-soft">({look.length})</span></> : sound.length ? "لا تقرير يحتاج نظراً خاصاً" : "لا شيء ينتظر اعتمادك في هذا الشهر"}</h2>
-            <ul className="plain-list">{look.map((i) => row(i, reasons(i), "راجعي ‹"))}</ul>
+            <ul className="plain-list">{look.map((i) => row(i, reasons(i, drop), "راجعي ‹"))}</ul>
           </section>
         </>
       )}

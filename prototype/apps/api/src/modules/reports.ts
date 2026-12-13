@@ -231,7 +231,7 @@ export async function approveSound(db: Db, user: AuthUser, month: string, circle
       const circle = await approveOne(db, user, circleId, month, now, {
         before: async (q) => {
           const [item] = await listMonthly(q, user, month, circleId);
-          if (!item || item.status !== "draft" || monthlyConcerns(item).length) throw conflict("تغيّر هذا التقرير، ويحتاج نظرك قبل اعتماده.");
+          if (!item || item.status !== "draft" || monthlyConcerns(item, (await loadSettings(q)).drop_alert / 100).length) throw conflict("تغيّر هذا التقرير، ويحتاج نظرك قبل اعتماده.");
         },
       });
       out.approved.push(circleId);

@@ -271,6 +271,12 @@ npx web-push generate-vapid-keys
 
 The system is small in volume (7 accounts, about 1,500 students, roughly 78,000 weekly records a year) and large in constraints (offline phones, low data, low cost, one maintainer). **The constraints, not the data volume, drive the architecture**, so each decision picks the simplest option that meets them.
 
+The containers view shows the deployable pieces and how they talk: the PWA on each phone, the application server, the database and the push service.
+
+![Containers](architecture/HLD/diagrams/02-containers.png)
+
+The diagram labels the session as a cookie; the running code sends a bearer token in the `Authorization` header (see [API overview](#api-overview)). A one-page visual summary of the whole architecture is in [architecture-overview.html](architecture/_visual-system/architecture-overview.html). Download it and open it in a browser, because GitHub shows HTML files as source.
+
 ### Key decisions
 
 Each decision is recorded as an ADR with its context, the alternatives actually evaluated, and when to revisit it. The ADRs are in Arabic.
@@ -427,6 +433,8 @@ Notes:
 
 The open privacy question for the director: whether the dropout list should show the guardian's phone number to her and to the supervisor.
 
+The full strategy covers authentication, authorization, data protection, device security, backup, monitoring and incident response. It is in [Security and protection strategy](architecture/HLD/07-cross-cutting-security.md), in Arabic.
+
 ---
 
 ## Documentation map
@@ -439,6 +447,8 @@ Most project documents are in Arabic.
 | [Requirements analysis](architecture/00-analysis/requirements-analysis.md) | Facts with architectural impact, rules R1–R24, ASRs, settled and open questions, risks |
 | [Architecture workspace](architecture/README.md) | Phases, approval gates, document plan and conventions |
 | [ADR index](architecture/ADR/README.md) | Every decision and its status |
+| [Security and protection strategy](architecture/HLD/07-cross-cutting-security.md) | Authentication, authorization, data and device protection, backup, monitoring and incident response |
+| [Architecture overview page](architecture/_visual-system/architecture-overview.html) | A one-page visual summary of the architecture (open it in a browser) |
 | [Data model](architecture/LLD/02-data-model.md) | Tables, constraints and ERDs |
 | [Prototype README](prototype/README.md) | Build plan, binding rules, local run and deployment details |
 | [UX research and information architecture](prototype/docs/ux-research-and-ia.md) | Tasks, decisions and the information each role needs; navigation per role |

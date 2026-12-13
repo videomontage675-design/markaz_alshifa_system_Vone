@@ -120,8 +120,8 @@ Assumptions currently in the code, waiting for the director's decision:
 | Assumption | Where |
 |---|---|
 | Memorization progress in the donor report counts **completed juz'** (a conservative measure) | [packages/domain/src/juz.ts](prototype/packages/domain/src/juz.ts) |
-| An attendance drop of **10 points or more** raises an alert | [packages/domain/src/monthly.ts](prototype/packages/domain/src/monthly.ts) (`DROP_ALERT`) |
-| Attendance **below 75%** is shown as a warning | [apps/web/src/lib/insights.ts](prototype/apps/web/src/lib/insights.ts) (`LOW_ATTENDANCE`) |
+| An attendance drop of **10 points or more** raises an alert (default; the admin changes it in Settings, `drop_alert`) | [packages/domain/src/period.ts](prototype/packages/domain/src/period.ts) (`DEFAULT_TIME_SETTINGS`) |
+| Attendance **below 75%** is shown as a warning (default; the admin changes it in Settings, `low_attendance`) | [packages/domain/src/period.ts](prototype/packages/domain/src/period.ts) (`DEFAULT_TIME_SETTINGS`) |
 | "Good or better" is the upper half of the grading scale | [apps/web/src/lib/stats.ts](prototype/apps/web/src/lib/stats.ts) |
 
 Editing a week that belongs to an already approved month is deferred; the server refuses it for now.
@@ -385,7 +385,7 @@ Current migrations: core tables (0001), weeks, reports and notifications (0002),
 
 ```bash
 cd prototype
-npm test             # 22 test files, 266 tests
+npm test             # 22 test files, 267 tests
 npm run typecheck
 ```
 

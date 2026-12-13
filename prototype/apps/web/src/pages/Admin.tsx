@@ -301,6 +301,17 @@ function Users({ arg }: { arg?: string }) {
 const MONTH_NAMES = ["يناير", "فبراير", "مارس", "أبريل", "مايو", "يونيو", "يوليو", "أغسطس", "سبتمبر", "أكتوبر", "نوفمبر", "ديسمبر"];
 
 /** حد الفترة: عدد ووحدة، أو بلا حد. */
+/** حقل رقم بسيط: يُظهر الأرقام 0-9 دائماً، ويقبل الأرقام العربية (٠-٩) من لوحة المفاتيح، ويُلزم الحدين عند مغادرته. */
+function NumField({ value, min, max, onChange, label }: { value: number; min: number; max: number; onChange: (n: number) => void; label?: string }) {
+  const [text, setText] = useState(String(value));
+  useEffect(() => setText(String(value)), [value]);
+  const read = (v: string) => Number(v.replace(/[٠-٩]/g, (d) => String(d.charCodeAt(0) - 0x660)).replace(/\D/g, ""));
+  return (
+    <input className="input ltr num" type="text" inputMode="numeric" aria-label={label} value={text}
+      onChange={(e) => { setText(e.target.value); const n = read(e.target.value); if (n >= min && n <= max) onChange(n); }}
+      onBlur={() => { const n = Math.min(max, Math.max(min, read(text) || min)); setText(String(n)); onChange(n); }} />
+  );
+}
 function LimitField({ label, value, onChange }: { label: string; value: PeriodLimit | null; onChange: (v: PeriodLimit | null) => void }) {
   return (
     <div className="form-row">
@@ -313,8 +324,7 @@ function LimitField({ label, value, onChange }: { label: string; value: PeriodLi
           <option value="week">بالأسابيع</option>
           <option value="none">بلا حد</option>
         </select></Field>
-      {value && <Field label="العدد"><input className="input ltr" lang="en-GB" type="number" min={1} max={value.unit === "week" ? 104 : 60} value={value.count}
-        onChange={(e) => onChange({ ...value, count: Math.max(1, Number(e.target.value) || 1) })} /></Field>}
+      {value && <Field label="العدد"><NumField value={value.count} min={1} max={value.unit === "week" ? 104 : 60} onChange={(count) => onChange({ ...value, count })} /></Field>}
     </div>
   );
 }
@@ -366,6 +376,15 @@ function Settings() {
         </div>
         <LimitField label="أطول فترة تقرير للمشرف" value={s.report_max.supervisor} onChange={(v) => setS({ ...s, report_max: { ...s.report_max, supervisor: v } })} />
         <LimitField label="أطول فترة تقرير للمديرة" value={s.report_max.manager} onChange={(v) => setS({ ...s, report_max: { ...s.report_max, manager: v } })} />
+        <h3 className="group-title">حدود التنبيه على الحضور</h3>
+        <p className="sub">متى ينبّه النظام المديرة والمشرفين إلى حضور فرع أو حلقة، في الرئيسية والإحصاء والتقارير الشهرية.</p>
+        <div className="form-row">
+          <Field label="الحضور المنخفض: أقل من (%)">
+            <NumField value={s.low_attendance} min={1} max={100} onChange={(low_attendance) => setS({ ...s, low_attendance })} /></Field>
+          <Field label="هبوط الحضور: بمقدار (نقطة) فأكثر">
+            <NumField value={s.drop_alert} min={1} max={100} onChange={(drop_alert) => setS({ ...s, drop_alert })} /></Field>
+        </div>
+        <p className="sub">مثال: حضور <span className="num">{s.low_attendance - 1}%</span> يظهر عليه تنبيه لأنه أقل من <span className="num">{s.low_attendance}%</span>. وإن كان الحضور <span className="num">90%</span> ثم صار <span className="num">{Math.max(0, 90 - s.drop_alert)}%</span> فهذا هبوط <span className="num">{s.drop_alert}</span> نقطة، فيظهر تنبيه.</p>
         <button className="btn btn-primary" disabled={busy}>حفظ الإعدادات</button>
       </form>
       {grades && (

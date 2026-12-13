@@ -60,6 +60,7 @@ describe("حد الفترة", () => {
     expect([limitText({ count: 3, unit: "month" }), limitText({ count: 1, unit: "week" })]).toEqual(["3 أشهر", "أسبوع واحد"]);
   });
   it("القيم الأولية لما لم يضبطه المسؤول", () => {
-    expect(timeSettingsFrom({})).toEqual({ study_last_day: 3, school_year_start: null, report_max: { supervisor: { count: 3, unit: "month" }, manager: null } });
+    expect(timeSettingsFrom({})).toEqual({ study_last_day: 3, school_year_start: null, report_max: { supervisor: { count: 3, unit: "month" }, manager: null }, low_attendance: 75, drop_alert: 10 });
+    expect(timeSettingsFrom({ low_attendance: 80, drop_alert: 5 })).toMatchObject({ low_attendance: 80, drop_alert: 5 });
   });
 });

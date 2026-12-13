@@ -2,14 +2,14 @@
 // سطر القرار، ثم بطاقة الأسبوع الماضي (ما لم يُرفع، وتذكير المشرفين)، ثم مربع لكل فرع مرتب بالحاجة،
 // ثم شريط الأقسام. الضغط على فرع يفتح تفاصيله: نافذة من الأسفل على الهاتف، ولوحة جانبية على الحاسوب.
 import { useEffect, useState } from "react";
-import { addWeeks, currentWeekStart, DROP_ALERT, EDIT_FIELD_LABELS, latestDueWeek, monthLabel, studyEndOf, weekLabel, type DashboardBranch, type EditRequestItem } from "@alshifa/domain";
+import { addWeeks, currentWeekStart, EDIT_FIELD_LABELS, latestDueWeek, monthLabel, studyEndOf, weekLabel, type DashboardBranch, type EditRequestItem } from "@alshifa/domain";
 import { api, errorText, type User } from "../lib/api";
 import { useFetch } from "../lib/useFetch";
 import { useSync } from "../lib/sync";
 import { useModel } from "../lib/useInsights";
 import { shortStamp } from "../lib/format";
 import { href } from "../lib/router";
-import { arCount, byNeed, isPastDeadline, LOW_ATTENDANCE } from "../lib/insights";
+import { arCount, byNeed, dropOf, isPastDeadline, lowOf } from "../lib/insights";
 import { managerSections, type Waiting } from "../lib/sections";
 import { signals } from "../lib/stats";
 import { Ring } from "../components/Ring";
@@ -39,18 +39,19 @@ function useWide(query = "(min-width: 1024px)") {
 }
 
 type Tone = "error" | "warn" | undefined;
+interface Limits { low: number; drop: number }
 interface Glance { b: DashboardBranch; done: number; rate: number | null; was: number | null; drop: number | null; tone: Tone; status: string }
 
 /** حال كل فرع في سطر: ما يحتاج تدخلاً أولاً (لم يرفع شيئاً، هبط حضوره)، ثم ما تأخر بعضه. */
-function glance(b: DashboardBranch, prev: DashboardBranch | undefined, late: boolean): Glance {
+function glance(b: DashboardBranch, prev: DashboardBranch | undefined, late: boolean, lim: Limits): Glance {
   const missing = b.notUploaded.length;
   const done = b.circles - missing;
   const rate = pctOf(b.attendanceRate), was = pctOf(prev?.attendanceRate);
   const drop = rate !== null && was !== null ? was - rate : null;
   let tone: Tone, status: string;
   if (done === 0 && missing > 0) { tone = late ? "error" : "warn"; status = "لم يُرفع شيء"; }
-  else if (drop !== null && drop >= DROP_ALERT * 100) { tone = "error"; status = "هبط الحضور"; }
-  else if (b.attendanceRate !== null && b.attendanceRate < LOW_ATTENDANCE) { tone = "error"; status = "الحضور منخفض"; }
+  else if (drop !== null && drop >= Math.round(lim.drop * 100)) { tone = "error"; status = "هبط الحضور"; }
+  else if (b.attendanceRate !== null && b.attendanceRate < lim.low) { tone = "error"; status = "الحضور منخفض"; }
   else if (missing > 0) { tone = "warn"; status = `${arCount(missing, { one: "حلقة", two: "حلقتان", few: "حلقات", many: "حلقة" })} ${missing === 1 ? (late ? "متأخرة" : "لم ترفع") : missing === 2 ? (late ? "متأخرتان" : "لم ترفعا") : (late ? "متأخرة" : "لم ترفع")}`; }
   else if (b.flagged > 0) { tone = "warn"; status = arCount(b.flagged, { one: "طالب منقطع", two: "طالبان منقطعان", few: "طلاب منقطعين", many: "طالباً منقطعاً" }); }
   else { tone = undefined; status = "رُفع كله"; }
@@ -70,6 +71,7 @@ export function ManagerHome({ user }: { user: User }) {
   const d = cur.d?.weekStart === week ? cur.d : null;
   const p = prev.d?.weekStart === addWeeks(week, -1) ? prev.d : null;
   const late = isPastDeadline(week, settings.upload_deadline);
+  const lim: Limits = { low: lowOf(settings), drop: dropOf(settings) };
   const wide = useWide();
   const [picked, setPicked] = useState<number | null>(null);
   const [reminded, setReminded] = useState<Record<number, string>>({});
@@ -81,7 +83,7 @@ export function ManagerHome({ user }: { user: User }) {
   const { sections, counts } = managerSections(waiting, model ? signals(model) : []);
 
   const list = d ? byNeed(d.branches.filter((b) => b.circles > 0), late)
-    .map((b) => glance(b, p?.branches.find((x) => x.id === b.id), late))
+    .map((b) => glance(b, p?.branches.find((x) => x.id === b.id), late, lim))
     .sort((a, b) => weight(a.tone) - weight(b.tone)) : [];
   const total = list.reduce((n, g) => n + g.b.circles, 0);
   const missing = list.reduce((n, g) => n + g.b.notUploaded.length, 0);
@@ -114,7 +116,7 @@ export function ManagerHome({ user }: { user: User }) {
   const decideHref = items.length ? href("requests") : waiting[0] ? href(`monthly/${waiting[0].month}`) : null;
 
   const detail = selected && (
-    <BranchDetail g={selected} late={late} reminded={isToday(remindedAt(selected.b))} busy={busy}
+    <BranchDetail g={selected} late={late} lim={lim} reminded={isToday(remindedAt(selected.b))} busy={busy}
       onRemind={() => remind([selected.b])} />
   );
 
@@ -205,7 +207,7 @@ function remindWord(n: number) {
   return names[n] ? `المشرفين ${names[n]}` : `${n} مشرفاً`;
 }
 
-function BranchDetail({ g, late, reminded, busy, onRemind }: { g: Glance; late: boolean; reminded: boolean; busy: boolean; onRemind: () => void }) {
+function BranchDetail({ g, late, lim, reminded, busy, onRemind }: { g: Glance; late: boolean; lim: Limits; reminded: boolean; busy: boolean; onRemind: () => void }) {
   const { data } = useSync();
   const { b } = g;
   const missing = b.notUploaded.length;
@@ -213,8 +215,8 @@ function BranchDetail({ g, late, reminded, busy, onRemind }: { g: Glance; late: 
   const lines: string[] = [];
   if (g.done === 0 && missing) lines.push(late ? "لم يُرفع أي كشف وقد انتهى الموعد" : "لم يُرفع أي كشف بعد");
   else {
-    if (g.drop !== null && g.drop >= DROP_ALERT * 100) lines.push(`هبط الحضور من ${g.was}% إلى ${g.rate}% في ${arCount(g.done, { one: "الكشف المرفوع", two: "الكشفين المرفوعين", few: "كشوف مرفوعة", many: "كشفاً مرفوعاً" })}`);
-    else if (b.attendanceRate !== null && b.attendanceRate < LOW_ATTENDANCE) lines.push(`الحضور ${g.rate}%، أقل من ${Math.round(LOW_ATTENDANCE * 100)}%`);
+    if (g.drop !== null && g.drop >= Math.round(lim.drop * 100)) lines.push(`هبط الحضور من ${g.was}% إلى ${g.rate}% في ${arCount(g.done, { one: "الكشف المرفوع", two: "الكشفين المرفوعين", few: "كشوف مرفوعة", many: "كشفاً مرفوعاً" })}`);
+    else if (b.attendanceRate !== null && b.attendanceRate < lim.low) lines.push(`الحضور ${g.rate}%، أقل من ${Math.round(lim.low * 100)}%`);
     if (missing) lines.push(`${arCount(missing, { one: "حلقة", two: "حلقتان", few: "حلقات", many: "حلقة" })} ${missing === 1 ? "لم ترفع" : missing === 2 ? "لم ترفعا" : "لم ترفع"}`);
   }
   return (

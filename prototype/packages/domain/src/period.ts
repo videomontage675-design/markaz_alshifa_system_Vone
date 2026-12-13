@@ -14,6 +14,10 @@ export interface TimeSettings {
   school_year_start: { month: number; day: number } | null;
   /** أطول فترة تقرير لكل دور. null: بلا حد */
   report_max: { supervisor: PeriodLimit | null; manager: PeriodLimit | null };
+  /** حد الحضور المنخفض بالمئة: حضور أقل منه يُنبَّه عنه. القيمة الأولية 75 */
+  low_attendance: number;
+  /** حد هبوط الحضور بالنقاط: هبوط بقدره أو أكثر عن الفترة السابقة يُنبَّه عنه. القيمة الأولية 10 */
+  drop_alert: number;
 }
 
 export const DEFAULT_TIME_SETTINGS: TimeSettings = {
@@ -21,6 +25,8 @@ export const DEFAULT_TIME_SETTINGS: TimeSettings = {
   school_year_start: null,
   // [افتراض س-12] حتى تُحسم: المشرف 3 أشهر، والمديرة بلا حد
   report_max: { supervisor: { count: 3, unit: "month" }, manager: null },
+  low_attendance: 75,
+  drop_alert: 10,
 };
 
 export const WEEKDAY_NAMES = ["الأحد", "الاثنين", "الثلاثاء", "الأربعاء", "الخميس", "الجمعة", "السبت"];
@@ -169,5 +175,7 @@ export function timeSettingsFrom(raw: Record<string, unknown>): TimeSettings {
     study_last_day: raw.study_last_day === undefined ? DEFAULT_TIME_SETTINGS.study_last_day : Number(raw.study_last_day),
     school_year_start: (raw.school_year_start as TimeSettings["school_year_start"] | undefined) ?? DEFAULT_TIME_SETTINGS.school_year_start,
     report_max: max ?? DEFAULT_TIME_SETTINGS.report_max,
+    low_attendance: raw.low_attendance === undefined ? DEFAULT_TIME_SETTINGS.low_attendance : Number(raw.low_attendance),
+    drop_alert: raw.drop_alert === undefined ? DEFAULT_TIME_SETTINGS.drop_alert : Number(raw.drop_alert),
   };
 }

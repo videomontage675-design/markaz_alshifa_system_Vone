@@ -196,6 +196,9 @@ export async function saveSettings(db: Db, user: AuthUser, b: Record<string, unk
       values.push(["school_year_start", { month, day }]);
     }
   }
+  // حدود التنبيه على الحضور: بالمئة وبالنقاط
+  if (b.low_attendance !== undefined) values.push(["low_attendance", int(b.low_attendance, "حد الحضور المنخفض", 1, 100)]);
+  if (b.drop_alert !== undefined) values.push(["drop_alert", int(b.drop_alert, "حد هبوط الحضور", 1, 100)]);
   if (b.report_max !== undefined) {
     const r = b.report_max as Record<string, unknown> | null;
     if (!r || typeof r !== "object") throw badRequest("أطول فترة للتقارير غير صحيحة.");

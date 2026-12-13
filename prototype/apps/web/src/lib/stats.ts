@@ -1,11 +1,11 @@
 // إحصاء الإدارة: النسب والمقارنة والتوزيع وقوائم الطلاب، كلها من حقائق الأسابيع المرفوعة (packages/domain/insights).
 // دوال صرفة بلا واجهة، لتُختبر وحدها. كل عتبة هنا [افتراض] يُؤكَّد مع المديرة في التجربة.
 import {
-  currentMonth, DROP_ALERT, isCounted, isSaturday, previousWeeks, weeksBetween, latestDueWeek, missedUnexcused, missedWeek, monthLabel, monthOfWeek, previousMonth, rateOf, STALL_WEEKS,
+  currentMonth, isCounted, isSaturday, previousWeeks, weeksBetween, latestDueWeek, missedUnexcused, missedWeek, monthLabel, monthOfWeek, previousMonth, rateOf, STALL_WEEKS,
   todayAtCenter, weekLabel, weeksOfMonth,
   type Bootstrap, type CircleDTO, type Fact, type RateKey, type StudentDTO,
 } from "@alshifa/domain";
-import { arCount, LOW_ATTENDANCE } from "./insights";
+import { arCount, dropOf, lowOf } from "./insights";
 
 /** من غاب أسبوعين كاملين متتاليين «قد ينقطع». */
 export const RISK_WEEKS = 2;
@@ -369,7 +369,7 @@ export function studentLists(m: Model): ListDef[] {
     { key: "risk", title: "قد ينقطعون", about: "غابوا آخر أسبوعين كاملين دون عذر", test: (s) => s.status !== "dropout" && absentStreak(all(s)) >= RISK_WEEKS },
     { key: "stuck", title: "يحضرون ولا يتقدّم حفظهم", about: `لم ينتقلوا إلى سورة أو جزء أبعد في آخر ${STALL_WEEKS} أسابيع`, test: (s) => isStuck(all(s)) },
     { key: "noreview", title: "يحفظون ولا يراجعون", about: `تقدّم حفظهم ${when}، وراجعوا نصف الأسابيع أو أقل`, test: (s) => (rate("hifz", s) ?? 0) >= 0.75 && (rate("review", s) ?? 1) <= 0.5 },
-    { key: "absent", title: "كثيرو الغياب", about: `حضورهم ${when} أقل من ${LOW_ATTENDANCE * 100}%`, test: (s) => (rate("attendance", s) ?? 1) < LOW_ATTENDANCE },
+    { key: "absent", title: "كثيرو الغياب", about: `حضورهم ${when} أقل من ${Math.round(lowOf(m.boot.settings) * 100)}%`, test: (s) => (rate("attendance", s) ?? 1) < lowOf(m.boot.settings) },
     { key: "weak", title: `تقديرهم ${low?.label ?? "ضعيف"}`, about: "في آخر أسبوع حضروه", test: (s) => low !== undefined && lastGrade(s) === low.code },
     {
       key: "best", title: "متميّزون", about: `${when}: حضور كامل، وتقدّم كل أسبوع، وتقدير ${top?.label ?? ""}`,
@@ -415,7 +415,7 @@ export function signals(m: Model): Signal[] {
   if (p?.previous) {
     for (const b of m.boot.branches) {
       const sc = parseScope(m, `b${b.id}`);
-      for (const [k, name, limit] of [["attendance", "حضور", DROP_ALERT], ["hifz", "تقدّم الحفظ في", HIFZ_DROP]] as const) {
+      for (const [k, name, limit] of [["attendance", "حضور", dropOf(m.boot.settings)], ["hifz", "تقدّم الحفظ في", HIFZ_DROP]] as const) {
         const now = rateOf(k, scopeFacts(m, sc, p.weeks), m.good), old = rateOf(k, scopeFacts(m, sc, p.previous.weeks), m.good);
         if (now === null || old === null || Math.round(old * 100) - Math.round(now * 100) < Math.round(limit * 100)) continue;
         out.push({ id: `drop-${k}-${b.id}`, section: "stats", count: 1, title: `هبط ${name} فرع ${b.name}`, detail: `${show(k, now)} ${p.phrase}، وكان ${show(k, old)} في ${p.previous.label}.`, path: `stats/${k}/b${b.id}/${p.key}` });

@@ -8,7 +8,8 @@ const circle = (id: number): CircleDTO => ({ id, branchId: 1, teacherId: 1, name
 const sub = (circleId: number, weekStart: string, patch: Partial<SubmissionDTO> = {}): SubmissionDTO => ({
   circleId, weekStart, meetingDays: 4, submittedAt: "", submittedBy: "", revision: 1, locked: true, editRequest: null, attendanceRate: 1, ...patch,
 });
-const data = (submissions: SubmissionDTO[]) => ({ circles: [1, 2, 3].map(circle), submissions }) as Bootstrap;
+const data = (submissions: SubmissionDTO[], liveFrom: string | null = "2026-10-03") =>
+  ({ branches: [{ id: 1, name: "عناقب", status: "active", liveFrom, officialAt: null }], circles: [1, 2, 3].map(circle), submissions }) as Bootstrap;
 const queued = (circleId: number, weekStart: string, failed?: OutboxItem["failed"]): OutboxItem =>
   ({ cmd: { idempotencyKey: `${circleId}`, circleId, weekStart, meetingDays: 4, records: [] }, queuedAt: "", failed });
 const request = (status: "pending" | "allowed" | "denied") => ({ id: 1, status, fields: ["hifz" as const] });
@@ -35,5 +36,13 @@ describe("ما ينتظر المشرف", () => {
   });
   it("كشوف شهر أعادته المديرة لا تملأ القائمة: مدخلها تقرير الشهر وملاحظته", () => {
     expect(tasksOf(data([sub(1, PAST, { locked: false }), sub(1, WEEK), sub(2, WEEK), sub(3, WEEK)]), [], WEEK)).toEqual([]);
+  });
+});
+
+describe("R27: الفرع قبل بدايته في النظام", () => {
+  it("لا كشف مطلوب قبل يوم البداية، ولا لفرع بلا موعد", () => {
+    expect(tasksOf(data([], "2026-12-12"), [], WEEK)).toEqual([]);
+    expect(tasksOf(data([], null), [], WEEK)).toEqual([]);
+    expect(tasksOf(data([], WEEK), [], WEEK)).toHaveLength(3);
   });
 });

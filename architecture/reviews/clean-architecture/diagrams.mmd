@@ -1,0 +1,158 @@
+%% Mermaid sources for the as-built Clean Architecture review (branch export-scope, 2026-12-14).
+%% One file holds several diagrams, separated by "%% ====" lines. mermaid-cli renders one diagram
+%% per file: to render one, copy that block into its own .mmd (or use the copies inside the .md files).
+
+%% ==== 1. Layer dependency (overview.md §1) ====
+graph TD
+    subgraph FW["Frameworks & drivers"]
+        hono["hono · node-server · vercel"]
+        drivers["pg · pglite · exceljs · web-push"]
+        react["react · vite · IndexedDB"]
+    end
+    subgraph AD["Interface adapters"]
+        routes["app.ts routes"]
+        httpx["http.ts errors + validators"]
+        dbi["db/db.ts Queryable ✓"]
+        webio["web lib/api.ts · lib/sync.ts"]
+    end
+    subgraph UC["Application rules"]
+        modules["api/src/modules/*<br/>(rules + SQL together ⚠)"]
+        webmodel["web lib/* pure model"]
+    end
+    subgraph EN["Enterprise rules"]
+        domain["packages/domain ✓ pure"]
+    end
+    hono --> routes
+    routes --> modules
+    modules --> domain
+    modules --> dbi
+    modules -. "⚠ outward" .-> httpx
+    httpx --> hono
+    drivers --> dbi
+    react --> webio
+    webio --> webmodel
+    webmodel --> domain
+    style EN fill:#2d6a4f,color:#fff
+    style UC fill:#40916c,color:#fff
+    style AD fill:#74c69d,color:#000
+    style FW fill:#b7e4c7,color:#000
+
+%% ==== 2. Module dependency graph, API + domain (overview.md §2) ====
+graph TD
+    index["index / vercel"] --> app["app.ts"]
+    app --> admin & editreq["edit-requests"] & excel & insights & registry & reports & roster & students & weeks
+    editreq --> weeks
+    excel --> weeks & students
+    roster --> students
+    admin & editreq & excel & insights & registry & reports & roster & students & weeks --> common
+    editreq & reports & weeks --> notify
+    common --> http["http ⚠ hono"] & auth["auth ⚠"] & db[["db ✓"]]
+    common --> dom(("@alshifa/domain"))
+    subgraph DOMAIN_CYCLE["⚠ cycle in domain"]
+        contracts --> weekflow["week-flow"] --> contracts
+        contracts --> monthly --> weekflow
+    end
+    dom --> contracts
+    style DOMAIN_CYCLE fill:#FDECEA,stroke:#B42318
+
+%% ==== 3. Upload week sequence (use-cases.md §1) ====
+sequenceDiagram
+    participant HTTP as PUT /weeks
+    participant R as app.ts route
+    participant UC as submitWeek (weeks.ts)
+    participant Q as Queryable (tx)
+    participant D as @alshifa/domain
+    participant N as notify.ts
+    HTTP->>R: JSON body
+    R->>R: parseCommand(body)
+    R->>UC: submitWeek(db, user, cmd)
+    UC->>Q: lockCircle, processed_commands?
+    alt duplicate key
+        Q-->>UC: earlier submission
+        UC-->>R: {duplicate: true}
+    end
+    UC->>D: isSaturday / currentWeekStart
+    UC->>Q: locked? month approved?
+    UC->>Q: students of circle
+    UC->>D: weekRoster(), validateWeeklyEntry()
+    alt any issue
+        UC-->>R: throw invalid(details) ⚠ HTTP error
+    end
+    UC->>Q: replace weekly_records, lock submission
+    UC->>Q: ⚠ update monthly_reports (reports' table)
+    UC->>N: notify(managers)
+    UC->>D: dropoutStreak()
+    UC->>Q: ⚠ update students.status (students' table)
+    UC->>N: deliverPushLater
+    UC-->>R: WeekResult
+    R-->>HTTP: 200 JSON
+
+%% ==== 4. Data model as built (overview.md §3), from migrations 0001–0007 ====
+erDiagram
+    branches ||--o{ teachers : employs
+    branches ||--o{ circles : hosts
+    branches ||--o{ supervisor_branches : "supervised via"
+    users ||--o{ supervisor_branches : supervises
+    users ||--o{ sessions : "logs in"
+    teachers ||--o{ circles : teaches
+    circles ||--o{ students : enrols
+    students ||--o{ student_transfers : moves
+    circles ||--o{ student_transfers : "from / to"
+    circles ||--o{ week_submissions : "uploads weekly"
+    users ||--o{ week_submissions : submits
+    week_submissions ||--o{ weekly_records : contains
+    students ||--o{ weekly_records : "recorded in"
+    grade_scale ||--o{ weekly_records : grades
+    week_submissions ||--o{ processed_commands : "deduplicated by"
+    week_submissions ||--o{ week_edit_requests : "edit asked"
+    circles ||--o{ monthly_reports : "summarised monthly"
+    users ||--o{ notifications : receives
+    users ||--o{ push_subscriptions : subscribes
+    users ||--o{ audit_log : "acts in"
+
+%% ==== 5. Stability zones (overview.md §4) ====
+graph LR
+    subgraph IDEAL_SA["Stable + abstract (ideal)"]
+        db["api/db"]
+    end
+    subgraph IDEAL_UC["Volatile + concrete (ideal)"]
+        app["api/app"]
+        feat["admin · reports · excel · weeks · edit-requests · insights · roster"]
+        pages["web/pages"]
+    end
+    subgraph PAIN["⚠ Stable + concrete (Zone of Pain)"]
+        http["api/http (hono)"]
+        auth["api/auth (AuthUser type)"]
+        msgs["domain/messages (changes often)"]
+        ref["domain/calendar · names · quran (harmless)"]
+    end
+    subgraph USELESS["⚠ Abstract + volatile (Zone of Uselessness)"]
+        contracts["domain/contracts (symptom of cycle)"]
+    end
+    style PAIN fill:#FDECEA,stroke:#B42318
+    style USELESS fill:#FEF6E7,stroke:#B45309
+    style IDEAL_SA fill:#E6F4F1,stroke:#0F766E
+    style IDEAL_UC fill:#E6F4F1,stroke:#0F766E
+
+%% ==== 6. Boundaries (boundaries.md) ====
+graph LR
+    subgraph Device["Device (offline-capable)"]
+        web["web app<br/>lib/sync.ts · IndexedDB"]
+    end
+    subgraph Server["API process"]
+        routes["app.ts routes"]
+        mods["modules/*"]
+        dbi[["Queryable / Db"]]
+        notify["notify.ts"]
+    end
+    domain(("@alshifa/domain"))
+    pg[("Postgres<br/>pg | pglite")]
+    push["web-push · Vercel"]
+    web == "B1 ✓ JSON DTOs" ==> routes
+    routes -- "B2 ⚠ direct call, HTTP errors" --> mods
+    mods -- "B3 ✓ interface, ⚠ raw SQL" --> dbi
+    dbi --> pg
+    mods -- "B4 ✓ pure calls" --> domain
+    web -- "B4 ✓ same rules on phone" --> domain
+    mods -- "B5 ⚠ cross-module writes" --> mods
+    notify -- "B6 ⚠ env + SDK inside module" --> push

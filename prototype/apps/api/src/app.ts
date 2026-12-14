@@ -19,6 +19,7 @@ import { addStudent, circleDirectory, reorderCircle, transferStudent, updateStud
 import { listGrades, listUsers, saveBranch, saveCircle, saveGrades, saveSettings, saveTeacher, saveUser } from "./modules/admin";
 import { MAX_UPLOAD_BYTES, monthlyXlsx, parseWeekFile, previewRoster, rosterTemplate, tableXlsx, weekReportXlsx, weekTemplate } from "./modules/excel";
 import { commitRoster } from "./modules/roster";
+import { setLaunch, setOfficial } from "./modules/launch";
 import { circleInScope, loadSettings } from "./modules/common";
 import { pushEnabled, vapidPublicKey } from "./modules/notify";
 
@@ -139,10 +140,13 @@ export function createApp(db: Db, config: AppConfig) {
     const bid = id(c);
     const user = c.get("user");
     if (user.branchIds && !user.branchIds.includes(bid)) throw forbidden();
-    const b = await one(db, "select id, name, status from branches where id = $1", [bid]);
+    const b = await one(db, `select id, name, status, live_from as "liveFrom", official_at as "officialAt" from branches where id = $1`, [bid]);
     if (!b) throw notFound("الفرع غير موجود.");
     return c.json({ branch: b });
   });
+  // R27: المديرة تحدد بداية الفرع في النظام، وتعلن متى يصبح تقريره هو الرسمي
+  a.put("/branches/:id/launch", async (c) => c.json({ branch: await setLaunch(db, c.get("user"), id(c), await json(c), now()) }));
+  a.put("/branches/:id/official", async (c) => c.json({ branch: await setOfficial(db, c.get("user"), id(c), await json(c), now()) }));
 
   // ─── الأسبوع (ق-03..ق-07، ق-13) ───────────────────────────
   a.put("/weeks", async (c) => c.json(await submitWeek(db, c.get("user"), parseCommand(await json(c)), { source: "app", now: now() })));
@@ -231,8 +235,9 @@ export function createApp(db: Db, config: AppConfig) {
     const range = from || to ? { from: isoDate(from, "بداية الفترة"), to: isoDate(to, "نهاية الفترة") } : undefined;
     return c.json(await insights(db, c.get("user"), now(), range));
   });
+  // التقرير كما عُرض على الشاشة: المديرة لكل شيء، والمشرف لما في نطاقه (فالبيانات نفسها لا تصله إلا من فروعه).
   a.post("/export/table", async (c) => {
-    requireRole(c.get("user"), "manager");
+    requireRole(c.get("user"), "manager", "supervisor");
     const r = await tableXlsx(await json(c));
     return file(r.buffer, r.filename);
   });

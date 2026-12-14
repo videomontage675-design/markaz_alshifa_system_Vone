@@ -355,7 +355,7 @@ Sessions last 30 days; tokens are stored only as SHA-256 hashes. Access to each 
 | Weeks | `PUT /weeks` (upload a whole week, idempotent) · `GET /weeks/:circleId/:weekStart` · `GET …/template.xlsx` · `POST …/import` · `GET …/export.xlsx` |
 | Edit requests | `POST /weeks/:circleId/:weekStart/edit-request` · `GET /edit-requests` · `POST /edit-requests/:id/decide` |
 | Students and circles | `POST /students` · `GET /students/:id/history` · `PATCH /students/:id` · `POST /students/:id/transfer` · `PUT /circles/:id/order` · `GET /circles/directory` |
-| Follow-up | `GET /dashboard` · `POST /reminders` · `GET /insights?from=&to=` (weekly facts for a period, checked against the role's limit) · `POST /export/table` |
+| Follow-up | `GET /dashboard` · `POST /reminders` · `GET /insights?from=&to=` (weekly facts for a period, checked against the role's limit) · `POST /export/table` (director and supervisor: the report on screen as an Excel file) |
 | Monthly reports | `GET /monthly` · `GET /monthly/waiting` · `POST /monthly/approve-sound` · `GET /monthly/:circleId/:month` · `POST …/approve` · `POST …/return` · `GET …/export.xlsx` |
 | Donor report | `GET /reports/supporters` · `POST /reports/supporters` |
 | Notifications | `GET /notifications` · `POST /notifications/read` · `GET /push/key` · `POST /push/subscribe` · `POST /push/unsubscribe` |

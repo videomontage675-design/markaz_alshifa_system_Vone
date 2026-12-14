@@ -1,7 +1,7 @@
 // النزول من «المتابعة» إلى الفرع ثم الحلقة (docs/ux-research-and-ia.md §4): لا بيانات جديدة،
 // بل عرض ما في الجهاز (الحلقات، ورفع آخر 12 أسبوعاً، والطلاب) بحسب سؤال المديرة: «أي حلقة في هذا الفرع تحتاجني؟»
 import { useState } from "react";
-import { addWeeks, latestDueWeek, numbered, SIGN_MANAGER, weekLabel, type Bootstrap, type ReportSection } from "@alshifa/domain";
+import { addWeeks, currentWeekStart, isLiveIn, latestDueWeek, numbered, SIGN_MANAGER, weekLabel, type Bootstrap, type ReportSection } from "@alshifa/domain";
 import { useSync } from "../lib/sync";
 import { href } from "../lib/router";
 import { pct, studentsWord } from "../lib/format";
@@ -10,6 +10,7 @@ import { Share } from "../components/Share";
 import { Star } from "../components/Star";
 import { Delta, Empty, Kpi, Meter, Notice, PageHead, SectionHead, Sparkline } from "../components/ui";
 import { deadlineText, useDashboard, WeekPicker } from "./Home";
+import { launchLine } from "./Launch";
 
 const TREND_WEEKS = 8;
 
@@ -22,7 +23,9 @@ export function BranchPage({ branchId, excel }: { branchId: number; excel: boole
   const branch = data?.branches.find((b) => b.id === branchId);
   if (!data || !branch) return <Notice tone="error">الفرع غير موجود أو ليس من صلاحيتك.</Notice>;
 
-  const late = isPastDeadline(week, deadline);
+  // R27: أسبوع قبل بداية الفرع لا يُطالَب فيه بكشف
+  const live = isLiveIn(branch.liveFrom, week);
+  const late = live && isPastDeadline(week, deadline);
   const b = cur.d?.weekStart === week ? cur.d.branches.find((x) => x.id === branchId) : undefined;
   const pb = prev.d?.weekStart === addWeeks(week, -1) ? prev.d.branches.find((x) => x.id === branchId) : undefined;
   const trendWeeks = Array.from({ length: TREND_WEEKS }, (_, i) => addWeeks(week, i - TREND_WEEKS + 1));
@@ -39,6 +42,7 @@ export function BranchPage({ branchId, excel }: { branchId: number; excel: boole
     <>
       <PageHead back={href("")} stepBack title={`فرع ${branch.name}`}
         sub={<>{arCount(circles.length, { one: "حلقة واحدة", two: "حلقتان", few: "حلقات", many: "حلقة" })} · {studentsWord(rows.reduce((a, r) => a + r.students.length, 0))} · {late ? "انتهى موعد الرفع" : <>آخر موعد {deadlineText(week, deadline)}</>}</>} />
+      {excel && <p className="launch-line"><a href={href("launch")}>{launchLine(branch, currentWeekStart())}</a></p>}
       <WeekPicker value={week} onChange={setWeek} />
 
       <dl className="kpis">
@@ -68,9 +72,9 @@ export function BranchPage({ branchId, excel }: { branchId: number; excel: boole
                     </th>
                     <td data-label="الأسبوع">
                       <span className="status-inline"><Star state={sub ? "submitted" : "pending"} />
-                        {sub ? (sub.locked ? "رُفع" : "مفتوح للتعديل") : late ? "متأخرة" : "لم ترفع"}</span>
+                        {sub ? (sub.locked ? "رُفع" : "مفتوح للتعديل") : late ? "متأخرة" : live ? "لم ترفع" : "قبل بداية الفرع"}</span>
                     </td>
-                    <td data-label="الحضور" data-wide><Meter value={sub?.attendanceRate ?? null} low={lowOf(data!.settings)} /></td>
+                    <td data-label="الحضور" data-wide><Meter value={sub?.attendanceRate ?? null} low={lowOf(data!.settings)} none={live ? undefined : "—"} /></td>
                     <td data-label="الاتجاه"><Sparkline values={trend} label={`حضور ${c.name} في آخر ${TREND_WEEKS} أسابيع: ${trend.map((v) => pct(v, "لم ترفع")).join("، ")}`} /></td>
                     <td data-label="المنقطعون" className="num" data-tone={drop ? "warn" : undefined}>{drop}</td>
                     <td data-label="الطلاب" className="num">{students.length}</td>

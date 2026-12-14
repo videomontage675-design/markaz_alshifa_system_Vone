@@ -18,6 +18,8 @@ const KIND: Record<NotificationDTO["kind"], string> = {
   edit_allowed: "سُمح بالتعديل",
   edit_denied: "لم يُسمح",
   upload_reminder: "تذكير",
+  branch_launch: "بداية الفرع",
+  branch_official: "التقرير الرسمي",
 };
 
 export function Notifications() {

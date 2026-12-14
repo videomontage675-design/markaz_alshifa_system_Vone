@@ -1,6 +1,6 @@
 // الطلاب عند المديرة: بحث بالاسم، وقوائم جاهزة لكل سؤال متكرر، وصفحة لكل طالب (ق-10).
 import { useState } from "react";
-import { fromToColumns, numbered, placeCells, isCounted, missedWeek, monthLabel, STUDENT_STATUS_LABELS, weekLabel, type Fact, type StudentDTO, type StudentHistoryDTO } from "@alshifa/domain";
+import { fromToColumns, numbered, placeCells, isCounted, limitFor, missedWeek, monthLabel, spanText, STUDENT_STATUS_LABELS, weekLabel, type Fact, type PeriodChoice, type Role, type StudentDTO, type StudentHistoryDTO } from "@alshifa/domain";
 import { useSync } from "../lib/sync";
 import { useFetch } from "../lib/useFetch";
 import { href, replace } from "../lib/router";
@@ -9,6 +9,7 @@ import { findStudents } from "../lib/students";
 import { absentStreak, answer, enrolled, isStuck, monthsOf, parseRangeKey, parseScope, RISK_WEEKS, show, studentLists, studentsPhrase, type Measure, type Model } from "../lib/stats";
 import { ModelGate, RangeGate } from "../components/ModelGate";
 import { Share } from "../components/Share";
+import { checkPeriod, PeriodPicker } from "../components/PeriodPicker";
 import { Empty, Notice, PageHead } from "../components/ui";
 
 const place = (m: Model, s: StudentDTO) => {
@@ -130,11 +131,23 @@ function ListView({ m, route }: { m: Model; route: string[] }) {
 
 const RECENT = 6;
 
-export function StudentPage({ id, excel }: { id: number; excel: boolean }) {
+export function StudentPage({ id, role }: { id: number; role: Role }) {
   const { data: boot } = useSync();
-  const { data, error, staleAt } = useFetch<StudentHistoryDTO>(`/students/${id}/history`);
+  const { data: full, error, staleAt } = useFetch<StudentHistoryDTO>(`/students/${id}/history`);
   const [all, setAll] = useState(false);
-  if (!data) return error ? <Notice tone="error">{error}</Notice> : <p className="sub" role="status">جارٍ التحميل…</p>;
+  // الفترة (R25): «كل الأسابيع» لمن لا حد لفترته، وإلا فالفترة داخل الحد الذي ضبطه المسؤول
+  const limited = boot ? limitFor(role, boot.settings) !== null : true;
+  const [choice, setChoice] = useState<PeriodChoice>(() => {
+    // صفحة الطالب تُفتح على أوسع فترة متاحة: آخر 3 أشهر إن سمح الحد، وإلا هذا الشهر
+    const wide: PeriodChoice = { kind: "preset", preset: "last3" };
+    return boot && !checkPeriod(wide, role, boot.settings).error ? wide : { kind: "preset", preset: "month" };
+  });
+  const [everything, setEverything] = useState(!limited);
+  if (!full || !boot) return error ? <Notice tone="error">{error}</Notice> : <p className="sub" role="status">جارٍ التحميل…</p>;
+  const period = everything ? null : checkPeriod(choice, role, boot.settings);
+  const inPeriod = period ? new Set(period.weeks) : null;
+  const data = inPeriod ? { ...full, weeks: period!.error ? [] : full.weeks.filter((w) => inPeriod.has(w.weekStart)) } : full;
+  const periodText = period && !period.error && period.weeks.length ? `${period.name}، ${spanText(period.weeks[0]!, period.weeks.at(-1)!, boot.settings.study_last_day)}` : "كل الأسابيع المسجلة";
   const s = data.student;
   const f = s.gender === "female";
   const grade = (c: string) => boot?.grades.find((g) => g.code === c)?.label ?? c;
@@ -154,7 +167,9 @@ export function StudentPage({ id, excel }: { id: number; excel: boolean }) {
       {staleAt && <Notice>دون اتصال: هذه آخر نسخة محفوظة ({shortStamp(staleAt)}).</Notice>}
       {state && <p className="say">{state}</p>}
       {s.guardianPhone && <p className="no-print"><a className="btn btn-quiet" href={`tel:${s.guardianPhone}`}>اتصال بولي الأمر <span className="num ltr">{s.guardianPhone}</span></a></p>}
-      {data.weeks.length === 0 ? <Empty>لا كشوف مرفوعة لهذا الاسم بعد.</Empty> : (
+      <PeriodPicker role={role} value={choice} onChange={(c) => { setChoice(c); setEverything(false); }}
+        allWeeks={limited ? undefined : { on: everything, pick: () => setEverything(true) }} />
+      {data.weeks.length === 0 ? <Empty>{full.weeks.length ? "لا كشوف مرفوعة لهذا الاسم في هذه الفترة." : "لا كشوف مرفوعة لهذا الاسم بعد."}</Empty> : (
         <>
           <section className="group">
             <h2 className="group-title">حسب الشهر</h2>
@@ -178,7 +193,7 @@ export function StudentPage({ id, excel }: { id: number; excel: boolean }) {
                 </tr>
               ))}</tbody>
             </table></div>
-            {!all && data.weeks.length > RECENT && <button className="btn btn-quiet" onClick={() => setAll(true)}>كل الأسابيع ({data.weeks.length})</button>}
+            {!all && data.weeks.length > RECENT && <button className="btn btn-quiet" onClick={() => setAll(true)}>اعرض بقية أسابيع الفترة ({data.weeks.length - RECENT})</button>}
           </section>
         </>
       )}
@@ -188,8 +203,8 @@ export function StudentPage({ id, excel }: { id: number; excel: boolean }) {
           <ul className="pairs">{data.transfers.map((t, i) => <li key={i}><span>من {t.from} إلى {t.to}</span><span className="sub">{shortDate(t.on)}</span></li>)}</ul>
         </section>
       )}
-      <Share excel={excel} doc={{
-        title: `سجل ${f ? "الطالبة" : "الطالب"}`, sub: s.fullName, note: state ?? undefined,
+      {data.weeks.length > 0 && <Share excel={role !== "admin"} doc={{
+        title: `سجل ${f ? "الطالبة" : "الطالب"}`, sub: `${s.fullName} · ${periodText}`, note: state ?? undefined,
         info: [["الفرع", s.branchName], ["الحلقة", s.circleName], ["المعلم", s.teacherName],
           ["الحالة", STUDENT_STATUS_LABELS[s.status]], ["العمر", age === null ? "—" : show("age", age)], ["الأسابيع المسجلة", data.weeks.length]],
         heading: "حسب الأسبوع",
@@ -200,7 +215,7 @@ export function StudentPage({ id, excel }: { id: number; excel: boolean }) {
           ...(facts.length ? [{ heading: "حسب الشهر", columns: ["الشهر", "الحضور", "تقدّم الحفظ", "المراجعة"], rows: monthsOf(facts).map((x) => [monthLabel(x.month), show("attendance", x.attendance), of(x.advanced), of(x.reviewed)]) }] : []),
           ...(data.transfers.length ? [{ heading: "النقل بين الحلقات", columns: ["من", "إلى", "التاريخ"], rows: data.transfers.map((t) => [t.from, t.to, shortDate(t.on)]) }] : []),
         ],
-      }} />
+      }} />}
     </div>
   );
 }

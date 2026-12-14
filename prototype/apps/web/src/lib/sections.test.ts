@@ -31,7 +31,7 @@ describe("أقسام الصفحة الرئيسية", () => {
     expect([path("monthly"), path("uploads"), path("stats")]).toEqual(["monthly/2026-10", "uploads/2026-11-28", "stats"]);
     const quiet = managerSections([], []);
     expect(quiet.counts).toEqual({ monthly: 0 });
-    expect(quiet.sections.map((s) => s.path)).toEqual(["monthly", "uploads", "students", "stats", "dropouts", "supporters"]);
+    expect(quiet.sections.map((s) => s.path)).toEqual(["monthly", "uploads", "students", "stats", "dropouts", "supporters", "launch"]);
   });
   it("أسماء الفروع", () => {
     expect(branchesText(["عناقب"])).toBe("فرع عناقب");

@@ -1,7 +1,8 @@
 // شاشات المشرف: الرئيسية، و«حلقاتي» (كشوف الأسبوع)، وكشوف الأسابيع المرفوعة، واختيار حلقة لملف Excel.
 import { useEffect, useState } from "react";
-import { addWeeks, currentMonth, currentWeekStart, monthLabel, monthOfWeek, previousMonth, spanText, weekLabel, weekTitle, type CircleDTO, type MonthlyListItem, type PeriodChoice } from "@alshifa/domain";
+import { addWeeks, saturdayLabel, currentMonth, currentWeekStart, monthLabel, monthOfWeek, previousMonth, spanText, weekLabel, weekTitle, type CircleDTO, type MonthlyListItem, type PeriodChoice } from "@alshifa/domain";
 import { useSync } from "../lib/sync";
+import { liveCircles } from "../lib/live";
 import { useFetch } from "../lib/useFetch";
 import { draftKeys, loadDraft } from "../lib/store";
 import { matchesCircle, openingBranch, SEARCH_FROM, sortSheets, type BranchChoice } from "../lib/circles";
@@ -10,7 +11,8 @@ import { branchesText, sectionCounts, SUPERVISOR_SECTIONS } from "../lib/section
 import type { User } from "../lib/api";
 import { pct, studentsWord } from "../lib/format";
 import { arCount, isPastDeadline } from "../lib/insights";
-import { go, href } from "../lib/router";
+import { go, href, replace } from "../lib/router";
+import { ScopePicker } from "../components/ScopePicker";
 import { Empty, Notice, PageHead, SubTabs } from "../components/ui";
 import { Tiles } from "../components/Tiles";
 import { ExcelPanel } from "./ExcelPanel";
@@ -67,7 +69,7 @@ function useWeekWork(past?: string) {
   const roster = (c: CircleDTO) => data.students.filter((s) => s.circleId === c.id && (s.status === "regular" || s.status === "dropout"));
   const entered = (c: CircleDTO) => { const ok = drafts.get(`draft:${c.id}:${week}`) ?? []; return roster(c).filter((s) => ok.includes(s.id)).length; };
   const tasks = tasksOf(data, outbox, week, hasDraft).filter((t) => !(t.state === "todo" && closed(t.circle)));
-  const active = data.circles.filter((c) => c.status === "active");
+  const active = liveCircles(data, week);
   const left = active.filter((c) => !closed(c) && isOpen(sheetState(data, outbox, c.id, week))).length;
   const returned = past ? [] : (monthly.data?.items ?? []).filter((i) => i.status === "returned");
   return { data, outbox, week, tasks, active, left, returned, closed, hasDraft, roster, entered };
@@ -114,7 +116,7 @@ export function SupervisorHome({ user }: { user: User }) {
             </>
           ) : <a className="btn btn-big" href={href("sheets")}>عرض الكشوف</a>}
         </section>
-      ) : <Notice>لا حلقات نشطة في فروعك بعد. يضيفها مسؤول النظام.</Notice>}
+      ) : <NotStarted data={data} week={week} />}
 
       {returned[0] && (
         <a className="home-note" href={href(returned.length === 1 ? `month/${returned[0].circleId}/${returned[0].month}` : `monthly/${returned[0].month}`)}>
@@ -125,6 +127,18 @@ export function SupervisorHome({ user }: { user: User }) {
 
       <Tiles sections={SUPERVISOR_SECTIONS} counts={counts} userId={user.id} />
     </div>
+  );
+}
+
+/** لا كشف مطلوب هذا الأسبوع: إما لم يبدأ الفرع في النظام بعد (R27)، وإما لا حلقات فيه. */
+function NotStarted({ data, week }: { data: NonNullable<ReturnType<typeof useSync>["data"]>; week: string }) {
+  if (!data.circles.some((c) => c.status === "active")) return <Notice>لا حلقات نشطة في فروعك بعد. يضيفها مسؤول النظام.</Notice>;
+  const next = data.branches.map((b) => b.liveFrom).filter((d): d is string => !!d && d > week).sort()[0];
+  return (
+    <section className="week-card" aria-label="بداية الفرع">
+      <h2>{next ? `يبدأ فرعك في النظام ${saturdayLabel(next)}` : "لم يُحدَّد بعد يوم بداية فرعك في النظام"}</h2>
+      <p className="week-dates">{next ? "لا يُرفع كشف قبله. حتى ذلك اليوم يبقى تقرير واتساب كما هو." : "تحدده المديرة، ويصلك تنبيه حين تحدده."}</p>
+    </section>
   );
 }
 
@@ -201,16 +215,15 @@ export function Circles({ week: past }: { week?: string }) {
 export function PastWeeks() {
   const { data, outbox } = useSync();
   if (!data) return null;
-  const active = data.circles.filter((c) => c.status === "active");
-  // لا نعرض أسابيع قبل بدء العمل بالنظام
+  // لا نعرض أسابيع قبل بدء العمل بالنظام، ولا أسبوعاً لم يكن فيه فرع من فروعه قد بدأ (R27)
   const first = data.submissions.reduce((a, s) => (s.weekStart < a ? s.weekStart : a), addWeeks(currentWeekStart(), -4));
-  const weeks = Array.from({ length: WEEKS_KNOWN }, (_, i) => addWeeks(currentWeekStart(), -i - 1)).filter((w) => w >= first);
+  const weeks = Array.from({ length: WEEKS_KNOWN }, (_, i) => addWeeks(currentWeekStart(), -i - 1)).filter((w) => w >= first && liveCircles(data, w).length > 0);
   return (
     <div className="narrow">
       <PageHead back={href("")} title="أسابيع سابقة" sub="اختر الأسبوع لترى حلقاته." />
       <ul className="plain-list">
         {weeks.map((w) => {
-          const left = active.filter((c) => isOpen(sheetState(data, outbox, c.id, w))).length;
+          const left = liveCircles(data, w).filter((c) => isOpen(sheetState(data, outbox, c.id, w))).length;
           return <li key={w}><a href={href(`at/${w}`)}><b>{weekLabel(w)}</b>{left ? <span>بقي {arCount(left, CIRCLES)}</span> : <span data-tone="ok">✓ مكتمل</span>}</a></li>;
         })}
       </ul>
@@ -284,16 +297,17 @@ export function SupervisorPeriod({ branch: b }: { branch?: string }) {
   const [choice, setChoice] = useState<PeriodChoice>(() => savedChoice({ kind: "preset", preset: "month" }));
   if (!data) return null;
   const branches = data.branches.filter((x) => x.status === "active");
-  const branch = branches.find((x) => x.id === Number(b)) ?? branches[0];
+  const first = branches[0];
+  // «period/c12» لحلقة، و«period/3» أو «period/b3» لفرع
+  const scope = b?.startsWith("c") ? b : `b${b?.replace("b", "") || first?.id}`;
   const period = checkPeriod(choice, "supervisor", data.settings);
   return (
     <div className="narrow wide-table">
       <PageHead title="التقارير" />
       <SupervisorReportTabs current="period" />
-      {branches.length > 1 && branch && <label className="field no-print"><span>أي فرع؟</span>
-        <select className="input" value={branch.id} onChange={(e) => go(`period/${e.target.value}`)}>{branches.map((x) => <option key={x.id} value={x.id}>{x.name}</option>)}</select></label>}
+      <ScopePicker role="supervisor" value={scope} onChange={(k) => replace(`period/${k}`)} />
       <PeriodPicker role="supervisor" value={choice} onChange={setChoice} />
-      {branch && !period.error && <RangeReport key={`${branch.id}/${period.weeks[0]}/${period.weeks.at(-1)}`} weeks={period.weeks} name={period.name} scopeKey={`b${branch.id}`} role="supervisor" />}
+      {first && !period.error && <RangeReport key={`${scope}/${period.weeks[0]}/${period.weeks.at(-1)}`} weeks={period.weeks} name={period.name} scopeKey={scope} role="supervisor" />}
     </div>
   );
 }

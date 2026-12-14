@@ -6,6 +6,7 @@ import { addWeeks, currentWeekStart, EDIT_FIELD_LABELS, latestDueWeek, monthLabe
 import { api, errorText, type User } from "../lib/api";
 import { useFetch } from "../lib/useFetch";
 import { useSync } from "../lib/sync";
+import { liveCircles } from "../lib/live";
 import { useModel } from "../lib/useInsights";
 import { shortStamp } from "../lib/format";
 import { href } from "../lib/router";
@@ -92,7 +93,7 @@ export function ManagerHome({ user }: { user: User }) {
 
   // هذا الأسبوع: من الكشوف المحفوظة على الجهاز
   const now = currentWeekStart();
-  const active = data!.circles.filter((c) => c.status === "active");
+  const active = liveCircles(data!, now);
   const sentNow = active.filter((c) => data!.submissions.some((s) => s.circleId === c.id && s.weekStart === now)).length;
 
   const remind = async (branches: DashboardBranch[]) => {

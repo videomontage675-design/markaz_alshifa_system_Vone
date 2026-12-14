@@ -1,7 +1,8 @@
 // التقارير المستنبطة: لوحة الفروع (ق-08)، والشهري واعتماده (ق-11)، وتقرير الداعمين (ق-12).
 // كلها تُحسب من الأسابيع المرفوعة؛ لا إدخال إضافي.
 import {
-  completedJuz, currentMonth, currentWeekStart, deriveMonthly, isMonthOver, isSaturday, latestDueWeek, message, monthLabel,
+  completedJuz, currentMonth, currentWeekStart, deriveMonthly, isLiveIn, isMonthOver, isSaturday, latestDueWeek, liveWeeksOfMonth,
+  message, monthLabel,
   monthlyConcerns, monthOfWeek, previousMonth, todayAtCenter, weekLabel, weeksOfMonth,
   type BulkApproval, type DashboardDTO, type Direction, type MonthlyDTO, type MonthlyListItem, type MonthlyStatus,
   type SupportersFigures, type SupportersReportDTO, type Unit,
@@ -20,8 +21,10 @@ export async function dashboard(q: Queryable, user: AuthUser, week?: string, now
   const s = user.branchIds;
   const { dropout_weeks: threshold } = await loadSettings(q);
   const [branches, circles, students, flagged, attendance, submitted, reminders] = await Promise.all([
+    // R27: الفرع الذي لم يبدأ في ذلك الأسبوع لا يظهر، فلا يُعدّ «لم يرفع»
     q.query<{ id: number; name: string }>(
-      `select id, name from branches where status = 'active' and ($1::smallint[] is null or id = any($1)) order by id`, [s]),
+      `select id, name from branches where status = 'active' and live_from <= $2 and ($1::smallint[] is null or id = any($1))
+        order by id`, [s, weekStart]),
     q.query<{ id: number; branch_id: number; name: string }>(
       `select id, branch_id, name from circles where status = 'active' and ($1::smallint[] is null or branch_id = any($1))
         order by branch_id, id`, [s]),
@@ -79,8 +82,10 @@ export async function remindBranch(db: Db, user: AuthUser, branchId: number, wee
   if (!isSaturday(weekStart) || weekStart > currentWeekStart(now)) throw badRequest("الأسبوع غير صحيح.");
   const pushes: Created[] = [];
   await db.tx(async (q) => {
-    const branch = await one<{ name: string }>(q, "select name from branches where id = $1 and status = 'active'", [branchId]);
+    const branch = await one<{ name: string; live_from: string | null }>(
+      q, "select name, live_from from branches where id = $1 and status = 'active'", [branchId]);
     if (!branch) throw notFound("الفرع غير موجود.");
+    if (!isLiveIn(branch.live_from, weekStart)) throw conflict("لم يكن هذا الفرع قد بدأ في النظام في ذلك الأسبوع.");
     const missing = await q.query<{ name: string }>(
       `select name from circles c where branch_id = $1 and status = 'active'
           and not exists (select 1 from week_submissions s where s.circle_id = c.id and s.week_start = $2)
@@ -123,7 +128,8 @@ async function monthlyRow(q: Queryable, circleId: number, month: string): Promis
 
 /** يحسب التقرير من الأسابيع الآن (ADR-0010: يُجمَّد عند اعتماد المديرة فقط). */
 export async function computeMonthly(q: Queryable, circle: CircleRow, month: string): Promise<MonthlyDTO["report"]> {
-  const weeks = weeksOfMonth(month);
+  // R27: أول شهر للفرع جزئي، يبدأ من أسبوع إطلاقه، فلا تُعدّ أسابيعه السابقة ناقصة
+  const weeks = liveWeeksOfMonth(month, circle.live_from);
   const [records, submitted] = await Promise.all([
     q.query<RecordRow>(
       `select ${RECORD_COLS} from weekly_records r join week_submissions s on s.id = r.submission_id
@@ -139,7 +145,7 @@ export async function computeMonthly(q: Queryable, circle: CircleRow, month: str
       order by (circle_id <> $1), notebook_order, id`,
     [circle.id, withRecords],
   );
-  const report = deriveMonthly(month, students.map((s) => s.id), records.map(toRecord), submitted.map((s) => s.week_start));
+  const report = deriveMonthly(month, students.map((s) => s.id), records.map(toRecord), submitted.map((s) => s.week_start), weeks);
   const names = new Map(students.map((s) => [s.id, s.full_name]));
   return { ...report, rows: report.rows.map((r) => ({ ...r, fullName: names.get(r.studentId) ?? "" })) };
 }
@@ -175,19 +181,23 @@ export async function listMonthly(q: Queryable, user: AuthUser, month: string, c
         select s.circle_id, to_char(s.week_start, 'YYYY-MM') as m,
                sum(greatest(0, s.meeting_days - r.absence_days - r.excuse_days))::float / nullif(sum(s.meeting_days), 0) as rate
           from week_submissions s join weekly_records r on r.submission_id = s.id
-         where s.week_start = any($4::date[] || $5::date[]) and ($6::int is null or s.circle_id = $6) group by 1, 2)
+         where s.week_start = any($3::date[] || $4::date[]) and ($5::int is null or s.circle_id = $5) group by 1, 2)
      select c.id as "circleId", c.name as "circleName", b.id as "branchId", b.name as "branchName", $2::text as month,
             coalesce(m.status, 'draft') as status,
-            ($3::int - (select count(*) from week_submissions s where s.circle_id = c.id and s.week_start = any($4::date[])))::int
+            -- R27: المطلوب أسابيع الشهر من أسبوع إطلاق الفرع، وما رُفع لا يسبقه أبداً
+            ((select count(*) from unnest($3::date[]) w where w >= b.live_from)
+              - (select count(*) from week_submissions s where s.circle_id = c.id and s.week_start = any($3::date[])))::int
               as "missingWeeks",
-            exists (select 1 from week_submissions s where s.circle_id = c.id and s.week_start = any($4::date[]) and ${EDIT_BUSY}) as "editOpen",
+            (select count(*) from unnest($3::date[]) w where w >= b.live_from)::int as "weeks",
+            exists (select 1 from week_submissions s where s.circle_id = c.id and s.week_start = any($3::date[]) and ${EDIT_BUSY}) as "editOpen",
             (select rate from rates where circle_id = c.id and rates.m = $2) as "attendanceRate",
             (select rate from rates where circle_id = c.id and rates.m <> $2) as "previousRate"
        from circles c join branches b on b.id = c.branch_id
        left join monthly_reports m on m.circle_id = c.id and m.month = $2
-      where c.status = 'active' and ($1::smallint[] is null or c.branch_id = any($1)) and ($6::int is null or c.id = $6)
+      where c.status = 'active' and ($1::smallint[] is null or c.branch_id = any($1)) and ($5::int is null or c.id = $5)
+        and exists (select 1 from unnest($3::date[]) w where w >= b.live_from)
       order by b.id, c.id`,
-    [user.branchIds, month, weeks.length, weeks, weeksOfMonth(previousMonth(month)), circleId],
+    [user.branchIds, month, weeks, weeksOfMonth(previousMonth(month)), circleId],
   );
 }
 
@@ -263,7 +273,7 @@ async function approveOne(
   return db.tx(async (q) => {
     const circle = await circleInScope(q, user, circleId);
     await lockCircle(q, circleId);
-    const weeks = weeksOfMonth(month);
+    const weeks = liveWeeksOfMonth(month, circle.live_from);
     const cur = await one<{ status: MonthlyStatus }>(
       q, "select status from monthly_reports where circle_id = $1 and month = $2", [circleId, month]);
     if (cur?.status === "approved") throw conflict("اعتمدتِ هذا التقرير من قبل.");
@@ -343,8 +353,9 @@ export async function supportersReport(
   if (from > to) throw badRequest("بداية الفترة بعد نهايتها.");
   const firstWeek = weeksOfMonth(from)[0]!;
   const lastWeek = weeksOfMonth(to).at(-1)!;
+  // R27: الفرع الذي لم يبدأ قبل نهاية الفترة لا يدخل التقرير
   const branches = await q.query<{ id: number; name: string }>(
-    "select id, name from branches where id = any($1::smallint[]) order by id", [branchIds]);
+    "select id, name from branches where id = any($1::smallint[]) and live_from <= $2 order by id", [branchIds, lastWeek]);
   if (!branches.length) throw badRequest("اختر فرعاً واحداً على الأقل.");
   const ids = branches.map((b) => b.id);
 

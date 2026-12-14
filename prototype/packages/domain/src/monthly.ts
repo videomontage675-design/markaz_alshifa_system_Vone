@@ -27,14 +27,15 @@ export interface MonthlyReport {
 /**
  * students: طلاب الحلقة بترتيب الدفتر. records: سجلاتهم في أسابيع الشهر.
  * submittedWeeks: الأسابيع التي رُفعت للحلقة.
+ * weeks: أسابيع الشهر التي يُحسب فيها الفرع (R27: من أسبوع إطلاقه). الأصل أسابيع الشهر كلها.
  */
 export function deriveMonthly(
   month: string,
   studentIds: readonly number[],
   records: readonly StoredRecord[],
   submittedWeeks: readonly IsoDate[],
+  weeks: readonly IsoDate[] = weeksOfMonth(month),
 ): MonthlyReport {
-  const weeks = weeksOfMonth(month);
   const submitted = new Set(submittedWeeks);
   const inMonth = records.filter((r) => weeks.includes(r.weekStart))
     .sort((a, b) => a.weekStart.localeCompare(b.weekStart));
@@ -51,7 +52,7 @@ export function deriveMonthly(
       weeksRecorded: mine.length,
     };
   });
-  return { month, weeks, missingWeeks: weeks.filter((w) => !submitted.has(w)), rows };
+  return { month, weeks: [...weeks], missingWeeks: weeks.filter((w) => !submitted.has(w)), rows };
 }
 
 /** حالات التقرير الشهري (ق-11، R21): يُستخرج تلقائياً، وتعتمده المديرة مباشرة. */

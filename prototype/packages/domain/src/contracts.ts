@@ -8,7 +8,13 @@ import type { WeeklyEntry } from "./weekly";
 import type { Role } from "./index";
 import type { TimeSettings } from "./period";
 
-export interface BranchDTO { id: number; name: string; status: "active" | "suspended" }
+export interface BranchDTO {
+  id: number; name: string; status: "active" | "suspended";
+  /** R27: سبت بداية الفرع في النظام، تحدده المديرة. null: لم يبدأ */
+  liveFrom: IsoDate | null;
+  /** R27: متى أعلنت المديرة أن تقرير النظام هو الرسمي للفرع. null: المقارنة جارية أو لم يبدأ */
+  officialAt: string | null;
+}
 export interface TeacherDTO { id: number; fullName: string; phone: string | null; branchId: number; isActive: boolean }
 export interface CircleDTO {
   id: number; branchId: number; teacherId: number; name: string;
@@ -119,7 +125,7 @@ export interface WeekErrorDetail {
 }
 
 export type NotificationKind = "week_submitted" | "dropout" | "monthly_submitted" | "monthly_approved" | "monthly_returned"
-  | "edit_requested" | "edit_allowed" | "edit_denied" | "upload_reminder";
+  | "edit_requested" | "edit_allowed" | "edit_denied" | "upload_reminder" | "branch_launch" | "branch_official";
 
 export interface NotificationDTO {
   id: number;
@@ -188,6 +194,8 @@ export interface MonthlyListItem {
   month: string;
   status: MonthlyStatus;
   missingWeeks: number;
+  /** R27: أسابيع الشهر المطلوبة من الحلقة: من بداية فرعها، لا الشهر كله */
+  weeks: number;
   /** في الشهر كشف طُلب تعديله ولم ينتهِ */
   editOpen: boolean;
   /** حضور الحلقة في الشهر، وفي الذي قبله */

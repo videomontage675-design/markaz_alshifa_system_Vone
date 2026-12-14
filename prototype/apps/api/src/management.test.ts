@@ -252,9 +252,10 @@ describe("تقرير الداعمين: أرقام الفترة لا غيرها (
 });
 
 describe("تصدير الجدول", () => {
-  it("للمديرة: ملف من اليمين إلى اليسار بلا معادلات، ويرفض الجدول المعطوب", async () => {
+  it("للمديرة والمشرف: ملف من اليمين إلى اليسار بلا معادلات، ويرفض الجدول المعطوب", async () => {
     const table = { title: "الحضور: كل الفروع", sub: "نوفمبر", columns: ["الفرع", "الحضور"], rows: [["عناقب", 92], ["=1+1", "لم ترفع"]] };
-    expect((await raw("sup.anaqib", "/export/table", "POST", table)).status).toBe(403);
+    expect((await raw("sup.anaqib", "/export/table", "POST", table)).status).toBe(200);
+    expect((await raw("admin", "/export/table", "POST", table)).status).toBe(403);
     expect((await raw("manager", "/export/table", "POST", { ...table, rows: [["ناقص"]] })).status).toBe(400);
     const r = await raw("manager", "/export/table", "POST", table);
     expect(r.status).toBe(200);

@@ -10,6 +10,7 @@
     "typecheck": "tsc -p tsconfig.json",
     "migrate": "tsx src/scripts/migrate.ts",
     "seed": "tsx src/scripts/seed.ts",
+    "pilot:reset": "tsx src/scripts/pilot-reset.ts",
     "build:vercel": "node scripts/build-vercel.mjs"
   },
   "dependencies": {

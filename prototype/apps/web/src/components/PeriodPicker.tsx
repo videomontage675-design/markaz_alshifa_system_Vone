@@ -26,7 +26,8 @@ export function checkPeriod(choice: PeriodChoice, role: Role, settings: Paramete
   return p;
 }
 
-export function PeriodPicker({ role, value, onChange }: { role: Role; value: PeriodChoice; onChange: (c: PeriodChoice) => void }) {
+/** allWeeks: زر «كل الأسابيع» (صفحة الطالب)، لمن لا حد لفترته. */
+export function PeriodPicker({ role, value, onChange, allWeeks }: { role: Role; value: PeriodChoice; onChange: (c: PeriodChoice) => void; allWeeks?: { on: boolean; pick: () => void } }) {
   const { data } = useSync();
   const [custom, setCustom] = useState(value.kind !== "preset");
   const [mode, setMode] = useState<"dates" | "months">(value.kind === "months" ? "months" : "dates");
@@ -44,12 +45,13 @@ export function PeriodPicker({ role, value, onChange }: { role: Role; value: Per
       <div className="period-chips" role="group" aria-label="الفترة">
         {presets.map((p) => {
           const r = checkPeriod({ kind: "preset", preset: p.key }, role, s);
-          const on = !custom && value.kind === "preset" && value.preset === p.key;
+          const on = !custom && !allWeeks?.on && value.kind === "preset" && value.preset === p.key;
           return (
             <button key={p.key} type="button" className="pill" data-on={on} aria-pressed={on} disabled={!!r.error && r.weeks.length > 0}
               title={r.error ?? undefined} onClick={() => { setCustom(false); pick({ kind: "preset", preset: p.key }); }}>{p.label}</button>
           );
         })}
+        {allWeeks && !limit && <button type="button" className="pill" data-on={allWeeks.on && !custom} aria-pressed={allWeeks.on && !custom} onClick={() => { setCustom(false); allWeeks.pick(); }}>كل الأسابيع</button>}
         <button type="button" className="pill" data-on={custom} aria-pressed={custom} onClick={() => setCustom(true)}>فترة أخرى…</button>
       </div>
       {custom && (
@@ -75,11 +77,11 @@ export function PeriodPicker({ role, value, onChange }: { role: Role; value: Per
           <button className="btn btn-primary">اعرض التقرير</button>
         </form>
       )}
-      <div className="period-card" role="status">
+      {allWeeks?.on && !custom ? <div className="period-card" role="status"><span className="period-name">كل الأسابيع المسجلة</span></div> : <div className="period-card" role="status">
         {current.weeks.length > 0 && <span className="period-name">{current.name} · {weeksWord(current.weeks.length)}</span>}
         {current.weeks.length > 0 && <span className="period-dates">{spanText(current.weeks[0]!, current.weeks.at(-1)!, s.study_last_day)}</span>}
         {current.error && <span className="period-error">{current.error}</span>}
-      </div>
+      </div>}
       {limit && <p className="hint">أطول فترة متاحة لك: {limitText(limit)}.</p>}
     </div>
   );

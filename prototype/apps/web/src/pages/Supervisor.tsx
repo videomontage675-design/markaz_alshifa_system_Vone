@@ -10,7 +10,8 @@ import { branchesText, sectionCounts, SUPERVISOR_SECTIONS } from "../lib/section
 import type { User } from "../lib/api";
 import { pct, studentsWord } from "../lib/format";
 import { arCount, isPastDeadline } from "../lib/insights";
-import { go, href } from "../lib/router";
+import { go, href, replace } from "../lib/router";
+import { ScopePicker } from "../components/ScopePicker";
 import { Empty, Notice, PageHead, SubTabs } from "../components/ui";
 import { Tiles } from "../components/Tiles";
 import { ExcelPanel } from "./ExcelPanel";
@@ -284,16 +285,17 @@ export function SupervisorPeriod({ branch: b }: { branch?: string }) {
   const [choice, setChoice] = useState<PeriodChoice>(() => savedChoice({ kind: "preset", preset: "month" }));
   if (!data) return null;
   const branches = data.branches.filter((x) => x.status === "active");
-  const branch = branches.find((x) => x.id === Number(b)) ?? branches[0];
+  const first = branches[0];
+  // «period/c12» لحلقة، و«period/3» أو «period/b3» لفرع
+  const scope = b?.startsWith("c") ? b : `b${b?.replace("b", "") || first?.id}`;
   const period = checkPeriod(choice, "supervisor", data.settings);
   return (
     <div className="narrow wide-table">
       <PageHead title="التقارير" />
       <SupervisorReportTabs current="period" />
-      {branches.length > 1 && branch && <label className="field no-print"><span>أي فرع؟</span>
-        <select className="input" value={branch.id} onChange={(e) => go(`period/${e.target.value}`)}>{branches.map((x) => <option key={x.id} value={x.id}>{x.name}</option>)}</select></label>}
+      <ScopePicker role="supervisor" value={scope} onChange={(k) => replace(`period/${k}`)} />
       <PeriodPicker role="supervisor" value={choice} onChange={setChoice} />
-      {branch && !period.error && <RangeReport key={`${branch.id}/${period.weeks[0]}/${period.weeks.at(-1)}`} weeks={period.weeks} name={period.name} scopeKey={`b${branch.id}`} role="supervisor" />}
+      {first && !period.error && <RangeReport key={`${scope}/${period.weeks[0]}/${period.weeks.at(-1)}`} weeks={period.weeks} name={period.name} scopeKey={scope} role="supervisor" />}
     </div>
   );
 }

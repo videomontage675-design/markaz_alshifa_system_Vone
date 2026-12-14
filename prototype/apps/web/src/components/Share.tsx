@@ -5,7 +5,7 @@ import { downloadTable, errorText } from "../lib/api";
 import { Paper } from "./Paper";
 import { Notice } from "./ui";
 
-/** excel: للمديرة فقط، كما في الخادم. */
+/** excel: للمديرة والمشرف، كما في الخادم. */
 export function Share({ doc, excel = true }: { doc: ReportDoc; excel?: boolean }) {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);

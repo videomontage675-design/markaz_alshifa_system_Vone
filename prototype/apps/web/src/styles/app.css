@@ -1073,3 +1073,4 @@ a.decide-pill[data-on] { background: var(--tone-warn-bg); color: var(--tone-warn
 }
 .glance-card .week-name { font-size: var(--fs-sm); }
 .nowrap { white-space: nowrap; }
+.scope-choose { display: grid; gap: var(--s2); margin-block-end: var(--s3); }

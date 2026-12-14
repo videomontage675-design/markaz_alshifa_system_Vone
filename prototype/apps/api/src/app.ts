@@ -231,8 +231,9 @@ export function createApp(db: Db, config: AppConfig) {
     const range = from || to ? { from: isoDate(from, "بداية الفترة"), to: isoDate(to, "نهاية الفترة") } : undefined;
     return c.json(await insights(db, c.get("user"), now(), range));
   });
+  // التقرير كما عُرض على الشاشة: المديرة لكل شيء، والمشرف لما في نطاقه (فالبيانات نفسها لا تصله إلا من فروعه).
   a.post("/export/table", async (c) => {
-    requireRole(c.get("user"), "manager");
+    requireRole(c.get("user"), "manager", "supervisor");
     const r = await tableXlsx(await json(c));
     return file(r.buffer, r.filename);
   });

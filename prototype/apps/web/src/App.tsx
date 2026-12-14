@@ -195,7 +195,7 @@ function Page({ route, user }: { route: string[]; user: User }) {
       case "reports": return <ReportsHub />;
       case "uploads": return <Uploads week={b} />;
       case "monthly": return <ManagerMonthly key={b} month={b} />;
-      case "make": return b === "center" || b === "branch" ? <MakeReport route={route} /> : <NotFound />;
+      case "make": return b === "center" || b === "branch" || b === "circle" ? <MakeReport route={route} /> : <NotFound />;
     }
   }
   switch (a) {
@@ -213,8 +213,8 @@ function Page({ route, user }: { route: string[]; user: User }) {
     case "monthly": return <MonthlyList key={b} month={b} user={user} />;
     case "month": return b && c ? <MonthlyReport user={user} circleId={n(b)} month={c} /> : <NotFound />;
     case "branch": return b && user.role !== "supervisor" ? <BranchPage key={b} branchId={n(b)} excel={user.role === "manager"} /> : <NotFound />;
-    case "student": return b ? <StudentPage id={n(b)} excel={user.role === "manager"} /> : <NotFound />;
-    case "dropouts": return <DropoutsPage canOpenBranch={!sup} excel={user.role === "manager"} />;
+    case "student": return b ? <StudentPage key={b} id={n(b)} role={user.role} /> : <NotFound />;
+    case "dropouts": return <DropoutsPage canOpenBranch={!sup} excel={user.role !== "admin"} />;
     case "supporters": return user.role === "manager" ? <Supporters /> : <NotFound />;
     case "overview": return user.role === "admin" ? <Overview /> : <NotFound />;
     case "notifications": return <Notifications />;

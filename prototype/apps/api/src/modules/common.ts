@@ -47,6 +47,8 @@ export async function loadSettings(q: Queryable): Promise<Bootstrap["settings"]>
 export interface CircleRow {
   id: number; branch_id: number; teacher_id: number; name: string; gender: "male" | "female";
   meeting_days: number; status: string; branch_name: string; teacher_name: string;
+  /** R27: سبت بداية الفرع في النظام. null: لم يبدأ */
+  live_from: string | null;
 }
 
 /** الحلقة، بعد التحقق أنها في نطاق المستخدم. */
@@ -54,7 +56,7 @@ export async function circleInScope(q: Queryable, user: AuthUser, circleId: numb
   const c = await one<CircleRow>(
     q,
     `select c.id, c.branch_id, c.teacher_id, c.name, c.gender, c.meeting_days, c.status,
-            b.name as branch_name, t.full_name as teacher_name
+            b.name as branch_name, t.full_name as teacher_name, b.live_from
        from circles c join branches b on b.id = c.branch_id join teachers t on t.id = c.teacher_id
       where c.id = $1`,
     [circleId],

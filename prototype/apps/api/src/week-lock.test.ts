@@ -229,7 +229,12 @@ describe("ترحيل قاعدة فيها بيانات (0003)", () => {
       await old.query(
         `insert into monthly_reports (circle_id, month, status, supervisor_approved_by, supervisor_approved_at, return_note)
          values ($1, '2026-10', 'returned', $2, now(), 'x'), ($1, '2026-11', 'supervisor_approved', $2, now(), null)`, [c!.id, u!.id]);
-      expect(await migrate(old)).toEqual(["0003_week_lock_edit_requests.sql", "0004_status_since_reminders.sql", "0005_close_public_access.sql", "0006_one_supervisor_per_branch.sql", "0007_ayah_ranges.sql"]);
+      expect(await migrate(old)).toEqual(["0003_week_lock_edit_requests.sql", "0004_status_since_reminders.sql", "0005_close_public_access.sql", "0006_one_supervisor_per_branch.sql", "0007_ayah_ranges.sql", "0008_branch_launch.sql"]);
+      // 0008 (R27): الفرع الذي رُفع له يبدأ من أول أسبوع مرفوع، وغيره لم يبدأ بعد
+      const live = await old.query<{ live_from: string | null; n: number }>(
+        `select b.live_from, count(*)::int as n from branches b group by b.live_from order by b.live_from nulls last`);
+      expect(live).toEqual([{ live_from: "2026-10-31", n: 1 }, { live_from: null, n: live.at(-1)!.n }]);
+      expect(live.at(-1)!.n).toBeGreaterThan(0);
       expect(await old.query("select week_start, locked_at is not null as locked from week_submissions order by week_start"))
         .toEqual([{ week_start: "2026-10-31", locked: false }, { week_start: "2026-11-07", locked: true }]);
       expect(await old.query("select month, status, supervisor_approved_by as by from monthly_reports order by month"))

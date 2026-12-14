@@ -1,4 +1,5 @@
 // عمل المشرف: حال كشف كل حلقة، وما الذي يعمله الآن. دوال صرفة لتُختبر وحدها.
+import { liveCircles } from "./live";
 import type { Bootstrap, CircleDTO } from "@alshifa/domain";
 import type { OutboxItem } from "./store";
 
@@ -25,7 +26,7 @@ export interface Task { circle: CircleDTO; week: string; state: SheetState }
 
 /** ما ينتظر المشرف، الأهم أولاً: ما رُفض، ثم ما سمحت المديرة بتعديله (من أي أسبوع)، ثم كشوف هذا الأسبوع. */
 export function tasksOf(data: Bootstrap, outbox: readonly OutboxItem[], week: string, hasDraft: (circleId: number) => boolean = () => false): Task[] {
-  const active = data.circles.filter((c) => c.status === "active");
+  const active = liveCircles(data, week);
   const find = (id: number) => data.circles.find((c) => c.id === id);
   const refs = [
     ...outbox.filter((i) => i.failed).map((i) => ({ circle: find(i.cmd.circleId), week: i.cmd.weekStart })),

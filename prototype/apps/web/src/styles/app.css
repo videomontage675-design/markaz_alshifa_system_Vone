@@ -1074,3 +1074,16 @@ a.decide-pill[data-on] { background: var(--tone-warn-bg); color: var(--tone-warn
 .glance-card .week-name { font-size: var(--fs-sm); }
 .nowrap { white-space: nowrap; }
 .scope-choose { display: grid; gap: var(--s2); margin-block-end: var(--s3); }
+
+/* الفروع في النظام (R27) */
+.launch-meter { block-size: 8px; margin-block: var(--s2) var(--s4); border-radius: 4px; background: var(--cream-2); overflow: hidden; }
+.launch-meter span { display: block; block-size: 100%; border-radius: 4px; background: var(--brown-700); }
+.launch-group { margin-block-end: var(--s5); }
+.launch-group h2 { font-size: var(--fs-lg); margin: 0; }
+.launch-group > .sub { margin: 2px 0 var(--s2); }
+.launch-row { display: flex; align-items: center; justify-content: space-between; gap: var(--s3); padding: var(--s3) 0; }
+.launch-row > a { color: inherit; text-decoration: none; }
+.launch-row > a:hover b { text-decoration: underline; text-decoration-color: var(--mark); }
+.launch-actions { display: inline-flex; gap: var(--s2); flex-wrap: wrap; justify-content: flex-end; }
+.launch-line { margin: calc(-1 * var(--s2)) 0 var(--s3); font-size: var(--fs-sm); }
+.launch-line a { color: var(--text-muted); }

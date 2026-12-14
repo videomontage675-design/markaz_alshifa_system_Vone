@@ -1,4 +1,5 @@
 // التقارير عند المديرة: متابعة ما رُفع وما اعتُمد، واعتماد الشهر دفعة واحدة، وتقارير جاهزة للطباعة.
+import { liveCircles } from "../lib/live";
 import { useState } from "react";
 import {
   addWeeks, currentMonth, currentWeekStart, isCounted, isMonthOver, MONTHLY_STATUS_LABELS, monthlyConcerns, monthLabel, monthOfWeek, numbered, previousMonth, previousWeeks, rateOf, SIGN_ALL, SIGN_MANAGER, spanText, weekLabel, weeksOfMonth, type PeriodChoice,
@@ -29,10 +30,10 @@ export function ReportsHub() {
   if (!data) return null;
   const deadline = data.settings.upload_deadline;
   const cw = currentWeekStart();
-  const active = data.circles.filter((c) => c.status === "active");
   const week = (w: string, label: string) => {
+    const active = liveCircles(data, w);
     const n = active.filter((c) => data.submissions.some((s) => s.circleId === c.id && s.weekStart === w)).length;
-    return { key: w, label, n, sub: isPastDeadline(w, deadline) ? "انتهى موعد الرفع" : undefined, value: n, text: `${n} من ${active.length}`, href: href(`uploads/${w}`) };
+    return { key: w, label, n, sub: isPastDeadline(w, deadline) ? "انتهى موعد الرفع" : undefined, value: n, of: active.length, text: `${n} من ${active.length}`, href: href(`uploads/${w}`) };
   };
   const last = week(addWeeks(cw, -1), "كشوف الأسبوع الماضي");
   const items = monthly.data?.items;
@@ -43,9 +44,9 @@ export function ReportsHub() {
       <div className="halves">
         <section className="half group">
           <h2 className="group-title">متابعة التقارير</h2>
-          <Bars max={active.length} rows={[
+          <Bars max={liveCircles(data, cw).length} rows={[
             week(cw, "كشوف هذا الأسبوع"),
-            ...(last.n < active.length ? [last] : []),
+            ...(last.n < last.of ? [last] : []),
             ...(items ? [{ key: "m", label: `تقارير ${monthLabel(month)}`, sub: done === items.length ? "اعتُمدت كلها" : "ما اعتمدتِه منها", value: done, text: `${done} من ${items.length}`, href: href(`monthly/${month}`) }] : []),
           ]} />
           {monthly.error && !items && <Notice tone="error">{monthly.error}</Notice>}
@@ -151,7 +152,7 @@ export function ManagerMonthly({ month: m }: { month?: string }) {
   const [msg, setMsg] = useState<{ tone: "ok" | "warn" | "error"; text: string } | null>(null);
   const items = data?.items ?? [];
   const over = isMonthOver(month);
-  const turn = items.filter((i) => i.status === "draft" && over && i.missingWeeks < weeksOfMonth(month).length);
+  const turn = items.filter((i) => i.status === "draft" && over && i.missingWeeks < i.weeks);
   const drop = dropOf(useSync().data!.settings);
   const sound = turn.filter((i) => !monthlyConcerns(i, drop).length);
   const look = turn.filter((i) => monthlyConcerns(i, drop).length);
@@ -208,7 +209,7 @@ export function ManagerMonthly({ month: m }: { month?: string }) {
       {rest.length > 0 && (
         <details className="more" open={!turn.length}>
           <summary>{turn.length ? "بقية الحلقات" : "كل الحلقات"} ({rest.length})</summary>
-          <ul className="plain-list">{rest.map((i) => row(i, i.missingWeeks ? `لم يُرفع ${i.missingWeeks} من ${weeksOfMonth(month).length}` : `الحضور ${pct(i.attendanceRate)}`,
+          <ul className="plain-list">{rest.map((i) => row(i, i.missingWeeks ? `لم يُرفع ${i.missingWeeks} من ${i.weeks}` : `الحضور ${pct(i.attendanceRate)}`,
             i.status === "draft" ? (over ? "لم ترفع شيئاً" : "لم ينتهِ الشهر") : MONTHLY_STATUS_LABELS[i.status], i.status === "approved" ? "ok" : i.status === "returned" ? "error" : undefined))}</ul>
         </details>
       )}

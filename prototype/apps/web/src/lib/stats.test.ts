@@ -13,7 +13,7 @@ const st = (id: number, circleId: number, p: Partial<StudentDTO> = {}): StudentD
 });
 const circle = (id: number, branchId: number) => ({ id, branchId, teacherId: 1, name: `حلقة ${id}`, gender: id === 2 ? "female" : "male", meetingDays: 4, status: "active" });
 const boot = (students: StudentDTO[], weeks = [...OCT, ...NOV]): Bootstrap => ({
-  branches: [{ id: 1, name: "عناقب", status: "active" }, { id: 2, name: "الوادي", status: "active" }],
+  branches: [{ id: 1, name: "عناقب", status: "active", liveFrom: "2026-01-03", officialAt: null }, { id: 2, name: "الوادي", status: "active", liveFrom: "2026-01-03", officialAt: null }],
   circles: [circle(1, 1), circle(2, 1), circle(3, 2)], teachers: [{ id: 1, fullName: "الأستاذ علي" }], students,
   grades: [{ code: "a", label: "جيد جداً" }, { code: "b", label: "جيد" }, { code: "c", label: "متوسط" }, { code: "d", label: "ضعيف" }],
   settings: { dropout_weeks: 4, upload_deadline: { weekday: 4, time: "20:00" }, default_direction: "backward", ...DEFAULT_TIME_SETTINGS },
@@ -139,6 +139,13 @@ describe("يحتاج متابعة", () => {
     expect(s[0]).toMatchObject({ path: "uploads/2026-11-28", detail: expect.stringContaining("حلقة 2 في عناقب") });
     expect(s[1]!.detail).toContain("4 من 6");
     expect(s[2]!.detail).toBe("75% في نوفمبر، وكان 100% في أكتوبر.");
+  });
+
+  it("R27: لا يُعدّ كشفاً متأخراً ما كان قبل بداية فرعه في النظام", () => {
+    const b = boot([st(1, 1)]);
+    b.submissions = b.submissions.filter((s) => s.circleId !== 2 || s.weekStart < "2026-11-28");
+    b.branches[0]!.liveFrom = "2026-12-05";
+    expect(signals(buildModel(b, every(1, 1, NOV), NOW)).map((x) => x.id)).not.toContain("late");
   });
 });
 

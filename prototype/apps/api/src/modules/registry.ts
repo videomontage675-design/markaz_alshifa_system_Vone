@@ -15,7 +15,7 @@ export async function bootstrap(q: Queryable, user: AuthUser, now = new Date()):
   const since = addWeeks(currentWeekStart(now), -12);
   const [branches, teachers, circles, students, grades, settings, submissions, records, unread] = await Promise.all([
     q.query<Bootstrap["branches"][number]>(
-      `select id, name, status from branches
+      `select id, name, status, live_from as "liveFrom", official_at as "officialAt" from branches
         where ($1::smallint[] is null or id = any($1)) order by id`, [s]),
     q.query<Bootstrap["teachers"][number]>(
       `select id, full_name as "fullName", phone, branch_id as "branchId", is_active as "isActive" from teachers

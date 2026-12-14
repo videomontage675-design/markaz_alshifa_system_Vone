@@ -1,5 +1,6 @@
 // إحصاء الإدارة: النسب والمقارنة والتوزيع وقوائم الطلاب، كلها من حقائق الأسابيع المرفوعة (packages/domain/insights).
 // دوال صرفة بلا واجهة، لتُختبر وحدها. كل عتبة هنا [افتراض] يُؤكَّد مع المديرة في التجربة.
+import { branchLiveIn } from "./live";
 import {
   currentMonth, isCounted, isSaturday, previousWeeks, weeksBetween, latestDueWeek, missedUnexcused, missedWeek, monthLabel, monthOfWeek, previousMonth, rateOf, STALL_WEEKS,
   todayAtCenter, weekLabel, weeksOfMonth,
@@ -334,7 +335,7 @@ export function answer(m: Model, measure: string | undefined, scopeKey: string |
     median: mid,
     spread: !known.length ? null : def.unit === "%" ? arCount(diff, { one: "نقطة واحدة", two: "نقطتان", few: "نقاط", many: "نقطة" }) : show(k, diff),
     missingSheets: period ? m.boot.circles.filter((c) => c.status === "active" && taught.has(c.id))
-      .reduce((n, c) => n + period.weeks.filter((w) => w <= m.dueWeek && !sheets.has(`${c.id}:${w}`)).length, 0) : 0,
+      .reduce((n, c) => n + period.weeks.filter((w) => w <= m.dueWeek && branchLiveIn(m.boot, c.branchId, w) && !sheets.has(`${c.id}:${w}`)).length, 0) : 0,
   };
 }
 
@@ -396,7 +397,7 @@ export function signals(m: Model): Signal[] {
 
   // 1) كشوف فات موعدها
   const sent = new Set(m.boot.submissions.filter((s) => s.weekStart === m.dueWeek).map((s) => s.circleId));
-  const late = active.filter((c) => !sent.has(c.id));
+  const late = active.filter((c) => !sent.has(c.id) && branchLiveIn(m.boot, c.branchId, m.dueWeek));
   if (late.length) {
     out.push({
       id: "late", section: "uploads", count: late.length, title: arCount(late.length, { one: "كشف واحد لم يُرفع", two: "كشفان لم يُرفعا", few: "كشوف لم تُرفع", many: "كشفاً لم يُرفع" }),

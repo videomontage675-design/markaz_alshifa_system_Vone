@@ -49,6 +49,11 @@ export async function seed(db: Db, opts: SeedOptions): Promise<{ users: string[]
       const [b] = await q.query<{ id: number }>("insert into branches (name) values ($1) returning id", [name]);
       branchId.set(name, b!.id);
     }
+    // البيانات التجريبية: كل الفروع بدأت في النظام من أول أسبوع في سجلها (R27).
+    // واختبارات الترحيل تبذر قاعدة أقدم من 0008 لا عمود فيها، فيملؤه الترحيل نفسه.
+    const [hasLaunch] = await q.query(
+      "select 1 from information_schema.columns where table_name = 'branches' and column_name = 'live_from'");
+    if (hasLaunch) await q.query("update branches set live_from = $1", [HISTORY_WEEKS[0]]);
 
     const users = ["manager", "admin", ...SUPERVISORS.map((s) => s.username)];
     await q.query(

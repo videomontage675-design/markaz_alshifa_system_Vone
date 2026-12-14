@@ -31,6 +31,7 @@ export const MANAGER_SECTIONS: Section[] = [
   { key: "stats", path: "stats", label: "الإحصاء", icon: "chart" },
   { key: "dropouts", path: "dropouts", label: "المنقطعون", icon: "away" },
   { key: "supporters", path: "supporters", label: "تقرير الداعمين", icon: "report" },
+  { key: "launch", path: "launch", label: "الفروع في النظام", icon: "building", fresh: true },
 ];
 
 export interface Waiting { month: string; count: number }

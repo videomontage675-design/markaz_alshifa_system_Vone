@@ -3,7 +3,7 @@
 //   - الإقفال (R16): الكشف يُقفل لحظة رفعه. والمديرة وحدها تفتحه (R20)، فيحل الرفع التالي محل الأول (R12) ويُقفل من جديد.
 //   - الخادم يعيد التحقق بالقواعد نفسها (ف-2)، ويرفض الأسبوع كله إن كان فيه خطأ.
 import {
-  currentWeekStart, dropoutStreak, isSaturday, message, monthOfWeek, shouldAlertDropout,
+  currentWeekStart, dropoutStreak, isLiveIn, isSaturday, message, monthOfWeek, saturdayLabel, shouldAlertDropout,
   rangeLabel, validateWeeklyEntry, weekLabel, weekRoster,
   type MessageCode, type Range, type StoredRecord, type WeekCommand, type WeekErrorDetail, type WeekResult, type WeeklyEntry,
 } from "@alshifa/domain";
@@ -83,6 +83,9 @@ export async function openSubmission(
   if (!isSaturday(weekStart)) throw weekError("WEEK_NOT_SATURDAY", 400);
   if (weekStart > currentWeekStart(now)) throw weekError("WEEK_FUTURE", 400);
   if (circle.status !== "active") throw conflict("هذه الحلقة موقوفة. لا يُرفع لها أسبوع.");
+  // R27: لا كشف قبل أسبوع إطلاق الفرع، فلا يقع أسبوع مرفوع قبل بدايته أبداً
+  if (!circle.live_from) throw weekError("BRANCH_NOT_STARTED");
+  if (!isLiveIn(circle.live_from, weekStart)) throw weekError("WEEK_BEFORE_LAUNCH", 409, { date: saturdayLabel(circle.live_from) });
   if (await isMonthApproved(q, circleId, weekStart)) throw weekError("WEEK_MONTH_APPROVED");
   const s = await one<{ id: number; meeting_days: number; locked: boolean }>(
     q, "select id, meeting_days, locked_at is not null as locked from week_submissions where circle_id = $1 and week_start = $2", [circleId, weekStart]);

@@ -3,18 +3,18 @@
 //   - الإقفال (R16): الكشف يُقفل لحظة رفعه. والمديرة وحدها تفتحه (R20)، فيحل الرفع التالي محل الأول (R12) ويُقفل من جديد.
 //   - الخادم يعيد التحقق بالقواعد نفسها (ف-2)، ويرفض الأسبوع كله إن كان فيه خطأ.
 import {
-  currentWeekStart, percentText, dropoutStreak, isLiveIn, isSaturday, message, monthOfWeek, saturdayLabel, shouldAlertDropout,
-  rangeLabel, validateWeeklyEntry, weekLabel, weekRoster,
+  currentWeekStart, percentText, isLiveIn, isSaturday, message, monthOfWeek, saturdayLabel, validateWeeklyEntry, weekLabel, weekRoster,
   type MessageCode, type Range, type StoredRecord, type WeekCommand, type WeekErrorDetail, type WeekResult, type WeeklyEntry,
 } from "@alshifa/domain";
 import type { Db, Queryable } from "../db/db";
 import { one } from "../db/db";
 import type { AuthUser } from "../auth/sessions";
 import { ApiError, badRequest, conflict, forbidden, int, invalid } from "../http";
-import { isMonthApproved } from "./monthly";
-import { circleInScope, loadSettings, type CircleRow } from "./organization";
+import { isMonthApproved, reopenIfReturned } from "./monthly";
+import { checkDropouts } from "./dropouts";
+import { circleInScope, type CircleRow } from "./organization";
 import { lockCircle, mapSubmission, RECORD_COLS, submissionsQuery, toRange, toRecord, type RecordRow } from "./week-data";
-import { deliverPushLater, managerIds, notify, supervisorIds, type Created } from "./notify";
+import { deliverPushLater, managerIds, notify, type Created } from "./notify";
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
@@ -178,9 +178,7 @@ export async function submitWeek(db: Db, user: AuthUser, cmd: WeekCommand, opts:
     }
     await insertRecords(q, submissionId, cmd);
     // تصحيح شهر أعادته المديرة: يعود التقرير إلى انتظار اعتمادها (R21)
-    await q.query(
-      "update monthly_reports set status = 'draft', updated_at = now() where circle_id = $1 and month = $2 and status = 'returned'",
-      [circle.id, monthOfWeek(cmd.weekStart)]);
+    await reopenIfReturned(q, circle.id, monthOfWeek(cmd.weekStart));
     await q.query(
       "insert into processed_commands (idempotency_key, submission_id, user_id) values ($1, $2, $3)",
       [cmd.idempotencyKey, submissionId, user.id],
@@ -235,51 +233,6 @@ async function insertRecords(q: Queryable, submissionId: number, cmd: WeekComman
       rs.map((r) => r.hifz!.fromAyah ?? null), rs.map((r) => r.hifz!.toAyah ?? null), rs.map((r) => r.review?.fromAyah ?? null), rs.map((r) => r.review?.toAyah ?? null),
     ],
   );
-}
-
-async function checkDropouts(
-  q: Queryable, circle: CircleRow,
-  students: { id: number; full_name: string; guardian_phone: string | null; status: string }[],
-  weekStart: string,
-): Promise<Created[]> {
-  const { dropout_weeks: threshold } = await loadSettings(q);
-  // الأسابيع المرفوعة فقط (ج-8): آخر threshold+1 لكل طالب تكفي للحساب
-  const rows = await q.query<{ student_id: number; week_start: string; meeting_days: number; absence_days: number; excuse_days: number }>(
-    `select student_id, week_start, meeting_days, absence_days, excuse_days from (
-        select r.student_id, r.week_start, s.meeting_days, r.absence_days, r.excuse_days,
-               row_number() over (partition by r.student_id order by r.week_start desc) as n
-          from weekly_records r join week_submissions s on s.id = r.submission_id
-         where r.student_id = any($1::int[])) x
-      where n <= $2`,
-    [students.map((s) => s.id), threshold + 1],
-  );
-  const created: Created[] = [];
-  let recipients: number[] | null = null;
-  for (const st of students) {
-    const weeks = rows.filter((r) => r.student_id === st.id)
-      .map((r) => ({ weekStart: r.week_start, meetingDays: r.meeting_days, absenceDays: r.absence_days, excuseDays: r.excuse_days }));
-    const latest = dropoutStreak(weeks);
-    // الحالة تتبع آخر أسبوع مرفوع
-    if (latest >= threshold && st.status === "regular") {
-      await q.query("update students set status = 'dropout', updated_at = now() where id = $1", [st.id]);
-    } else if (latest === 0 && st.status === "dropout") {
-      await q.query("update students set status = 'regular', updated_at = now() where id = $1", [st.id]);
-    }
-    // التنبيه مرة واحدة: حين يبلغ التتابع المدة في هذا الأسبوع بالذات
-    const upToThis = dropoutStreak(weeks.filter((w) => w.weekStart <= weekStart));
-    if (weeks.some((w) => w.weekStart === weekStart) && shouldAlertDropout(upToThis, threshold)) {
-      recipients ??= [...await supervisorIds(q, circle.branch_id), ...await managerIds(q)];
-      created.push(...await notify(q, recipients, {
-        kind: "dropout",
-        title: `انقطاع: ${st.full_name}`,
-        body: `غاب ${threshold} أسابيع متتالية دون عذر. حلقة ${circle.name}، فرع ${circle.branch_name}. ` +
-          `جوال ولي الأمر: ${st.guardian_phone ?? "غير مسجل"}`,
-        link: `#/circle/${circle.id}`,
-        dedupeKey: `dropout:${st.id}:${weekStart}`,
-      }));
-    }
-  }
-  return created;
 }
 
 /** كشف أسبوع للعرض: الحلقة، والرفع، والسجلات، وأسماء الطلاب. */

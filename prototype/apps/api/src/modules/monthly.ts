@@ -17,6 +17,13 @@ export async function isMonthApproved(q: Queryable, circleId: number, weekStart:
     [circleId, monthOfWeek(weekStart)]));
 }
 
+/** تصحيح شهر أعادته المديرة يعيد تقريره إلى انتظار اعتمادها (R21). */
+export async function reopenIfReturned(q: Queryable, circleId: number, month: string): Promise<void> {
+  await q.query(
+    "update monthly_reports set status = 'draft', updated_at = now() where circle_id = $1 and month = $2 and status = 'returned'",
+    [circleId, month]);
+}
+
 interface MonthlyRow {
   status: MonthlyStatus; snapshot: MonthlyDTO["report"] | null;
   manager_approved_at: Date | null; mgr_name: string | null;

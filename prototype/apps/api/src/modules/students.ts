@@ -67,6 +67,11 @@ export async function insertStudent(q: Queryable, s: NewStudent, gender: "male" 
 }
 
 /** إضافة طالب (المشرف لفروعه، أو مسؤول النظام). التكرار ينبّه ولا يُنشئ سجلاً حتى يؤكَّد (R2). */
+/** الانتقال بين منتظم ومنقطع تقرره قاعدة المنقطع بعد كل رفع (R11). */
+export async function setStatus(q: Queryable, studentId: number, status: "regular" | "dropout"): Promise<void> {
+  await q.query("update students set status = $2, updated_at = now() where id = $1", [studentId, status]);
+}
+
 export async function addStudent(db: Db, user: AuthUser, body: Record<string, unknown>): Promise<{ id: number }> {
   if (user.role === "manager") throw forbidden();
   const s = parseNewStudent(body);

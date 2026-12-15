@@ -47,8 +47,9 @@ const FILES: Record<string, Module[]> = {
   "modules/supporters.ts": ["insights"],
   "modules/notify.ts": ["notifications"],
   "modules/insights.ts": ["insights"], "modules/registry.ts": ["insights"],
-  "modules/excel.ts": ["students", "weekly", "insights"],
-  "modules/excel-style.ts": ["insights"], "modules/excel-logo.ts": ["insights"],
+  // ما تشترك فيه ملفات Excel (الخانات، والشكل الرسمي، والشعار): لا يكتب في جدول
+  "modules/excel-cells.ts": [], "modules/excel-style.ts": [], "modules/excel-logo.ts": [],
+  "modules/excel-week.ts": ["weekly"], "modules/excel-roster.ts": ["students"], "modules/excel-reports.ts": ["insights"],
 };
 
 /** أدوات تُشغَّل من السطر (البذر، الترحيل، مسح التجربة): تكتب حيث تشاء، ولا يستوردها التطبيق فلا تدخل حزمته. */
@@ -178,7 +179,7 @@ describe("اتجاه الاستيراد", () => {
 // ما يُفحص آلياً من «لكل ملف سبب واحد للتغيير». كل قائمة هنا حدّ أعلى: ينقص ولا يزيد.
 
 /** ملفات تخدم أكثر من وحدة اليوم، وتُقسَّم في خطوات ADR-0016. لا يُضاف إليها. */
-const MULTI_MODULE = ["modules/admin.ts", "modules/excel.ts"];
+const MULTI_MODULE = ["modules/admin.ts"];
 
 /** app.ts يوجّه الطلبات فقط. بقي فيه استدعاء واحد للقاعدة: فحص الصحة (select 1). */
 const APP_QUERIES = 1;
@@ -187,8 +188,6 @@ const APP_QUERIES = 1;
 const MAX_LINES = 400;
 /** ملفات تجاوزته اليوم، وسقف كل منها حجمه الحالي: لا تكبر، وقبل إضافة ميزة إليها يُفصل منها جزء. */
 const LARGE: Record<string, number> = {
-  // excel.ts: زاد سطراً واحداً حين صار استيراده من common.ts استيرادين من مالكَيه (الخطوة 2)، بلا مسؤولية جديدة
-  "apps/api/src/modules/excel.ts": 538,
   "apps/web/src/pages/Admin.tsx": 513,
   "apps/web/src/pages/WeekEntry.tsx": 456,
   "apps/web/src/lib/stats.ts": 447,

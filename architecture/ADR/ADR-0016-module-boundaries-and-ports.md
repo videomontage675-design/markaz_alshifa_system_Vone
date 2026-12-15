@@ -163,7 +163,7 @@
 1. [x] اختبارا الحدود، مع المخالفات الحالية استثناءات معروفة (`apps/api/src/boundaries.test.ts`، 15 ديسمبر). المخالفات المسجلة خمس: `reports.ts` على `week_submissions`، و`weeks.ts` على `monthly_reports` و`students`، و`app.ts` على `notifications` و`push_subscriptions` (هذه الأخيرة لم تذكرها المراجعة). أما `edit-requests.ts` فليس مخالفة، لأنه داخل **weekly** كما في الجدول أعلاه
 2. [ ] أخطاء المجال، ومنفذ `Notify` (يوم)
 3. [ ] نقل `EDIT_BUSY` وقاعدة حالة المنقطع إلى الحزمة (`hasOpenEdit`، `nextStatus`) (½ يوم)
-4. [ ] إصلاح الكتابات الخمس، وحذف استثناءاتها (يوم). **أُنجز منها اثنتان (15 ديسمبر):** كتابات `app.ts` في `notifications` و`push_subscriptions` انتقلت إلى وحدة الإشعارات
+4. [ ] إصلاح الكتابات الخمس، وحذف استثناءاتها (يوم). **أُنجز منها ثلاث (15 ديسمبر):** كتابات `app.ts` في `notifications` و`push_subscriptions` انتقلت إلى وحدة الإشعارات؛ وقُسّم `reports.ts`: الشهري واعتماده إلى `monthly.ts`، ولوحة الفروع والتذكير إلى `follow-up.ts`، وتقرير الداعمين إلى `supporters.ts`، وقفل أسابيع الشهر وفتحها و`EDIT_BUSY` إلى وحدة الأسبوع (`lockWeeks`/`unlockWeeks`). بقيت كتابتا `weeks.ts`
 5. [ ] مجلد و`index.ts` لكل وحدة، وتوزيع `common.ts` (1–2 يوم). **وُزّع `common.ts` وحُذف (15 ديسمبر):** `week-data.ts` (weekly)، و`organization.ts`، و`monthly.ts`، ونسبة العرض `percentText` في الحزمة المشتركة. وصار `app.ts` يوجّه فقط: نُقل الدخول إلى `auth/login.ts`، وقراءة الفرع وكشف الأسبوع إلى وحدتيهما. بقيت المجلدات
 6. [ ] منفذ `readSheet` وتقسيم `excel.ts`: مع أول ميزة Excel قادمة أو عند استبدال `exceljs`
 7. [ ] `decideWeekUpload` وقرار اعتماد الشهر: مع أول ميزة تغيّر قواعد الإقفال

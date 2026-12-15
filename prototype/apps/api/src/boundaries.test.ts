@@ -43,7 +43,8 @@ const FILES: Record<string, Module[]> = {
   "modules/launch.ts": ["organization"],
   "modules/students.ts": ["students"], "modules/roster.ts": ["students"],
   "modules/weeks.ts": ["weekly"], "modules/edit-requests.ts": ["weekly"],
-  "modules/reports.ts": ["monthly", "insights"],
+  "modules/follow-up.ts": ["insights"],
+  "modules/supporters.ts": ["insights"],
   "modules/notify.ts": ["notifications"],
   "modules/insights.ts": ["insights"], "modules/registry.ts": ["insights"],
   "modules/excel.ts": ["students", "weekly", "insights"],
@@ -55,7 +56,6 @@ const TOOLING = ["scripts/", "seed/", "ops/", "db/migrate.ts"];
 
 /** مخالفات اليوم، كل واحدة بخطوة إصلاحها في ADR-0016. لا يُضاف إليها؛ يُحذف منها. */
 const KNOWN: { file: string; table: string; fix: string }[] = [
-  { file: "modules/reports.ts", table: "week_submissions", fix: "إقفال أسابيع الشهر عبر weekly.lockWeeks" },
   { file: "modules/weeks.ts", table: "monthly_reports", fix: "إعادة التقرير إلى مسودة عبر monthly.reopenIfReturned" },
   { file: "modules/weeks.ts", table: "students", fix: "حالة المنقطع عبر students.setStatus" },
 ];
@@ -181,7 +181,7 @@ describe("اتجاه الاستيراد", () => {
 // ما يُفحص آلياً من «لكل ملف سبب واحد للتغيير». كل قائمة هنا حدّ أعلى: ينقص ولا يزيد.
 
 /** ملفات تخدم أكثر من وحدة اليوم، وتُقسَّم في خطوات ADR-0016. لا يُضاف إليها. */
-const MULTI_MODULE = ["modules/admin.ts", "modules/reports.ts", "modules/excel.ts"];
+const MULTI_MODULE = ["modules/admin.ts", "modules/excel.ts"];
 
 /** app.ts يوجّه الطلبات فقط. بقي فيه استدعاء واحد للقاعدة: فحص الصحة (select 1). */
 const APP_QUERIES = 1;
@@ -190,13 +190,12 @@ const APP_QUERIES = 1;
 const MAX_LINES = 400;
 /** ملفات تجاوزته اليوم، وسقف كل منها حجمه الحالي: لا تكبر، وقبل إضافة ميزة إليها يُفصل منها جزء. */
 const LARGE: Record<string, number> = {
-  // excel.ts وreports.ts: زاد كل منهما سطراً واحداً حين صار استيراده من common.ts استيرادين من مالكَيه (الخطوة 2)، بلا مسؤولية جديدة
+  // excel.ts: زاد سطراً واحداً حين صار استيراده من common.ts استيرادين من مالكَيه (الخطوة 2)، بلا مسؤولية جديدة
   "apps/api/src/modules/excel.ts": 538,
   "apps/web/src/pages/Admin.tsx": 513,
   "apps/web/src/pages/WeekEntry.tsx": 456,
   "apps/web/src/lib/stats.ts": 447,
   "apps/web/src/pages/Reports.tsx": 442,
-  "apps/api/src/modules/reports.ts": 428,
 };
 
 describe("المسؤولية الواحدة", () => {

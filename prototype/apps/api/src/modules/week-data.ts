@@ -58,3 +58,18 @@ export const mapSubmission = (r: Omit<SubmissionDTO, "submittedAt"> & { submitte
   ...r,
   submittedAt: r.submittedAt instanceof Date ? r.submittedAt.toISOString() : r.submittedAt,
 });
+
+/** كشف (باسم s) طُلب تعديله ولم يُردّ عليه، أو فُتح ولم يُرفع بعد. */
+export const EDIT_BUSY = `exists (select 1 from week_edit_requests e
+  where e.submission_id = s.id and e.revision = s.revision
+    and (e.status = 'pending' or (e.status = 'allowed' and s.locked_at is null)))`;
+
+/** اعتماد الشهر يُقفل أسابيعه: ما بقي مفتوحاً من شهر أُعيد ثم اعتُمد. */
+export const lockWeeks = (q: Queryable, circleId: number, weeks: string[]) => q.query(
+  "update week_submissions set locked_at = now() where circle_id = $1 and week_start = any($2::date[]) and locked_at is null",
+  [circleId, weeks]);
+
+/** إعادة التقرير الشهري تفتح أسابيعه للمشرف (ج-5). */
+export const unlockWeeks = (q: Queryable, circleId: number, weeks: string[]) => q.query(
+  "update week_submissions set locked_at = null where circle_id = $1 and week_start = any($2::date[])",
+  [circleId, weeks]);

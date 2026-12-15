@@ -1,6 +1,9 @@
 import { describe, expect, it } from "vitest";
 import { DEFAULT_TIME_SETTINGS, type Bootstrap, type Fact, type StudentDTO } from "@alshifa/domain";
-import { absentStreak, answer, buildModel, isStuck, monthsOf, periodTitle, signals, studentLists, type ListKey } from "./stats";
+import { absentStreak, isStuck, monthsOf, studentLists, type ListKey } from "./student-lists";
+import { answer } from "./stats-answer";
+import { buildModel, periodTitle } from "./stats";
+import { signals } from "./signals";
 
 // الآن: الاثنين 7 ديسمبر 2026. آخر أسبوع حلّ موعده 28 نوفمبر، وآخر شهر مكتمل نوفمبر.
 const NOW = new Date("2026-12-07T09:00:00Z");

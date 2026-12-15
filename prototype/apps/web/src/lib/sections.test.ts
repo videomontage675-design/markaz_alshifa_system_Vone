@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import type { Bootstrap } from "@alshifa/domain";
 import { branchesText, isFresh, managerSections, markSeen, sectionCounts, type Section } from "./sections";
 import type { Task } from "./tasks";
-import type { Signal } from "./stats";
+import type { Signal } from "./signals";
 
 const memory = () => { const m = new Map<string, string>(); return { getItem: (k: string) => m.get(k) ?? null, setItem: (k: string, v: string) => void m.set(k, v) }; };
 const section: Section = { key: "plan", path: "plan", label: "الخطة", icon: "book", fresh: true };

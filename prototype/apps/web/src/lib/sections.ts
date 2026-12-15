@@ -2,7 +2,7 @@
 import type { Bootstrap } from "@alshifa/domain";
 import type { IconName } from "../components/Icon";
 import type { Task } from "./tasks";
-import type { Signal } from "./stats";
+import type { Signal } from "./signals";
 
 export interface Section {
   key: string;

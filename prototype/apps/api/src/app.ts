@@ -4,14 +4,12 @@ import { cors } from "hono/cors";
 import { bodyLimit } from "hono/body-limit";
 import { HTTPException } from "hono/http-exception";
 import { randomUUID } from "node:crypto";
-import type { NotificationDTO } from "@alshifa/domain";
 import type { Db } from "./db/db";
-import { ApiError, badRequest, forbidden, int, isoDate, monthStr, notFound, requireRole, unauthenticated } from "./http";
-import { verifyPassword } from "./auth/password";
-import { createSession, resolveSession, revokeSession, loadUser, type AuthUser } from "./auth/sessions";
-import { one } from "./db/db";
+import { ApiError, badRequest, forbidden, int, isoDate, monthStr, requireRole, unauthenticated } from "./http";
+import { login } from "./auth/login";
+import { resolveSession, revokeSession, type AuthUser } from "./auth/sessions";
 import { bootstrap } from "./modules/registry";
-import { loadSubmission, loadWeekRecords, parseCommand, submitWeek } from "./modules/weeks";
+import { parseCommand, submitWeek, weekSheet } from "./modules/weeks";
 import { approveMonthly, approveSound, dashboard, getMonthly, listMonthly, remindBranch, returnMonthly, supportersReport, waitingMonths } from "./modules/reports";
 import { insights, studentHistory } from "./modules/insights";
 import { decideEdit, pendingEditRequests, requestEdit } from "./modules/edit-requests";
@@ -20,8 +18,8 @@ import { listGrades, listUsers, saveBranch, saveCircle, saveGrades, saveSettings
 import { MAX_UPLOAD_BYTES, monthlyXlsx, parseWeekFile, previewRoster, rosterTemplate, tableXlsx, weekReportXlsx, weekTemplate } from "./modules/excel";
 import { commitRoster } from "./modules/roster";
 import { setLaunch, setOfficial } from "./modules/launch";
-import { circleInScope, loadSettings } from "./modules/common";
-import { pushEnabled, vapidPublicKey } from "./modules/notify";
+import { getBranch, loadSettings } from "./modules/organization";
+import { listNotifications, markRead, pushEnabled, subscribePush, unsubscribePush, vapidPublicKey } from "./modules/notify";
 
 export interface AppConfig {
   /** أصول الواجهة المسموح لها (GitHub Pages، والتطوير المحلي). */
@@ -32,7 +30,6 @@ export interface AppConfig {
 
 type Env = { Variables: { user: AuthUser; token: string } };
 
-const DUMMY_HASH = "scrypt$16384$8$1$AAAAAAAAAAAAAAAAAAAAAA$AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA";
 
 const json = async (c: Context): Promise<Record<string, unknown>> =>
   ((await c.req.json().catch(() => null)) as Record<string, unknown> | null) ?? {};
@@ -92,27 +89,7 @@ export function createApp(db: Db, config: AppConfig) {
   });
 
   // ─── الدخول ───────────────────────────────────────────────
-  app.post("/auth/login", async (c) => {
-    const body = await json(c);
-    const username = typeof body.username === "string" ? body.username.trim().toLowerCase() : "";
-    const password = typeof body.password === "string" ? body.password : "";
-    if (!username || !password) throw badRequest("أدخل اسم المستخدم وكلمة المرور.");
-
-    const row = await one<{ id: number; password_hash: string }>(
-      db, "select id, password_hash from users where username = $1 and is_active", [username],
-    );
-    // نتحقق دائماً حتى لا يكشف زمن الاستجابة وجود الحساب
-    const valid = await verifyPassword(password, row?.password_hash ?? DUMMY_HASH);
-    if (!row || !valid) {
-      throw new ApiError(401, "UNAUTHENTICATED", "اسم المستخدم أو كلمة المرور غير صحيحة.");
-    }
-    const token = await createSession(db, row.id);
-    await db.query(
-      "insert into audit_log (user_id, action, entity, entity_id) values ($1, 'login', 'user', $2)",
-      [row.id, String(row.id)],
-    );
-    return c.json({ token, user: await loadUser(db, row.id) });
-  });
+  app.post("/auth/login", async (c) => c.json(await login(db, await json(c))));
 
   // ─── كل ما بعد هذا يتطلب جلسة ─────────────────────────────
   const a = new Hono<Env>();
@@ -136,14 +113,7 @@ export function createApp(db: Db, config: AppConfig) {
   /** بيانات العمل دون اتصال (ADR-0003): نطاق المستخدم فقط (ADR-0006). */
   a.get("/sync/bootstrap", async (c) => c.json(await bootstrap(db, c.get("user"), now())));
 
-  a.get("/branches/:id", async (c) => {
-    const bid = id(c);
-    const user = c.get("user");
-    if (user.branchIds && !user.branchIds.includes(bid)) throw forbidden();
-    const b = await one(db, `select id, name, status, live_from as "liveFrom", official_at as "officialAt" from branches where id = $1`, [bid]);
-    if (!b) throw notFound("الفرع غير موجود.");
-    return c.json({ branch: b });
-  });
+  a.get("/branches/:id", async (c) => c.json({ branch: await getBranch(db, c.get("user"), id(c)) }));
   // R27: المديرة تحدد بداية الفرع في النظام، وتعلن متى يصبح تقريره هو الرسمي
   a.put("/branches/:id/launch", async (c) => c.json({ branch: await setLaunch(db, c.get("user"), id(c), await json(c), now()) }));
   a.put("/branches/:id/official", async (c) => c.json({ branch: await setOfficial(db, c.get("user"), id(c), await json(c), now()) }));
@@ -151,21 +121,8 @@ export function createApp(db: Db, config: AppConfig) {
   // ─── الأسبوع (ق-03..ق-07، ق-13) ───────────────────────────
   a.put("/weeks", async (c) => c.json(await submitWeek(db, c.get("user"), parseCommand(await json(c)), { source: "app", now: now() })));
 
-  a.get("/weeks/:circleId/:weekStart", async (c) => {
-    const cid = id(c, "circleId");
-    const week = isoDate(c.req.param("weekStart"), "الأسبوع");
-    const circle = await circleInScope(db, c.get("user"), cid);
-    const records = await loadWeekRecords(db, cid, week);
-    // الأسماء من هنا لا من قائمة الجهاز: في الكشف من نُقل بعده إلى فرع آخر
-    const names = await db.query<{ id: number; name: string }>(
-      "select id, full_name as name from students where id = any($1::int[])", [records.map((r) => r.studentId)]);
-    return c.json({
-      names: Object.fromEntries(names.map((n) => [n.id, n.name])),
-      circle: { id: circle.id, name: circle.name, branchName: circle.branch_name, teacherName: circle.teacher_name },
-      submission: await loadSubmission(db, cid, week),
-      records,
-    });
-  });
+  a.get("/weeks/:circleId/:weekStart", async (c) =>
+    c.json(await weekSheet(db, c.get("user"), id(c, "circleId"), isoDate(c.req.param("weekStart"), "الأسبوع"))));
 
   a.get("/weeks/:circleId/:weekStart/template.xlsx", async (c) => {
     const r = await weekTemplate(db, c.get("user"), id(c, "circleId"), isoDate(c.req.param("weekStart"), "الأسبوع"));
@@ -271,34 +228,19 @@ export function createApp(db: Db, config: AppConfig) {
   });
 
   // ─── الإشعارات (ADR-0007) ─────────────────────────────────
-  a.get("/notifications", async (c) => {
-    const items = await db.query<NotificationDTO>(
-      `select id, kind, title, body, link, created_at as "createdAt", read_at as "readAt"
-         from notifications where user_id = $1 order by created_at desc, id desc limit 100`, [c.get("user").id]);
-    return c.json({ items });
-  });
+  a.get("/notifications", async (c) => c.json({ items: await listNotifications(db, c.get("user").id) }));
   a.post("/notifications/read", async (c) => {
     const b = await json(c);
-    const ids = Array.isArray(b.ids) ? b.ids.map((x) => int(x, "الإشعار", 1)) : null;
-    await db.query(
-      `update notifications set read_at = now() where user_id = $1 and read_at is null and ($2::bigint[] is null or id = any($2))`,
-      [c.get("user").id, ids]);
+    await markRead(db, c.get("user").id, Array.isArray(b.ids) ? b.ids.map((x) => int(x, "الإشعار", 1)) : null);
     return c.json({ ok: true });
   });
   a.get("/push/key", (c) => c.json({ enabled: pushEnabled(), publicKey: vapidPublicKey() }));
   a.post("/push/subscribe", async (c) => {
-    const b = await json(c) as { endpoint?: unknown; keys?: { p256dh?: unknown; auth?: unknown } };
-    if (typeof b.endpoint !== "string" || !/^https:\/\//.test(b.endpoint) || b.endpoint.length > 1000 ||
-        typeof b.keys?.p256dh !== "string" || typeof b.keys?.auth !== "string") throw badRequest("اشتراك غير صالح.");
-    await db.query(
-      `insert into push_subscriptions (user_id, endpoint, p256dh, auth) values ($1, $2, $3, $4)
-       on conflict (endpoint) do update set user_id = $1, p256dh = $3, auth = $4`,
-      [c.get("user").id, b.endpoint, b.keys.p256dh, b.keys.auth]);
+    await subscribePush(db, c.get("user").id, await json(c));
     return c.json({ ok: true });
   });
   a.post("/push/unsubscribe", async (c) => {
-    const b = await json(c);
-    await db.query("delete from push_subscriptions where user_id = $1 and endpoint = $2", [c.get("user").id, b.endpoint]);
+    await unsubscribePush(db, c.get("user").id, (await json(c)).endpoint);
     return c.json({ ok: true });
   });
 

@@ -4,7 +4,7 @@ import type { Db, Queryable } from "../db/db";
 import { one } from "../db/db";
 import type { AuthUser } from "../auth/sessions";
 import { badRequest, conflict, forbidden, int, isoDate, notFound, oneOf, optStr, str } from "../http";
-import { circleInScope } from "./common";
+import { circleInScope } from "./organization";
 
 const STATUSES = ["regular", "dropout", "transferred", "khatim", "left"] as const;
 const DIRECTIONS = ["forward", "backward"] as const;

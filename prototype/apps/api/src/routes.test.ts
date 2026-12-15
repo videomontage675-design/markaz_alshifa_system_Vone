@@ -1,0 +1,118 @@
+// المسارات التي صار app.ts يوجّهها إلى وحداتها (ADR-0016، الخطوة 2): الدخول، والفرع، وكشف الأسبوع،
+// والتنبيهات، واشتراك الإشعارات. السلوك نفسه، والكتابة صارت في الوحدة المالكة.
+import { afterAll, beforeAll, describe, expect, it } from "vitest";
+import { createApp } from "./app";
+import { createPgliteDb } from "./db/pglite";
+import { migrate } from "./db/migrate";
+import { seed, seedHistory } from "./seed/seed";
+import type { Db } from "./db/db";
+
+const PASSWORD = "test-password-1";
+const NOW = new Date("2026-12-05T08:00:00Z");
+let db: Db, app: ReturnType<typeof createApp>;
+const tokens: Record<string, string> = {};
+
+const login = (username: string, password = PASSWORD) => app.request("/auth/login", {
+  method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ username, password }),
+});
+const call = async (user: string, path: string, method = "GET", body?: unknown) => {
+  const res = await app.request(path, {
+    method, headers: { Authorization: `Bearer ${tokens[user]}`, "Content-Type": "application/json" },
+    body: body !== undefined ? JSON.stringify(body) : undefined,
+  });
+  return { status: res.status, body: (await res.json()) as any };
+};
+const branchId = async (name: string) => (await db.query<{ id: number }>("select id from branches where name = $1", [name]))[0]!.id;
+
+beforeAll(async () => {
+  db = await createPgliteDb();
+  await migrate(db);
+  await seed(db, { password: PASSWORD, anaqibPerCircle: 2, otherPerCircle: 1 });
+  await seedHistory(db);
+  app = createApp(db, { allowedOrigins: [], now: () => NOW });
+  for (const u of ["manager", "sup.anaqib"]) tokens[u] = ((await (await login(u)).json()) as { token: string }).token;
+}, 120000);
+afterAll(() => db.close());
+
+describe("الدخول", () => {
+  it("كلمة مرور خاطئة أو حساب غير موجود: 401 بالرسالة نفسها، ولا جلسة", async () => {
+    const sessions = (await db.query<{ n: number }>("select count(*)::int as n from sessions"))[0]!.n;
+    for (const r of [await login("manager", "wrong-password"), await login("nobody")]) {
+      expect(r.status).toBe(401);
+      expect(((await r.json()) as any).error.message).toBe("اسم المستخدم أو كلمة المرور غير صحيحة.");
+    }
+    expect((await login("", "")).status).toBe(400);
+    expect((await db.query<{ n: number }>("select count(*)::int as n from sessions"))[0]!.n).toBe(sessions);
+  });
+
+  it("الدخول الصحيح يعطي جلسة وبيانات المستخدم، ويُسجَّل", async () => {
+    const r = await login("  Manager ");
+    expect(r.status).toBe(200);
+    const body = (await r.json()) as any;
+    expect(body.token).toBeTruthy();
+    expect(body.user.role).toBe("manager");
+    expect((await db.query("select 1 from audit_log where action = 'login'")).length).toBeGreaterThan(0);
+  });
+});
+
+describe("الفرع وكشف الأسبوع", () => {
+  it("المشرف يرى فرعه، ولا يرى فرعاً غيره", async () => {
+    const own = await call("sup.anaqib", `/branches/${await branchId("عناقب")}`);
+    expect(own.status).toBe(200);
+    expect(own.body.branch).toMatchObject({ name: "عناقب", liveFrom: expect.any(String) });
+    expect((await call("sup.anaqib", `/branches/${await branchId("ضية")}`)).status).toBe(403);
+    expect((await call("manager", "/branches/999")).status).toBe(404);
+  });
+
+  it("كشف أسبوع مرفوع: الحلقة والرفع والسجلات وأسماء الطلاب", async () => {
+    const s = (await db.query<{ circle_id: number; week_start: string }>(
+      "select s.circle_id, s.week_start from week_submissions s join circles c on c.id = s.circle_id where c.branch_id = $1 limit 1",
+      [await branchId("عناقب")]))[0]!;
+    const r = await call("sup.anaqib", `/weeks/${s.circle_id}/${s.week_start}`);
+    expect(r.status).toBe(200);
+    expect(r.body.circle).toMatchObject({ id: s.circle_id, branchName: "عناقب" });
+    expect(r.body.submission.weekStart).toBe(s.week_start);
+    expect(r.body.records.length).toBeGreaterThan(0);
+    expect(Object.keys(r.body.names)).toHaveLength(r.body.records.length);
+    // حلقة فرع آخر: خارج النطاق
+    const other = (await db.query<{ id: number }>("select id from circles where branch_id = $1 limit 1", [await branchId("ضية")]))[0]!.id;
+    expect((await call("sup.anaqib", `/weeks/${other}/${s.week_start}`)).status).toBe(403);
+  });
+});
+
+describe("التنبيهات واشتراك الإشعارات", () => {
+  it("قائمة التنبيهات، ثم تعليم واحد مقروءاً، ثم الكل", async () => {
+    const user = (await db.query<{ id: number }>("select id from users where username = 'sup.anaqib'"))[0]!.id;
+    await db.query(`insert into notifications (user_id, kind, title, body) values ($1, 'week_submitted', 'أ', 'أ'), ($1, 'week_submitted', 'ب', 'ب')`, [user]);
+    const list = await call("sup.anaqib", "/notifications");
+    expect(list.status).toBe(200);
+    const unread = list.body.items.filter((n: any) => n.readAt === null);
+    expect(unread.length).toBeGreaterThanOrEqual(2);
+
+    await call("sup.anaqib", "/notifications/read", "POST", { ids: [unread[0].id] });
+    const after = (await call("sup.anaqib", "/notifications")).body.items;
+    expect(after.find((n: any) => n.id === unread[0].id).readAt).not.toBeNull();
+    expect(after.find((n: any) => n.id === unread[1].id).readAt).toBeNull();
+
+    const othersRead = async () => (await db.query<{ n: number }>(
+      "select count(*)::int as n from notifications where user_id <> $1 and read_at is not null", [user]))[0]!.n;
+    const before = await othersRead();
+    await call("sup.anaqib", "/notifications/read", "POST", {});
+    expect((await call("sup.anaqib", "/notifications")).body.items.every((n: any) => n.readAt !== null)).toBe(true);
+    // لا يمس تنبيهات غيره
+    expect(await othersRead()).toBe(before);
+  });
+
+  it("الاشتراك: يُرفض غير الصالح، ويُحفظ الصالح مرة واحدة، ويُلغى", async () => {
+    const endpoint = "https://push.example.test/abc";
+    const count = async () => (await db.query<{ n: number }>("select count(*)::int as n from push_subscriptions where endpoint = $1", [endpoint]))[0]!.n;
+    expect((await call("sup.anaqib", "/push/subscribe", "POST", { endpoint: "http://insecure", keys: { p256dh: "k", auth: "a" } })).status).toBe(400);
+    expect((await call("sup.anaqib", "/push/subscribe", "POST", { endpoint })).status).toBe(400);
+    for (let i = 0; i < 2; i++) {
+      expect((await call("sup.anaqib", "/push/subscribe", "POST", { endpoint, keys: { p256dh: "k", auth: "a" } })).status).toBe(200);
+    }
+    expect(await count()).toBe(1);
+    expect((await call("sup.anaqib", "/push/unsubscribe", "POST", { endpoint })).status).toBe(200);
+    expect(await count()).toBe(0);
+  });
+});

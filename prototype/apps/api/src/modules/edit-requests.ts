@@ -4,7 +4,9 @@ import { EDIT_FIELD_LABELS, EDIT_FIELDS, message, weekLabel, type EditField, typ
 import { one, type Db, type Queryable } from "../db/db";
 import type { AuthUser } from "../auth/sessions";
 import { badRequest, conflict, notFound, oneOf, requireRole } from "../http";
-import { circleInScope, isMonthApproved, lockCircle } from "./common";
+import { isMonthApproved } from "./monthly";
+import { circleInScope } from "./organization";
+import { lockCircle } from "./week-data";
 import { deliverPushLater, managerIds, notify, supervisorIds, type Created } from "./notify";
 import { loadSubmission } from "./weeks";
 

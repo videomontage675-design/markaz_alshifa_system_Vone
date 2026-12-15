@@ -1,7 +1,8 @@
 // الإشعارات (ADR-0007، ق-07، ق-09): صندوق داخلي دائماً، وWeb Push إن ضُبطت مفاتيح VAPID.
 // الإشعار يُكتب داخل معاملة الحدث نفسه، والإرسال إلى الجوالات بعد نجاحها فقط.
 import * as webpush from "web-push";
-import type { NotificationKind } from "@alshifa/domain";
+import type { NotificationDTO, NotificationKind } from "@alshifa/domain";
+import { badRequest } from "../http";
 import type { Queryable } from "../db/db";
 
 export interface NewNotification {
@@ -83,3 +84,27 @@ export function deliverPushLater(q: Queryable, created: Created[]): void {
   // على Vercel تتوقف الدالة بعد الرد، فنطلب منها إكمال الإرسال أولاً.
   if (process.env.VERCEL) void import("@vercel/functions").then((m) => m.waitUntil(job)).catch(() => undefined);
 }
+
+// ─── ما يطلبه المستخدم من تنبيهاته واشتراكه ─────────────────────
+
+/** آخر مئة تنبيه للمستخدم. */
+export const listNotifications = (q: Queryable, userId: number) => q.query<NotificationDTO>(
+  `select id, kind, title, body, link, created_at as "createdAt", read_at as "readAt"
+     from notifications where user_id = $1 order by created_at desc, id desc limit 100`, [userId]);
+
+/** ids: تنبيهات بعينها، أو null للكل. */
+export const markRead = (q: Queryable, userId: number, ids: number[] | null) => q.query(
+  `update notifications set read_at = now() where user_id = $1 and read_at is null and ($2::bigint[] is null or id = any($2))`,
+  [userId, ids]);
+
+export async function subscribePush(q: Queryable, userId: number, b: { endpoint?: unknown; keys?: { p256dh?: unknown; auth?: unknown } }) {
+  if (typeof b.endpoint !== "string" || !/^https:\/\//.test(b.endpoint) || b.endpoint.length > 1000 ||
+      typeof b.keys?.p256dh !== "string" || typeof b.keys?.auth !== "string") throw badRequest("اشتراك غير صالح.");
+  await q.query(
+    `insert into push_subscriptions (user_id, endpoint, p256dh, auth) values ($1, $2, $3, $4)
+     on conflict (endpoint) do update set user_id = $1, p256dh = $3, auth = $4`,
+    [userId, b.endpoint, b.keys.p256dh, b.keys.auth]);
+}
+
+export const unsubscribePush = (q: Queryable, userId: number, endpoint: unknown) =>
+  q.query("delete from push_subscriptions where user_id = $1 and endpoint = $2", [userId, endpoint]);

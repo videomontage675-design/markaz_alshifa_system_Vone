@@ -3,7 +3,7 @@
 //   - الإقفال (R16): الكشف يُقفل لحظة رفعه. والمديرة وحدها تفتحه (R20)، فيحل الرفع التالي محل الأول (R12) ويُقفل من جديد.
 //   - الخادم يعيد التحقق بالقواعد نفسها (ف-2)، ويرفض الأسبوع كله إن كان فيه خطأ.
 import {
-  currentWeekStart, dropoutStreak, isLiveIn, isSaturday, message, monthOfWeek, saturdayLabel, shouldAlertDropout,
+  currentWeekStart, percentText, dropoutStreak, isLiveIn, isSaturday, message, monthOfWeek, saturdayLabel, shouldAlertDropout,
   rangeLabel, validateWeeklyEntry, weekLabel, weekRoster,
   type MessageCode, type Range, type StoredRecord, type WeekCommand, type WeekErrorDetail, type WeekResult, type WeeklyEntry,
 } from "@alshifa/domain";
@@ -11,9 +11,9 @@ import type { Db, Queryable } from "../db/db";
 import { one } from "../db/db";
 import type { AuthUser } from "../auth/sessions";
 import { ApiError, badRequest, conflict, forbidden, int, invalid } from "../http";
-import {
-  circleInScope, isMonthApproved, loadSettings, lockCircle, mapSubmission, pct, RECORD_COLS, submissionsQuery, toRange, toRecord, type CircleRow, type RecordRow,
-} from "./common";
+import { isMonthApproved } from "./monthly";
+import { circleInScope, loadSettings, type CircleRow } from "./organization";
+import { lockCircle, mapSubmission, RECORD_COLS, submissionsQuery, toRange, toRecord, type RecordRow } from "./week-data";
 import { deliverPushLater, managerIds, notify, supervisorIds, type Created } from "./notify";
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
@@ -196,7 +196,7 @@ export async function submitWeek(db: Db, user: AuthUser, cmd: WeekCommand, opts:
     pushes.push(...await notify(q, await managerIds(q), {
       kind: "week_submitted",
       title: `رُفع أسبوع ${circle.name}`,
-      body: `فرع ${circle.branch_name}، ${weekLabel(cmd.weekStart)}، الحضور ${pct(submission.attendanceRate)}` +
+      body: `فرع ${circle.branch_name}، ${weekLabel(cmd.weekStart)}، الحضور ${percentText(submission.attendanceRate)}` +
         (submission.revision > 1 ? ` (رفع معدّل رقم ${submission.revision})` : ""),
       link: `#/report/week/${circle.id}/${cmd.weekStart}`,
       dedupeKey: `week:${submissionId}:${submission.revision}`,
@@ -282,4 +282,17 @@ async function checkDropouts(
   return created;
 }
 
-
+/** كشف أسبوع للعرض: الحلقة، والرفع، والسجلات، وأسماء الطلاب. */
+export async function weekSheet(q: Queryable, user: AuthUser, circleId: number, week: string) {
+  const circle = await circleInScope(q, user, circleId);
+  const records = await loadWeekRecords(q, circleId, week);
+  // الأسماء من هنا لا من قائمة الجهاز: في الكشف من نُقل بعده إلى فرع آخر
+  const names = await q.query<{ id: number; name: string }>(
+    "select id, full_name as name from students where id = any($1::int[])", [records.map((r) => r.studentId)]);
+  return {
+    names: Object.fromEntries(names.map((n) => [n.id, n.name])),
+    circle: { id: circle.id, name: circle.name, branchName: circle.branch_name, teacherName: circle.teacher_name },
+    submission: await loadSubmission(q, circleId, week),
+    records,
+  };
+}

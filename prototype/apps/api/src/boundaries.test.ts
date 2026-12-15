@@ -42,7 +42,7 @@ const FILES: Record<string, Module[]> = {
   "modules/monthly.ts": ["monthly"],
   "modules/launch.ts": ["organization"],
   "modules/students.ts": ["students"], "modules/roster.ts": ["students"],
-  "modules/weeks.ts": ["weekly"], "modules/edit-requests.ts": ["weekly"],
+  "modules/weeks.ts": ["weekly"], "modules/edit-requests.ts": ["weekly"], "modules/dropouts.ts": ["weekly"],
   "modules/follow-up.ts": ["insights"],
   "modules/supporters.ts": ["insights"],
   "modules/notify.ts": ["notifications"],
@@ -54,11 +54,8 @@ const FILES: Record<string, Module[]> = {
 /** أدوات تُشغَّل من السطر (البذر، الترحيل، مسح التجربة): تكتب حيث تشاء، ولا يستوردها التطبيق فلا تدخل حزمته. */
 const TOOLING = ["scripts/", "seed/", "ops/", "db/migrate.ts"];
 
-/** مخالفات اليوم، كل واحدة بخطوة إصلاحها في ADR-0016. لا يُضاف إليها؛ يُحذف منها. */
-const KNOWN: { file: string; table: string; fix: string }[] = [
-  { file: "modules/weeks.ts", table: "monthly_reports", fix: "إعادة التقرير إلى مسودة عبر monthly.reopenIfReturned" },
-  { file: "modules/weeks.ts", table: "students", fix: "حالة المنقطع عبر students.setStatus" },
-];
+/** المخالفات المعروفة. أُصلحت كلها (ADR-0016، الخطوة 4)، فتبقى فارغة: لا يُضاف إليها. */
+const KNOWN: { file: string; table: string; fix: string }[] = [];
 
 // ─── قراءة الشيفرة ─────────────────────────────────────────────────
 

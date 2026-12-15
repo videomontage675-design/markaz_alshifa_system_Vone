@@ -186,12 +186,8 @@ const APP_QUERIES = 1;
 
 /** سقف حجم الملف: ما تجاوزه يجمع غالباً أكثر من مسؤولية. */
 const MAX_LINES = 400;
-/** ملفات تجاوزته اليوم، وسقف كل منها حجمه الحالي: لا تكبر، وقبل إضافة ميزة إليها يُفصل منها جزء. */
-const LARGE: Record<string, number> = {
-  "apps/web/src/pages/Admin.tsx": 513,
-  "apps/web/src/pages/WeekEntry.tsx": 456,
-  "apps/web/src/pages/Reports.tsx": 442,
-};
+/** استثناءات السقف. فرغت بعد تقسيم الملفات الكبيرة (ADR-0016)، فلا يُضاف إليها: ما كبر يُقسَّم. */
+const LARGE: Record<string, number> = {};
 
 describe("المسؤولية الواحدة", () => {
   it("كل ملف لوحدة واحدة، إلا الملفات التي تنتظر التقسيم", () => {

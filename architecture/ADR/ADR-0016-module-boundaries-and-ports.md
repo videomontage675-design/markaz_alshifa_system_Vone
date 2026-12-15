@@ -168,6 +168,8 @@
 6. [ ] منفذ `readSheet` وتقسيم `excel.ts`: مع أول ميزة Excel قادمة أو عند استبدال `exceljs`. **قُسّم `excel.ts` وحُذف (15 ديسمبر):** قالب الأسبوع وقراءته إلى `excel-week.ts` (weekly)، والكشوف الأولى إلى `excel-roster.ts` (students)، والتصدير إلى `excel-reports.ts` (insights)، وما تشترك فيه إلى `excel-cells.ts`. بقي منفذ `readSheet`: ما زالت `excel-week.ts` و`excel-roster.ts` تقرآن بـ`exceljs` مباشرة
 7. [ ] `decideWeekUpload` وقرار اعتماد الشهر: مع أول ميزة تغيّر قواعد الإقفال
 
+وفي الواجهة (من مراجعة المسؤولية الواحدة، خارج خطوات هذا القرار): **قُسّم `lib/stats.ts` (15 ديسمبر)** إلى النموذج ونطاقه (`stats.ts`)، والإجابة عن سؤال (`stats-answer.ts`)، وقوائم الطلاب (`student-lists.ts`)، وتنبيهات الرئيسية (`signals.ts`). بقي جعل كل شاشة في ملف، وفصل جدول المسارات عن `App.tsx`
+
 التقديرات غير مقيسة.
 
 ## شروط إعادة النظر

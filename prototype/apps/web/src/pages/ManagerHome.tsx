@@ -12,7 +12,7 @@ import { shortStamp } from "../lib/format";
 import { href } from "../lib/router";
 import { arCount, byNeed, dropOf, isPastDeadline, lowOf } from "../lib/insights";
 import { managerSections, type Waiting } from "../lib/sections";
-import { signals } from "../lib/stats";
+import { signals } from "../lib/signals";
 import { Ring } from "../components/Ring";
 import { Empty, Notice, PageHead, Sheet } from "../components/ui";
 import { useDashboard } from "./Home";

@@ -190,7 +190,6 @@ const MAX_LINES = 400;
 const LARGE: Record<string, number> = {
   "apps/web/src/pages/Admin.tsx": 513,
   "apps/web/src/pages/WeekEntry.tsx": 456,
-  "apps/web/src/lib/stats.ts": 447,
   "apps/web/src/pages/Reports.tsx": 442,
 };
 

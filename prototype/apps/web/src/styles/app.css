@@ -576,7 +576,8 @@ a.row-main:hover .title { text-decoration: underline; text-decoration-color: var
 .sheet-body { display: grid; grid-template-rows: auto 1fr auto; max-height: 88dvh; }
 .sheet-head { display: flex; align-items: center; justify-content: space-between; gap: var(--s3); padding: var(--s3) var(--s4); background: var(--cream); border-bottom: 1px solid var(--line); }
 .sheet-head h2 { font-size: var(--fs-lg); }
-.sheet-content { overflow-y: auto; padding: var(--s4); display: grid; gap: var(--s3); align-content: start; }
+/* grid-auto-rows: كل سطر بطول محتواه، فيُمرَّر المحتوى الطويل ولا ينضغط عنصر قاصّ (overflow: hidden) إلى خط */
+.sheet-content { overflow-y: auto; padding: var(--s4); display: grid; grid-auto-rows: max-content; gap: var(--s3); align-content: start; }
 .sheet-foot { display: flex; gap: var(--s2); justify-content: flex-end; padding: var(--s3) var(--s4); border-top: 1px solid var(--line); }
 .sheet-sub { font-size: var(--fs-md); margin-top: var(--s2); }
 .search { position: sticky; top: 0; z-index: 1; }

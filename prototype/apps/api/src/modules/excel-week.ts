@@ -1,30 +1,23 @@
-// قالب Excel (ق-04، §8) والكشوف الأولى (ق-02) والتصدير (ق-11، ق-13).
-// القالب هو التقرير الأسبوعي نفسه: معبأ من الأسبوع السابق، والرقم والاسم مقفلان، والسور والتقدير قوائم منسدلة.
-// قراءة الملف تمر بالقواعد نفسها (ASR-05)، وكل خطأ برقم سطره وسببه بالعربية، ولا يُحفظ شيء حتى يُصحَّح.
+// قالب الأسبوع (ق-04، §8) وقراءته. القالب هو التقرير الأسبوعي نفسه: معبأ من الأسبوع السابق، والرقم والاسم مقفلان،
+// والسور والتقدير قوائم منسدلة. قراءة الملف تمر بالقواعد نفسها (ASR-05)، وكل خطأ برقم سطره وسببه بالعربية، ولا يُحفظ شيء حتى يُصحَّح.
 import ExcelJS from "exceljs";
 import {
-  JUZ_COUNT, percentText, MONTHLY_STATUS_LABELS, SERIAL, SIGN_ALL, STALL_WEEKS, SURAHS, absentEntry, ayahCount, columnGroups, columnLooks, exceptionsSummary, frontier, isFourPartName, message, monthLabel, nameKey, normalizeArabic, parseLegacyRange,
-  parsePlaceCell, placeCells, placeText, prefillEntry, surahName, unitLabel, validateWeeklyEntry, weekLabel, weekRoster, wholeSurah,
-  type Direction, type MonthlyDTO, type Range, type ReportColumn, type ReportSection, type RosterRowPreview, type StoredRecord, type Unit,
-  type WeekCommand, type WeekErrorDetail, type WeekPreview, type WeeklyEntry,
+  JUZ_COUNT, SIGN_ALL, STALL_WEEKS, SURAHS, absentEntry, ayahCount, exceptionsSummary, frontier, message, nameKey, normalizeArabic,
+  parsePlaceCell, placeCells, placeText, prefillEntry, surahName, validateWeeklyEntry, weekRoster, wholeSurah, type Direction,
+  type Range, type StoredRecord, type Unit, type WeekCommand, type WeekErrorDetail, type WeekPreview, type WeeklyEntry,
 } from "@alshifa/domain";
 import type { Queryable } from "../db/db";
 import type { AuthUser } from "../auth/sessions";
-import { ApiError, badRequest, invalid, str } from "../http";
-import { circleInScope, type CircleRow } from "./organization";
+import { ApiError, badRequest, invalid } from "../http";
+import { circleInScope } from "./organization";
 import { toRecord, RECORD_COLS, type RecordRow } from "./week-data";
 import { loadSubmission, loadWeekRecords, openSubmission, weekRecordsOf } from "./weeks";
 import { fromTo, officialSheet, type Col, type Group } from "./excel-style";
-import { findDuplicate } from "./students";
-
-/** حد حجم الملف المرفوع: قالب حلقة ببضع عشرات من الطلاب أقل من 100 كيلوبايت. */
-export const MAX_UPLOAD_BYTES = 2 * 1024 * 1024;
+import { cellText, gradeList, META, totalsText, weekTitle } from "./excel-cells";
 
 /** الرقم يزيد مع كل تغيير لأعمدة القالب: ما نُزّل قبله يُطلب تنزيله من جديد */
 const MARKER = "alshifa-week-v2", OLD_MARKER = "alshifa-week-v1";
-const ROSTER_MARKER = "alshifa-roster-v1";
 const LISTS = "قوائم";
-const META = "النظام";
 
 /** قالب الأسبوع. الرقم في النظام في عمود مخفي بعد الجدول، والظاهر «م». */
 const WEEK_COLUMNS: (Col | Group)[] = [
@@ -51,18 +44,6 @@ function addLists(wb: ExcelJS.Workbook, grades: string[]) {
   return { places: `'${LISTS}'!$A$2:$A$${places.length}`, reviewed: `'${LISTS}'!$A$1:$A$${places.length}`, grades: `'${LISTS}'!$B$1:$B$${grades.length}` };
 }
 
-function cellText(v: ExcelJS.CellValue): string {
-  if (v === null || v === undefined) return "";
-  if (typeof v === "object") {
-    if ("richText" in v) return v.richText.map((t) => t.text).join("").trim();
-    if ("result" in v) return cellText(v.result as ExcelJS.CellValue);
-    if ("text" in v) return cellText(v.text as ExcelJS.CellValue);
-    if (v instanceof Date) return v.toISOString().slice(0, 10);
-    return "معادلة غير صحيحة";
-  }
-  return String(v).trim();
-}
-
 /** خانة فيها خطأ (#REF!) أو معادلة لم تُحسب. */
 function brokenFormula(v: ExcelJS.CellValue): boolean {
   if (v === null || typeof v !== "object" || v instanceof Date) return false;
@@ -76,10 +57,6 @@ function lastReviewed(r: Range | null, d: Direction): Range | null {
   if (!r || r.from === r.to) return r;
   const n = frontier(r, d);
   return r.unit === "surah" ? wholeSurah(n) : { unit: r.unit, from: n, to: n };
-}
-
-async function gradeList(q: Queryable) {
-  return q.query<{ code: string; label: string }>("select code, label from grade_scale where is_active order by sort_order");
 }
 
 /** طلاب كشف الأسبوع، بالقاعدة نفسها التي في الواجهة والخادم (weekRoster). */
@@ -126,10 +103,6 @@ const entryKey = (e: WeeklyEntry) => {
   const r = (x: Range | null) => x && [x.unit, x.from, x.to, x.fromAyah, x.toAyah];
   return JSON.stringify([e.absenceDays, e.excuseDays, r(e.hifz), r(e.review), e.grade, e.note ?? ""]);
 };
-
-const weekTitle = (weekStart: string) => weekLabel(weekStart);
-const totalsText = (students: number, absent: number, excused: number, meetingDays: number) =>
-  `عدد الطلاب: ${students}     مجموع الغياب: ${absent}     مجموع العذر: ${excused}     نسبة الحضور: ${percentText(students ? Math.max(0, 1 - (absent + excused) / (meetingDays * students)) : null)}`;
 
 // ═══ قالب الأسبوع (ق-04) ═══════════════════════════════════════
 
@@ -350,189 +323,4 @@ export async function parseWeekFile(
       }),
     },
   };
-}
-
-// ═══ التصدير: التقرير الأسبوعي (ق-13) والشهري (ق-11) ══════════════
-
-export async function weekReportXlsx(q: Queryable, user: AuthUser, circleId: number, weekStart: string) {
-  const circle = await circleInScope(q, user, circleId);
-  const [records, grades, names, sub] = await Promise.all([
-    loadWeekRecords(q, circleId, weekStart), gradeList(q),
-    q.query<{ id: number; full_name: string }>(
-      `select st.id, st.full_name from students st join weekly_records r on r.student_id = st.id
-         join week_submissions s on s.id = r.submission_id where s.circle_id = $1 and s.week_start = $2`, [circleId, weekStart]),
-    q.query<{ meeting_days: number }>("select meeting_days from week_submissions where circle_id = $1 and week_start = $2", [circleId, weekStart]),
-  ]);
-  if (!sub[0]) throw new ApiError(404, "NOT_FOUND", "لم يُرفع هذا الأسبوع بعد.");
-  const md = sub[0].meeting_days;
-  const label = new Map(grades.map((g) => [g.code, g.label]));
-  const name = new Map(names.map((n) => [n.id, n.full_name]));
-  const wb = new ExcelJS.Workbook();
-  const absent = records.reduce((n, r) => n + r.absenceDays, 0), excused = records.reduce((n, r) => n + r.excuseDays, 0);
-  const sheet = officialSheet(wb, "التقرير الأسبوعي", {
-    title: "التقرير الأسبوعي للحلقة", sub: weekTitle(weekStart),
-    info: [["الفرع", circle.branch_name], ["الحلقة", circle.name], ["المعلم", circle.teacher_name],
-      ["بداية الأسبوع", `السبت ${weekTitle(weekStart).replace("أسبوع ", "")}`], ["أيام الانعقاد", md], ["عدد الطلاب", records.length]],
-    columns: [
-      { title: "م", width: 5 }, { title: "اسم الطالب", width: 31, text: true, bold: true },
-      { title: "الحضور", cols: [{ title: "حضور", width: 7 }, { title: "غياب", width: 7 }, { title: "عذر", width: 7 }] },
-      fromTo("الحفظ"), fromTo("المراجعة"),
-      { title: "التقدير", width: 11 }, { title: "ملاحظة", width: 22, text: true },
-    ],
-  });
-  sheet.rows(records.map((r, i) => [i + 1, name.get(r.studentId) ?? "", Math.max(0, md - r.absenceDays - r.excuseDays), r.absenceDays, r.excuseDays,
-    ...placeCells(r.hifz), ...placeCells(r.review), label.get(r.grade) ?? r.grade, r.note ?? ""]));
-  sheet.summary(totalsText(records.length, absent, excused, md));
-  sheet.signatures(SIGN_ALL);
-  return { buffer: await wb.xlsx.writeBuffer() as ArrayBuffer, filename: `تقرير-أسبوعي-${circle.name}-${weekStart}.xlsx` };
-}
-
-export async function monthlyXlsx(m: MonthlyDTO, grades: { code: string; label: string }[]) {
-  const label = new Map(grades.map((g) => [g.code, g.label]));
-  const wb = new ExcelJS.Workbook();
-  const { rows } = m.report;
-  const sheet = officialSheet(wb, "التقرير الشهري", {
-    title: "التقرير الشهري للحلقة", sub: `شهر ${monthLabel(m.month)}`,
-    info: [["الفرع", m.branchName], ["الحلقة", m.circleName], ["المعلم", m.teacherName],
-      ["الحالة", m.managerApproved ? `معتمد من ${m.managerApproved.by}` : MONTHLY_STATUS_LABELS[m.status]],
-      ["الأسابيع الناقصة", m.report.missingWeeks.length ? m.report.missingWeeks.map(weekLabel).join("، ") : "لا يوجد"],
-      ["عدد الطلاب", rows.length]],
-    columns: [
-      { title: "م", width: 5 }, { title: "اسم الطالب", width: 31, text: true, bold: true },
-      fromTo("آخر الحفظ"), fromTo("آخر المراجعة"),
-      { title: "مجموع الأيام", cols: [{ title: "غياب", width: 8 }, { title: "عذر", width: 8 }] },
-      { title: "آخر تقدير", width: 12 }, { title: "الأسابيع المسجلة", width: 11 },
-    ],
-  });
-  sheet.rows(rows.map((r, i) => [i + 1, r.fullName, ...placeCells(r.hifz, "—"), ...placeCells(r.review, r.weeksRecorded ? undefined : "—"),
-    r.absenceTotal, r.excuseTotal, r.lastGrade ? (label.get(r.lastGrade) ?? r.lastGrade) : "—", r.weeksRecorded]));
-  sheet.summary(`عدد الطلاب: ${rows.length}     مجموع الغياب: ${rows.reduce((n, r) => n + r.absenceTotal, 0)}     مجموع العذر: ${rows.reduce((n, r) => n + r.excuseTotal, 0)}`);
-  sheet.signatures(SIGN_ALL);
-  return { buffer: await wb.xlsx.writeBuffer() as ArrayBuffer, filename: `تقرير-شهري-${m.circleName}-${m.month}.xlsx` };
-}
-
-// ═══ الكشوف الأولى (ق-02) ═════════════════════════════════════
-
-const ROSTER_COLS: Col[] = [
-  { title: "الاسم رباعياً", width: 34, text: true, bold: true }, { title: "سنة الميلاد", width: 12 }, { title: "جوال ولي الأمر", width: 16 },
-  { title: "تاريخ الالتحاق", width: 15 }, { title: "اتجاه الحفظ", width: 13 }, { title: "الحفظ الحالي (كما في الدفتر)", width: 34, text: true },
-];
-const ROSTER_FIRST = 8, ROSTER_ROWS = 60;
-const DIR_LABEL: Record<Direction, string> = { backward: "من الناس", forward: "من البقرة" };
-
-export async function rosterTemplate(q: Queryable, user: AuthUser, circleId: number) {
-  const circle = await circleInScope(q, user, circleId);
-  const wb = new ExcelJS.Workbook();
-  const sheet = officialSheet(wb, "الكشف", {
-    title: "كشف طلاب الحلقة", sub: `${circle.name} · فرع ${circle.branch_name}`, columns: ROSTER_COLS,
-    note: "سطر لكل طالب بترتيب الدفتر. «الحفظ الحالي» يُكتب كما في الدفتر، مثل: الملك، أو من النبأ إلى الناس، أو الجزء الثاني. وما لا يُفهم يُعرض عليك لتختاره.",
-  });
-  sheet.rows(Array.from({ length: ROSTER_ROWS }, () => []));
-  for (let r = sheet.first; r < sheet.first + ROSTER_ROWS; r++) {
-    sheet.ws.getCell(r, 3).numFmt = "@"; // يبقى الصفر في أول رقم الجوال
-    sheet.ws.getCell(r, 4).numFmt = "yyyy-mm-dd";
-    sheet.ws.getCell(r, 5).dataValidation = { type: "list", allowBlank: true, formulae: ['"من الناس,من البقرة"'] };
-  }
-  const meta = wb.addWorksheet(META);
-  meta.state = "veryHidden";
-  meta.getCell("A1").value = ROSTER_MARKER;
-  meta.getCell("A2").value = circle.id;
-  return { buffer: await wb.xlsx.writeBuffer() as ArrayBuffer, filename: `كشف-${circle.name}.xlsx` };
-}
-
-/** معاينة الكشف قبل الحفظ: التكرار في الملف وفي الفرع (R2)، والحفظ الذي لم يُفهم (§6). */
-export async function previewRoster(q: Queryable, user: AuthUser, circleId: number, data: ArrayBuffer, defaultDirection: Direction): Promise<RosterRowPreview[]> {
-  const circle = await circleInScope(q, user, circleId);
-  const wb = new ExcelJS.Workbook();
-  try { await wb.xlsx.load(data); } catch { throw badRequest("تعذّرت قراءة الملف. ارفع ملف Excel ‏(xlsx)."); }
-  const ws = wb.getWorksheet("الكشف") ?? wb.worksheets[0];
-  if (!ws) throw badRequest("الملف فارغ.");
-  const meta = wb.getWorksheet(META);
-  const fromTemplate = meta && cellText(meta.getCell("A1").value) === ROSTER_MARKER;
-  // قالب النظام: البيانات من السطر 8؛ وغيره: من السطر 2 (سطر العناوين أولاً)
-  const first = fromTemplate ? ROSTER_FIRST : 2;
-  const out: RosterRowPreview[] = [];
-  const keys = new Map<string, number>();
-  for (let r = first; r <= ws.rowCount; r++) {
-    const row = ws.getRow(r);
-    const fullName = cellText(row.getCell(1).value).replace(/\s+/g, " ");
-    if (!fullName) continue;
-    const errors: string[] = [];
-    if (!isFourPartName(fullName)) errors.push(message("ROSTER_NAME_SHORT"));
-    const yearText = cellText(row.getCell(2).value);
-    const birthYear = yearText ? Number(yearText) : null;
-    if (birthYear !== null && (!Number.isInteger(birthYear) || birthYear < 1940 || birthYear > 2100)) {
-      errors.push(message("ROSTER_BAD_YEAR", { value: yearText }));
-    }
-    const dirText = normalizeArabic(cellText(row.getCell(5).value));
-    const direction: Direction | null = !dirText ? defaultDirection
-      : dirText.includes("الناس") ? "backward" : dirText.includes("البقره") ? "forward" : null;
-    if (!direction) errors.push(message("ROSTER_BAD_DIRECTION"));
-    const hifzText = cellText(row.getCell(6).value);
-    const hifz = hifzText ? parseLegacyRange(hifzText) : null;
-    if (hifzText && !hifz) errors.push(message("ROSTER_HIFZ_UNCLEAR", { value: hifzText }));
-    const enrolled = cellText(row.getCell(4).value);
-    const key = nameKey(fullName);
-    if (keys.has(key)) errors.push(message("ROSTER_DUPLICATE_FILE", { other: keys.get(key)! }));
-    else keys.set(key, r);
-    const dup = await findDuplicate(q, circle.branch_id, key);
-    out.push({
-      row: r, fullName, birthYear: Number.isInteger(birthYear) ? birthYear : null,
-      guardianPhone: cellText(row.getCell(3).value) || null,
-      enrolledOn: /^\d{4}-\d{2}-\d{2}$/.test(enrolled) ? enrolled : null,
-      direction, hifzText, hifz, errors, duplicateOf: dup?.id ?? null,
-    });
-    if (out.length > 300) throw badRequest("الكشف أطول من المسموح (300 طالب). قسّمه على الحلقات.");
-  }
-  if (!out.length) throw badRequest("لم يُعثر على أسماء في الملف. اكتب الأسماء في العمود الأول.");
-  return out;
-}
-
-// ═══ تقارير الشاشة (الإحصاء، والطلاب، والفروع، والداعمون) ════════════════
-
-const clip = (v: unknown, max: number) => (typeof v === "string" ? v.slice(0, max) : "");
-const list = (v: unknown, max: number): unknown[] => (Array.isArray(v) ? v.slice(0, max) : []);
-
-function readSection(v: unknown): ReportSection {
-  const bad = () => badRequest("الجدول غير صالح.");
-  const b = (v && typeof v === "object" ? v : {}) as Record<string, unknown>;
-  if (!Array.isArray(b.columns) || !b.columns.length || b.columns.length > 12 || !Array.isArray(b.rows) || b.rows.length > 5000) throw bad();
-  const columns = b.columns.map((c): ReportColumn => (c && typeof c === "object" ? { group: str(c.group, "العمود", 60), title: str(c.title, "العمود", 60) } : str(c, "العمود", 60)));
-  const rows = b.rows.map((r) => {
-    if (!Array.isArray(r) || r.length !== columns.length) throw bad();
-    return r.map((x) => (typeof x === "number" ? x : String(x ?? "").slice(0, 300)));
-  });
-  return { heading: clip(b.heading, 100), columns, rows };
-}
-
-/** التقرير كما تراه المديرة (ReportDoc)، وكل جدول في ورقة. القيم نصوص وأعداد فقط، فلا تُكتب معادلة. */
-export async function tableXlsx(b: Record<string, unknown>) {
-  const title = str(b.title, "العنوان", 150);
-  const sub = clip(b.sub, 500), summary = clip(b.summary, 300);
-  const info = list(b.info, 9).flatMap((p): [string, string | number][] => (Array.isArray(p) ? [[clip(p[0], 60), typeof p[1] === "number" ? p[1] : clip(p[1], 150)]] : []));
-  const signatures = list(b.signatures, 3).map((s) => clip(s, 40));
-  const sections = [b, ...list(b.more, 8)].map(readSection);
-  const wb = new ExcelJS.Workbook();
-  const used = new Set<string>();
-  sections.forEach((s, k) => {
-    // اسم الورقة في Excel: 31 حرفاً على الأكثر، دون رموز، ولا يتكرر
-    let name = (s.heading ?? "").replace(/[\\/:*?[\]']/g, " ").trim().slice(0, 28) || (k ? `جدول ${k + 1}` : "التقرير");
-    if (used.has(name)) name = `${name.slice(0, 25)} ${k + 1}`;
-    used.add(name);
-    const looks = columnLooks(s);
-    let next = 0;
-    const leaf = (t: string): Col => {
-      const i = next++;
-      const width = t === SERIAL ? 6 : Math.min(45, Math.max(12, t.length + 3, ...s.rows.slice(0, 200).map((r) => String(r[i]).length + 3)));
-      return { title: t, width, ...looks[i]! };
-    };
-    const sheet = officialSheet(wb, name, {
-      title, sub: k ? [s.heading, sub].filter(Boolean).join(" · ") : sub, ...(!k && { info, note: clip(b.note, 1500) }),
-      columns: columnGroups(s.columns).map((g) => (g.group ? { title: g.group, cols: g.titles.map(leaf) } : leaf(g.titles[0]!))),
-    });
-    sheet.rows(s.rows);
-    if (!k && summary) sheet.summary(summary);
-    if (!k && signatures.length) sheet.signatures(signatures);
-  });
-  return { buffer: await wb.xlsx.writeBuffer() as ArrayBuffer, filename: `${title.replace(/[\\/:*?"<>|]/g, " ")}.xlsx` };
 }

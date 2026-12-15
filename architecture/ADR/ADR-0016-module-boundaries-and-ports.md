@@ -165,7 +165,7 @@
 3. [ ] نقل `EDIT_BUSY` وقاعدة حالة المنقطع إلى الحزمة (`hasOpenEdit`، `nextStatus`) (½ يوم)
 4. [x] إصلاح الكتابات الخمس، وحذف استثناءاتها (يوم). **أُنجزت كلها (15 ديسمبر)، وقائمة `KNOWN` فارغة:** كتابات `app.ts` في `notifications` و`push_subscriptions` انتقلت إلى وحدة الإشعارات؛ وقُسّم `reports.ts`: الشهري واعتماده إلى `monthly.ts`، ولوحة الفروع والتذكير إلى `follow-up.ts`، وتقرير الداعمين إلى `supporters.ts`، وقفل أسابيع الشهر وفتحها و`EDIT_BUSY` إلى وحدة الأسبوع (`lockWeeks`/`unlockWeeks`). وخُفّف `submitWeek`: إعادة الشهر إلى مسودة صارت `monthly.reopenIfReturned`، وقاعدة المنقطع انتقلت إلى `dropouts.ts` (weekly) وتكتب الحالة عبر `students.setStatus`
 5. [ ] مجلد و`index.ts` لكل وحدة، وتوزيع `common.ts` (1–2 يوم). **وُزّع `common.ts` وحُذف (15 ديسمبر):** `week-data.ts` (weekly)، و`organization.ts`، و`monthly.ts`، ونسبة العرض `percentText` في الحزمة المشتركة. وصار `app.ts` يوجّه فقط: نُقل الدخول إلى `auth/login.ts`، وقراءة الفرع وكشف الأسبوع إلى وحدتيهما. بقيت المجلدات
-6. [ ] منفذ `readSheet` وتقسيم `excel.ts`: مع أول ميزة Excel قادمة أو عند استبدال `exceljs`
+6. [ ] منفذ `readSheet` وتقسيم `excel.ts`: مع أول ميزة Excel قادمة أو عند استبدال `exceljs`. **قُسّم `excel.ts` وحُذف (15 ديسمبر):** قالب الأسبوع وقراءته إلى `excel-week.ts` (weekly)، والكشوف الأولى إلى `excel-roster.ts` (students)، والتصدير إلى `excel-reports.ts` (insights)، وما تشترك فيه إلى `excel-cells.ts`. بقي منفذ `readSheet`: ما زالت `excel-week.ts` و`excel-roster.ts` تقرآن بـ`exceljs` مباشرة
 7. [ ] `decideWeekUpload` وقرار اعتماد الشهر: مع أول ميزة تغيّر قواعد الإقفال
 
 التقديرات غير مقيسة.

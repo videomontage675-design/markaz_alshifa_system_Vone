@@ -6,7 +6,8 @@ import {
 import { one, type Queryable } from "../db/db";
 import type { AuthUser } from "../auth/sessions";
 import { assertBranch, badRequest, notFound, requireRole } from "../http";
-import { loadSettings, RECORD_COLS, toRange, toRecord, type RecordRow } from "./common";
+import { loadSettings } from "./organization";
+import { RECORD_COLS, toRange, toRecord, type RecordRow } from "./week-data";
 
 /** الأشهر الكاملة التي يقارن بينها الإحصاء، ومعها الشهر الجاري. */
 const MONTHS = 3;

@@ -3,7 +3,7 @@ import { nameKey } from "@alshifa/domain";
 import type { Db } from "../db/db";
 import type { AuthUser } from "../auth/sessions";
 import { badRequest, conflict, requireRole } from "../http";
-import { circleInScope } from "./common";
+import { circleInScope } from "./organization";
 import { parseNewStudent } from "./students";
 
 export async function commitRoster(db: Db, user: AuthUser, circleId: number, body: unknown): Promise<{ ids: number[] }> {

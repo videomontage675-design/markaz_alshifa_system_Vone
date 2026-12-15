@@ -31,3 +31,4 @@ export const ROLE_LABELS: Record<Role, string> = {
   supervisor: "مشرف الفرع",
 };
 export * from "./report-doc";
+export * from "./format";

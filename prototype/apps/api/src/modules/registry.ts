@@ -2,7 +2,8 @@
 import { addWeeks, currentWeekStart, type Bootstrap } from "@alshifa/domain";
 import type { Queryable } from "../db/db";
 import type { AuthUser } from "../auth/sessions";
-import { loadSettings, mapSubmission, RECORD_COLS, submissionsQuery, toRange, toRecord, type RecordRow } from "./common";
+import { loadSettings } from "./organization";
+import { mapSubmission, RECORD_COLS, submissionsQuery, toRange, toRecord, type RecordRow } from "./week-data";
 
 /** null = كل الفروع. يُمرَّر إلى SQL مصفوفةً أو null. */
 const scope = (u: AuthUser) => u.branchIds;

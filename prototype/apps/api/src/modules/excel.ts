@@ -3,7 +3,7 @@
 // قراءة الملف تمر بالقواعد نفسها (ASR-05)، وكل خطأ برقم سطره وسببه بالعربية، ولا يُحفظ شيء حتى يُصحَّح.
 import ExcelJS from "exceljs";
 import {
-  JUZ_COUNT, MONTHLY_STATUS_LABELS, SERIAL, SIGN_ALL, STALL_WEEKS, SURAHS, absentEntry, ayahCount, columnGroups, columnLooks, exceptionsSummary, frontier, isFourPartName, message, monthLabel, nameKey, normalizeArabic, parseLegacyRange,
+  JUZ_COUNT, percentText, MONTHLY_STATUS_LABELS, SERIAL, SIGN_ALL, STALL_WEEKS, SURAHS, absentEntry, ayahCount, columnGroups, columnLooks, exceptionsSummary, frontier, isFourPartName, message, monthLabel, nameKey, normalizeArabic, parseLegacyRange,
   parsePlaceCell, placeCells, placeText, prefillEntry, surahName, unitLabel, validateWeeklyEntry, weekLabel, weekRoster, wholeSurah,
   type Direction, type MonthlyDTO, type Range, type ReportColumn, type ReportSection, type RosterRowPreview, type StoredRecord, type Unit,
   type WeekCommand, type WeekErrorDetail, type WeekPreview, type WeeklyEntry,
@@ -11,7 +11,8 @@ import {
 import type { Queryable } from "../db/db";
 import type { AuthUser } from "../auth/sessions";
 import { ApiError, badRequest, invalid, str } from "../http";
-import { circleInScope, pct, toRecord, RECORD_COLS, type CircleRow, type RecordRow } from "./common";
+import { circleInScope, type CircleRow } from "./organization";
+import { toRecord, RECORD_COLS, type RecordRow } from "./week-data";
 import { loadSubmission, loadWeekRecords, openSubmission, weekRecordsOf } from "./weeks";
 import { fromTo, officialSheet, type Col, type Group } from "./excel-style";
 import { findDuplicate } from "./students";
@@ -128,7 +129,7 @@ const entryKey = (e: WeeklyEntry) => {
 
 const weekTitle = (weekStart: string) => weekLabel(weekStart);
 const totalsText = (students: number, absent: number, excused: number, meetingDays: number) =>
-  `عدد الطلاب: ${students}     مجموع الغياب: ${absent}     مجموع العذر: ${excused}     نسبة الحضور: ${pct(students ? Math.max(0, 1 - (absent + excused) / (meetingDays * students)) : null)}`;
+  `عدد الطلاب: ${students}     مجموع الغياب: ${absent}     مجموع العذر: ${excused}     نسبة الحضور: ${percentText(students ? Math.max(0, 1 - (absent + excused) / (meetingDays * students)) : null)}`;
 
 // ═══ قالب الأسبوع (ق-04) ═══════════════════════════════════════
 

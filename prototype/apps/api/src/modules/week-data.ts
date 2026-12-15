@@ -1,8 +1,7 @@
-// أدوات مشتركة بين الوحدات: قراءة السجلات، والإعدادات، والحلقة ضمن نطاق المستخدم.
-import { monthOfWeek, timeSettingsFrom, type Bootstrap, type Range, type StoredRecord, type SubmissionDTO, type Unit } from "@alshifa/domain";
-import { one, type Queryable } from "../db/db";
-import type { AuthUser } from "../auth/sessions";
-import { assertBranch, notFound } from "../http";
+// وحدة الأسبوع (weekly): كيف تُقرأ الكشوف وسجلات الطلاب فيها، ويُسلسل ما يغيّرها.
+// تقرؤها وحدات أخرى (التقارير، التصدير، بيانات الجهاز) بهذه الدوال، ولا تكتب جداولها.
+import type { Range, StoredRecord, SubmissionDTO, Unit } from "@alshifa/domain";
+import type { Queryable } from "../db/db";
 
 /** أعمدة السجل الأسبوعي بالأسماء التي يقرؤها toRecord. يلزم ربط الرفع باسم s. */
 export const RECORD_COLS = `r.student_id, s.circle_id, r.week_start, r.absence_days, r.excuse_days,
@@ -33,50 +32,11 @@ export function toRange(unit: Unit | null, from: number | null, to: number | nul
   return { unit, from: from!, to: to!, ...(fromAyah !== null && toAyah !== null && { fromAyah, toAyah }) };
 }
 
-export async function loadSettings(q: Queryable): Promise<Bootstrap["settings"]> {
-  const rows = await q.query<{ key: string; value: unknown }>("select key, value from settings");
-  const s = Object.fromEntries(rows.map((r) => [r.key, r.value]));
-  return {
-    dropout_weeks: Number(s.dropout_weeks ?? 4),
-    upload_deadline: (s.upload_deadline as Bootstrap["settings"]["upload_deadline"]) ?? { weekday: 4, time: "20:00" },
-    default_direction: (s.default_direction as "forward" | "backward") ?? "backward",
-    ...timeSettingsFrom(s),
-  };
-}
-
-export interface CircleRow {
-  id: number; branch_id: number; teacher_id: number; name: string; gender: "male" | "female";
-  meeting_days: number; status: string; branch_name: string; teacher_name: string;
-  /** R27: سبت بداية الفرع في النظام. null: لم يبدأ */
-  live_from: string | null;
-}
-
-/** الحلقة، بعد التحقق أنها في نطاق المستخدم. */
-export async function circleInScope(q: Queryable, user: AuthUser, circleId: number): Promise<CircleRow> {
-  const c = await one<CircleRow>(
-    q,
-    `select c.id, c.branch_id, c.teacher_id, c.name, c.gender, c.meeting_days, c.status,
-            b.name as branch_name, t.full_name as teacher_name, b.live_from
-       from circles c join branches b on b.id = c.branch_id join teachers t on t.id = c.teacher_id
-      where c.id = $1`,
-    [circleId],
-  );
-  if (!c) throw notFound("الحلقة غير موجودة.");
-  assertBranch(user, c.branch_id);
-  return c;
-}
-
 /**
  * يُسلسل كل ما يغيّر كشوف الحلقة (الرفع، وقرار التعديل، واعتماد الشهر)، فلا يتداخل أمران على الكشف نفسه.
  * يُستدعى أول المعاملة قبل قراءة الحالة.
  */
 export const lockCircle = (q: Queryable, circleId: number) => q.query("select 1 from circles where id = $1 for update", [circleId]);
-
-export async function isMonthApproved(q: Queryable, circleId: number, weekStart: string): Promise<boolean> {
-  return Boolean(await one(
-    q, "select 1 from monthly_reports where circle_id = $1 and month = $2 and status = 'approved'",
-    [circleId, monthOfWeek(weekStart)]));
-}
 
 /** رفع الأسابيع مع نسبة الحضور. الشرط يُمرَّر بأسماء s (الرفع) و c (الحلقة). */
 export function submissionsQuery(where: string): string {
@@ -98,6 +58,3 @@ export const mapSubmission = (r: Omit<SubmissionDTO, "submittedAt"> & { submitte
   ...r,
   submittedAt: r.submittedAt instanceof Date ? r.submittedAt.toISOString() : r.submittedAt,
 });
-
-/** نسبة للعرض: 0.873 ← «87%». */
-export const pct = (v: number | null) => (v === null ? "—" : `${Math.round(v * 100)}%`);

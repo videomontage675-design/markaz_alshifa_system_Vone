@@ -4,7 +4,7 @@ import { nameKey } from "@alshifa/domain";
 import type { Db, Queryable } from "../db/db";
 import { hashPassword } from "../auth/password";
 import { computeMonthly } from "../modules/reports";
-import type { CircleRow } from "../modules/common";
+import type { CircleRow } from "../modules/organization";
 
 const BRANCHES = ["وبرة", "العين", "الوادي", "الشرقي", "بني جعفر", "عناقب", "ضية", "العراري"] as const;
 

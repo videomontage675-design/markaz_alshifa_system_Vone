@@ -1,6 +1,7 @@
 // طلاب الحلقة (ق-10، R1–R4): إضافة مع كشف التكرار، وتغيير الحالة، ونقل بسجله، وترتيب الدفتر.
 // هذه التعديلات تحتاج اتصالاً: الخادم يمنح الرقم الفريد ويكشف التكرار في الفرع كله.
 import { useEffect, useState } from "react";
+import { todayAtCenter } from "@alshifa/domain";
 import { currentYearHint, STUDENT_STATUS_LABELS, type Range, type StudentStatus } from "./circle-helpers";
 import { api, ApiFailure, errorText } from "../lib/api";
 import { refresh, useSync } from "../lib/sync";
@@ -88,8 +89,9 @@ export function CirclePage({ circleId, canEdit }: { circleId: number; canEdit: b
         onAdded={async (name) => { setAdding(false); await refresh(); setMsg({ tone: "ok", text: `أُضيف ${name}.` }); }} />}
 
       {target && (
-        <StudentActions name={target.fullName} status={target.status} circleId={circleId} busy={busy}
+        <StudentActions name={target.fullName} status={target.status} enrolledOn={target.enrolledOn} circleId={circleId} busy={busy}
           onClose={() => setActing(null)}
+          onEnrolled={async (enrolledOn) => { if (await run(() => api(`/students/${target.id}`, { method: "PATCH", body: { enrolledOn } }), `تغيّر تاريخ التحاق ${target.fullName}.`)) setActing(null); }}
           onStatus={async (status) => { if (await run(() => api(`/students/${target.id}`, { method: "PATCH", body: { status } }), `تغيّرت حالة ${target.fullName} إلى «${STUDENT_STATUS_LABELS[status]}».`)) setActing(null); }}
           onTransfer={async (toCircleId, label) => { if (await run(() => api(`/students/${target.id}/transfer`, { body: { toCircleId } }), `نُقل ${target.fullName} إلى ${label} مع سجله.`)) setActing(null); }} />
       )}
@@ -97,10 +99,11 @@ export function CirclePage({ circleId, canEdit }: { circleId: number; canEdit: b
   );
 }
 
-function StudentActions({ name, status, circleId, busy, onClose, onStatus, onTransfer }: {
-  name: string; status: StudentStatus; circleId: number; busy: boolean; onClose: () => void;
-  onStatus: (s: StudentStatus) => void; onTransfer: (to: number, label: string) => void;
+function StudentActions({ name, status, enrolledOn, circleId, busy, onClose, onStatus, onTransfer, onEnrolled }: {
+  name: string; status: StudentStatus; enrolledOn: string; circleId: number; busy: boolean; onClose: () => void;
+  onStatus: (s: StudentStatus) => void; onTransfer: (to: number, label: string) => void; onEnrolled: (date: string) => void;
 }) {
+  const [date, setDate] = useState(enrolledOn);
   const [dir, setDir] = useState<{ id: number; name: string; branchName: string }[] | null>(null);
   const [to, setTo] = useState<number | null>(null);
   const [err, setErr] = useState<string | null>(null);
@@ -115,6 +118,11 @@ function StudentActions({ name, status, circleId, busy, onClose, onStatus, onTra
       <p className="sub">لا يُحذف سجل طالب أبداً، بل تتغير حالته. و«منقطع» يضعها النظام وحده بعد مدة الانقطاع.</p>
       <Segmented label="الحالة" value={status} onChange={onStatus}
         options={(["regular", "khatim", "left", "transferred"] as StudentStatus[]).map((s) => ({ value: s, label: STUDENT_STATUS_LABELS[s] }))} />
+      <h3 className="sheet-sub">تاريخ الالتحاق</h3>
+      <div className="form-row">
+        <input className="input" type="date" max={todayAtCenter()} value={date} aria-label="تاريخ الالتحاق" onChange={(e) => setDate(e.target.value)} />
+        <button className="btn btn-quiet" disabled={busy || !date || date === enrolledOn} onClick={() => onEnrolled(date)}>حفظ التاريخ</button>
+      </div>
       <h3 className="sheet-sub">النقل إلى حلقة أخرى</h3>
       <p className="sub">ينتقل برقمه وسجل حفظه ومراجعته، ويُحفظ تاريخ النقل.</p>
       {err && <Notice tone="error">{err}</Notice>}
@@ -130,7 +138,8 @@ function StudentActions({ name, status, circleId, busy, onClose, onStatus, onTra
 export function AddStudent({ circleId, defaultDirection, onClose, onAdded }: {
   circleId: number; defaultDirection: Dir; onClose: () => void; onAdded: (name: string) => void;
 }) {
-  const [f, setF] = useState({ fullName: "", birthYear: "", guardianPhone: "", direction: defaultDirection as Dir });
+  // تاريخ الالتحاق: يوم الإضافة افتراضاً، ويغيّره المشرف إن كان الطالب ملتحقاً من قبل
+  const [f, setF] = useState({ fullName: "", birthYear: "", guardianPhone: "", direction: defaultDirection as Dir, enrolledOn: todayAtCenter() });
   const [baseline, setBaseline] = useState<Range | null>(null);
   const [dup, setDup] = useState<number | null>(null);
   const [err, setErr] = useState<string | null>(null);
@@ -165,6 +174,7 @@ export function AddStudent({ circleId, defaultDirection, onClose, onAdded }: {
         </Field>
         <Field label="جوال ولي الأمر"><input className="input ltr" inputMode="tel" value={f.guardianPhone} onChange={(e) => setF({ ...f, guardianPhone: e.target.value })} /></Field>
       </div>
+      <Field label="تاريخ الالتحاق"><input className="input" type="date" max={todayAtCenter()} value={f.enrolledOn} onChange={(e) => setF({ ...f, enrolledOn: e.target.value })} /></Field>
       <div className="field"><span>اتجاه الحفظ</span>
         <Segmented label="اتجاه الحفظ" value={f.direction} onChange={(direction) => setF({ ...f, direction })}
           options={[{ value: "backward", label: "من الناس" }, { value: "forward", label: "من البقرة" }]} /></div>

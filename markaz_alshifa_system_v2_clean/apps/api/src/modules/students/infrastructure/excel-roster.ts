@@ -1,6 +1,6 @@
 // الكشوف الأولى (ق-02): قالب كشف الحلقة، ومعاينته قبل الحفظ (التكرار R2، والحفظ الذي لم يُفهم §6).
 import ExcelJS from "exceljs";
-import { isFourPartName, message, nameKey, normalizeArabic, parseLegacyRange, type Direction, type RosterRowPreview } from "@alshifa/domain";
+import { isFourPartName, message, nameKey, normalizeArabic, parseLegacyRange, todayAtCenter, type Direction, type RosterRowPreview } from "@alshifa/domain";
 import type { Queryable } from "../../../shared/db/db";
 import type { AuthUser } from "../../identity/index";
 import { badRequest } from "../../../shared/http";
@@ -46,8 +46,10 @@ export async function previewRoster(q: Queryable, user: AuthUser, circleId: numb
   if (!ws) throw badRequest("الملف فارغ.");
   const meta = wb.getWorksheet(META);
   const fromTemplate = meta && cellText(meta.getCell("A1").value) === ROSTER_MARKER;
-  // قالب النظام: البيانات من السطر 8؛ وغيره: من السطر 2 (سطر العناوين أولاً)
-  const first = fromTemplate ? ROSTER_FIRST : 2;
+  // قالب النظام: البيانات من السطر 8. وغيره: من السطر 2 إن كان الأول عناوين، وإلا من الأول،
+  // فلا يُفقد أول طالب في ملف بلا عناوين (كان يُتجاوز بصمت)
+  const head = normalizeArabic(cellText(ws.getRow(1).getCell(1).value));
+  const first = fromTemplate ? ROSTER_FIRST : head && !head.includes("اسم") && isFourPartName(head) ? 1 : 2;
   const out: RosterRowPreview[] = [];
   const keys = new Map<string, number>();
   for (let r = first; r <= ws.rowCount; r++) {
@@ -68,7 +70,11 @@ export async function previewRoster(q: Queryable, user: AuthUser, circleId: numb
     const hifzText = cellText(row.getCell(6).value);
     const hifz = hifzText ? parseLegacyRange(hifzText) : null;
     if (hifzText && !hifz) errors.push(message("ROSTER_HIFZ_UNCLEAR", { value: hifzText }));
+    // تاريخ الالتحاق: فارغ = اليوم. وما لا يُفهم أو بعد اليوم خطأ ظاهر (كان يُتجاهل بصمت فيصير تاريخ اليوم)
     const enrolled = cellText(row.getCell(4).value);
+    const enrolledOk = /^\d{4}-\d{2}-\d{2}$/.test(enrolled) && new Date(`${enrolled}T00:00:00Z`).toISOString().slice(0, 10) === enrolled;
+    if (enrolled && !enrolledOk) errors.push(message("ROSTER_BAD_DATE", { value: enrolled }));
+    else if (enrolledOk && enrolled > todayAtCenter()) errors.push(message("ROSTER_FUTURE_DATE", { value: enrolled }));
     const key = nameKey(fullName);
     if (keys.has(key)) errors.push(message("ROSTER_DUPLICATE_FILE", { other: keys.get(key)! }));
     else keys.set(key, r);
@@ -76,7 +82,7 @@ export async function previewRoster(q: Queryable, user: AuthUser, circleId: numb
     out.push({
       row: r, fullName, birthYear: Number.isInteger(birthYear) ? birthYear : null,
       guardianPhone: cellText(row.getCell(3).value) || null,
-      enrolledOn: /^\d{4}-\d{2}-\d{2}$/.test(enrolled) ? enrolled : null,
+      enrolledOn: enrolledOk ? enrolled : null,
       direction, hifzText, hifz, errors, duplicateOf: dup?.id ?? null,
     });
     if (out.length > 300) throw badRequest("الكشف أطول من المسموح (300 طالب). قسّمه على الحلقات.");

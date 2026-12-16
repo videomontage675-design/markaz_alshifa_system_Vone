@@ -46,7 +46,6 @@ export function Roster({ arg }: { arg?: string }) {
 
   return (
     <section className="admin-section">
-      <p className="sub">ارفع كشف كل حلقة من ملف Excel. يأخذ كل طالب رقماً فريداً، والاسم المكرر في الفرع لا يُحفظ حتى تؤكده، والحفظ المكتوب بنص حر يُحوَّل إلى الصيغة الموحدة، وما لا يُفهم تختاره بنفسك.</p>
       <div className="inline-form">
         <select className="input" value={circleId} onChange={(e) => { setCircleId(Number(e.target.value)); setRows(null); }} aria-label="الحلقة">
           <option value={0}>اختر الحلقة</option>
@@ -66,39 +65,38 @@ export function Roster({ arg }: { arg?: string }) {
       {rows && (
         <>
           <h3 className="group-title">مراجعة الكشف قبل الحفظ: {circle?.name}</h3>
-          <div className="table-wrap">
-            <table className="report">
-              <thead><tr><th>السطر</th><th>الاسم</th><th>الميلاد</th><th>الاتجاه</th><th>الحفظ</th><th>ملاحظات</th></tr></thead>
-              <tbody>{rows.map((r, i) => {
-                const set = (p: Partial<RosterRow>) => setRows(rows.map((x, j) => (j === i ? { ...x, ...p } : x)));
-                const errs = blocking(r);
-                return (
-                  <tr key={r.row} data-tone={errs.length ? "error" : r.duplicateOf && !r.confirmDuplicate ? "warn" : undefined}>
-                    <td className="num">{r.row}</td><td>{r.fullName}</td><td className="num">{r.birthYear ?? "—"}</td>
-                    <td>{r.direction === "backward" ? "من الناس" : r.direction === "forward" ? "من البقرة" : "—"}</td>
-                    <td>
-                      {r.unknownHifz ? "غير معروف" : rangeText(r.baseline, "—")}
-                      {r.hifzText && !r.hifz && <div className="sub">في الملف: «{r.hifzText}»</div>}
-                      {r.hifzText && !r.hifz && <div className="actions-row">
-                        <button className="btn btn-quiet btn-sm" onClick={() => setPicking(i)}>اختر</button>
-                        <label className="check"><input type="checkbox" checked={r.unknownHifz} onChange={(e) => set({ unknownHifz: e.target.checked })} /> غير معروف</label>
-                      </div>}
-                    </td>
-                    <td>
-                      {errs.map((e) => <div key={e} className="field-error">{e}</div>)}
-                      {r.duplicateOf && <label className="check"><input type="checkbox" checked={r.confirmDuplicate} onChange={(e) => set({ confirmDuplicate: e.target.checked })} />
-                        يوجد طالب بالاسم نفسه (رقمه {r.duplicateOf}). طالب آخر، أضفه.</label>}
-                    </td>
-                  </tr>
-                );
-              })}</tbody>
-            </table>
-          </div>
+          {/* بطاقة لكل طالب (17 ديسمبر 2026): الجدول كان يتجاوز عرض الجوال، وعمود الأخطاء خارج الشاشة */}
+          <ol className="roster-cards">{rows.map((r, i) => {
+            const set = (p: Partial<RosterRow>) => setRows(rows.map((x, j) => (j === i ? { ...x, ...p } : x)));
+            const errs = blocking(r);
+            const unclear = Boolean(r.hifzText && !r.hifz);
+            return (
+              <li key={r.row} className="roster-card" data-tone={errs.length ? "error" : r.duplicateOf && !r.confirmDuplicate ? "warn" : undefined}>
+                <div className="roster-card-top"><span className="roster-line num">{r.row}</span><strong>{r.fullName}</strong></div>
+                <ul className="role-chips">
+                  {r.birthYear && <li className="num">{r.birthYear}</li>}
+                  {r.guardianPhone && <li className="num ltr">{r.guardianPhone}</li>}
+                  <li>التحاق <span className="num">{r.enrolledOn ?? "اليوم"}</span></li>
+                  {r.direction && <li>{r.direction === "backward" ? "من الناس" : "من البقرة"}</li>}
+                  <li>{r.unknownHifz ? "الحفظ غير معروف" : rangeText(r.baseline, "بلا حفظ")}</li>
+                </ul>
+                {errs.length > 0 && <ul className="roster-errors">{errs.map((e) => <li key={e}>{e}</li>)}</ul>}
+                {unclear && (
+                  <div className="actions-row">
+                    <button className="btn btn-quiet btn-sm" onClick={() => setPicking(i)}>اختر الحفظ</button>
+                    <label className="check"><input type="checkbox" checked={r.unknownHifz} onChange={(e) => set({ unknownHifz: e.target.checked })} /> غير معروف</label>
+                  </div>
+                )}
+                {r.duplicateOf && <label className="check roster-dup"><input type="checkbox" checked={r.confirmDuplicate} onChange={(e) => set({ confirmDuplicate: e.target.checked })} />
+                  يوجد طالب بالاسم نفسه (رقمه <span className="num">{r.duplicateOf}</span>). طالب آخر، أضفه.</label>}
+              </li>
+            );
+          })}</ol>
           {rows.some((r) => blocking(r).some((e) => !e.startsWith("لم يُفهم"))) && <Notice tone="error">في الكشف أخطاء تُصحَّح في الملف ثم يُرفع من جديد.</Notice>}
           <button className="btn btn-primary" disabled={!ready || busy} onClick={commit}>حفظ الكشف ({rows.length} طالب)</button>
           {picking !== null && (
             <Sheet open title={`حفظ ${rows[picking]!.fullName}`} onClose={() => setPicking(null)}>
-              <p className="sub">في الملف: «{rows[picking]!.hifzText}». اختر ما يقابله:</p>
+              <p className="sub">في الملف: «{rows[picking]!.hifzText}»</p>
               <RangeEditor label="الحفظ" value={rows[picking]!.baseline}
                 onChange={(baseline) => setRows(rows.map((x, j) => (j === picking ? { ...x, baseline, unknownHifz: false } : x)))} />
               <button className="btn btn-primary" onClick={() => setPicking(null)}>تم</button>

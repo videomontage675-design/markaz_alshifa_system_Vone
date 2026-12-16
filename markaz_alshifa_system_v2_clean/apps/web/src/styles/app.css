@@ -1192,3 +1192,15 @@ a.decide-pill[data-on] { background: var(--tone-warn-bg); color: var(--tone-warn
 .note[data-kind="warning"] .kind { background: var(--error); color: #fff; }
 .note[data-kind="alert"] .kind { background: var(--warn); color: #fff; }
 .note[data-kind="circular"] .kind, .note[data-kind="directive"] .kind { background: var(--brown-900); color: var(--gold-2); }
+
+/* الكشوف الأولى: بطاقة لكل طالب في المعاينة، والخطأ ظاهر تحته */
+.roster-cards { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--s3); }
+.roster-card { display: grid; gap: var(--s2); padding: var(--s4); background: var(--surface); border: 1px solid var(--line); border-radius: var(--r-lg); }
+.roster-card[data-tone="error"] { border-color: var(--error); box-shadow: inset 4px 0 0 var(--error); }
+.roster-card[data-tone="warn"] { border-color: var(--warn); box-shadow: inset 4px 0 0 var(--warn); }
+.roster-card-top { display: flex; align-items: baseline; gap: var(--s2); }
+.roster-card-top strong { font: 700 1.05rem var(--font-display); }
+.roster-line { color: var(--muted); font-size: var(--fs-sm); min-inline-size: 1.5em; }
+.roster-errors { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--s1); color: var(--error); font-size: var(--fs-sm); font-weight: 600; }
+.roster-errors li::before { content: "● "; }
+.roster-dup { color: var(--warn); font-weight: 600; }

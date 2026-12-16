@@ -1,5 +1,5 @@
 // الطلاب (ق-02، ق-10، R1–R4): إضافة مع كشف التكرار، ونقل بسجله، وتغيير الحالة، وترتيب الدفتر.
-import { isFourPartName, isValidRange, message, nameKey, readRange, type Direction, type Range, type StudentStatus } from "@alshifa/domain";
+import { isFourPartName, isValidRange, message, nameKey, readRange, todayAtCenter, type Direction, type Range, type StudentStatus } from "@alshifa/domain";
 import type { Db, Queryable } from "../../../shared/db/db";
 import { one } from "../../../shared/db/db";
 import type { AuthUser } from "../../identity/index";
@@ -29,6 +29,14 @@ export function parseRange(v: unknown, what: string): Range | null {
   return r;
 }
 
+/** تاريخ الالتحاق: يوم صحيح، لا بعد اليوم بتوقيت المركز. */
+export function enrolledDate(v: unknown): string {
+  const d = isoDate(v, "تاريخ الالتحاق");
+  if (Number.isNaN(Date.parse(`${d}T00:00:00Z`)) || new Date(`${d}T00:00:00Z`).toISOString().slice(0, 10) !== d) throw badRequest("تاريخ الالتحاق غير صحيح.");
+  if (d > todayAtCenter()) throw badRequest("تاريخ الالتحاق لا يكون بعد اليوم.");
+  return d;
+}
+
 export function parseNewStudent(b: Record<string, unknown>): NewStudent {
   const fullName = str(b.fullName, "اسم الطالب", 120).replace(/\s+/g, " ");
   if (!isFourPartName(fullName)) throw badRequest(message("ROSTER_NAME_SHORT"));
@@ -37,7 +45,8 @@ export function parseNewStudent(b: Record<string, unknown>): NewStudent {
     fullName,
     birthYear: b.birthYear === null || b.birthYear === undefined || b.birthYear === "" ? null : int(b.birthYear, "سنة الميلاد", 1940, 2100),
     guardianPhone: optStr(b.guardianPhone, "جوال ولي الأمر", 30),
-    enrolledOn: b.enrolledOn ? isoDate(b.enrolledOn, "تاريخ الالتحاق") : null,
+    // دونه: اليوم بتوقيت المركز، لا current_date في القاعدة (UTC، فيتأخر يوماً بين منتصف الليل والثالثة فجراً)
+    enrolledOn: b.enrolledOn ? enrolledDate(b.enrolledOn) : todayAtCenter(),
     direction: oneOf(b.direction, DIRECTIONS, "اتجاه الحفظ"),
     baseline: parseRange(b.baseline, "موضع الحفظ"),
   };
@@ -111,6 +120,7 @@ export async function updateStudent(db: Db, user: AuthUser, id: number, b: Recor
     if (b.guardianPhone !== undefined) set("guardian_phone", optStr(b.guardianPhone, "جوال ولي الأمر", 30));
     if (b.birthYear !== undefined) set("birth_year", b.birthYear === null ? null : int(b.birthYear, "سنة الميلاد", 1940, 2100));
     if (b.direction !== undefined) set("memorization_direction", oneOf(b.direction, DIRECTIONS, "اتجاه الحفظ"));
+    if (b.enrolledOn !== undefined) set("enrolled_on", enrolledDate(b.enrolledOn));
     if (b.fullName !== undefined) {
       const name = str(b.fullName, "اسم الطالب", 120).replace(/\s+/g, " ");
       if (!isFourPartName(name)) throw badRequest(message("ROSTER_NAME_SHORT"));

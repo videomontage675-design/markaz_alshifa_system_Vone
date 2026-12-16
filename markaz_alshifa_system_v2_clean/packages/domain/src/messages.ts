@@ -68,6 +68,8 @@ export const MESSAGES = {
   ROSTER_HIFZ_UNCLEAR: "لم يُفهم الحفظ «{value}». اختره من القائمة.",
   ROSTER_BAD_YEAR: "سنة الميلاد «{value}» غير صحيحة.",
   ROSTER_BAD_DIRECTION: "اتجاه الحفظ يجب أن يكون «من الناس» أو «من البقرة».",
+  ROSTER_BAD_DATE: "تاريخ الالتحاق «{value}» غير صحيح. اكتبه بصيغة 2024-09-01، أو اتركه فارغاً ليكون تاريخ اليوم.",
+  ROSTER_FUTURE_DATE: "تاريخ الالتحاق «{value}» بعد اليوم.",
 } as const;
 
 export type MessageCode = keyof typeof MESSAGES;

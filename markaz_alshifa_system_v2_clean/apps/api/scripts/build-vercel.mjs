@@ -6,7 +6,7 @@ import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 
 const api = join(dirname(fileURLToPath(import.meta.url)), "..");
-const out = join(api, "..", "..", ".vercel", "output"); // جذر مشروع Vercel = prototype/
+const out = join(api, "..", "..", ".vercel", "output"); // جذر مشروع Vercel = markaz_alshifa_system_v2_clean/ (vercel.json في جذر المستودع ينسخه إليه)
 const fn = join(out, "functions", "api.func");
 
 await rm(out, { recursive: true, force: true });

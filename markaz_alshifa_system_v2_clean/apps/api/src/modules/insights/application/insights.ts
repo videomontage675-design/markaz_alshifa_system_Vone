@@ -1,0 +1,89 @@
+// بيانات إحصاء الإدارة، وسجل الطالب الكامل (ق-10). قاعدة التقدّم واحدة: compareProgress في packages/domain.
+import {
+  addWeeks, advancedFrom, currentMonth, currentWeekStart, isSaturday, limitFor, limitText, packFacts, previousMonth, previousWeeks, weeksBetween, weeksOfMonth, withinLimit,
+  type Direction, type Fact, type InsightsDTO, type StudentHistoryDTO,
+} from "@alshifa/domain";
+import { one, type Queryable } from "../../../shared/db/db";
+import type { AuthUser } from "../../identity/index";
+import { badRequest, notFound } from "../../../shared/http";
+import { authorize, authorizeBranch } from "../../access/index";
+import { positionSelect, readPosition, type PositionFields } from "../../../shared/persistence/positions";
+import { loadSettings } from "../../organization/index";
+import { RECORD_COLS, toRecord, type RecordRow } from "../../weekly/index";
+
+/** الأشهر الكاملة التي يقارن بينها الإحصاء، ومعها الشهر الجاري. */
+const MONTHS = 3;
+
+type PrevCols = PositionFields<"prev"> & PositionFields<"base"> & { direction: Direction };
+/** موضع الطالب قبل كل أسبوع: كشفه السابق أياً كانت حلقته، وإلا الكشف الأول. */
+const PREV = `${positionSelect("r", "hifz", "prev", (c) => `lag(${c}) over w`)},
+  ${positionSelect("st", "baseline", "base")}, st.memorization_direction as direction`;
+const advancedOf = (r: RecordRow & PrevCols) =>
+  advancedFrom(readPosition(r, "prev") ?? readPosition(r, "base"), toRecord(r).hifz, r.direction);
+
+/**
+ * حقائق الأسابيع للإحصاء والتقارير. دون فترة: آخر 3 أشهر كاملة والشهر الجاري.
+ * ومع فترة (R25): أسابيعها والفترة السابقة لها بطولها، للمقارنة. والحد بحسب الدور من الإعدادات.
+ * المشرف يرى فروعه فقط.
+ */
+export async function insights(q: Queryable, user: AuthUser, now = new Date(), range?: { from: string; to: string }): Promise<InsightsDTO> {
+  authorize(user, "insights.view");
+  let weeks: string[];
+  if (range) {
+    if (!isSaturday(range.from) || !isSaturday(range.to)) throw badRequest("بداية الأسبوع يجب أن تكون سبتاً.");
+    if (range.from > range.to) throw badRequest("بداية الفترة بعد نهايتها.");
+    if (range.to > currentWeekStart(now)) throw badRequest("الفترة تتجاوز الأسبوع الحالي.");
+    const main = weeksBetween(range.from, range.to);
+    const limit = limitFor(user.workspace, await loadSettings(q));
+    if (!withinLimit(main, limit)) throw badRequest(`أطول فترة متاحة لك ${limitText(limit!)}. يغيّرها مسؤول النظام.`);
+    weeks = [...previousWeeks(main), ...main];
+  } else {
+    let month = currentMonth(now);
+    for (let i = 0; i < MONTHS; i++) month = previousMonth(month);
+    weeks = [weeksOfMonth(month)[0]!];
+    while (weeks.at(-1)! < currentWeekStart(now)) weeks.push(addWeeks(weeks.at(-1)!, 1));
+  }
+  const rows = await q.query<RecordRow & PrevCols & { meeting_days: number }>(
+    `select * from (
+        select ${RECORD_COLS}, s.meeting_days, ${PREV}
+          from weekly_records r join week_submissions s on s.id = r.submission_id join students st on st.id = r.student_id
+        window w as (partition by r.student_id order by r.week_start)) x
+      where week_start between $1 and $2
+        and ($3::smallint[] is null or exists (select 1 from circles c where c.id = x.circle_id and c.branch_id = any($3)))
+      order by student_id, week_start`, [weeks[0], weeks.at(-1), user.branchIds]);
+  return packFacts(rows.map((r): Fact => ({
+    studentId: r.student_id, circleId: r.circle_id, week: r.week_start,
+    meetingDays: r.meeting_days, absenceDays: r.absence_days, excuseDays: r.excuse_days,
+    advanced: advancedOf(r), reviewed: toRecord(r).review !== null, grade: r.grade,
+  })), weeks, now.toISOString());
+}
+
+export async function studentHistory(q: Queryable, user: AuthUser, id: number): Promise<StudentHistoryDTO> {
+  const st = await one<StudentHistoryDTO["student"] & { branchId: number }>(
+    q,
+    `select st.id, st.full_name as "fullName", st.gender, st.birth_year as "birthYear", st.guardian_phone as "guardianPhone",
+            st.enrolled_on as "enrolledOn", st.status, st.status_since as "statusSince", st.memorization_direction as direction,
+            c.id as "circleId", c.name as "circleName", b.id as "branchId", b.name as "branchName", t.full_name as "teacherName"
+       from students st join circles c on c.id = st.circle_id join branches b on b.id = c.branch_id join teachers t on t.id = c.teacher_id
+      where st.id = $1`, [id]);
+  if (!st) throw notFound("الطالب غير موجود.");
+  const { branchId, ...student } = st;
+  authorizeBranch(user, branchId);
+  const [weeks, transfers] = await Promise.all([
+    q.query<RecordRow & PrevCols & { meeting_days: number; circle_name: string }>(
+      `select ${RECORD_COLS}, s.meeting_days, c.name as circle_name, ${PREV}
+         from weekly_records r join week_submissions s on s.id = r.submission_id join students st on st.id = r.student_id
+         join circles c on c.id = s.circle_id
+        where r.student_id = $1 window w as (partition by r.student_id order by r.week_start) order by r.week_start desc`, [id]),
+    q.query<StudentHistoryDTO["transfers"][number]>(
+      `select t.transferred_on as "on", a.name || '، ' || ab.name as "from", b.name || '، ' || bb.name as "to"
+         from student_transfers t join circles a on a.id = t.from_circle_id join branches ab on ab.id = a.branch_id
+         join circles b on b.id = t.to_circle_id join branches bb on bb.id = b.branch_id
+        where t.student_id = $1 order by t.transferred_on desc, t.id desc`, [id]),
+  ]);
+  return {
+    student,
+    weeks: weeks.map((r) => ({ ...toRecord(r), meetingDays: r.meeting_days, circleName: r.circle_name, advanced: advancedOf(r) })),
+    transfers,
+  };
+}

@@ -30,6 +30,27 @@ jobs:
         env:
           VITE_BASE: /${{ github.event.repository.name }}/
 
+  # النسخة الثانية (markaz_alshifa_system_v2_clean، ADR-0017 مقترح): الأنواع، والاختبارات، والبناء.
+  # اختبارات شاشاتها تُضاف بعد تشغيلها محلياً وإصلاح ما ينكسر فيها.
+  check-v2:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: markaz_alshifa_system_v2_clean
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: markaz_alshifa_system_v2_clean/package-lock.json
+      - run: npm ci
+      - run: npm run typecheck
+      - run: npm test
+      - run: npm run build
+        env:
+          VITE_BASE: /${{ github.event.repository.name }}/
+
   # اختبارات الشاشات لكل دور (prototype/e2e): متصفح حقيقي على نسخة منفصلة ببيانات وهمية تُبذر في كل تشغيل.
   e2e:
     runs-on: ubuntu-latest

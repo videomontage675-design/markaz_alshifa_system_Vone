@@ -1,4 +1,3 @@
-import { fileURLToPath } from "node:url";
 import { defineConfig } from "vite";
 import react from "@vitejs/plugin-react";
 import { VitePWA } from "vite-plugin-pwa";
@@ -11,8 +10,6 @@ const version = new Date(Date.now() + 3 * 3600_000).toISOString().slice(0, 16).r
 
 export default defineConfig({
   base,
-  // الحزمة المشتركة من هذا المستودع صراحة، لا مما يشير إليه node_modules
-  resolve: { alias: { "@alshifa/domain": fileURLToPath(new URL("../../packages/domain/src/index.ts", import.meta.url)) } },
   define: { __APP_VERSION__: JSON.stringify(version) },
   plugins: [
     react(),

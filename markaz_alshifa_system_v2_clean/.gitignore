@@ -1,5 +1,4 @@
 .vercel
-# مرتبط بـ prototype/node_modules أثناء المراجعة (Junction)؛ يُستبدل بـ npm ci عند اعتماد المجلد
 node_modules
 # سكربتات النقل لمرة واحدة (موثقة في docs/02-restructure-report.md)
 .restructure/

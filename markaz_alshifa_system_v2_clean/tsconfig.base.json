@@ -10,7 +10,6 @@
     "skipLibCheck": true,
     "isolatedModules": true,
     "resolveJsonModule": true,
-    "noEmit": true,
-    "paths": { "@alshifa/domain": ["./packages/domain/src/index.ts"] }
+    "noEmit": true
   }
 }

@@ -49,7 +49,7 @@ test("الحسابات: إضافة مشرف للفرع الجديد، ودخول
   await sheet.getByLabel(/كلمة المرور/).fill("test-pass-1");
   await sheet.getByLabel(BRANCH).check();
   await sheet.getByRole("button", { name: "حفظ" }).click();
-  await expect(page.getByRole("cell", { name: "sup.test" })).toBeVisible();
+  await expect(page.locator(".account-card", { hasText: "sup.test" })).toBeVisible();
   await page.getByRole("button", { name: "خروج" }).click();
   await login(page, "sup.test", "test-pass-1");
   await expect(page.getByRole("heading", { level: 1 })).toContainText("مشرف الاختبار");

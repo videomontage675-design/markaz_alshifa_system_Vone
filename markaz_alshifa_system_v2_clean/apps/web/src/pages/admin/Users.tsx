@@ -1,7 +1,7 @@
 // الإعداد: الحسابات، وأدوارها، وما مُنح لكل حساب أو سُحب منه زيادة على دوره (ADR-0017، مقترح).
 // الأدوار تأتي من الخادم (جدول roles): دور جديد يظهر هنا دون تعديل هذه الشاشة.
 import { useEffect, useState } from "react";
-import { can, PERMISSION_SHORT, type Permission, type PermissionOverride, type RoleDTO, type UserDTO } from "@alshifa/domain";
+import { can, effectivePermissions, PERMISSION_GROUPS, PERMISSION_LIST, PERMISSION_SHORT, type Permission, type PermissionOverride, type RoleDTO, type UserDTO } from "@alshifa/domain";
 import { api, errorText } from "../../lib/api";
 import { useSync } from "../../lib/sync";
 import type { User } from "../../lib/api";
@@ -20,6 +20,8 @@ export function Users({ arg, me }: { arg?: string; me: User }) {
   const fresh = (): Draft => ({ role: catalog?.roles.find((r) => r.onePerBranch)?.code ?? "supervisor", branchIds: [], password: "" });
   const [edit, setEdit] = useState<Draft | null>(null);
   const [perms, setPerms] = useState<UserDTO | null>(null);
+  /** تأكيد حفظ الأذونات: النافذة تُغلق عند النجاح، فيظهر هنا */
+  const [savedFor, setSavedFor] = useState<string | null>(null);
   const load = () => api<{ users: UserDTO[] }>("/admin/users").then((r) => setUsers(r.users)).catch((e) => setErr(errorText(e)));
   useEffect(() => {
     void load();
@@ -35,27 +37,33 @@ export function Users({ arg, me }: { arg?: string; me: User }) {
   return (
     <section className="admin-section">
       {note}{err && <Notice tone="error">{err}</Notice>}
+      {savedFor && <Notice tone="ok">حُفظت أذونات {savedFor}.</Notice>}
       {orphan && users && !linked && <Notice>فرع {orphan.name} بلا مشرف. اضغط «تعديل» عند من سيشرف عليه وحدد الفرع، أو أضف حساباً جديداً.</Notice>}
       {arg === "password" && <Notice>اضغط «تعديل» عند صاحب الحساب، واكتب كلمة المرور الجديدة.</Notice>}
       <button className="btn btn-primary btn-sm" disabled={!catalog} onClick={() => setEdit(fresh())}>إضافة حساب</button>
       {users && (
-        <div className="table-wrap">
-          <table className="report">
-            <thead><tr><th>الاسم</th><th>اسم المستخدم</th><th>الدور</th><th>الفروع</th><th>الحالة</th><th></th></tr></thead>
-            <tbody>{users.map((u) => (
-              <tr key={u.id}>
-                <td>{u.displayName}</td><td className="ltr">{u.username}</td>
-                <td>{u.roleLabel}{u.overrides.length > 0 && <> <Badge tone="neutral">{u.overrides.length} استثناء</Badge></>}</td>
-                <td>{u.scope === "assigned" ? (u.branchIds.map((id) => data.branches.find((b) => b.id === id)?.name).join("، ") || "—") : "كل الفروع"}</td>
-                <td><Badge tone={u.isActive ? "ok" : "neutral"}>{u.isActive ? "فعّال" : "موقوف"}</Badge></td>
-                <td>
-                  <button className="btn btn-quiet btn-sm" onClick={() => setEdit({ ...u, password: "" })}>تعديل</button>
-                  {catalog && <button className="btn btn-quiet btn-sm" onClick={() => setPerms(u)}>الأذونات</button>}
-                </td>
-              </tr>
-            ))}</tbody>
-          </table>
-        </div>
+        // بطاقة لكل حساب بدل الجدول: الجدول كان يتجاوز عرض الجوال (17 ديسمبر 2026). نمط بطاقات «الأدوار» المعتمد.
+        <ul className="account-cards">{users.map((u) => (
+          <li key={u.id} className="account-card" data-active={u.isActive}>
+            <div className="account-card-top">
+              <strong>{u.displayName}</strong>
+              {!u.isActive && <Badge tone="neutral">موقوف</Badge>}
+            </div>
+            <span className="ltr account-username">{u.username}</span>
+            <ul className="role-chips">
+              {/* الاسم الظاهر قد يكون اسم الدور نفسه: لا يُكرر */}
+              {u.roleLabel !== u.displayName && <li>{u.roleLabel}</li>}
+              {u.scope === "assigned"
+                ? (u.branchIds.length ? u.branchIds.map((id) => <li key={id}>{data.branches.find((b) => b.id === id)?.name}</li>) : <li>بلا فرع</li>)
+                : <li>كل الفروع</li>}
+              {u.overrides.length > 0 && <li className="exceptions"><span className="num">{u.overrides.length}</span> استثناء</li>}
+            </ul>
+            <div className="account-actions">
+              <button className="btn btn-quiet btn-sm" onClick={() => setEdit({ ...u, password: "" })}>تعديل</button>
+              {catalog && <button className="btn btn-quiet btn-sm" onClick={() => { setSavedFor(null); setPerms(u); }}>الأذونات</button>}
+            </div>
+          </li>
+        ))}</ul>
       )}
       {edit && (
         <Sheet open title={isNew ? "حساب جديد" : `تعديل ${edit.displayName}`} onClose={() => setEdit(null)}
@@ -89,29 +97,41 @@ export function Users({ arg, me }: { arg?: string; me: User }) {
             options={[{ value: "1", label: "فعّال" }, { value: "0", label: "موقوف" }]} />}
         </Sheet>
       )}
-      {perms && catalog && <Overrides user={perms} catalog={catalog} onClose={(saved) => { setPerms(null); if (saved) void load(); }} />}
+      {perms && catalog && <Overrides user={perms} catalog={catalog} onClose={(saved) => { setSavedFor(saved ? perms.displayName : null); setPerms(null); if (saved) void load(); }} />}
     </section>
   );
 }
 
 /** سيناريو 2: منح إذن لحساب أو سحبه منه دون تغيير دوره ولا الشيفرة. */
 function Overrides({ user, catalog, onClose }: { user: UserDTO; catalog: Catalog; onClose: (saved: boolean) => void }) {
+  // التصميم المعتمد (17 ديسمبر 2026): الشكل 3 «مفتاح لكل صلاحية» في docs/design/account-permissions/options.png
   const { run, busy, note } = useAction();
   const fromRole = new Set(catalog.roles.find((r) => r.code === user.role)?.permissions ?? []);
-  const [list, setList] = useState<PermissionOverride[]>(user.overrides);
-  const stateOf = (p: Permission) => list.find((o) => o.permission === p)?.effect ?? "role";
-  const set = (p: Permission, v: string) => setList([...list.filter((o) => o.permission !== p), ...(v === "role" ? [] : [{ permission: p, effect: v as "grant" | "revoke" }])]);
+  // حال كل مفتاح: ما يملكه فعلاً (دوره مع الاستثناءات)
+  const [on, setOn] = useState<Set<Permission>>(() => new Set(effectivePermissions([...fromRole], user.overrides)));
+  /** الاستثناءات تُشتق من الفرق عن الدور: إرجاع المفتاح إلى حال الدور يُلغي الاستثناء بدل أن يخزّنه */
+  const overrides = (): PermissionOverride[] => PERMISSION_LIST.flatMap((p): PermissionOverride[] =>
+    on.has(p) === fromRole.has(p) ? [] : [{ permission: p, effect: on.has(p) ? "grant" : "revoke" }]);
+  const flip = (p: Permission) => setOn((cur) => { const next = new Set(cur); if (next.has(p)) next.delete(p); else next.add(p); return next; });
   return (
     <Sheet open title={`أذونات ${user.displayName}`} onClose={() => onClose(false)}
       footer={<button className="btn btn-primary" disabled={busy} onClick={async () => {
-        if (await run(() => api(`/admin/users/${user.id}/permissions`, { method: "PUT", body: { overrides: list } }), "حُفظت الأذونات. تسري من الطلب التالي.")) onClose(true);
+        if (await run(() => api(`/admin/users/${user.id}/permissions`, { method: "PUT", body: { overrides: overrides() } }), "حُفظت الأذونات.")) onClose(true);
       }}>حفظ</button>}>
       {note}
-      {(Object.keys(catalog.permissions) as Permission[]).map((p) => (
-        <div key={p} className="perm-override" data-from-role={fromRole.has(p)} title={catalog.permissions[p]}>
-          <span>{PERMISSION_SHORT[p]}</span>
-          <Segmented label={PERMISSION_SHORT[p]} value={stateOf(p)} onChange={(v: string) => set(p, v)}
-            options={[{ value: "role", label: fromRole.has(p) ? "✓ الدور" : "الدور" }, { value: "grant", label: "منح" }, { value: "revoke", label: "سحب" }]} />
+      {PERMISSION_GROUPS.map(([label, ps]) => (
+        <div key={label} className="switch-group" role="group" aria-label={label}>
+          <span className="switch-group-name">{label}</span>
+          {ps.map((p) => {
+            const differs = on.has(p) !== fromRole.has(p);
+            return (
+              <label key={p} className="switch-row" title={catalog.permissions[p]}>
+                <span>{PERMISSION_SHORT[p]}</span>
+                {differs && <span className="differs" aria-label="يختلف عن دوره" />}
+                <button type="button" role="switch" className="switch" aria-checked={on.has(p)} aria-label={PERMISSION_SHORT[p]} onClick={() => flip(p)} />
+              </label>
+            );
+          })}
         </div>
       ))}
     </Sheet>

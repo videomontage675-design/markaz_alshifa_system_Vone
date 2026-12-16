@@ -1111,9 +1111,18 @@ a.decide-pill[data-on] { background: var(--tone-warn-bg); color: var(--tone-warn
 .perm-chips.on button { border-style: solid; border-color: var(--ok); background: var(--ok-soft); color: var(--ink); }
 .perm-chips.on button span { color: var(--ok); }
 .role-page > .btn { justify-self: stretch; }
-.perm-override { display: flex; align-items: center; justify-content: space-between; gap: var(--s3); padding: var(--s1) 0; border-bottom: 1px solid var(--line); }
-.perm-override > span { font-weight: 600; }
-.perm-override[data-from-role="false"] > span { color: var(--muted); }
+/* أذونات الحساب: مفتاح لكل صلاحية (docs/design/account-permissions، الشكل 3) */
+.switch-group { display: grid; }
+.switch-group + .switch-group { margin-top: var(--s4); }
+.switch-group-name { font-size: var(--fs-sm); font-weight: 800; color: var(--muted); padding-bottom: var(--s1); }
+.switch-row { display: flex; align-items: center; gap: var(--s2); min-height: 52px; border-bottom: 1px solid var(--line); cursor: pointer; }
+.switch-row > span:first-child { font-weight: 600; }
+.differs { inline-size: 9px; block-size: 9px; border-radius: 50%; background: var(--gold); flex: none; }
+.switch { margin-inline-start: auto; flex: none; position: relative; inline-size: 48px; block-size: 28px; border-radius: var(--r-pill); border: 0; padding: 0; background: #D9CDB5; cursor: pointer; transition: background .15s; }
+.switch::after { content: ""; position: absolute; top: 3px; inset-inline-end: 3px; inline-size: 22px; block-size: 22px; border-radius: 50%; background: #fff; box-shadow: 0 1px 3px rgba(0,0,0,.25); transition: inset .15s; }
+.switch[aria-checked="true"] { background: var(--ok); }
+.switch[aria-checked="true"]::after { inset-inline-end: calc(100% - 25px); }
+.switch:focus-visible { outline: 3px solid var(--gold); outline-offset: 2px; }
 
 /* ─── «حسابي» (docs/design/account): بطاقة هوية ثم شارات ─── */
 .me { flex: none; inline-size: 34px; block-size: 34px; display: grid; place-items: center; border-radius: 50%; text-decoration: none;
@@ -1138,3 +1147,12 @@ a.decide-pill[data-on] { background: var(--tone-warn-bg); color: var(--tone-warn
 .acc-group { display: grid; gap: var(--s2); padding-top: var(--s3); border-top: 1px solid var(--line); }
 .acc-group:first-of-type { padding-top: 0; border-top: 0; }
 .acc-group-name { color: var(--muted); font-size: var(--fs-sm); font-weight: 700; }
+/* الإعداد: الحسابات بطاقات (بدل جدول يتجاوز عرض الجوال) */
+.account-cards { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--s3); }
+.account-card { display: grid; gap: var(--s2); padding: var(--s4); background: var(--surface); border: 1px solid var(--line); border-radius: var(--r-lg); }
+.account-card[data-active="false"] { opacity: .6; }
+.account-card-top { display: flex; align-items: center; gap: var(--s2); flex-wrap: wrap; }
+.account-card-top strong { font: 700 1.1rem var(--font-display); color: var(--brown-700); }
+.account-username { color: var(--muted); font-size: var(--fs-sm); direction: ltr; text-align: end; unicode-bidi: isolate; }
+.role-chips li.exceptions { background: #FFF4D6; color: var(--gold-deep); }
+.account-actions { display: flex; gap: var(--s2); flex-wrap: wrap; padding-top: var(--s1); }

@@ -3,8 +3,9 @@
 > - تقييم جاهزية النسخة الأولى لأربعة سيناريوهات توسع: [docs/01-readiness-assessment.md](docs/01-readiness-assessment.md)
 > - ما تغيّر وكيف يُعالج كل سيناريو، وما يحتاج قرارك: [docs/02-restructure-report.md](docs/02-restructure-report.md)
 > - القرار المعماري (**مقترح**): [docs/ADR-0017-extension-points.md](docs/ADR-0017-extension-points.md)
+> - **يوم التبديل** من النسخة الأولى إلى هذه (الأوامر، والفحص بعد النشر، والرجوع): [docs/switch/README.md](docs/switch/README.md)
 >
-> قبل التشغيل: `node_modules` هنا رابط إلى مجلد النسخة الأولى للتحقق فقط؛ احذفه وشغّل `npm install`. ومسار الخادم صار `apps/api/src/main/index.ts`، والاختبارات في `apps/api/test/`.
+> مسار الخادم صار `apps/api/src/main/index.ts`، والاختبارات في `apps/api/test/`. والنشر (Vercel وGitHub Pages) من هذا المجلد بعد دمج طلب الدمج #31.
 > وبقية هذا الملف من النسخة الأولى كما هي.
 
 ---

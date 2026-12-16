@@ -1,6 +1,7 @@
 export * from "./quran";
 export * from "./units";
 export * from "./access";
+export * from "./announcements";
 export * from "./names";
 export * from "./calendar";
 export * from "./memorization";

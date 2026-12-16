@@ -1,6 +1,10 @@
 // صندوق الإشعارات (ق-07، ق-09، ADR-0007): كل رفع، وكل منقطع، وكل اعتماد أو إرجاع، وطلبات التعديل والرد عليها.
 import { useEffect, useState } from "react";
-import type { NotificationDTO } from "@alshifa/domain";
+import { ANNOUNCEMENT_LABELS, can, type NotificationDTO } from "@alshifa/domain";
+import type { User } from "../lib/api";
+import { href } from "../lib/router";
+import { Compose } from "./announcements/Compose";
+import { SentDetail, SentList } from "./announcements/Sent";
 import { api, errorText } from "../lib/api";
 import { useFetch } from "../lib/useFetch";
 import { refresh, updateData } from "../lib/sync";
@@ -20,9 +24,33 @@ const KIND: Record<NotificationDTO["kind"], string> = {
   upload_reminder: "تذكير",
   branch_launch: "بداية الفرع",
   branch_official: "التقرير الرسمي",
+  announcement: "إشعار",
 };
 
-export function Notifications() {
+/**
+ * route: [notifications] الوارد، [notifications, sent] المرسَل، [notifications, sent, id] من قرأ، [notifications, new] إشعار جديد.
+ * التبويبان (الشكل 4 في docs/design/announcements) لمن يرسل الإشعارات اليدوية أو يرى كل المرسَل.
+ */
+export function Notifications({ route, user }: { route: string[]; user: User }) {
+  const [, tab, id] = route;
+  const sender = can(user, "announcements.send") || can(user, "announcements.all");
+  if (sender && tab === "new" && can(user, "announcements.send")) return <Compose />;
+  if (sender && tab === "sent" && id) return <SentDetail id={Number(id)} />;
+  return (
+    <>
+      <PageHead title="الإشعارات" />
+      {sender && (
+        <nav className="tabs" aria-label="الإشعارات">
+          <a href={href("notifications")} aria-current={tab !== "sent" ? "page" : undefined}>الوارد</a>
+          <a href={href("notifications/sent")} aria-current={tab === "sent" ? "page" : undefined}>المرسَل</a>
+        </nav>
+      )}
+      {sender && tab === "sent" ? <SentList user={user} /> : <Inbox />}
+    </>
+  );
+}
+
+function Inbox() {
   const { data, error, staleAt } = useFetch<{ items: NotificationDTO[] }>("/notifications");
   const [push, setPush] = useState<Awaited<ReturnType<typeof pushStatus>> | null>(null);
   const [msg, setMsg] = useState<string | null>(null);
@@ -44,9 +72,9 @@ export function Notifications() {
 
   return (
     <>
-      <PageHead title="الإشعارات" actions={push === "on" || push === "off" ? (
-        <button className="btn btn-quiet btn-sm" onClick={toggle}>{push === "on" ? "إيقاف تنبيهات الجوال" : "تفعيل تنبيهات الجوال"}</button>
-      ) : undefined} />
+      {(push === "on" || push === "off") && (
+        <button className="btn btn-quiet btn-sm inbox-push" onClick={toggle}>{push === "on" ? "إيقاف تنبيهات الجوال" : "تفعيل تنبيهات الجوال"}</button>
+      )}
       {push === "denied" && <Notice>منعتَ التنبيهات في هذا المتصفح. فعّلها من إعدادات المتصفح إن أردتها، والصندوق هنا يعمل في كل حال.</Notice>}
       {msg && <Notice tone="error">{msg}</Notice>}
       {staleAt && <Notice>دون اتصال: هذه آخر إشعارات محفوظة.</Notice>}
@@ -70,10 +98,14 @@ function NoteRows({ items }: { items: NotificationDTO[] }) {
   return (
     <ul className="rows notes">
       {items.map((n) => (
-        <li key={n.id} className="row note" data-unread={!n.readAt} data-kind={n.kind}>
-          <span className="kind">{KIND[n.kind]}</span>
-          {n.link ? <a className="row-main" href={n.link}><span className="title">{n.title}</span><span className="sub">{n.body}</span></a>
-            : <div className="row-main"><span className="title">{n.title}</span><span className="sub">{n.body}</span></div>}
+        <li key={n.id} className="row note" data-unread={!n.readAt} data-kind={n.announcementKind ?? n.kind}>
+          {/* الإشعار اليدوي: نوعه (تعميم، إنذار…) في الشارة، فلا يُكرر في العنوان */}
+          <span className="kind">{n.announcementKind ? ANNOUNCEMENT_LABELS[n.announcementKind] : KIND[n.kind]}</span>
+          {(() => {
+            const title = n.announcementKind ? n.title.replace(`${ANNOUNCEMENT_LABELS[n.announcementKind]} `, "") : n.title;
+            return n.link ? <a className="row-main" href={n.link}><span className="title">{title}</span><span className="sub">{n.body}</span></a>
+              : <div className="row-main"><span className="title">{title}</span><span className="sub">{n.body}</span></div>;
+          })()}
           <time className="state" dateTime={n.createdAt}>{dateTime(n.createdAt)}</time>
         </li>
       ))}

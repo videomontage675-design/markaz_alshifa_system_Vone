@@ -54,7 +54,8 @@ export function createApp(db: Db, config: AppConfig) {
     new EmailChannel(config.mail ?? null, config.appUrl ?? ""),
     ...(config.extraChannels ?? []),
   ];
-  subscribeNotifications(ctx.events, createNotifier(db, channels));
+  const notifier = createNotifier(db, channels);
+  subscribeNotifications(ctx.events, notifier.notify);
 
   // ─── HTTP ───────────────────────────────────────────────────────
   const app = new Hono<Env>();
@@ -90,7 +91,7 @@ export function createApp(db: Db, config: AppConfig) {
   a.use("*", authenticate(ctx));
   for (const routes of [
     identityRoutes(ctx), accessRoutes(ctx), organizationRoutes(ctx), studentRoutes(ctx),
-    weeklyRoutes(ctx), monthlyRoutes(ctx), insightsRoutes(ctx), notificationRoutes(ctx, { webPush, all: channels }),
+    weeklyRoutes(ctx), monthlyRoutes(ctx), insightsRoutes(ctx), notificationRoutes(ctx, { webPush, all: channels, notifyUsers: notifier.notifyUsers }),
   ]) a.route("/", routes);
   app.route("/", a);
   return app;

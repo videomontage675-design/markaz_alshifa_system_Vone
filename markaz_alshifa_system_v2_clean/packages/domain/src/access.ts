@@ -33,6 +33,9 @@ export const PERMISSIONS = {
   "insights.view": "الإحصاء والمقارنات", // insights.ts:29
   "reports.export": "تصدير التقارير المعروضة إلى Excel", // app.ts:202
   "reports.supporters": "تقرير الداعمين", // supporters.ts:13
+  // الإشعارات اليدوية (قرار صاحب المشروع، 17 ديسمبر 2026)
+  "announcements.send": "إرسال إشعار يدوي: تعميم أو توجيه أو إنذار",
+  "announcements.all": "رؤية كل الإشعارات اليدوية المرسلة في المركز ومن قرأها",
 } as const;
 
 export type Permission = keyof typeof PERMISSIONS;
@@ -55,6 +58,8 @@ export const PERMISSION_SHORT: Record<Permission, string> = {
   "insights.view": "الإحصاء",
   "reports.export": "تصدير Excel",
   "reports.supporters": "تقرير الداعمين",
+  "announcements.send": "إرسال إشعار",
+  "announcements.all": "كل المرسَل",
 };
 export const PERMISSION_LIST = Object.keys(PERMISSIONS) as Permission[];
 
@@ -64,6 +69,7 @@ export const PERMISSION_GROUPS: readonly (readonly [string, readonly Permission[
   ["الطلاب", ["students.manage", "students.directory", "students.roster"]],
   ["التقارير", ["monthly.decide", "insights.view", "reports.export", "reports.supporters", "followup.remind"]],
   ["الإعداد", ["branch.launch", "admin.structure", "admin.settings", "admin.users", "access.manage"]],
+  ["التواصل", ["announcements.send", "announcements.all"]],
 ];
 export const isPermission = (x: unknown): x is Permission => typeof x === "string" && x in PERMISSIONS;
 

@@ -94,7 +94,7 @@ export function Page({ route, user }: { route: string[]; user: User }) {
     case "dropouts": return <DropoutsPage canOpenBranch={!sup} excel={may("reports.export")} />;
     case "supporters": return may("reports.supporters") ? <Supporters /> : <NotFound />;
     case "overview": return user.workspace === "admin" ? <Overview /> : <NotFound />;
-    case "notifications": return <Notifications />;
+    case "notifications": return <Notifications key={route.slice(0, 3).join("/")} route={route} user={user} />;
     case "account": return <Account user={user} />;
     case "admin": return user.workspace === "admin" ? <Admin tab={b} arg={c} user={user} /> : <NotFound />;
     default: return <NotFound />;

@@ -12,23 +12,26 @@ export interface NewNotification {
   dedupeKey?: string;
   /** مرجع الحدث للاستعلام عنه (بدل استخراجه من dedupeKey) */
   ref?: { branchId?: number; week?: string };
+  /** الإشعار اليدوي الذي جاء منه هذا السطر (قراءته = read_at هنا) */
+  announcementId?: number;
 }
 
 export async function insertInbox(q: Queryable, userIds: number[], n: NewNotification): Promise<OutgoingNotification[]> {
   if (!userIds.length) return [];
   return q.query<OutgoingNotification>(
-    `insert into notifications (user_id, kind, title, body, link, dedupe_key, ref_branch_id, ref_week)
-     select u, $2, $3, $4, $5, $6, $7, $8 from unnest($1::int[]) as u
+    `insert into notifications (user_id, kind, title, body, link, dedupe_key, ref_branch_id, ref_week, announcement_id)
+     select u, $2, $3, $4, $5, $6, $7, $8, $9 from unnest($1::int[]) as u
      on conflict (user_id, dedupe_key) do nothing
      returning id, user_id as "userId", kind, title, body, link`,
-    [[...new Set(userIds)], n.kind, n.title, n.body, n.link ?? null, n.dedupeKey ?? null, n.ref?.branchId ?? null, n.ref?.week ?? null],
+    [[...new Set(userIds)], n.kind, n.title, n.body, n.link ?? null, n.dedupeKey ?? null, n.ref?.branchId ?? null, n.ref?.week ?? null, n.announcementId ?? null],
   );
 }
 
 /** آخر مئة تنبيه للمستخدم. */
 export const listNotifications = (q: Queryable, userId: number) => q.query<NotificationDTO>(
-  `select id, kind, title, body, link, created_at as "createdAt", read_at as "readAt"
-     from notifications where user_id = $1 order by created_at desc, id desc limit 100`, [userId]);
+  `select n.id, n.kind, n.title, n.body, n.link, a.kind as "announcementKind", n.created_at as "createdAt", n.read_at as "readAt"
+     from notifications n left join announcements a on a.id = n.announcement_id
+    where n.user_id = $1 order by n.created_at desc, n.id desc limit 100`, [userId]);
 
 /** ids: تنبيهات بعينها، أو null للكل. */
 export const markRead = (q: Queryable, userId: number, ids: number[] | null) => q.query(

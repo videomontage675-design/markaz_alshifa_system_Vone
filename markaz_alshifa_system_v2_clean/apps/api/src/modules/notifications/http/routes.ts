@@ -5,8 +5,11 @@ import { badRequest, int, json } from "../../../shared/http";
 import { listNotifications, markRead } from "../infrastructure/inbox";
 import { subscribePush, unsubscribePush, type WebPushChannel } from "../infrastructure/channels/web-push";
 import type { NotificationChannel } from "../application/ports";
+import type { NotifyUsers } from "../application/notifier";
+import { announcementOptions, announcementReads, parseTarget, resolveRecipients, sendAnnouncement, sentAnnouncements } from "../application/announcements";
+import { authorize } from "../../access/index";
 
-export function notificationRoutes(ctx: AppContext, channels: { webPush: WebPushChannel; all: readonly NotificationChannel[] }) {
+export function notificationRoutes(ctx: AppContext, channels: { webPush: WebPushChannel; all: readonly NotificationChannel[]; notifyUsers: NotifyUsers }) {
   const r = new Hono<Env>();
   r.get("/notifications", async (c) => c.json({ items: await listNotifications(ctx.db, c.get("user").id) }));
   r.post("/notifications/read", async (c) => {
@@ -41,5 +44,18 @@ export function notificationRoutes(ctx: AppContext, channels: { webPush: WebPush
        on conflict (user_id, channel) do update set enabled = $3, updated_at = now()`, [c.get("user").id, ch.id, enabled]);
     return c.json({ ok: true });
   });
+
+  // ─── الإشعارات اليدوية (17 ديسمبر 2026) ─────────────────────────
+  r.get("/announcements/options", async (c) => c.json(await announcementOptions(ctx.db, c.get("user"))));
+  /** عدد من سيصله الإشعار، قبل الإرسال */
+  r.post("/announcements/preview", async (c) => {
+    const user = c.get("user");
+    authorize(user, "announcements.send");
+    return c.json({ count: (await resolveRecipients(ctx.db, user, parseTarget((await json(c)).target))).length });
+  });
+  r.post("/announcements", async (c) => c.json({ announcement: await sendAnnouncement(
+    { db: ctx.db, notifyUsers: channels.notifyUsers, background: ctx.background }, c.get("user"), await json(c)) }));
+  r.get("/announcements/sent", async (c) => c.json({ items: await sentAnnouncements(ctx.db, c.get("user")) }));
+  r.get("/announcements/:id", async (c) => c.json(await announcementReads(ctx.db, c.get("user"), int(c.req.param("id"), "الإشعار", 1))));
   return r;
 }

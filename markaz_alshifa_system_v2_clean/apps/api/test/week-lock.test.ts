@@ -231,7 +231,7 @@ describe("ترحيل قاعدة فيها بيانات (0003)", () => {
          values ($1, '2026-10', 'returned', $2, now(), 'x'), ($1, '2026-11', 'supervisor_approved', $2, now(), null)`, [c!.id, u!.id]);
       const links = await old.query("select user_id, branch_id from supervisor_branches order by user_id, branch_id");
       expect(await migrate(old)).toEqual(["0003_week_lock_edit_requests.sql", "0004_status_since_reminders.sql", "0005_close_public_access.sql", "0006_one_supervisor_per_branch.sql", "0007_ayah_ranges.sql", "0008_branch_launch.sql",
-        "0009_roles_permissions.sql", "0010_position_units.sql", "0011_notification_channels.sql"]);
+        "0009_roles_permissions.sql", "0010_position_units.sql", "0011_notification_channels.sql", "0012_announcements.sql"]);
       // 0009: كل ربط مشرف بفرع انتقل إلى user_branches كما هو
       expect(links.length).toBeGreaterThan(0);
       expect(await old.query("select user_id, branch_id from user_branches order by user_id, branch_id")).toEqual(links);

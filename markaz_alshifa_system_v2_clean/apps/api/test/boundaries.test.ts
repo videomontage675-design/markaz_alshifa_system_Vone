@@ -26,6 +26,7 @@ const OWNERS: Record<string, Module | "tooling"> = {
   monthly_reports: "monthly",
   notifications: "notifications", push_subscriptions: "notifications",
   notification_channel_prefs: "notifications", notification_deliveries: "notifications",
+  announcements: "notifications",
   // بيانات مرجعية يكتبها الترحيل وحده (وحدات الموضع: سجلها في packages/domain/src/units.ts)
   position_units: "tooling",
   schema_migrations: "tooling",

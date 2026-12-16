@@ -14,17 +14,23 @@ export interface Audience {
 }
 
 export type Notify = (q: Queryable, audiences: Audience[], message: NewNotification) => Promise<HandlerResult>;
+/** إلى أشخاص بأعينهم (الإشعار اليدوي): المستلمون حُسبوا وقُيّدوا بنطاق المرسِل قبل الوصول هنا */
+export type NotifyUsers = (q: Queryable, userIds: number[], message: NewNotification) => Promise<HandlerResult>;
 
-export function createNotifier(db: Db, channels: readonly NotificationChannel[]): Notify {
+export function createNotifier(db: Db, channels: readonly NotificationChannel[]): { notify: Notify; notifyUsers: NotifyUsers } {
   const active = channels.filter((c) => c.enabled);
-  return async (q, audiences, message) => {
-    const ids: number[] = [];
-    for (const a of audiences) ids.push(...await holders(q, a.permission, a.branchId));
-    const created = await insertInbox(q, [...new Set(ids)], message);
+  const notifyUsers: NotifyUsers = async (q, userIds, message) => {
+    const created = await insertInbox(q, [...new Set(userIds)], message);
     if (!created.length || !active.length) return { notified: created.length };
     const plan = await planDeliveries(q, created, active);
     return { notified: created.length, after: () => deliver(db, plan) };
   };
+  const notify: Notify = async (q, audiences, message) => {
+    const ids: number[] = [];
+    for (const a of audiences) ids.push(...await holders(q, a.permission, a.branchId));
+    return notifyUsers(q, ids, message);
+  };
+  return { notify, notifyUsers };
 }
 
 type Plan = { channel: NotificationChannel; batch: OutgoingNotification[] }[];

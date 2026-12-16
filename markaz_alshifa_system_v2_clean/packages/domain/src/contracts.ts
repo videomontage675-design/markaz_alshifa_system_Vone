@@ -6,6 +6,7 @@ import type { StudentStatus } from "./attendance";
 import type { StoredRecord } from "./week-flow";
 import type { WeeklyEntry } from "./weekly";
 import type { DataScope, Permission, PermissionOverride, Role, Workspace } from "./access";
+import type { AnnouncementKind } from "./announcements";
 import type { TimeSettings } from "./period";
 
 export interface BranchDTO {
@@ -125,7 +126,7 @@ export interface WeekErrorDetail {
 }
 
 export type NotificationKind = "week_submitted" | "dropout" | "monthly_submitted" | "monthly_approved" | "monthly_returned"
-  | "edit_requested" | "edit_allowed" | "edit_denied" | "upload_reminder" | "branch_launch" | "branch_official";
+  | "edit_requested" | "edit_allowed" | "edit_denied" | "upload_reminder" | "branch_launch" | "branch_official" | "announcement";
 
 export interface NotificationDTO {
   id: number;
@@ -134,6 +135,8 @@ export interface NotificationDTO {
   body: string;
   /** مسار داخل التطبيق، مثل #/month/12/2026-11 */
   link: string | null;
+  /** نوع الإشعار اليدوي (تعميم، إنذار…)، أو null للإشعار التلقائي */
+  announcementKind: AnnouncementKind | null;
   createdAt: string;
   readAt: string | null;
 }

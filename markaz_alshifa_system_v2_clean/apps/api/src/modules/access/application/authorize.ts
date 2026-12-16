@@ -1,4 +1,4 @@
-// التفويض (ADR-0006 + ADR-0017 المقترح): الموضع الوحيد الذي يجيب «هل يُسمح؟».
+// التفويض (ADR-0006 + ADR-0017): الموضع الوحيد الذي يجيب «هل يُسمح؟».
 // كل حالة استخدام تسأل عن إذن بعينه، لا عن دور. والنطاق (الفروع) يُسأل عنه هنا أيضاً.
 import { can, inScope, type Permission, type Principal } from "@alshifa/domain";
 import { forbidden } from "../../../shared/http";

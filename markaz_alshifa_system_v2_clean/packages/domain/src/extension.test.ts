@@ -1,4 +1,4 @@
-// نقاط التوسع في الحزمة (ADR-0017، مقترح): الإذن الفعلي، وسجل وحدات الموضع، وقراءة الموضع الواحدة.
+// نقاط التوسع في الحزمة (ADR-0017): الإذن الفعلي، وسجل وحدات الموضع، وقراءة الموضع الواحدة.
 import { describe, expect, it } from "vitest";
 import { can, effectivePermissions, inScope, PERMISSION_GROUPS, PERMISSION_LIST } from "./access";
 import { isValidRange, readRange } from "./memorization";

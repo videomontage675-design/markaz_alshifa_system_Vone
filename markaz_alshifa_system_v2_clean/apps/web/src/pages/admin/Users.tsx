@@ -1,4 +1,4 @@
-// الإعداد: الحسابات، وأدوارها، وما مُنح لكل حساب أو سُحب منه زيادة على دوره (ADR-0017، مقترح).
+// الإعداد: الحسابات، وأدوارها، وما مُنح لكل حساب أو سُحب منه زيادة على دوره (ADR-0017).
 // الأدوار تأتي من الخادم (جدول roles): دور جديد يظهر هنا دون تعديل هذه الشاشة.
 import { useEffect, useState } from "react";
 import { can, effectivePermissions, PERMISSION_GROUPS, PERMISSION_LIST, PERMISSION_SHORT, type Permission, type PermissionOverride, type RoleDTO, type UserDTO } from "@alshifa/domain";

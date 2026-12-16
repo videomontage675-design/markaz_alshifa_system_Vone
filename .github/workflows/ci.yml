@@ -30,7 +30,7 @@ jobs:
         env:
           VITE_BASE: /${{ github.event.repository.name }}/
 
-  # النسخة الثانية (markaz_alshifa_system_v2_clean، ADR-0017 مقترح): الأنواع، والاختبارات، والبناء.
+  # النسخة الثانية (markaz_alshifa_system_v2_clean، ADR-0017): الأنواع، والاختبارات، والبناء.
   check-v2:
     runs-on: ubuntu-latest
     defaults:

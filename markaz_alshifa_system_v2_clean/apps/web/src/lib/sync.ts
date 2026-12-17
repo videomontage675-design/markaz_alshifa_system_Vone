@@ -163,7 +163,7 @@ export async function dismissFailed(cmd: WeekCommand, dropDraft = false) {
 }
 
 let renewal: Promise<void> | null = null;
-/** عاد الاتصال، أو عاد المستخدم إلى التطبيق، أو مضت دقائق: نجرّب الخادم، وهو يخبرنا بالحال. */
+/** عاد الاتصال، أو عاد المستخدم إلى التطبيق، أو حان موعد المزامنة الدورية. */
 export function reconnect(): Promise<void> {
   if (!userId || state.authExpired) return Promise.resolve();
   renewal ??= refresh()
@@ -181,17 +181,18 @@ export function renewNow() {
 export const wentOffline = () => emit({ online: false });
 
 /** تحديث دوري والشاشة مفتوحة: يظهر ما رفعه غيره دون خروج ودخول. ولا يكون أثناء إدخال الأسبوع، فلا يتغير الكشف تحت يد المشرف. */
-const RENEW_MS = 5 * 60_000;
+const SYNC_POLL_MS = 15_000;
+const RENEW_MS = SYNC_POLL_MS;
 const entering = () => /^#\/?week\//.test(location.hash);
 
-/** محاولة دورية ما دام الخادم غير متاح أو في الطابور شيء (الخادم المجاني قد يكون نائماً فيستيقظ بعد دقيقة). */
+/** مزامنة تلقائية سريعة في التبويبات النشطة، مع تجنب تحديث الكشف أثناء إدخاله. */
 let probing = false;
 setInterval(() => {
   if (!userId || state.authExpired || probing) return;
   if (!state.online) { probing = true; void refresh().then((ok) => { probing = false; if (ok) void flush(); }); }
   else if (state.outbox.some((i) => !i.failed)) void flush();
   else if (!document.hidden && !entering() && Date.now() - triedAt >= RENEW_MS) void reconnect();
-}, 30_000);
+}, SYNC_POLL_MS);
 
 // العودة إلى التطبيق بعد غياب: قد تكون المديرة ردّت على طلب، أو رفع مشرف آخر
 document.addEventListener("visibilitychange", () => {

@@ -1,4 +1,5 @@
-# نشر الواجهة على GitHub Pages (ADR-0015).
+# نشر الواجهة على GitHub Pages (ADR-0015)، من النسخة الثانية markaz_alshifa_system_v2_clean (17 ديسمبر 2026).
+# النسخة الأولى prototype/ باقية في المستودع ولا تُنشر.
 # عنوان الخادم يأتي من متغير المستودع API_URL (ليس سراً: يراه كل متصفح).
 name: Deploy web to Pages
 
@@ -6,9 +7,9 @@ on:
   push:
     branches: [main]
     paths:
-      - prototype/apps/web/**
-      - prototype/packages/**
-      - prototype/package-lock.json
+      - markaz_alshifa_system_v2_clean/apps/web/**
+      - markaz_alshifa_system_v2_clean/packages/**
+      - markaz_alshifa_system_v2_clean/package-lock.json
       - .github/workflows/pages.yml
   workflow_dispatch:
 
@@ -26,7 +27,7 @@ jobs:
     runs-on: ubuntu-latest
     defaults:
       run:
-        working-directory: prototype
+        working-directory: markaz_alshifa_system_v2_clean
     steps:
       - uses: actions/checkout@v4
       - name: Require API_URL
@@ -39,7 +40,7 @@ jobs:
         with:
           node-version: 22
           cache: npm
-          cache-dependency-path: prototype/package-lock.json
+          cache-dependency-path: markaz_alshifa_system_v2_clean/package-lock.json
       - run: npm ci
       - run: npm run build -w @alshifa/web
         env:
@@ -47,7 +48,7 @@ jobs:
           VITE_API_URL: ${{ vars.API_URL }}
       - uses: actions/upload-pages-artifact@v3
         with:
-          path: prototype/apps/web/dist
+          path: markaz_alshifa_system_v2_clean/apps/web/dist
 
   deploy:
     needs: build

@@ -1,0 +1,4 @@
+.vercel
+node_modules
+# سكربتات النقل لمرة واحدة (موثقة في docs/02-restructure-report.md)
+.restructure/

@@ -1,0 +1,216 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<title>«أذونات الحساب»: أربعة أشكال</title>
+<link rel="stylesheet" href="../../../apps/web/src/styles/tokens.css">
+<style>
+  * { box-sizing: border-box; }
+  body { margin: 0; background: #E9E1D2; font-family: var(--font-body); color: var(--ink); }
+  .canvas { width: 1780px; padding: 36px 40px 30px; }
+  .canvas-head { display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 26px; }
+  .canvas-head h1 { margin: 0; font: 800 30px var(--font-display); color: var(--brown-900); }
+  .canvas-head p { margin: 0; color: var(--muted); font-size: 16px; }
+  .row4 { display: grid; grid-template-columns: repeat(4, 400px); gap: 40px; justify-content: space-between; }
+  .opt-name { display: flex; align-items: center; gap: 10px; margin: 0 4px 12px; font: 800 21px var(--font-display); color: var(--brown-900); }
+  .opt-name b { display: inline-grid; place-items: center; width: 34px; height: 34px; border-radius: 50%; background: var(--brown-900); color: var(--gold-2); font-size: 18px; }
+  .opt-q { margin: -6px 4px 12px; color: var(--muted); font-size: 14px; line-height: 1.55; height: 44px; overflow: hidden; }
+  .verdict { margin: 14px 4px 0; font-size: 14px; line-height: 1.7; }
+  .verdict .score { font: 800 15px var(--font-display); color: var(--brown-900); }
+  .verdict ul { margin: 4px 0 0; padding-inline-start: 18px; }
+  .verdict li.p::marker { content: "+  "; color: var(--ok); font-weight: 800; }
+  .verdict li.m::marker { content: "−  "; color: var(--warn); font-weight: 800; }
+  .pick { outline: 3px solid var(--gold); outline-offset: 10px; border-radius: 48px; }
+
+  .phone { width: 400px; height: 820px; border-radius: 44px; background: #1b1410; padding: 12px; box-shadow: 0 18px 40px -18px rgba(28,20,13,.55); }
+  .screen { position: relative; width: 100%; height: 100%; border-radius: 34px; overflow: hidden; background: var(--paper); display: flex; flex-direction: column; }
+  .ribbon { background: var(--warn-soft); color: var(--warn); font-size: 11px; font-weight: 700; text-align: center; padding: 3px 0; }
+  .statusbar { height: 54px; border-bottom: 2px solid var(--gold); background-color: var(--brown-700);
+    background-image: radial-gradient(circle at 18px 18px, var(--pattern-dot) 2px, transparent 2px); background-size: 36px 36px; }
+  .under { padding: 14px 16px; display: grid; gap: 10px; opacity: .45; }
+  .under .bar { height: 30px; border-radius: 8px; background: var(--surface); border: 1px solid var(--line); }
+  .scrim { position: absolute; inset: 0; background: rgba(28,20,13,.45); }
+  .sheet { position: absolute; inset: 70px 0 0; background: var(--paper); border-radius: 22px 22px 0 0; display: flex; flex-direction: column; overflow: hidden; }
+  .sheet-head { display: flex; align-items: center; justify-content: space-between; padding: 14px 16px; background: var(--cream); border-bottom: 1px solid var(--line); }
+  .sheet-head b { font: 800 18px var(--font-display); }
+  .close { padding: 6px 14px; border-radius: 999px; border: 1.5px solid #CDBB98; font-size: 13px; font-weight: 700; }
+  .sheet-body { flex: 1; overflow: hidden; padding: 14px 16px; display: grid; gap: 14px; align-content: start; }
+  .sheet-foot { padding: 12px 16px 16px; border-top: 1px solid var(--line); background: var(--cream); }
+  .btn { display: flex; align-items: center; justify-content: center; min-height: 46px; border-radius: 999px; font: 700 15px var(--font-body); background: var(--brown-900); color: var(--cream); }
+  .btn.quiet { background: transparent; color: var(--ink); border: 1.5px dashed var(--gold-deep); min-height: 42px; }
+
+  .who { display: flex; align-items: center; gap: 10px; }
+  .av { width: 40px; height: 40px; border-radius: 50%; display: grid; place-items: center; background: var(--gold); color: var(--brown-900); font: 800 17px var(--font-display); }
+  .who b { font: 800 16px var(--font-display); display: block; }
+  .who small { color: var(--muted); font-size: 12.5px; }
+  .h { margin: 0; display: flex; align-items: center; gap: 8px; font: 800 14.5px var(--font-display); color: var(--brown-700); }
+  .h .n { font: 700 12px var(--font-body); padding: 0 8px; border-radius: 999px; background: var(--cream-2); color: var(--muted); }
+  .chips { display: flex; flex-wrap: wrap; gap: 7px; }
+  .c { display: inline-flex; align-items: center; gap: 6px; padding: 6px 12px; border-radius: 999px; font-size: 13px; font-weight: 600; border: 1.5px solid var(--line); background: var(--cream-2); }
+  .c i { font-style: normal; font-weight: 800; color: var(--gold-deep); }
+  .c.role { background: var(--ok-soft); border-color: var(--ok); }
+  .c.role i { color: var(--ok); }
+  .c.grant { background: #FFF4D6; border-color: var(--gold); }
+  .c.revoke { background: transparent; border-color: var(--warn); color: var(--warn); text-decoration: line-through; }
+  .c.off { background: transparent; border-style: dashed; border-color: #CDBB98; color: var(--muted); }
+
+  /* ٢ */
+  .ex { display: flex; align-items: center; gap: 10px; padding: 12px; border-radius: 14px; background: var(--surface); border: 1px solid var(--line); }
+  .ex .tag { padding: 2px 10px; border-radius: 999px; font-size: 12px; font-weight: 800; }
+  .tag.g { background: #FFF4D6; color: var(--gold-deep); }
+  .tag.r { background: var(--warn-soft); color: var(--warn); }
+  .ex b { font-size: 14.5px; }
+  .ex .x { margin-inline-start: auto; color: var(--muted); font-weight: 800; }
+  /* ٣ */
+  .grp { font-size: 12px; font-weight: 800; color: var(--muted); margin: 2px 0 -6px; }
+  .sw-row { display: flex; align-items: center; gap: 8px; padding: 9px 0; border-bottom: 1px solid var(--line); font-size: 14.5px; }
+  .sw-row .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--gold); }
+  .sw { margin-inline-start: auto; width: 42px; height: 24px; border-radius: 999px; background: #D9CDB5; position: relative; flex: none; }
+  .sw::after { content: ""; position: absolute; top: 3px; inset-inline-end: 3px; width: 18px; height: 18px; border-radius: 50%; background: #fff; }
+  .sw.on { background: var(--ok); }
+  .sw.on::after { inset-inline-end: auto; inset-inline-start: 3px; }
+  /* ٤ */
+  .field { display: grid; gap: 5px; font-size: 13px; color: var(--muted); }
+  .input { height: 40px; border-radius: 10px; border: 1.5px solid #CDBB98; background: var(--cream); padding: 0 12px; display: flex; align-items: center; color: var(--ink); font-size: 14px; }
+  .sec { border-top: 1px solid var(--line); padding-top: 12px; display: grid; gap: 8px; }
+</style>
+</head>
+<body>
+<div class="canvas">
+  <div class="canvas-head">
+    <h1>«أذونات الحساب»: استثناءات شخص واحد عن دوره · أربعة أشكال</h1>
+    <p>بيانات وهمية · المثال: مشرف عناقب، مُنح «التذكير» وسُحب منه «تصدير Excel»</p>
+  </div>
+  <div class="row4">
+
+    <!-- ١ -->
+    <div>
+      <div class="opt-name"><b>1</b>شارات في ثلاث مجموعات</div>
+      <p class="opt-q">كشاشة الأدوار: شارات دوره، ثم ما مُنح له، ثم ما لا يستطيع. لمسة الشارة تمنح أو تسحب.</p>
+      <div class="phone pick"><div class="screen">
+        <div class="ribbon">نسخة تجريبية · بيانات وهمية</div>
+        <div class="statusbar"></div>
+        <div class="under"><div class="bar"></div><div class="bar"></div><div class="bar"></div></div>
+        <div class="scrim"></div>
+        <div class="sheet">
+          <div class="sheet-head"><b>أذونات مشرف عناقب</b><span class="close">إغلاق</span></div>
+          <div class="sheet-body">
+            <p class="h">من دوره: مشرف الفرع <span class="n">6</span></p>
+            <div class="chips">
+              <span class="c role">رفع الكشف <i>×</i></span><span class="c role">طلب تعديل <i>×</i></span>
+              <span class="c role">إدارة الطلاب <i>×</i></span><span class="c role">نقل الطلاب <i>×</i></span>
+              <span class="c role">الإحصاء <i>×</i></span><span class="c revoke">تصدير Excel <i>↺</i></span>
+            </div>
+            <p class="h">مُنح له <span class="n">1</span></p>
+            <div class="chips"><span class="c grant">التذكير <i>×</i></span></div>
+            <p class="h">لا يستطيع <span class="n">9</span></p>
+            <div class="chips">
+              <span class="c off">قرار التعديل <i>+</i></span><span class="c off">اعتماد الشهر <i>+</i></span>
+              <span class="c off">الكشوف الأولى <i>+</i></span><span class="c off">بداية الفرع <i>+</i></span>
+              <span class="c off">تقرير الداعمين <i>+</i></span><span class="c off">الحسابات <i>+</i></span>
+            </div>
+          </div>
+          <div class="sheet-foot"><span class="btn">حفظ</span></div>
+        </div>
+      </div></div>
+      <div class="verdict"><span class="score">الأنسب · 9/10</span>
+        <ul><li class="p">نفس طريقة «الأدوار» المعتمدة: لا شيء جديد يُتعلَّم</li>
+        <li class="p">المسحوب مشطوب، والممنوح بلون الذهب: الفرق يُرى بنظرة</li>
+        <li class="m">كل الصلاحيات معروضة دائماً، وإن لم يكن للشخص استثناء</li></ul></div>
+    </div>
+
+    <!-- ٢ -->
+    <div>
+      <div class="opt-name"><b>2</b>الاستثناءات فقط</div>
+      <p class="opt-q">سطر واحد يلخص دوره، ثم الاستثناءات وحدها، وزر «+ استثناء» يفتح قائمة الصلاحيات.</p>
+      <div class="phone"><div class="screen">
+        <div class="ribbon">نسخة تجريبية · بيانات وهمية</div>
+        <div class="statusbar"></div>
+        <div class="under"><div class="bar"></div><div class="bar"></div><div class="bar"></div></div>
+        <div class="scrim"></div>
+        <div class="sheet">
+          <div class="sheet-head"><b>أذونات مشرف عناقب</b><span class="close">إغلاق</span></div>
+          <div class="sheet-body">
+            <div class="who"><span class="av">م</span><div><b>مثل دوره</b><small>مشرف الفرع · 6 صلاحيات</small></div></div>
+            <p class="h">الاستثناءات <span class="n">2</span></p>
+            <div class="ex"><span class="tag g">منح</span><b>التذكير</b><span class="x">×</span></div>
+            <div class="ex"><span class="tag r">سحب</span><b>تصدير Excel</b><span class="x">×</span></div>
+            <span class="btn quiet">+ استثناء</span>
+          </div>
+          <div class="sheet-foot"><span class="btn">حفظ</span></div>
+        </div>
+      </div></div>
+      <div class="verdict"><span class="score">8/10</span>
+        <ul><li class="p">أخف شاشة: من لا استثناء له يرى سطراً واحداً</li>
+        <li class="p">يجيب مباشرة: بماذا يختلف عن دوره؟</li>
+        <li class="m">المنح يحتاج لمستين: «+ استثناء» ثم اختيار الصلاحية</li></ul></div>
+    </div>
+
+    <!-- ٣ -->
+    <div>
+      <div class="opt-name"><b>3</b>مفتاح لكل صلاحية</div>
+      <p class="opt-q">قائمة كإعدادات الجوال: مفتاح تشغيل لكل صلاحية، ونقطة ذهبية حيث يختلف عن دوره.</p>
+      <div class="phone"><div class="screen">
+        <div class="ribbon">نسخة تجريبية · بيانات وهمية</div>
+        <div class="statusbar"></div>
+        <div class="under"><div class="bar"></div><div class="bar"></div><div class="bar"></div></div>
+        <div class="scrim"></div>
+        <div class="sheet">
+          <div class="sheet-head"><b>أذونات مشرف عناقب</b><span class="close">إغلاق</span></div>
+          <div class="sheet-body" style="gap:4px">
+            <p class="grp">الأسبوع</p>
+            <div class="sw-row">رفع الكشف<span class="sw on"></span></div>
+            <div class="sw-row">طلب تعديل<span class="sw on"></span></div>
+            <div class="sw-row">قرار التعديل<span class="sw"></span></div>
+            <p class="grp" style="margin-top:8px">الطلاب</p>
+            <div class="sw-row">إدارة الطلاب<span class="sw on"></span></div>
+            <div class="sw-row">نقل الطلاب<span class="sw on"></span></div>
+            <p class="grp" style="margin-top:8px">التقارير</p>
+            <div class="sw-row">الإحصاء<span class="sw on"></span></div>
+            <div class="sw-row">تصدير Excel <span class="dot"></span><span class="sw"></span></div>
+            <div class="sw-row">التذكير <span class="dot"></span><span class="sw on"></span></div>
+            <div class="sw-row">اعتماد الشهر<span class="sw"></span></div>
+          </div>
+          <div class="sheet-foot"><span class="btn">حفظ</span></div>
+        </div>
+      </div></div>
+      <div class="verdict"><span class="score">7/10</span>
+        <ul><li class="p">مألوف من إعدادات الجوال، ومجموع بالمجال</li>
+        <li class="m">16 مفتاحاً تحتاج تمريراً</li>
+        <li class="m">النقطة الذهبية وحدها تفرّق الاستثناء عن الدور</li></ul></div>
+    </div>
+
+    <!-- ٤ -->
+    <div>
+      <div class="opt-name"><b>4</b>داخل نافذة الحساب</div>
+      <p class="opt-q">لا نافذة منفصلة: قسم «الأذونات» في نافذة تعديل الحساب نفسها، تحت الاسم والفروع.</p>
+      <div class="phone"><div class="screen">
+        <div class="ribbon">نسخة تجريبية · بيانات وهمية</div>
+        <div class="statusbar"></div>
+        <div class="under"><div class="bar"></div><div class="bar"></div><div class="bar"></div></div>
+        <div class="scrim"></div>
+        <div class="sheet">
+          <div class="sheet-head"><b>تعديل مشرف عناقب</b><span class="close">إغلاق</span></div>
+          <div class="sheet-body" style="gap:10px">
+            <div class="field">الاسم<span class="input">مشرف عناقب</span></div>
+            <div class="field">الفروع<div class="chips"><span class="c role">عناقب</span></div></div>
+            <div class="sec">
+              <p class="h">الأذونات · مثل مشرف الفرع</p>
+              <div class="chips"><span class="c grant">+ التذكير</span><span class="c revoke">تصدير Excel</span></div>
+              <span class="btn quiet">تعديل الأذونات</span>
+            </div>
+            <div class="field">الحالة<span class="input">فعّال</span></div>
+          </div>
+          <div class="sheet-foot"><span class="btn">حفظ</span></div>
+        </div>
+      </div></div>
+      <div class="verdict"><span class="score">6/10</span>
+        <ul><li class="p">كل ما يخص الحساب في مكان واحد</li>
+        <li class="m">النافذة تطول، والتعديل الفعلي يحتاج نافذة ثانية على أي حال</li>
+        <li class="m">يخلط بيانات الحساب بصلاحياته</li></ul></div>
+    </div>
+
+  </div>
+</div>
+</body>
+</html>

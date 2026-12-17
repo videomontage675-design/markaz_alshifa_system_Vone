@@ -30,6 +30,26 @@ jobs:
         env:
           VITE_BASE: /${{ github.event.repository.name }}/
 
+  # النسخة الثانية (markaz_alshifa_system_v2_clean، ADR-0017): الأنواع، والاختبارات، والبناء.
+  check-v2:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: markaz_alshifa_system_v2_clean
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: markaz_alshifa_system_v2_clean/package-lock.json
+      - run: npm ci
+      - run: npm run typecheck
+      - run: npm test
+      - run: npm run build
+        env:
+          VITE_BASE: /${{ github.event.repository.name }}/
+
   # اختبارات الشاشات لكل دور (prototype/e2e): متصفح حقيقي على نسخة منفصلة ببيانات وهمية تُبذر في كل تشغيل.
   e2e:
     runs-on: ubuntu-latest
@@ -52,4 +72,28 @@ jobs:
         with:
           name: e2e-results
           path: prototype/test-results/
+          retention-days: 7
+
+  # اختبارات شاشات النسخة الثانية: الأدوار كلها بمتصفح حقيقي، كما في prototype.
+  e2e-v2:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: markaz_alshifa_system_v2_clean
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: markaz_alshifa_system_v2_clean/package-lock.json
+      - run: npm ci
+      - run: npx playwright install --with-deps chromium
+      - run: npm run e2e
+      # عند الفشل: صور وتتبّع الخطوات، وكلها بيانات وهمية
+      - uses: actions/upload-artifact@v4
+        if: failure()
+        with:
+          name: e2e-v2-results
+          path: markaz_alshifa_system_v2_clean/test-results/
           retention-days: 7

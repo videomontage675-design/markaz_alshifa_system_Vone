@@ -4,7 +4,7 @@ import type { AppContext, Env } from "../../../shared/context";
 import { int, json, unauthenticated } from "../../../shared/http";
 import { login } from "../application/login";
 import { resolveSession, revokeSession } from "../application/sessions";
-import { listUsers, saveUser } from "../application/users";
+import { changePassword, listUsers, saveUser } from "../application/users";
 
 /** الدخول وحده بلا جلسة. */
 export function publicIdentityRoutes(ctx: AppContext) {
@@ -32,6 +32,10 @@ export function identityRoutes(ctx: AppContext) {
     return c.json({ ok: true });
   });
   r.get("/me", (c) => c.json({ user: c.get("user") }));
+  r.post("/auth/change-password", async (c) => {
+    await changePassword(ctx.db, c.get("user"), await json(c), c.get("token"));
+    return c.json({ ok: true });
+  });
   r.get("/admin/users", async (c) => c.json({ users: await listUsers(ctx.db, c.get("user")) }));
   r.post("/admin/users", async (c) => c.json(await saveUser(ctx.db, c.get("user"), null, await json(c))));
   r.patch("/admin/users/:id", async (c) => c.json(await saveUser(ctx.db, c.get("user"), id(c.req.param("id")), await json(c))));

@@ -120,6 +120,12 @@ export async function updateStudent(db: Db, user: AuthUser, id: number, b: Recor
     if (b.guardianPhone !== undefined) set("guardian_phone", optStr(b.guardianPhone, "جوال ولي الأمر", 30));
     if (b.birthYear !== undefined) set("birth_year", b.birthYear === null ? null : int(b.birthYear, "سنة الميلاد", 1940, 2100));
     if (b.direction !== undefined) set("memorization_direction", oneOf(b.direction, DIRECTIONS, "اتجاه الحفظ"));
+    if (b.baseline !== undefined) {
+      const baseline = parseRange(b.baseline, "موضع الحفظ");
+      // الموضع يُغيَّر منفرداً كسجل حالٍ، والسجل السابق لا يُعاد بناؤه.
+      const values = positionValues(baseline, "baseline");
+      positionColumns("baseline").forEach((column, i) => set(column, values[i]));
+    }
     if (b.enrolledOn !== undefined) set("enrolled_on", enrolledDate(b.enrolledOn));
     if (b.fullName !== undefined) {
       const name = str(b.fullName, "اسم الطالب", 120).replace(/\s+/g, " ");
@@ -144,9 +150,8 @@ export async function transferStudent(db: Db, user: AuthUser, id: number, b: Rec
   await db.tx(async (q) => {
     const { st } = await studentInScope(q, user, id);
     if (st.circle_id === toCircleId) throw badRequest("الطالب في هذه الحلقة أصلاً.");
-    const to = await one<{ id: number; gender: string; status: string }>(
-      q, "select id, gender, status from circles where id = $1", [toCircleId]);
-    if (!to || to.status !== "active") throw notFound("الحلقة الجديدة غير موجودة أو موقوفة.");
+    const to = await circleInScope(q, user, toCircleId);
+    if (to.status !== "active") throw notFound("الحلقة الجديدة غير موجودة أو موقوفة.");
     await q.query(
       `update students set circle_id = $2, updated_at = now(),
               notebook_order = (select coalesce(max(notebook_order), 0) + 1 from students where circle_id = $2)
@@ -177,10 +182,65 @@ export async function reorderCircle(db: Db, user: AuthUser, circleId: number, b:
   });
 }
 
+export async function memorizationPaths(q: Queryable) {
+  return q.query<{ code: string; label: string; kind: string }>(
+    "select code, label, kind from memorization_paths where is_active order by sort_order",
+  );
+}
+
+export async function studentMemorizationPath(q: Queryable, user: AuthUser, studentId: number) {
+  await studentInScope(q, user, studentId);
+  return one<{
+    pathCode: string; label: string; kind: string; startUnit: string | null;
+    startNumber: number | null; startAyah: number | null; startPage: number | null; changedAt: string;
+  }>(
+    q,
+    `select p.path_code as "pathCode", m.label, m.kind,
+            p.start_unit as "startUnit", p.start_number as "startNumber",
+            p.start_ayah as "startAyah", p.start_page as "startPage",
+            p.changed_at as "changedAt"
+       from student_memorization_paths p join memorization_paths m on m.code = p.path_code
+      where p.student_id = $1 order by p.changed_at desc, p.id desc limit 1`,
+    [studentId],
+  );
+}
+
+export async function setStudentMemorizationPath(db: Db, user: AuthUser, studentId: number, b: Record<string, unknown>) {
+  authorize(user, "students.manage");
+  const pathCode = str(b.pathCode, "مسار الحفظ", 30);
+  await db.tx(async (q) => {
+    await studentInScope(q, user, studentId);
+    const path = await one<{ code: string }>(
+      q, "select code from memorization_paths where code = $1 and is_active", [pathCode]);
+    if (!path) throw badRequest("مسار الحفظ غير معروف.");
+    const start = b.start ? readRange(b.start) : null;
+    if (start === undefined) throw badRequest("نقطة البداية غير صالحة.");
+    if (start && !isValidRange(start)) throw badRequest("نقطة البداية خارج حدود الموضع.");
+    await q.query(
+      `insert into student_memorization_paths
+         (student_id, path_code, start_unit, start_number, start_ayah, start_page, changed_by)
+       values ($1, $2, $3, $4, $5, $6, $7)`,
+      [studentId, pathCode, start?.unit ?? null, start?.from ?? null,
+       start?.fromAyah ?? null, start?.unit === "page" ? start.to : null, user.id],
+    );
+    await q.query(
+      "insert into audit_log (user_id, action, entity, entity_id, details) values ($1, 'memorization_path_change', 'student', $2, $3)",
+      [user.id, String(studentId), JSON.stringify({ pathCode, start: start ?? null })],
+    );
+  });
+}
+
 /** دليل الحلقات للنقل: الاسم والفرع فقط، دون أي بيانات طلاب. */
-export async function circleDirectory(q: Queryable) {
+export async function circleDirectory(q: Queryable, user: AuthUser) {
+  authorize(user, "students.directory");
+  const ids = user.circleIds ?? null;
+  const branches = user.branchIds;
   return q.query<{ id: number; name: string; branchName: string; branchId: number; gender: string }>(
     `select c.id, c.name, b.name as "branchName", b.id as "branchId", c.gender from circles c join branches b on b.id = c.branch_id
-      where c.status = 'active' and b.status = 'active' order by b.id, c.id`,
+      where c.status = 'active' and b.status = 'active'
+        and ($1::int[] is null or c.id = any($1))
+        and ($2::smallint[] is null or c.branch_id = any($2))
+      order by b.id, c.id`,
+    [ids, branches],
   );
 }

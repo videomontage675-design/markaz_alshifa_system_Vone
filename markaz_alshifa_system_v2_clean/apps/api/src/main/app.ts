@@ -13,6 +13,7 @@ import { accessRoutes } from "../modules/access/index";
 import { authenticate, identityRoutes, publicIdentityRoutes } from "../modules/identity/index";
 import { organizationRoutes } from "../modules/organization/index";
 import { studentRoutes } from "../modules/students/index";
+import { dailyRoutes } from "../modules/daily/index";
 import { weeklyRoutes } from "../modules/weekly/index";
 import { monthlyRoutes } from "../modules/monthly/index";
 import { insightsRoutes } from "../modules/insights/index";
@@ -90,7 +91,7 @@ export function createApp(db: Db, config: AppConfig) {
   const a = new Hono<Env>();
   a.use("*", authenticate(ctx));
   for (const routes of [
-    identityRoutes(ctx), accessRoutes(ctx), organizationRoutes(ctx), studentRoutes(ctx),
+    identityRoutes(ctx), accessRoutes(ctx), organizationRoutes(ctx), studentRoutes(ctx), dailyRoutes(ctx),
     weeklyRoutes(ctx), monthlyRoutes(ctx), insightsRoutes(ctx), notificationRoutes(ctx, { webPush, all: channels, notifyUsers: notifier.notifyUsers }),
   ]) a.route("/", routes);
   app.route("/", a);

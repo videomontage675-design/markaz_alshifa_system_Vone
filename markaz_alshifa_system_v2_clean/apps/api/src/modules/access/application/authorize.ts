@@ -1,6 +1,6 @@
 // التفويض (ADR-0006 + ADR-0017): الموضع الوحيد الذي يجيب «هل يُسمح؟».
 // كل حالة استخدام تسأل عن إذن بعينه، لا عن دور. والنطاق (الفروع) يُسأل عنه هنا أيضاً.
-import { can, inScope, type Permission, type Principal } from "@alshifa/domain";
+import { can, inCircleScope, inScope, type Permission, type Principal } from "@alshifa/domain";
 import { forbidden } from "../../../shared/http";
 
 /** يرفض إن لم يملك المستخدم الإذن. */
@@ -16,4 +16,9 @@ export function authorizeAny(user: Pick<Principal, "permissions">, ...permission
 /** يرفض إن كان الفرع خارج نطاق المستخدم. */
 export function authorizeBranch(user: Pick<Principal, "branchIds">, branchId: number): void {
   if (!inScope(user, branchId)) throw forbidden();
+}
+
+/** يرفض إن كانت الحلقة خارج نطاق المستخدم؛ يشمل نطاق الدور على مستوى الحلقات. */
+export function authorizeCircle(user: Principal, circleId: number, branchId: number): void {
+  if (!inCircleScope(user, circleId, branchId)) throw forbidden();
 }

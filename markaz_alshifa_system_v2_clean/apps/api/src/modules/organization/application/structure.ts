@@ -112,6 +112,10 @@ export async function saveSettings(db: Db, user: AuthUser, b: Record<string, unk
   if (b.default_direction !== undefined) {
     values.push(["default_direction", oneOf(b.default_direction, ["forward", "backward"] as const, "الاتجاه الافتراضي")]);
   }
+  if (b.password_change_enabled !== undefined) {
+    if (typeof b.password_change_enabled !== "boolean") throw badRequest("إعداد تغيير كلمة المرور غير صالح.");
+    values.push(["password_change_enabled", b.password_change_enabled]);
+  }
   if (b.upload_deadline !== undefined) {
     const d = b.upload_deadline as { weekday?: unknown; time?: unknown };
     const time = typeof d?.time === "string" && /^([01]\d|2[0-3]):[0-5]\d$/.test(d.time) ? d.time : null;

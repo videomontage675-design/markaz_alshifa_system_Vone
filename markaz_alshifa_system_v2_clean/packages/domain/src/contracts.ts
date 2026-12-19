@@ -72,13 +72,55 @@ export interface Bootstrap {
   teachers: TeacherDTO[];
   circles: CircleDTO[];
   students: StudentDTO[];
+  studentPaths: StudentPathDTO[];
   grades: { code: string; label: string }[];
-  settings: { dropout_weeks: number; upload_deadline: { weekday: number; time: string }; default_direction: Direction } & TimeSettings;
+  dailyRecitationTypes: DailyRecitationTypeDTO[];
+  settings: {
+    dropout_weeks: number;
+    upload_deadline: { weekday: number; time: string };
+    default_direction: Direction;
+    password_change_enabled: boolean;
+  } & TimeSettings;
   /** رفع الأسابيع في النطاق، لآخر 12 أسبوعاً */
   submissions: SubmissionDTO[];
   /** للمشرف: آخر 4 أسابيع مرفوعة لكل طالب (للتوقع وملخص الاستثناءات دون اتصال)، وكل كشف مفتوح للتعديل وما قبله، وما قبل كل أسبوع لم يُرفع */
   records: StoredRecord[];
   unreadNotifications: number;
+}
+
+export interface DailyRecitationTypeDTO {
+  code: string;
+  label: string;
+  isActive: boolean;
+  sortOrder: number;
+}
+
+export interface StudentPathDTO {
+  studentId: number;
+  pathCode: string;
+  label: string;
+  kind: string;
+  start: Range | null;
+  changedAt: string;
+}
+
+export type DailyAttendanceStatus = "present" | "absent" | "late" | "excused";
+
+export interface DailyAttendanceDTO {
+  studentId: number;
+  status: DailyAttendanceStatus;
+  note: string | null;
+  recordedAt: string;
+}
+
+export interface DailyRecitationDTO {
+  id: string;
+  studentId: number;
+  typeCode: string;
+  range: Range;
+  grade: string | null;
+  note: string | null;
+  recordedAt: string;
 }
 
 /** أمر رفع الأسبوع (ADR-0003): الأسبوع كاملاً، بمفتاح عدم تكرار. */
@@ -259,6 +301,11 @@ export interface SessionUser {
   permissions: Permission[];
   /** null = كل الفروع */
   branchIds: number[] | null;
+  /** null = كل الحلقات؛ للأدوار المقيدة بحلقات محددة */
+  circleIds?: number[] | null;
+  mustChangePassword?: boolean;
+  /** يضبطه مسؤول النظام؛ undefined للحسابات المحفوظة من نسخة أقدم */
+  passwordChangeEnabled?: boolean;
 }
 
 export interface UserDTO {
@@ -271,6 +318,7 @@ export interface UserDTO {
   scope: DataScope;
   isActive: boolean;
   branchIds: number[];
+  circleIds?: number[];
   /** ما مُنح لهذا المستخدم أو سُحب منه زيادة على دوره */
   overrides: PermissionOverride[];
 }

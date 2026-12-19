@@ -11,7 +11,7 @@ import { useAction } from "./parts";
 type Catalog = { roles: RoleDTO[]; permissions: Record<Permission, string> };
 
 const WORKSPACE: Record<Workspace, string> = { supervisor: "المشرف", manager: "المديرة", admin: "الإعداد" };
-const SCOPE: Record<DataScope, string> = { all: "كل الفروع", assigned: "فروعه" };
+const SCOPE: Record<DataScope, string> = { all: "كل الفروع", assigned: "فروعه", circles: "حلقاته" };
 
 /** رسالة الإنشاء خارج المكوّن: التطبيق يعيد تركيب الصفحة مع كل رابط، فتبقى للصفحة التالية مرة واحدة. */
 let pendingFlash: string | null = null;
@@ -108,7 +108,7 @@ function RolePage({ catalog, code, onSaved }: { catalog: Catalog; code: string; 
         <div className="role-form">
           <Field label="الاسم"><input className="input" placeholder="معلم" value={draft.label} onChange={(e) => setDraft({ ...draft, label: e.target.value })} /></Field>
           <Field label="يرى"><Segmented label="يرى" value={draft.scope} onChange={(scope: DataScope) => setDraft({ ...draft, scope, onePerBranch: scope === "assigned" && draft.onePerBranch })}
-            options={[{ value: "assigned", label: "فروعه" }, { value: "all", label: "كل الفروع" }]} /></Field>
+            options={[{ value: "assigned", label: "فروعه" }, { value: "circles", label: "حلقاته" }, { value: "all", label: "كل الفروع" }]} /></Field>
           <Field label="الشاشات"><Segmented label="الشاشات" value={draft.workspace} onChange={(workspace: Workspace) => setDraft({ ...draft, workspace })}
             options={(Object.keys(WORKSPACE) as Workspace[]).map((w) => ({ value: w, label: WORKSPACE[w] }))} /></Field>
           {draft.scope === "assigned" && (

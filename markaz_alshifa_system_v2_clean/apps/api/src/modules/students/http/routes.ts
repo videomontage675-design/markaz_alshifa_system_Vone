@@ -4,7 +4,7 @@ import type { AppContext, Env } from "../../../shared/context";
 import { file, int, json, upload } from "../../../shared/http";
 import { authorize } from "../../access/index";
 import { loadSettings } from "../../organization/index";
-import { addStudent, circleDirectory, reorderCircle, transferStudent, updateStudent } from "../application/students";
+import { addStudent, circleDirectory, memorizationPaths, reorderCircle, setStudentMemorizationPath, studentMemorizationPath, transferStudent, updateStudent } from "../application/students";
 import { commitRoster } from "../application/roster";
 import { previewRoster, rosterTemplate } from "../infrastructure/excel-roster";
 
@@ -16,6 +16,11 @@ export function studentRoutes(ctx: AppContext) {
     await updateStudent(ctx.db, c.get("user"), id(c.req.param("id")), await json(c));
     return c.json({ ok: true });
   });
+  r.get("/memorization-paths", async (c) => c.json({ items: await memorizationPaths(ctx.db) }));
+  r.get("/students/:id/memorization-path", async (c) =>
+    c.json({ path: await studentMemorizationPath(ctx.db, c.get("user"), id(c.req.param("id"))) }));
+  r.put("/students/:id/memorization-path", async (c) =>
+    c.json(await setStudentMemorizationPath(ctx.db, c.get("user"), id(c.req.param("id")), await json(c)).then(() => ({ ok: true }))));
   r.post("/students/:id/transfer", async (c) => {
     await transferStudent(ctx.db, c.get("user"), id(c.req.param("id")), await json(c));
     return c.json({ ok: true });
@@ -26,7 +31,7 @@ export function studentRoutes(ctx: AppContext) {
   });
   r.get("/circles/directory", async (c) => {
     authorize(c.get("user"), "students.directory");
-    return c.json({ circles: await circleDirectory(ctx.db) });
+    return c.json({ circles: await circleDirectory(ctx.db, c.get("user")) });
   });
 
   // ─── الكشوف الأولى (ق-02) ───────────────────────────────────

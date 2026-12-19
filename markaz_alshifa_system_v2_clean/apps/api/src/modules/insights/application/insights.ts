@@ -6,9 +6,9 @@ import {
 import { one, type Queryable } from "../../../shared/db/db";
 import type { AuthUser } from "../../identity/index";
 import { badRequest, notFound } from "../../../shared/http";
-import { authorize, authorizeBranch } from "../../access/index";
+import { authorize } from "../../access/index";
 import { positionSelect, readPosition, type PositionFields } from "../../../shared/persistence/positions";
-import { loadSettings } from "../../organization/index";
+import { circleInScope, loadSettings } from "../../organization/index";
 import { RECORD_COLS, toRecord, type RecordRow } from "../../weekly/index";
 
 /** الأشهر الكاملة التي يقارن بينها الإحصاء، ومعها الشهر الجاري. */
@@ -59,16 +59,15 @@ export async function insights(q: Queryable, user: AuthUser, now = new Date(), r
 }
 
 export async function studentHistory(q: Queryable, user: AuthUser, id: number): Promise<StudentHistoryDTO> {
-  const st = await one<StudentHistoryDTO["student"] & { branchId: number }>(
+  const student = await one<StudentHistoryDTO["student"]>(
     q,
     `select st.id, st.full_name as "fullName", st.gender, st.birth_year as "birthYear", st.guardian_phone as "guardianPhone",
             st.enrolled_on as "enrolledOn", st.status, st.status_since as "statusSince", st.memorization_direction as direction,
-            c.id as "circleId", c.name as "circleName", b.id as "branchId", b.name as "branchName", t.full_name as "teacherName"
+            c.id as "circleId", c.name as "circleName", b.name as "branchName", t.full_name as "teacherName"
        from students st join circles c on c.id = st.circle_id join branches b on b.id = c.branch_id join teachers t on t.id = c.teacher_id
       where st.id = $1`, [id]);
-  if (!st) throw notFound("الطالب غير موجود.");
-  const { branchId, ...student } = st;
-  authorizeBranch(user, branchId);
+  if (!student) throw notFound("الطالب غير موجود.");
+  await circleInScope(q, user, student.circleId);
   const [weeks, transfers] = await Promise.all([
     q.query<RecordRow & PrevCols & { meeting_days: number; circle_name: string }>(
       `select ${RECORD_COLS}, s.meeting_days, c.name as circle_name, ${PREV}

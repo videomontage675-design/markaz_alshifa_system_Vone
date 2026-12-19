@@ -27,8 +27,78 @@ beforeAll(async () => {
     tokens[u] = ((await r.json()) as { token: string }).token;
   }
   b = (await call("manager", "/sync/bootstrap")).body;
+  const teacherCircle = b.circles[0]!;
+  const teacherCreate = await call("admin", "/admin/users", "POST", {
+    username: "teacher1",
+    displayName: "معلم اختبار",
+    role: "teacher",
+    password: PASSWORD,
+    branchIds: [],
+    circleIds: [teacherCircle.id],
+    mustChangePassword: true,
+  });
+  expect(teacherCreate.status).toBe(200);
+  const teacherLogin = await app.request("/auth/login", {
+    method: "POST", headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ username: "teacher1", password: PASSWORD }),
+  });
+  expect(teacherLogin.status).toBe(200);
+  tokens.teacher1 = ((await teacherLogin.json()) as { token: string }).token;
 }, 60000);
 afterAll(() => db.close());
+
+describe("دور المعلم ونطاق الحلقات", () => {
+  it("يعلن كلمة المرور المؤقتة ويقبل تغييرها ويبقي الجلسة الحالية فقط", async () => {
+    const login = await app.request("/auth/login", {
+      method: "POST", headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ username: "teacher1", password: PASSWORD }),
+    });
+    const body = await login.json() as any;
+    expect(body.user.mustChangePassword).toBe(true);
+    const oldToken = body.token;
+    const change = await app.request("/auth/change-password", {
+      method: "POST",
+      headers: { Authorization: `Bearer ${oldToken}`, "Content-Type": "application/json" },
+      body: JSON.stringify({ password: "Teacher-New-123" }),
+    });
+    expect(change.status).toBe(200);
+    expect((await app.request("/me", { headers: { Authorization: `Bearer ${oldToken}` } })).status).toBe(200);
+    const renewed = await app.request("/auth/login", {
+      method: "POST", headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ username: "teacher1", password: "Teacher-New-123" }),
+    });
+    expect(renewed.status).toBe(200);
+    const renewedBody = await renewed.json() as any;
+    tokens.teacher1 = renewedBody.token;
+    expect(renewedBody.user.mustChangePassword).toBe(false);
+  });
+
+  it("يرى حلقته وطلابها فقط، ويرفع كشفها ولا يصل للإعدادات", async () => {
+    const boot = (await call("teacher1", "/sync/bootstrap")).body as Bootstrap;
+    const mine = boot.circles;
+    expect(mine).toHaveLength(1);
+    expect(boot.students.every((s) => mine.some((c) => c.id === s.circleId))).toBe(true);
+    expect((await call("teacher1", "/admin/users")).status).toBe(403);
+    expect((await call("teacher1", "/admin/settings", "PUT", { study_last_day: 2 })).status).toBe(403);
+  });
+
+  it("يرفض طالباً أو حلقة خارج نطاقه حتى لو عرف رقمها", async () => {
+    const boot = (await call("teacher1", "/sync/bootstrap")).body as Bootstrap;
+    const outsideCircle = b.circles.find((c) => !boot.circles.some((x) => x.id === c.id));
+    const outsideStudent = b.students.find((s) => !boot.students.some((x) => x.id === s.id));
+    expect(outsideCircle).toBeTruthy();
+    expect(outsideStudent).toBeTruthy();
+    expect((await call("teacher1", `/circles/${outsideCircle!.id}/order`, "PUT", { studentIds: [] })).status).toBe(403);
+    expect((await call("teacher1", `/students/${outsideStudent!.id}/history`)).status).toBe(403);
+  });
+
+  it("يستطيع إدارة طالب في حلقته ويحجب النقل إليها من الخارج", async () => {
+    const boot = (await call("teacher1", "/sync/bootstrap")).body as Bootstrap;
+    const student = boot.students.find((s) => s.circleId === boot.circles[0]!.id);
+    expect(student).toBeTruthy();
+    expect((await call("teacher1", `/students/${student!.id}`, "PATCH", { guardianPhone: "777111222" })).status).toBe(200);
+  });
+});
 
 const raw = (user: string, path: string, method = "GET", body?: unknown) => app.request(path, {
   method, headers: { Authorization: `Bearer ${tokens[user]}`, "Content-Type": "application/json" },

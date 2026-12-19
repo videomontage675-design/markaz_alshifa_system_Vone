@@ -28,8 +28,8 @@ export function PositionSheet({ open, unit, title, value, onPick, onClose }: {
           </ul>
         </>
       ) : (
-        <div className="juz-grid" role="listbox" aria-label="الأجزاء">
-          {Array.from({ length: JUZ_COUNT }, (_, i) => i + 1).map((n) => (
+        <div className={unit === "page" ? "juz-grid" : "juz-grid"} role="listbox" aria-label={unit === "page" ? "الصفحات" : "الأجزاء"}>
+          {Array.from({ length: unit === "page" ? 604 : JUZ_COUNT }, (_, i) => i + 1).map((n) => (
             <button key={n} type="button" role="option" aria-selected={value === n} data-on={value === n}
               className="num" onClick={() => pick(n)}>{n}</button>
           ))}
@@ -65,6 +65,7 @@ export function RangeEditor({ label, value, onChange, allowNone, noneLabel = "ل
   const options = [
     { value: "surah" as const, label: "سورة" },
     { value: "juz" as const, label: "جزء" },
+    { value: "page" as const, label: "صفحة" },
     ...(allowNone ? [{ value: "none" as const, label: noneLabel }] : []),
   ];
   const u = value?.unit ?? unit;

@@ -47,7 +47,7 @@ export async function saveRole(db: Db, user: SessionUser, code: string, b: Recor
     if (cur && b.create === true) throw conflict(`يوجد دور بالرمز ${code}: ${cur.label}.`);
     if (!cur) {
       const workspace = oneOf(b.workspace, WORKSPACES, "مساحة العمل");
-      const scope = oneOf(b.scope, ["all", "assigned"] as const, "نطاق الدور");
+      const scope = oneOf(b.scope, ["all", "assigned", "circles"] as const, "نطاق الدور");
       const onePerBranch = b.onePerBranch === true;
       if (onePerBranch && scope !== "assigned") throw badRequest("«واحد للفرع» لدور مقيد بفروع فقط.");
       await q.query("insert into roles (code, label, workspace, scope, one_per_branch) values ($1, $2, $3, $4, $5)",
@@ -113,4 +113,25 @@ export async function assignBranches(q: Queryable, userId: number, role: string,
   }
   await q.query("delete from user_branches where user_id = $1", [userId]);
   if (branchIds.length) await q.query("insert into user_branches (user_id, branch_id) select $1, unnest($2::smallint[])", [userId, branchIds]);
+}
+
+/** يسند حلقاتاً لدور نطاقه الحلقات، ويمنع إسقاطه في نطاق فرع أو حساب آخر. */
+export async function assignCircles(q: Queryable, userId: number, role: string, circleIds: number[]): Promise<void> {
+  const r = await roleOf(q, role);
+  if (!r) throw badRequest("الدور غير معروف.");
+  if (r.scope !== "circles" && circleIds.length) {
+    throw badRequest(`الحلقات لا تُربط بدور ${r.label}: نطاقه ليس الحلقات المسندة.`);
+  }
+  if (r.scope === "circles" && circleIds.length) {
+    const invalid = await one<{ id: number }>(
+      q,
+      "select c.id from circles c where c.status = 'inactive' and c.id = any($1::int[]) limit 1",
+      [circleIds],
+    );
+    if (invalid) throw badRequest("لا تُسند حلقة موقوفة إلى معلم.");
+  }
+  await q.query("delete from user_circles where user_id = $1", [userId]);
+  if (circleIds.length) {
+    await q.query("insert into user_circles (user_id, circle_id) select $1, unnest($2::int[])", [userId, circleIds]);
+  }
 }

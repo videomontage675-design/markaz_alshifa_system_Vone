@@ -31,11 +31,20 @@ export function parseTarget(v: unknown): AnnouncementTarget {
 }
 
 /** من يجوز للمرسِل أن يراسله. null: كل الحسابات الفعّالة (نطاقه كل الفروع). */
+async function usersInBranches(q: Queryable, branchIds: number[]) {
+  return q.query<{ id: number }>(
+    `select distinct u.id from users u
+       left join user_branches ub on ub.user_id = u.id
+       left join user_circles uc on uc.user_id = u.id
+       left join circles c on c.id = uc.circle_id
+      where u.is_active and (ub.branch_id = any($1::smallint[]) or c.branch_id = any($1::smallint[]))`,
+    [branchIds],
+  );
+}
+
 async function allowedFor(q: Queryable, user: SessionUser): Promise<Set<number> | null> {
   if (user.branchIds === null) return null;
-  const inBranches = await q.query<{ id: number }>(
-    `select distinct u.id from users u join user_branches ub on ub.user_id = u.id
-      where u.is_active and ub.branch_id = any($1::smallint[])`, [user.branchIds]);
+  const inBranches = await usersInBranches(q, user.branchIds);
   // والمديرة: من يعتمد التقارير الشهرية (الجمهور نفسه في الإشعارات التلقائية)
   return new Set([...inBranches.map((r) => r.id), ...await holders(q, "monthly.decide")]);
 }
@@ -53,9 +62,7 @@ export async function resolveRecipients(q: Queryable, user: SessionUser, target:
       break;
     case "branches":
       if (user.branchIds && target.branchIds.some((b) => !user.branchIds!.includes(b))) throw forbidden();
-      ids = (await q.query<{ id: number }>(
-        `select distinct u.id from users u join user_branches ub on ub.user_id = u.id
-          where u.is_active and ub.branch_id = any($1::smallint[])`, [target.branchIds])).map((r) => r.id);
+      ids = (await usersInBranches(q, target.branchIds)).map((r) => r.id);
       break;
     case "users":
       // اختيار صريح لشخص خارج النطاق: يُرفض، لا يُتجاهل بصمت

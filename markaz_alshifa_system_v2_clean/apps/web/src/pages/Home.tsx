@@ -15,12 +15,15 @@ import { AttentionList, Delta, Kpi, Meter, Notice, PageHead, SectionHead } from 
 import { AdminHome } from "./AdminHome";
 import { ManagerHome } from "./ManagerHome";
 import { SupervisorHome } from "./Supervisor";
+import { TeacherHome } from "./Teacher";
 
 export const WEEKDAYS = ["الأحد", "الاثنين", "الثلاثاء", "الأربعاء", "الخميس", "الجمعة", "السبت"];
 
 export function Home({ user }: { user: User }) {
   // الرئيسية بمساحة العمل: الدور الجديد يرث رئيسية مساحته
-  return user.workspace === "supervisor" ? <SupervisorHome user={user} /> : user.workspace === "manager" ? <ManagerHome user={user} /> : <AdminHome user={user} />;
+  return user.workspace === "supervisor"
+    ? (user.role === "teacher" ? <TeacherHome user={user} /> : <SupervisorHome user={user} />)
+    : user.workspace === "manager" ? <ManagerHome user={user} /> : <AdminHome user={user} />;
 }
 
 /**

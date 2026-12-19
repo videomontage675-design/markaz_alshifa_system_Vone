@@ -33,6 +33,8 @@ export interface SeedOptions {
   /** عدد الطلاب في حلقات عناقب (فرع التجربة) وفي غيرها */
   anaqibPerCircle?: number;
   otherPerCircle?: number;
+  /** يضيف حساباً تجريبياً لنطاق حلقة واحدة لاختبارات الواجهة فقط. */
+  includeDemoTeacher?: boolean;
 }
 
 export async function seed(db: Db, opts: SeedOptions): Promise<{ users: string[] }> {
@@ -113,6 +115,20 @@ export async function seed(db: Db, opts: SeedOptions): Promise<{ users: string[]
            rows.map((r) => r.phone), rows.map((r) => r.direction), rows.map((r) => r.order)],
         );
       }
+    }
+    if (opts.includeDemoTeacher) {
+      const teacherRole = await q.query("select 1 from roles where code = 'teacher' and scope = 'circles'");
+      if (!teacherRole.length) {
+        throw new Error("ترحيل نطاق المعلم غير مطبق؛ لا يمكن إنشاء حساب E2E.");
+      }
+      const [teacher] = await q.query<{ id: number }>(
+        "insert into users (username, display_name, role, password_hash) values ('teacher.demo', 'معلم التجربة', 'teacher', $1) returning id",
+        [passwordHash],
+      );
+      const [circle] = await q.query<{ id: number }>("select id from circles where status = 'active' order by id limit 1");
+      if (!circle) throw new Error("لا توجد حلقة نشطة لحساب معلم E2E.");
+      await q.query("insert into user_circles (user_id, circle_id) values ($1, $2)", [teacher!.id, circle.id]);
+      users.push("teacher.demo");
     }
     return { users };
   });

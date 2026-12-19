@@ -46,13 +46,17 @@ test("الحسابات: إضافة مشرف للفرع الجديد، ودخول
   await sheet.getByLabel("اسم المستخدم").fill("sup.test");
   await sheet.getByLabel("الاسم الظاهر").fill("مشرف الاختبار");
   await sheet.getByRole("radio", { name: "مشرف الفرع" }).click();
-  await sheet.getByLabel(/كلمة المرور/).fill("test-pass-1");
+  await sheet.getByRole("textbox", { name: /كلمة المرور/ }).fill("test-pass-1");
   await sheet.getByLabel(BRANCH).check();
   await sheet.getByRole("button", { name: "حفظ" }).click();
   await expect(page.locator(".account-card", { hasText: "sup.test" })).toBeVisible();
   await page.getByRole("button", { name: "خروج" }).click();
   await login(page, "sup.test", "test-pass-1");
-  await expect(page.getByRole("heading", { level: 1 })).toContainText("مشرف الاختبار");
+  await page.getByLabel("كلمة المرور الجديدة").fill("changed-pass-9");
+  await page.getByLabel("تأكيد كلمة المرور").fill("changed-pass-9");
+  await page.getByRole("button", { name: "حفظ والدخول" }).click();
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText("حسابي");
+  await expect(page.locator(".id-card")).toContainText("مشرف الاختبار");
 });
 
 test("الإعدادات: حفظ الإعدادات وسلّم التقدير", async ({ page }) => {

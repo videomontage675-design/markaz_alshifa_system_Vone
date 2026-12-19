@@ -8,7 +8,7 @@ import type { User } from "../../lib/api";
 import { Badge, Field, Notice, Segmented, Sheet } from "../../components/ui";
 import { useAction } from "./parts";
 
-type Draft = Partial<UserDTO> & { password?: string; email?: string };
+type Draft = Partial<UserDTO> & { password?: string; email?: string; mustChangePassword?: boolean };
 type Catalog = { roles: RoleDTO[]; permissions: Record<Permission, string> };
 
 export function Users({ arg, me }: { arg?: string; me: User }) {
@@ -17,7 +17,7 @@ export function Users({ arg, me }: { arg?: string; me: User }) {
   const [users, setUsers] = useState<UserDTO[] | null>(null);
   const [catalog, setCatalog] = useState<Catalog | null>(null);
   const [err, setErr] = useState<string | null>(null);
-  const fresh = (): Draft => ({ role: catalog?.roles.find((r) => r.onePerBranch)?.code ?? "supervisor", branchIds: [], password: "" });
+  const fresh = (): Draft => ({ role: catalog?.roles.find((r) => r.onePerBranch)?.code ?? "supervisor", branchIds: [], circleIds: [], password: "", mustChangePassword: true });
   const [edit, setEdit] = useState<Draft | null>(null);
   const [perms, setPerms] = useState<UserDTO | null>(null);
   /** تأكيد حفظ الأذونات: النافذة تُغلق عند النجاح، فيظهر هنا */
@@ -53,9 +53,11 @@ export function Users({ arg, me }: { arg?: string; me: User }) {
             <ul className="role-chips">
               {/* الاسم الظاهر قد يكون اسم الدور نفسه: لا يُكرر */}
               {u.roleLabel !== u.displayName && <li>{u.roleLabel}</li>}
-              {u.scope === "assigned"
-                ? (u.branchIds.length ? u.branchIds.map((id) => <li key={id}>{data.branches.find((b) => b.id === id)?.name}</li>) : <li>بلا فرع</li>)
-                : <li>كل الفروع</li>}
+              {u.scope === "circles"
+                ? (u.circleIds?.length ? u.circleIds.map((id) => <li key={id}>{data.circles.find((c) => c.id === id)?.name ?? `حلقة ${id}`}</li>) : <li>بلا حلقة</li>)
+                : u.scope === "assigned"
+                  ? (u.branchIds.length ? u.branchIds.map((id) => <li key={id}>{data.branches.find((b) => b.id === id)?.name}</li>) : <li>بلا فرع</li>)
+                  : <li>كل الفروع</li>}
               {u.overrides.length > 0 && <li className="exceptions"><span className="num">{u.overrides.length}</span> استثناء</li>}
             </ul>
             <div className="account-actions">
@@ -77,10 +79,28 @@ export function Users({ arg, me }: { arg?: string; me: User }) {
           {isNew && <Field label="اسم المستخدم" hint="حروف لاتينية صغيرة وأرقام، مثل sup.anaqib">
             <input className="input ltr" autoCapitalize="none" value={edit.username ?? ""} onChange={(e) => setEdit({ ...edit, username: e.target.value })} /></Field>}
           <Field label="الاسم الظاهر"><input className="input" value={edit.displayName ?? ""} onChange={(e) => setEdit({ ...edit, displayName: e.target.value })} /></Field>
-          {isNew && catalog && <Segmented label="الدور" value={edit.role ?? ""} onChange={(role: string) => setEdit({ ...edit, role, branchIds: [] })}
+          {isNew && catalog && <Segmented label="الدور" value={edit.role ?? ""} onChange={(role: string) => setEdit({ ...edit, role, branchIds: [], circleIds: [] })}
             options={catalog.roles.map((r) => ({ value: r.code, label: r.label }))} />}
           <Field label={isNew ? "كلمة المرور" : "كلمة مرور جديدة (اتركها فارغة للإبقاء)"} hint="8 أحرف على الأقل. تغييرها يُخرج الحساب من كل أجهزته.">
             <input className="input ltr" type="password" autoComplete="new-password" value={edit.password ?? ""} onChange={(e) => setEdit({ ...edit, password: e.target.value })} /></Field>
+          {isNew && (
+            <>
+              <div className="actions-row">
+                <button type="button" className="btn btn-quiet btn-sm" onClick={() => setEdit({ ...edit, password: `M${crypto.randomUUID().replace(/-/g, "").slice(0, 12)}x` })}>توليد كلمة مؤقتة</button>
+              </div>
+              <label className="check"><input type="checkbox" checked={edit.mustChangePassword !== false}
+                onChange={(e) => setEdit({ ...edit, mustChangePassword: e.target.checked })} /> تغيير كلمة المرور عند أول دخول</label>
+              {edit.username && edit.password && (
+                <div className="actions-row">
+                  <button type="button" className="btn btn-quiet btn-sm" onClick={() => navigator.clipboard?.writeText(`اسم المستخدم: ${edit.username}\nكلمة المرور: ${edit.password}\nالرابط: ${location.origin}${location.pathname}`)}>نسخ بيانات الدخول</button>
+                  <button type="button" className="btn btn-quiet btn-sm" onClick={() => {
+                    const text = encodeURIComponent(`بيانات دخولك:\nاسم المستخدم: ${edit.username}\nكلمة المرور: ${edit.password}\nالرابط: ${location.origin}${location.pathname}`);
+                    window.open(`https://wa.me/?text=${text}`, "_blank", "noopener,noreferrer");
+                  }}>فتح واتساب</button>
+                </div>
+              )}
+            </>
+          )}
           <Field label="البريد (اختياري)">
             <input className="input ltr" type="email" value={edit.email ?? ""} onChange={(e) => setEdit({ ...edit, email: e.target.value })} /></Field>
           {(editRole?.scope ?? edit.scope) === "assigned" && (
@@ -90,6 +110,23 @@ export function Users({ arg, me }: { arg?: string; me: User }) {
                 .sort((x, y) => Number(Boolean(x.other)) - Number(Boolean(y.other))).map(({ b, other }) => (
                   <label key={b.id}><input type="checkbox" disabled={Boolean(other)} checked={edit.branchIds?.includes(b.id) ?? false}
                     onChange={(e) => setEdit({ ...edit, branchIds: e.target.checked ? [...(edit.branchIds ?? []), b.id] : (edit.branchIds ?? []).filter((x) => x !== b.id) })} /> {b.name}{other && ` (مع ${other.displayName})`}</label>
+              ))}
+            </fieldset>
+          )}
+          {(editRole?.scope ?? edit.scope) === "circles" && (
+            <fieldset className="checks"><legend>حلقات المعلم</legend>
+              {data.branches.map((b) => (
+                <div key={b.id}>
+                  <strong>فرع {b.name}</strong>
+                  {data.circles.filter((c) => c.branchId === b.id && c.status === "active").map((c) => (
+                    <label key={c.id}>
+                      <input type="checkbox" checked={edit.circleIds?.includes(c.id) ?? false}
+                        onChange={(e) => setEdit({ ...edit, circleIds: e.target.checked
+                          ? [...(edit.circleIds ?? []), c.id]
+                          : (edit.circleIds ?? []).filter((id) => id !== c.id) })} /> {c.name}
+                    </label>
+                  ))}
+                </div>
               ))}
             </fieldset>
           )}

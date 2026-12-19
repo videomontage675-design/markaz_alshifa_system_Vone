@@ -74,7 +74,7 @@ export const PERMISSION_GROUPS: readonly (readonly [string, readonly Permission[
 export const isPermission = (x: unknown): x is Permission => typeof x === "string" && x in PERMISSIONS;
 
 /** نطاق البيانات: كل الفروع، أو الفروع المسندة إلى المستخدم فقط (ADR-0006). */
-export type DataScope = "all" | "assigned";
+export type DataScope = "all" | "assigned" | "circles";
 
 /**
  * مساحة العمل: أي هيكل واجهة يراه المستخدم (الأقسام والرئيسية). هي شيفرة في الواجهة، والدور الجديد يختار واحدة منها.
@@ -117,9 +117,17 @@ export interface Principal {
   permissions: readonly Permission[];
   /** null = كل الفروع */
   branchIds: readonly number[] | null;
+  /** null = كل الحلقات المتاحة بالنطاق؛ مصفوفة لدور المعلم */
+  circleIds?: readonly number[] | null;
 }
 
 export const can = (p: Pick<Principal, "permissions">, permission: Permission): boolean => p.permissions.includes(permission);
 
 /** الفرع في نطاق المستخدم؟ */
 export const inScope = (p: Pick<Principal, "branchIds">, branchId: number): boolean => p.branchIds === null || p.branchIds.includes(branchId);
+
+/** هل الحلقة في نطاق المستخدم؟ نطاق الفروع يمر عبر branchIds؛ نطاق الحلقات يمر عبر circleIds. */
+export const inCircleScope = (p: Principal, circleId: number, branchId: number): boolean =>
+  p.circleIds !== null && p.circleIds !== undefined
+    ? p.circleIds.includes(circleId)
+    : inScope(p, branchId);

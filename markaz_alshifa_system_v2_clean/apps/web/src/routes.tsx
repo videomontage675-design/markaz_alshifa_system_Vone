@@ -19,6 +19,8 @@ import { Stats } from "./pages/Stats";
 import { StudentPage, StudentsHome, StudentsList } from "./pages/Students";
 import { MyStudents } from "./pages/MyStudents";
 import { Account } from "./pages/Account";
+import { ChangePassword } from "./pages/ChangePassword";
+import { TeacherDay } from "./pages/Teacher";
 import { Notice } from "./components/ui";
 import type { IconName } from "./components/Icon";
 
@@ -28,11 +30,13 @@ import type { IconName } from "./components/Icon";
 // والقسم الذي يحتاج إذناً يختفي عمن لا يملكه (سحب إذن «الإحصاء» من مستخدم يخفي القسم دون تعديل هنا).
 type NavItem = [path: string, label: string, icon: IconName, needs?: Permission];
 export const NAV: Record<Workspace, NavItem[]> = {
-  supervisor: [["", "الرئيسية", "home"], ["circles", "حلقاتي", "book"], ["sheets", "التقارير", "report"]],
+  supervisor: [["", "الرئيسية", "home"], ["day", "اليوم", "calendar"], ["circles", "حلقاتي", "book"], ["sheets", "التقارير", "report"]],
   manager: [["", "الرئيسية", "home"], ["stats", "الإحصاء", "chart", "insights.view"], ["students", "الطلاب", "person"], ["reports", "التقارير", "report"]],
   admin: [["", "الرئيسية", "home"], ["admin", "الإعداد", "gear"], ["overview", "المتابعة", "chart"], ["monthly", "التقارير", "report"]],
 };
-export const navFor = (user: User) => NAV[user.workspace].filter(([, , , needs]) => !needs || can(user, needs));
+export const navFor = (user: User) => NAV[user.workspace].filter(([path, , , needs]) =>
+  (path !== "day" || (user.workspace === "supervisor" && user.circleIds != null && can(user, "week.submit"))) &&
+  (!needs || can(user, needs)));
 
 /** القسم الذي تنتمي إليه كل صفحة، ليبقى موضع المستخدم ظاهراً في التنقل. هذا لمسؤول النظام، وبعده المديرة والمشرف. */
 const SECTION: Record<string, string> = {
@@ -49,7 +53,7 @@ const MANAGER_SECTION: Record<string, string> = {
 
 /** عند المشرف: كشف الأسبوع والتقرير الشهري كلاهما في «التقارير»، والإدخال في «حلقاتي»، وبقية الأقسام تُفتح من الرئيسية. */
 const SUPERVISOR_SECTION: Record<string, string> = {
-  circles: "circles", week: "circles", at: "circles",
+  day: "day", circles: "circles", week: "circles", at: "circles",
   sheets: "sheets", period: "sheets", report: "sheets", monthly: "sheets", month: "sheets",
   notifications: "notifications",
 };
@@ -58,7 +62,12 @@ export const sectionOf = (workspace: Workspace, page = "") =>
   // «حسابي» خارج الأقسام: لا يُضاء له قسم (ولا «الرئيسية»)
   page === "account" ? "account" : workspace === "manager" ? MANAGER_SECTION[page] ?? "" : workspace === "supervisor" ? SUPERVISOR_SECTION[page] ?? "" : SECTION[page] ?? "";
 
-export function Page({ route, user }: { route: string[]; user: User }) {
+export function Page({ route, user, passwordChangeEnabled, onPasswordChanged }: {
+  route: string[];
+  user: User;
+  passwordChangeEnabled: boolean;
+  onPasswordChanged: () => void | Promise<void>;
+}) {
   const [a, b, c, d] = route;
   const n = (x?: string) => Number(x);
   const sup = user.workspace === "supervisor";
@@ -77,6 +86,7 @@ export function Page({ route, user }: { route: string[]; user: User }) {
   }
   switch (a) {
     case undefined: return <Home user={user} />;
+    case "day": return sup && user.circleIds != null && may("week.submit") ? <TeacherDay key={`${b ?? ""}/${c ?? ""}`} circleId={b ? n(b) : undefined} date={c} /> : <NotFound />;
     case "week": return may("week.submit") && b && c ? <WeekEntry key={`${b}/${c}`} circleId={n(b)} week={c} reviewing={d === "review"} /> : <NotFound />;
     case "at": return sup && b ? <Circles key={b} week={b} /> : <NotFound />;
     case "circles": return sup ? <Circles /> : <NotFound />;
@@ -96,6 +106,9 @@ export function Page({ route, user }: { route: string[]; user: User }) {
     case "overview": return user.workspace === "admin" ? <Overview /> : <NotFound />;
     case "notifications": return <Notifications key={route.slice(0, 3).join("/")} route={route} user={user} />;
     case "account": return <Account user={user} />;
+    case "change-password": return passwordChangeEnabled
+      ? <ChangePassword onChanged={onPasswordChanged} />
+      : <NotFound />;
     case "admin": return user.workspace === "admin" ? <Admin tab={b} arg={c} user={user} /> : <NotFound />;
     default: return <NotFound />;
   }

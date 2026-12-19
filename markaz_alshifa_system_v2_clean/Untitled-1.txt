@@ -1,4 +1,0 @@
-Set-Location 'D:\Development\markaz_alshifa_system_v1\markaz_alshifa_system_v2_clean'
-$env:DATABASE_URL = 'postgresql://postgres.rmrciunujlnrapigbcfc:%23%D8%AB%D9%89%D9%84%D8%AB773456%D8%B5@aws-1-eu-west-1.pooler.supabase.com:6543/postgres
-SEED_PASSWORD=markaz_alshifa_system'
-npm run db:migrate

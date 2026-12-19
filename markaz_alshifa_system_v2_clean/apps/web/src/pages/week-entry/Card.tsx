@@ -40,6 +40,9 @@ export function Card({ r, n, female, meetingDays, grades, current, problem, onEd
   const near = nextSurahs(before, d, 2);
   const days = (x: number) => (x === meetingDays ? "الأسبوع كله" : daysPhrase(x));
   const all = Array.from({ length: meetingDays }, (_, i) => i + 1);
+  const previousReview = r.history[0]
+    ? r.history[0].review ? spanText(r.history[0].review, "") : w("لم يراجع", "لم تراجع")
+    : "لا يوجد سجل سابق";
 
   return (
     <li id={`st-${s.id}`} tabIndex={-1} className="ec" data-current={current || undefined}>
@@ -58,6 +61,7 @@ export function Card({ r, n, female, meetingDays, grades, current, problem, onEd
         <span>{s.status === "dropout" && `${w("منقطع", "منقطعة")}. `}{before && <>الحفظ السابق: <b>{reachedLabel(before, d)}</b></>}</span>
         <button type="button" aria-expanded={more} onClick={() => setMore(!more)}>{e.note ? "ملاحظة ✓" : "ملاحظة"}</button>
       </p>
+      <p className="ec-prev"><span>المراجعة السابقة: <b>{previousReview}</b></span></p>
 
       <RangeLine label="الحفظ" disabled={away} value={e.hifz ?? undefined} order={order}
         same={before && { label: w("لم يتقدّم", "لم تتقدّم"), range: stayed(before, d) }}

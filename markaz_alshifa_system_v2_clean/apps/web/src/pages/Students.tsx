@@ -120,8 +120,12 @@ function ListView({ m, route }: { m: Model; route: string[] }) {
       {list.length > 0 && <Share doc={{
         title, sub: `${scope.key === "all" ? "كل الفروع" : scope.name}${gender === "both" ? "" : gender === "male" ? " · بنون" : " · بنات"}`, note: about,
         ...numbered({
-          columns: ["اسم الطالب", "الحلقة", "الفرع", "المعلم", "هاتف ولي الأمر"],
-          rows: list.map((s) => { const p = place(m, s); return [s.fullName, p.circle, p.branch, p.teacher, s.guardianPhone ?? "—"]; }),
+          columns: ["اسم الطالب", "العمر", " الحلقة", " الفرع", "رقم هاتف ولي الأمر"],
+          rows: list.map((s) => {
+            const p = place(m, s);
+            const age = s.birthYear ? show("age", new Date().getFullYear() - s.birthYear) : "—";
+            return [s.fullName, age, p.circle, p.branch, s.guardianPhone ?? "—"];
+          }),
         }),
         summary: `العدد: ${list.length}`,
       }} />}

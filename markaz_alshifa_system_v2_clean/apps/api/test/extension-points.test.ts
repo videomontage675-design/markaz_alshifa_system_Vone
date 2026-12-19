@@ -152,12 +152,15 @@ describe("سيناريو 2: منح إذن أو سحبه دون تعديل الش
 describe("سيناريو 3: دور جديد بالبيانات، دون كسر الأدوار القائمة", () => {
   it("«معلم»: يرى فرعه ويحلل، ولا يرفع كشفاً ولا يستلم سجلات الإدخال", async () => {
     const r = await call("admin", "/admin/roles/teacher", "PUT",
-      { label: "معلم", workspace: "supervisor", scope: "assigned", permissions: ["insights.view"] });
+      { label: "معلم", workspace: "supervisor", scope: "circles", permissions: ["insights.view"] });
     expect(r.status).toBe(200);
     const anaqib = (await db.query<{ id: number }>("select id from branches where name = 'عناقب'"))[0]!.id;
-    // الفرع له مشرف، والمعلم يشاركه: «واحد للفرع» قاعدة المشرف وحده
+    const circle = (await db.query<{ id: number }>(
+      "select c.id from circles c where c.branch_id = $1 order by c.id limit 1", [anaqib],
+    ))[0]!;
+    // نطاق المعلم حلقي؛ «واحد للفرع» قاعدة المشرف وحده
     expect((await call("admin", "/admin/users", "POST", {
-      username: "teacher.anaqib", displayName: "معلم عناقب", role: "teacher", password: PASSWORD, branchIds: [anaqib],
+      username: "teacher.anaqib", displayName: "معلم عناقب", role: "teacher", password: PASSWORD, circleIds: [circle.id],
     })).status).toBe(200);
     await login("teacher.anaqib");
     expect((await call("teacher.anaqib", "/me")).body.user).toMatchObject({
@@ -167,7 +170,9 @@ describe("سيناريو 3: دور جديد بالبيانات، دون كسر �
     expect(b.branches.map((x) => x.id)).toEqual([anaqib]);
     expect(b.records).toEqual([]);
     expect((await call("teacher.anaqib", "/insights")).status).toBe(200);
-    expect((await call("teacher.anaqib", "/weeks", "PUT", command(await boot("sup.anaqib"), b.circles[1]!.id))).status).toBe(403);
+    const supervisorBoot = await boot("sup.anaqib");
+    const outsideCircle = supervisorBoot.circles.find((item) => !b.circles.some((mine) => mine.id === item.id))!;
+    expect((await call("teacher.anaqib", "/weeks", "PUT", command(supervisorBoot, outsideCircle.id))).status).toBe(403);
     // والمشرف كما كان
     expect((await call("sup.anaqib", "/me")).body.user.permissions).toContain("week.submit");
   });
@@ -218,7 +223,7 @@ describe("سيناريو 4: وحدات الموضع ومحوّل تخزينه", 
 
   it("القاعدة ترفض وحدة غير مسجلة، وموضعاً خارج حد وحدته", async () => {
     const [s] = await db.query<{ id: number; student_id: number }>("select submission_id as id, student_id from weekly_records limit 1");
-    await expect(db.query("update weekly_records set hifz_unit = 'page' where submission_id = $1 and student_id = $2", [s!.id, s!.student_id])).rejects.toThrow();
+    await expect(db.query("update weekly_records set hifz_unit = 'unregistered' where submission_id = $1 and student_id = $2", [s!.id, s!.student_id])).rejects.toThrow();
     await expect(db.query("update weekly_records set hifz_unit = 'juz', hifz_from = 1, hifz_to = 31, hifz_from_ayah = null, hifz_to_ayah = null where submission_id = $1 and student_id = $2", [s!.id, s!.student_id]))
       .rejects.toThrow(/خارج حدود وحدته/);
   });

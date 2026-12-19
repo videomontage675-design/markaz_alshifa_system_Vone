@@ -3,7 +3,7 @@ import { timeSettingsFrom, type Bootstrap, type BranchDTO } from "@alshifa/domai
 import { one, type Queryable } from "../../../shared/db/db";
 import type { AuthUser } from "../../identity/index";
 import { notFound } from "../../../shared/http";
-import { authorizeBranch } from "../../access/index";
+import { authorizeBranch, authorizeCircle } from "../../access/index";
 
 export async function loadSettings(q: Queryable): Promise<Bootstrap["settings"]> {
   const rows = await q.query<{ key: string; value: unknown }>("select key, value from settings");
@@ -12,8 +12,16 @@ export async function loadSettings(q: Queryable): Promise<Bootstrap["settings"]>
     dropout_weeks: Number(s.dropout_weeks ?? 4),
     upload_deadline: (s.upload_deadline as Bootstrap["settings"]["upload_deadline"]) ?? { weekday: 4, time: "20:00" },
     default_direction: (s.default_direction as "forward" | "backward") ?? "backward",
+    password_change_enabled: s.password_change_enabled !== false,
     ...timeSettingsFrom(s),
   };
+}
+
+export async function passwordChangeEnabled(q: Queryable): Promise<boolean> {
+  const setting = await one<{ value: unknown }>(
+    q, "select value from settings where key = 'password_change_enabled'",
+  );
+  return setting?.value !== false;
 }
 
 export interface CircleRow {
@@ -34,7 +42,7 @@ export async function circleInScope(q: Queryable, user: AuthUser, circleId: numb
     [circleId],
   );
   if (!c) throw notFound("الحلقة غير موجودة.");
-  authorizeBranch(user, c.branch_id);
+  authorizeCircle(user, c.id, c.branch_id);
   return c;
 }
 

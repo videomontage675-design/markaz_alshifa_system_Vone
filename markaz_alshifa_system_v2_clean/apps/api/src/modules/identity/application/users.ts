@@ -3,10 +3,11 @@
 import type { UserDTO } from "@alshifa/domain";
 import type { Db, Queryable } from "../../../shared/db/db";
 import { one } from "../../../shared/db/db";
-import { badRequest, conflict, int, notFound, optStr, str } from "../../../shared/http";
-import { assignBranches, authorize, loadOverrides, roleOf } from "../../access/index";
+import { ApiError, badRequest, conflict, int, notFound, optStr, str } from "../../../shared/http";
+import { assignBranches, assignCircles, authorize, loadOverrides, roleOf } from "../../access/index";
 import { hashPassword } from "../infrastructure/password";
 import type { AuthUser } from "./sessions";
+import { revokeOtherSessions } from "./sessions";
 
 const audit = (q: Queryable, user: AuthUser, action: string, id: unknown, details?: unknown) => q.query(
   "insert into audit_log (user_id, action, entity, entity_id, details) values ($1, $2, 'user', $3, $4)",
@@ -17,8 +18,11 @@ export async function listUsers(q: Queryable, user: AuthUser): Promise<UserDTO[]
   const rows = await q.query<Omit<UserDTO, "overrides">>(
     `select u.id, u.username, u.display_name as "displayName", u.role, r.label as "roleLabel", r.workspace, r.scope,
             u.is_active as "isActive",
-            coalesce(array_agg(ub.branch_id order by ub.branch_id) filter (where ub.branch_id is not null), '{}') as "branchIds"
-       from users u join roles r on r.code = u.role left join user_branches ub on ub.user_id = u.id
+            coalesce(array_agg(ub.branch_id order by ub.branch_id) filter (where ub.branch_id is not null), '{}') as "branchIds",
+            coalesce(array_agg(uc.circle_id order by uc.circle_id) filter (where uc.circle_id is not null), '{}') as "circleIds"
+       from users u join roles r on r.code = u.role
+       left join user_branches ub on ub.user_id = u.id
+       left join user_circles uc on uc.user_id = u.id
       group by u.id, r.code order by u.id`,
   );
   return Promise.all(rows.map(async (r) => ({ ...r, overrides: await loadOverrides(q, r.id) })));
@@ -39,6 +43,7 @@ export async function saveUser(db: Db, user: AuthUser, id: number | null, b: Rec
   const password = b.password === undefined || b.password === "" ? null : str(b.password, "كلمة المرور", 100);
   if (password !== null && password.length < MIN_PASSWORD) throw badRequest(`كلمة المرور ${MIN_PASSWORD} أحرف على الأقل.`);
   const branchIds = Array.isArray(b.branchIds) ? b.branchIds.map((x) => int(x, "الفرع", 1)) : null;
+  const circleIds = Array.isArray(b.circleIds) ? b.circleIds.map((x) => int(x, "الحلقة", 1)) : null;
   const email = b.email === undefined ? undefined : optStr(b.email, "البريد الإلكتروني", 200);
   if (email && !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) throw badRequest("البريد الإلكتروني غير صحيح.");
   const hash = password ? await hashPassword(password) : null;
@@ -55,8 +60,11 @@ export async function saveUser(db: Db, user: AuthUser, id: number | null, b: Rec
       if (!requested) throw badRequest("قيمة غير صحيحة: الدور.");
       role = requested.code;
       const [r] = await q.query<{ id: number }>(
-        "insert into users (username, display_name, role, password_hash, email) values ($1, $2, $3, $4, $5) returning id",
-        [username, str(b.displayName, "الاسم الظاهر", 80), role, hash, email ?? null]);
+        `insert into users (username, display_name, role, password_hash, email, must_change_password,
+                            temporary_password_expires_at)
+         values ($1, $2, $3, $4, $5, $6, $7) returning id`,
+        [username, str(b.displayName, "الاسم الظاهر", 80), role, hash, email ?? null,
+         b.mustChangePassword === true, b.mustChangePassword === true ? new Date(Date.now() + 7 * 24 * 60 * 60 * 1000).toISOString() : null]);
       userId = r!.id;
       await audit(q, user, "user_add", userId, { username, role });
     } else {
@@ -77,8 +85,28 @@ export async function saveUser(db: Db, user: AuthUser, id: number | null, b: Rec
       await audit(q, user, "user_update", id, { ...b, password: password ? "(تغيّرت)" : undefined });
     }
     if (branchIds !== null) await assignBranches(q, userId, role, branchIds);
+    if (circleIds !== null) await assignCircles(q, userId, role, circleIds);
     return { id: userId };
   }), "اسم المستخدم مستعمل.");
+}
+
+export async function changePassword(db: Db, user: AuthUser, b: Record<string, unknown>, currentToken: string): Promise<void> {
+  if (user.passwordChangeEnabled === false) {
+    throw new ApiError(403, "FORBIDDEN", "تغيير كلمة المرور معطّل حالياً من مسؤول النظام.");
+  }
+  const password = str(b.password, "كلمة المرور الجديدة", 100);
+  if (password.length < MIN_PASSWORD) throw badRequest(`كلمة المرور ${MIN_PASSWORD} أحرف على الأقل.`);
+  const hash = await hashPassword(password);
+  await db.tx(async (q) => {
+    await q.query(
+      `update users set password_hash = $2, must_change_password = false,
+              password_changed_at = now(), temporary_password_expires_at = null
+       where id = $1`,
+      [user.id, hash],
+    );
+    await revokeOtherSessions(q, user.id, currentToken);
+    await audit(q, user, "password_change", user.id, { changedBy: "self" });
+  });
 }
 
 /** البريد الإلكتروني للحسابات: تقرؤه قناة البريد في وحدة الإشعارات، ولا تقرأ جدول users مباشرة. */

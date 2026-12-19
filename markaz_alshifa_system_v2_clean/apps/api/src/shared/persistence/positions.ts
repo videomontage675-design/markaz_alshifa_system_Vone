@@ -15,6 +15,10 @@ const STORED = {
   review: { unit: "review_unit", from: "review_from", to: "review_to", from_ayah: "review_from_ayah", to_ayah: "review_to_ayah" },
   /** موضع الكشف الأول للطالب (ق-02): دون آيات */
   baseline: { unit: "initial_hifz_unit", from: "initial_hifz_from", to: "initial_hifz_to" },
+  daily: {
+    unit: "range_unit", from: "range_from", to: "range_to",
+    from_ayah: "range_from_ayah", to_ayah: "range_to_ayah",
+  },
 } as const satisfies Record<string, Partial<Record<Part, string>>>;
 
 export type Slot = keyof typeof STORED;

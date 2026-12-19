@@ -20,6 +20,7 @@ export interface UnitSpec {
 export const UNITS = {
   surah: { label: "سورة", max: SURAH_COUNT, name: surahName, ayahs: ayahCount },
   juz: { label: "جزء", max: JUZ_COUNT, name: (n: number) => `الجزء ${n}` },
+  page: { label: "صفحة", max: 604, name: (n: number) => `الصفحة ${n}` },
 } as const satisfies Record<string, UnitSpec>;
 
 export type Unit = keyof typeof UNITS;

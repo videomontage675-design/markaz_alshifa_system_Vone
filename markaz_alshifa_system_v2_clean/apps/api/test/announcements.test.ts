@@ -34,9 +34,12 @@ beforeAll(async () => {
   await seed(db, { password: PASSWORD, anaqibPerCircle: 1, otherPerCircle: 1 });
   app = createApp(db, { allowedOrigins: [] });
   for (const u of ["manager", "admin", "sup.anaqib", "sup.dhayah", "sup.wadi"]) await login(u);
-  // معلم في فرع عناقب: حساب مسند إلى فرع المشرف
-  await call("admin", "/admin/roles/teacher", "PUT", { label: "معلم", workspace: "supervisor", scope: "assigned", permissions: ["insights.view"], create: true });
-  await call("admin", "/admin/users", "POST", { username: "teacher.anaqib", displayName: "معلم عناقب", role: "teacher", password: PASSWORD, branchIds: [await branch("عناقب")] });
+  // معلم في حلقة بعناقب؛ نطاق المعلم يُسند إلى الحلقة لا إلى الفرع.
+  await call("admin", "/admin/roles/teacher", "PUT", { label: "معلم", workspace: "supervisor", scope: "circles", permissions: ["insights.view"] });
+  const [circle] = await db.query<{ id: number }>(
+    "select c.id from circles c join branches b on b.id = c.branch_id where b.name = 'عناقب' order by c.id limit 1",
+  );
+  await call("admin", "/admin/users", "POST", { username: "teacher.anaqib", displayName: "معلم عناقب", role: "teacher", password: PASSWORD, circleIds: [circle!.id] });
   await login("teacher.anaqib");
 }, 120000);
 afterAll(() => db.close());

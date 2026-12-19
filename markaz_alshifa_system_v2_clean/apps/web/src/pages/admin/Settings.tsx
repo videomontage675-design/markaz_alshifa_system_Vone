@@ -1,7 +1,7 @@
 // الإعداد: الإعدادات العامة (موعد الرفع، ومدة الانقطاع، وحدود الفترات).
 import { useEffect, useState } from "react";
 import type { PeriodLimit } from "@alshifa/domain";
-import { api } from "../../lib/api";
+import { api, errorText } from "../../lib/api";
 import { useSync } from "../../lib/sync";
 import { Field, Segmented } from "../../components/ui";
 import { useAction } from "./parts";
@@ -45,13 +45,24 @@ export function Settings() {
   const { run, busy, note } = useAction();
   const [s, setS] = useState(data?.settings);
   const [grades, setGrades] = useState<{ code?: string; label: string; isActive: boolean }[] | null>(null);
-  useEffect(() => { api<{ grades: { code: string; label: string; isActive: boolean }[] }>("/admin/grades").then((r) => setGrades(r.grades)).catch(() => undefined); }, []);
+  const [recitationTypes, setRecitationTypes] = useState<{ code: string; label: string; isActive: boolean }[] | null>(null);
+  const [typeError, setTypeError] = useState<string | null>(null);
+  useEffect(() => {
+    api<{ grades: { code: string; label: string; isActive: boolean }[] }>("/admin/grades")
+      .then((r) => setGrades(r.grades)).catch(() => undefined);
+    api<{ items: { code: string; label: string; isActive: boolean }[] }>("/admin/daily/recitation-types")
+      .then((r) => setRecitationTypes(r.items)).catch((e) => setTypeError(errorText(e)));
+  }, []);
   useEffect(() => { if (data && !s) setS(data.settings); }, [data, s]);
   if (!s) return null;
   return (
     <section className="admin-section">
       {note}
       <form className="form" onSubmit={(e) => { e.preventDefault(); void run(() => api("/admin/settings", { method: "PUT", body: s }), "حُفظت الإعدادات."); }}>
+        <h3 className="group-title">تغيير كلمة المرور</h3>
+        <label className="check"><input type="checkbox" checked={s.password_change_enabled !== false}
+          onChange={(e) => setS({ ...s, password_change_enabled: e.target.checked })} /> السماح بتغيير كلمة المرور ذاتياً</label>
+        <p className="sub">عند التعطيل، يتجاوز المستخدمون تغيير كلمة المرور الإلزامي ويُمنع تغييرها من صفحة «حسابي». يبقى المسؤول قادراً على تعيين كلمة مرور جديدة من إدارة الحسابات.</p>
         <h3 className="group-title">الانقطاع والرفع</h3>
         <Field label="مدة الانقطاع (أسابيع متتالية من الغياب الكامل دون عذر)">
           <select className="input" value={s.dropout_weeks} onChange={(e) => setS({ ...s, dropout_weeks: Number(e.target.value) })}>
@@ -114,6 +125,37 @@ export function Settings() {
           <div className="actions-row">
             <button type="button" className="btn btn-quiet btn-sm" onClick={() => setGrades([...grades, { label: "", isActive: true }])}>إضافة درجة</button>
             <button className="btn btn-primary" disabled={busy || grades.some((g) => !g.label.trim())}>حفظ السلّم</button>
+          </div>
+        </form>
+      )}
+      {typeError && <p className="notice error" role="alert">{typeError}</p>}
+      {recitationTypes && (
+        <form className="form" onSubmit={(e) => {
+          e.preventDefault();
+          void run(() => api("/admin/daily/recitation-types", {
+            method: "PUT", body: { items: recitationTypes },
+          }), "حُفظت أنواع التسميع.");
+        }}>
+          <h3 className="group-title">أنواع التسميع اليومي</h3>
+          <p className="sub">تظهر الأنواع المفعّلة للمعلم. النوع الموقوف يبقى في السجلات السابقة.</p>
+          {recitationTypes.map((type, i) => (
+            <div className="inline-form" key={type.code}>
+              <input className="input" value={type.label} aria-label={`اسم نوع التسميع ${i + 1}`}
+                onChange={(e) => setRecitationTypes(recitationTypes.map((item, j) =>
+                  j === i ? { ...item, label: e.target.value } : item))} />
+              <label className="check"><input type="checkbox" checked={type.isActive}
+                onChange={(e) => setRecitationTypes(recitationTypes.map((item, j) =>
+                  j === i ? { ...item, isActive: e.target.checked } : item))} /> مفعّل</label>
+            </div>
+          ))}
+          <div className="actions-row">
+            <button type="button" className="btn btn-quiet btn-sm" onClick={() => setRecitationTypes([
+              ...recitationTypes,
+              { code: `custom_${crypto.randomUUID().replace(/-/g, "").slice(0, 20)}`, label: "", isActive: true },
+            ])}>إضافة نوع</button>
+            <button className="btn btn-primary" disabled={busy || recitationTypes.some((type) => !type.label.trim())}>
+              حفظ أنواع التسميع
+            </button>
           </div>
         </form>
       )}

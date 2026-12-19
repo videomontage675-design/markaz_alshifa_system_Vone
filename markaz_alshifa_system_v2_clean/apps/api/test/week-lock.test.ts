@@ -230,8 +230,19 @@ describe("ترحيل قاعدة فيها بيانات (0003)", () => {
         `insert into monthly_reports (circle_id, month, status, supervisor_approved_by, supervisor_approved_at, return_note)
          values ($1, '2026-10', 'returned', $2, now(), 'x'), ($1, '2026-11', 'supervisor_approved', $2, now(), null)`, [c!.id, u!.id]);
       const links = await old.query("select user_id, branch_id from supervisor_branches order by user_id, branch_id");
+      const before = await old.query<{ users: number; branches: number; circles: number; students: number; submissions: number }>(
+        `select (select count(*)::int from users) as users, (select count(*)::int from branches) as branches,
+                (select count(*)::int from circles) as circles, (select count(*)::int from students) as students,
+                (select count(*)::int from week_submissions) as submissions`,
+      );
       expect(await migrate(old)).toEqual(["0003_week_lock_edit_requests.sql", "0004_status_since_reminders.sql", "0005_close_public_access.sql", "0006_one_supervisor_per_branch.sql", "0007_ayah_ranges.sql", "0008_branch_launch.sql",
-        "0009_roles_permissions.sql", "0010_position_units.sql", "0011_notification_channels.sql", "0012_announcements.sql"]);
+        "0009_roles_permissions.sql", "0010_position_units.sql", "0011_notification_channels.sql", "0012_announcements.sql",
+        "0013_teacher_circle_scope.sql", "0014_teacher_onboarding_paths.sql", "0015_password_change_setting.sql", "0016_daily_attendance.sql"]);
+      expect(await old.query(
+        `select (select count(*)::int from users) as users, (select count(*)::int from branches) as branches,
+                (select count(*)::int from circles) as circles, (select count(*)::int from students) as students,
+                (select count(*)::int from week_submissions) as submissions`,
+      )).toEqual(before);
       // 0009: كل ربط مشرف بفرع انتقل إلى user_branches كما هو
       expect(links.length).toBeGreaterThan(0);
       expect(await old.query("select user_id, branch_id from user_branches order by user_id, branch_id")).toEqual(links);
@@ -244,6 +255,18 @@ describe("ترحيل قاعدة فيها بيانات (0003)", () => {
         .toEqual([{ week_start: "2026-10-31", locked: false }, { week_start: "2026-11-07", locked: true }]);
       expect(await old.query("select month, status, supervisor_approved_by as by from monthly_reports order by month"))
         .toEqual([{ month: "2026-10", status: "returned", by: u!.id }, { month: "2026-11", status: "draft", by: u!.id }]);
+      expect(await old.query("select code from memorization_paths order by sort_order")).toEqual([
+        { code: "mushaf" }, { code: "reverse" }, { code: "juz_baqara" },
+      ]);
+      expect(await old.query("select code from daily_recitation_types order by sort_order")).toEqual([
+        { code: "new_memorization" }, { code: "review" }, { code: "consolidation" }, { code: "new_quarter" },
+      ]);
+      expect(await old.query<{ tablename: string }>(
+        "select tablename from pg_tables where schemaname = 'public' and tablename in ('memorization_paths', 'student_memorization_paths', 'daily_recitation_types', 'daily_attendance', 'daily_recitations', 'daily_processed_commands') and not rowsecurity",
+      )).toEqual([]);
+      expect(await old.query<{ must_change_password: boolean }>(
+        "select must_change_password from users order by id limit 1",
+      )).toEqual([{ must_change_password: false }]);
     } finally {
       await old.close();
       await rm(dir, { recursive: true, force: true });

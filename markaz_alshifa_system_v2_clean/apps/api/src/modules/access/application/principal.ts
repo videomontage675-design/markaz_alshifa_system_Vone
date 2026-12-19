@@ -10,6 +10,8 @@ export interface Access {
   permissions: Permission[];
   /** null = كل الفروع */
   branchIds: number[] | null;
+  /** null = كل الحلقات؛ للأدوار المقيدة بحلقات محددة */
+  circleIds: number[] | null;
 }
 
 export async function loadAccess(q: Queryable, userId: number, role: string): Promise<Access> {
@@ -20,11 +22,17 @@ export async function loadAccess(q: Queryable, userId: number, role: string): Pr
   ]);
   const r = roleRow[0];
   if (!r) throw new Error(`دور غير معرّف: ${role}`);
-  const branchIds = r.scope === "assigned" ? await assignedBranches(q, userId) : null;
+  const branchIds = r.scope === "assigned"
+    ? await assignedBranches(q, userId)
+    : r.scope === "circles"
+      ? await assignedCircleBranches(q, userId)
+      : null;
+  const circleIds = r.scope === "circles" ? await assignedCircles(q, userId) : null;
   return {
     roleLabel: r.label, workspace: r.workspace, scope: r.scope,
     permissions: effectivePermissions(rolePerms.map((p) => p.permission), overrides),
     branchIds,
+    circleIds,
   };
 }
 
@@ -38,6 +46,20 @@ export async function loadOverrides(q: Queryable, userId: number): Promise<Permi
 export async function assignedBranches(q: Queryable, userId: number): Promise<number[]> {
   return (await q.query<{ branch_id: number }>(
     "select branch_id from user_branches where user_id = $1 order by branch_id", [userId])).map((r) => r.branch_id);
+}
+
+export async function assignedCircles(q: Queryable, userId: number): Promise<number[]> {
+  return (await q.query<{ circle_id: number }>(
+    "select circle_id from user_circles where user_id = $1 order by circle_id",
+    [userId])).map((r) => r.circle_id);
+}
+
+export async function assignedCircleBranches(q: Queryable, userId: number): Promise<number[]> {
+  return (await q.query<{ branch_id: number }>(
+    `select distinct c.branch_id
+       from user_circles uc join circles c on c.id = uc.circle_id
+      where uc.user_id = $1 order by c.branch_id`,
+    [userId])).map((r) => r.branch_id);
 }
 
 /**

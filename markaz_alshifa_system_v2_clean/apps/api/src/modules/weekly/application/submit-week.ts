@@ -146,12 +146,21 @@ export async function submitWeek(ctx: AppContext, user: AuthUser, cmd: WeekComma
     const prev = new Map(prevRows.map((p) => [p.student_id, readPosition(p, "hifz")!]));
     const byId = new Map(students.map((s) => [s.id, s]));
     const details: WeekErrorDetail[] = [];
+    const daily = await dailyAttendance(q, circle.id, cmd.weekStart, [...expected]);
     for (const r of cmd.records) {
       const st = byId.get(r.studentId)!;
       const issues = validateWeeklyEntry(r, {
         meetingDays: cmd.meetingDays, gradeCodes: grades, direction: st.direction, previousHifz: prev.get(r.studentId) ?? null,
       });
       for (const i of issues) details.push({ studentId: r.studentId, message: `${st.full_name}: ${i.message}` });
+      const attendance = daily.get(r.studentId);
+      if (attendance && attendance.days >= cmd.meetingDays) {
+        if (attendance.days > cmd.meetingDays
+          || attendance.absent !== r.absenceDays
+          || attendance.excused !== r.excuseDays) {
+          details.push({ studentId: r.studentId, message: `${st.full_name}: لا يطابق ملخص الأسبوع سجلات الحضور اليومية.` });
+        }
+      }
     }
     if (details.length) throw invalid(message("WEEK_HAS_ERRORS", { count: details.length }), details);
 
@@ -199,6 +208,38 @@ export async function submitWeek(ctx: AppContext, user: AuthUser, cmd: WeekComma
 
     return { submission, records: await loadWeekRecords(q, circle.id, cmd.weekStart), duplicate: false };
   });
+}
+
+interface DailyAttendanceTotals {
+  days: number;
+  absent: number;
+  excused: number;
+}
+
+async function dailyAttendance(
+  q: Queryable,
+  circleId: number,
+  weekStart: string,
+  studentIds: number[],
+): Promise<Map<number, DailyAttendanceTotals>> {
+  const end = new Date(`${weekStart}T00:00:00Z`);
+  end.setUTCDate(end.getUTCDate() + 6);
+  const rows = await q.query<{ studentId: number; status: string; count: number }>(
+    `select student_id as "studentId", status, count(*)::int as count
+       from daily_attendance
+      where circle_id = $1 and attendance_date between $2 and $3 and student_id = any($4::int[])
+      group by student_id, status`,
+    [circleId, weekStart, end.toISOString().slice(0, 10), studentIds],
+  );
+  const totals = new Map<number, DailyAttendanceTotals>();
+  for (const row of rows) {
+    const total = totals.get(row.studentId) ?? { days: 0, absent: 0, excused: 0 };
+    total.days += row.count;
+    if (row.status === "absent") total.absent += row.count;
+    if (row.status === "excused") total.excused += row.count;
+    totals.set(row.studentId, total);
+  }
+  return totals;
 }
 
 /** إدراج سجلات الأسبوع دفعة واحدة. أعمدة الموضعين من positions.ts، فشكل الموضع لا يُكتب هنا. */

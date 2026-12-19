@@ -1,7 +1,7 @@
 // التخزين المحلي الدائم على الجهاز (ADR-0002): IndexedDB، مع طلب «التخزين الدائم» من المتصفح.
 // ما يُحفظ هنا يبقى إن انقطع الاتصال أو الكهرباء أو أُغلق التطبيق (ق-05، §6: «حفظ تلقائي للمسودة»).
 import { createStore, del, get, keys, set, update } from "idb-keyval";
-import type { Bootstrap, WeekCommand, WeekErrorDetail } from "@alshifa/domain";
+import type { Bootstrap, DailyAttendanceStatus, Range, WeekCommand, WeekErrorDetail } from "@alshifa/domain";
 import type { DraftEntry } from "./entry";
 import type { User } from "./api";
 
@@ -62,6 +62,105 @@ export interface OutboxItem {
   userId?: number;
   /** رفضه الخادم: يبقى ظاهراً حتى يصحّح المشرف الأسبوع ويعيد رفعه */
   failed?: { message: string; details: WeekErrorDetail[]; reason?: string };
+}
+
+export type DailyAttendance = DailyAttendanceStatus;
+export type DailySyncStatus = "saved" | "queued" | "sending" | "uploaded" | "rejected";
+export interface DailyRecitation {
+  id: string;
+  typeCode: string;
+  range: Range | null;
+  grade: string | null;
+  note: string;
+  syncStatus: DailySyncStatus;
+  commandKey?: string;
+  syncError?: string;
+}
+export interface DailyStudentEntry {
+  attendance: DailyAttendance;
+  note: string;
+  attendanceStatus: DailySyncStatus;
+  attendanceCommandKey?: string;
+  attendanceError?: string;
+  recitations: DailyRecitation[];
+  savedAt: string;
+}
+export interface DailyEntry {
+  circleId: number;
+  date: string;
+  entries: Record<number, DailyStudentEntry>;
+  savedAt: string;
+}
+
+const dailyKey = (circleId: number, date: string) => `daily:${circleId}:${date}`;
+export async function loadDailyEntry(circleId: number, date: string): Promise<DailyEntry | undefined> {
+  const stored = await get<DailyEntry & { entries: Record<number, DailyStudentEntry & { hifz?: Range | null; review?: Range | null; note?: string }> }>(
+    dailyKey(circleId, date), db,
+  );
+  if (!stored) return undefined;
+  let changed = false;
+  const entries = Object.fromEntries(Object.entries(stored.entries).map(([studentId, entry]) => {
+    if (Array.isArray(entry.recitations)) return [studentId, entry];
+    changed = true;
+    const recitations: DailyRecitation[] = [];
+    if (entry.hifz) recitations.push({
+      id: crypto.randomUUID(), typeCode: "new_memorization", range: entry.hifz, grade: null,
+      note: "", syncStatus: "saved",
+    });
+    if (entry.review) recitations.push({
+      id: crypto.randomUUID(), typeCode: "review", range: entry.review, grade: null,
+      note: "", syncStatus: "saved",
+    });
+    return [studentId, {
+      attendance: entry.attendance,
+      note: entry.note ?? "",
+      attendanceStatus: "saved" as const,
+      recitations,
+      savedAt: entry.savedAt,
+    }];
+  }));
+  const result = { ...stored, entries } as DailyEntry;
+  if (changed) await set(dailyKey(circleId, date), result, db);
+  return result;
+}
+export const saveDailyEntry = (entry: DailyEntry) =>
+  set(dailyKey(entry.circleId, entry.date), entry, db);
+
+export interface DailyAttendanceCommand {
+  idempotencyKey: string;
+  circleId: number;
+  date: string;
+  studentId: number;
+  status: DailyAttendance;
+  note: string;
+}
+export interface DailyRecitationCommand {
+  idempotencyKey: string;
+  id: string;
+  circleId: number;
+  date: string;
+  studentId: number;
+  typeCode: string;
+  range: Range;
+  grade: string | null;
+  note: string;
+}
+export type DailyCommand =
+  | ({ kind: "attendance"; payload: DailyAttendanceCommand })
+  | ({ kind: "recitation"; payload: DailyRecitationCommand });
+export interface DailyOutboxItem {
+  command: DailyCommand;
+  queuedAt: string;
+  userId?: number;
+  failed?: string;
+}
+
+const K_DAILY_OUTBOX = "daily-outbox";
+export const loadDailyOutbox = async () => (await get<DailyOutboxItem[]>(K_DAILY_OUTBOX, db)) ?? [];
+export async function changeDailyOutbox(fn: (items: DailyOutboxItem[]) => DailyOutboxItem[]): Promise<DailyOutboxItem[]> {
+  let next: DailyOutboxItem[] = [];
+  await update<DailyOutboxItem[]>(K_DAILY_OUTBOX, (old) => (next = fn(old ?? [])), db);
+  return next;
 }
 export const loadOutbox = async () => (await get<OutboxItem[]>(K.outbox, db)) ?? [];
 /** تعديل الطابور في خطوة واحدة، فلا يمحو أمرٌ أمراً وصل معه. */

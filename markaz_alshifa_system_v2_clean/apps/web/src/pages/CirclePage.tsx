@@ -89,7 +89,7 @@ export function CirclePage({ circleId, canEdit }: { circleId: number; canEdit: b
         onAdded={async (name) => { setAdding(false); await refresh(); setMsg({ tone: "ok", text: `أُضيف ${name}.` }); }} />}
 
       {target && (
-        <StudentActions name={target.fullName} status={target.status} enrolledOn={target.enrolledOn} circleId={circleId} busy={busy}
+        <StudentActions id={target.id} name={target.fullName} status={target.status} enrolledOn={target.enrolledOn} circleId={circleId} busy={busy}
           onClose={() => setActing(null)}
           onEnrolled={async (enrolledOn) => { if (await run(() => api(`/students/${target.id}`, { method: "PATCH", body: { enrolledOn } }), `تغيّر تاريخ التحاق ${target.fullName}.`)) setActing(null); }}
           onStatus={async (status) => { if (await run(() => api(`/students/${target.id}`, { method: "PATCH", body: { status } }), `تغيّرت حالة ${target.fullName} إلى «${STUDENT_STATUS_LABELS[status]}».`)) setActing(null); }}
@@ -99,18 +99,32 @@ export function CirclePage({ circleId, canEdit }: { circleId: number; canEdit: b
   );
 }
 
-function StudentActions({ name, status, enrolledOn, circleId, busy, onClose, onStatus, onTransfer, onEnrolled }: {
-  name: string; status: StudentStatus; enrolledOn: string; circleId: number; busy: boolean; onClose: () => void;
+function StudentActions({ id, name, status, enrolledOn, circleId, busy, onClose, onStatus, onTransfer, onEnrolled }: {
+  id: number; name: string; status: StudentStatus; enrolledOn: string; circleId: number; busy: boolean; onClose: () => void;
   onStatus: (s: StudentStatus) => void; onTransfer: (to: number, label: string) => void; onEnrolled: (date: string) => void;
 }) {
   const [date, setDate] = useState(enrolledOn);
   const [dir, setDir] = useState<{ id: number; name: string; branchName: string }[] | null>(null);
   const [to, setTo] = useState<number | null>(null);
   const [err, setErr] = useState<string | null>(null);
+  const [paths, setPaths] = useState<{ code: string; label: string; kind: string }[]>([]);
+  const [pathCode, setPathCode] = useState("mushaf");
+  const [pathStart, setPathStart] = useState<Range | null>(null);
+  const [pathBusy, setPathBusy] = useState(false);
   useEffect(() => {
     api<{ circles: { id: number; name: string; branchName: string }[] }>("/circles/directory")
       .then((r) => setDir(r.circles.filter((c) => c.id !== circleId))).catch((e) => setErr(errorText(e)));
-  }, [circleId]);
+    api<{ items: { code: string; label: string; kind: string }[] }>("/memorization-paths")
+      .then((r) => setPaths(r.items)).catch((e) => setErr(errorText(e)));
+    api<{ path: { pathCode: string; startUnit: string | null; startNumber: number | null; startAyah: number | null; startPage: number | null } | null }>(`/students/${id}/memorization-path`)
+      .then((r) => {
+        if (r.path) setPathCode(r.path.pathCode);
+        if (r.path?.startUnit === "surah" || r.path?.startUnit === "juz" || r.path?.startUnit === "page") {
+          setPathStart({ unit: r.path.startUnit, from: r.path.startNumber ?? 1, to: r.path.startNumber ?? 1,
+            ...(r.path.startAyah ? { fromAyah: r.path.startAyah, toAyah: r.path.startAyah } : {}) });
+        }
+      }).catch((e) => setErr(errorText(e)));
+  }, [circleId, id]);
   const choice = dir?.find((c) => c.id === to);
   return (
     <Sheet open title={name} onClose={onClose}>
@@ -118,6 +132,23 @@ function StudentActions({ name, status, enrolledOn, circleId, busy, onClose, onS
       <p className="sub">لا يُحذف سجل طالب أبداً، بل تتغير حالته. و«منقطع» يضعها النظام وحده بعد مدة الانقطاع.</p>
       <Segmented label="الحالة" value={status} onChange={onStatus}
         options={(["regular", "khatim", "left", "transferred"] as StudentStatus[]).map((s) => ({ value: s, label: STUDENT_STATUS_LABELS[s] }))} />
+      <h3 className="sheet-sub">مسار الحفظ</h3>
+      <p className="sub">تغيير المسار يؤثر في الاقتراحات التالية فقط، ولا يعدل الكشوف السابقة.</p>
+      <select className="input" value={pathCode} onChange={(e) => setPathCode(e.target.value)}>
+        {paths.map((p) => <option key={p.code} value={p.code}>{p.label}</option>)}
+      </select>
+      <RangeEditor label="نقطة البداية" value={pathStart} onChange={setPathStart} />
+      <button type="button" className="btn btn-quiet" disabled={pathBusy} onClick={async () => {
+        setPathBusy(true);
+        setErr(null);
+        try {
+          await api(`/students/${id}/memorization-path`, { method: "PUT", body: { pathCode, start: pathStart } });
+        } catch (e) {
+          setErr(errorText(e));
+        } finally {
+          setPathBusy(false);
+        }
+      }}>حفظ مسار الحفظ</button>
       <h3 className="sheet-sub">تاريخ الالتحاق</h3>
       <div className="form-row">
         <input className="input" type="date" max={todayAtCenter()} value={date} aria-label="تاريخ الالتحاق" onChange={(e) => setDate(e.target.value)} />

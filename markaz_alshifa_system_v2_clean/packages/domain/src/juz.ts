@@ -15,6 +15,13 @@ export const JUZ_SURAH_BOUNDS: readonly (readonly [number, number])[] = [
   [29, 33], [33, 36], [36, 39], [39, 41], [41, 45], [46, 51], [51, 57], [58, 66], [67, 77], [78, 114],
 ];
 
+/** أول صفحة لكل جزء في مصحف المدينة ذي الصفحات الـ604. */
+const JUZ_START_PAGES = [
+  1, 22, 42, 62, 82, 102, 121, 142, 162, 182,
+  201, 222, 242, 262, 282, 302, 322, 342, 362, 382,
+  402, 422, 442, 462, 482, 502, 522, 542, 562, 582,
+] as const;
+
 /**
  * عدد الأجزاء المكتملة للطالب من موضع حفظه.
  * - من البقرة (forward): حُفظ من أول المصحف حتى «إلى».
@@ -33,4 +40,8 @@ export function completedJuz(position: Range, direction: Direction): number {
 const COMPLETED_JUZ: Record<Unit, (frontier: number, direction: Direction) => number> = {
   juz: (f, direction) => (direction === "forward" ? f : JUZ_COUNT - f + 1),
   surah: (f, direction) => JUZ_SURAH_BOUNDS.filter(([start, end]) => (direction === "forward" ? f >= end : f <= start)).length,
+  page: (f, direction) => JUZ_START_PAGES.filter((start, index) => {
+    const end = JUZ_START_PAGES[index + 1] ? JUZ_START_PAGES[index + 1]! - 1 : 604;
+    return direction === "forward" ? f >= end : start >= f;
+  }).length,
 };

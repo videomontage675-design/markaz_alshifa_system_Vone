@@ -30,7 +30,7 @@ beforeAll(async () => {
   await seed(db, { password: PASSWORD, anaqibPerCircle: 2, otherPerCircle: 1 });
   await seedHistory(db);
   app = createApp(db, { allowedOrigins: [], now: () => NOW });
-  for (const u of ["manager", "sup.anaqib"]) tokens[u] = ((await (await login(u)).json()) as { token: string }).token;
+  for (const u of ["manager", "sup.anaqib", "admin"]) tokens[u] = ((await (await login(u)).json()) as { token: string }).token;
 }, 120000);
 afterAll(() => db.close());
 
@@ -51,7 +51,20 @@ describe("الدخول", () => {
     const body = (await r.json()) as any;
     expect(body.token).toBeTruthy();
     expect(body.user.role).toBe("manager");
+    expect(body.user.passwordChangeEnabled).toBe(true);
     expect((await db.query("select 1 from audit_log where action = 'login'")).length).toBeGreaterThan(0);
+  });
+
+  it("إيقاف تغيير كلمة المرور يتجاوز الإلزام ويمنع التغيير الذاتي", async () => {
+    const disabled = await call("admin", "/admin/settings", "PUT", { password_change_enabled: false });
+    expect(disabled.status).toBe(200);
+    const disabledLogin = await login("manager");
+    expect(((await disabledLogin.json()) as any).user.passwordChangeEnabled).toBe(false);
+    expect((await call("manager", "/auth/change-password", "POST", { password: "new-password-1" })).status).toBe(403);
+
+    expect((await call("admin", "/admin/settings", "PUT", { password_change_enabled: true })).status).toBe(200);
+    const enabledLogin = await login("manager");
+    expect(((await enabledLogin.json()) as any).user.passwordChangeEnabled).toBe(true);
   });
 });
 

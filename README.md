@@ -89,7 +89,7 @@ Three roles, one app. Each role gets its own home screen and navigation.
 
 - **"System readiness" card** that lists what the setup is missing (a branch with no supervisor, a circle with no students…) and opens the place to fix it.
 - Branches, circles, teachers and accounts; one supervisor per branch.
-- **Settings without code:** dropout threshold (weeks), weekly upload day and hour, default memorization direction, grading scale.
+- **Settings without code:** dropout threshold (weeks), weekly upload day and hour, default memorization direction, grading scale, and whether users can change their own passwords.
 - **Initial rosters:** upload each circle's student list from Excel. Duplicate names in a branch are flagged and not created until confirmed; free text that cannot be parsed is shown for a human to choose, never guessed.
 
 Out of scope for version 1, by decision: photos and media, salaries and expenses, sponsorship, other programs, accounts for teachers or parents, website updates, family data, remote teaching, WhatsApp notifications and the education-office report.

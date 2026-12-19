@@ -13,16 +13,17 @@ const MIGRATIONS = join(ROOT, "db", "migrations");
 const DOMAIN = join(ROOT, "packages", "domain", "src");
 const WEB = join(ROOT, "apps", "web", "src");
 
-const MODULES = ["identity", "access", "organization", "students", "weekly", "monthly", "notifications", "insights"] as const;
+const MODULES = ["identity", "access", "organization", "students", "weekly", "daily", "monthly", "notifications", "insights"] as const;
 type Module = (typeof MODULES)[number];
 
 /** خريطة الملكية: من يكتب في كل جدول. */
 const OWNERS: Record<string, Module | "tooling"> = {
   users: "identity", sessions: "identity",
-  roles: "access", role_permissions: "access", user_permissions: "access", user_branches: "access",
+  roles: "access", role_permissions: "access", user_permissions: "access", user_branches: "access", user_circles: "access",
   branches: "organization", teachers: "organization", circles: "organization", grade_scale: "organization", settings: "organization",
-  students: "students", student_transfers: "students",
+  students: "students", student_transfers: "students", memorization_paths: "students", student_memorization_paths: "students",
   week_submissions: "weekly", weekly_records: "weekly", processed_commands: "weekly", week_edit_requests: "weekly",
+  daily_recitation_types: "daily", daily_attendance: "daily", daily_recitations: "daily", daily_processed_commands: "daily",
   monthly_reports: "monthly",
   notifications: "notifications", push_subscriptions: "notifications",
   notification_channel_prefs: "notifications", notification_deliveries: "notifications",

@@ -15,7 +15,7 @@ if (!hasUsers) {
     console.error("حدّد SEED_PASSWORD (10 أحرف على الأقل) قبل البذر على قاعدة خارجية.");
     process.exit(1);
   }
-  const { users } = await seed(db, { password });
+  const { users } = await seed(db, { password, includeDemoTeacher: kind === "pglite" });
   console.log(`بُذر السجل الوهمي (${kind}). الحسابات: ${users.join("، ")}`);
   if (kind === "pglite") console.log("كلمة المرور المحلية: demo-1234 (للتطوير فقط)");
 } else {

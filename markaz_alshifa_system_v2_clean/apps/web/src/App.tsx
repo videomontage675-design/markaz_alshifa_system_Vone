@@ -12,6 +12,7 @@ import { Notice, Sheet } from "./components/ui";
 import { NavIcon } from "./components/Icon";
 import { navFor, Page, sectionOf } from "./routes";
 import { initialOf } from "./pages/Account";
+import { ChangePassword } from "./pages/ChangePassword";
 
 export function App() {
   const [session, setSession] = useState<Session | null | undefined>(undefined);
@@ -56,10 +57,20 @@ export function App() {
   }
 
   const user = session.user;
-  const pending = sync.outbox.filter((i) => !i.failed).length;
+  const passwordChangeEnabled = sync.data?.settings.password_change_enabled ?? user.passwordChangeEnabled !== false;
+  const passwordChanged = async () => {
+    const next = { ...session, user: { ...user, mustChangePassword: false } };
+    await saveSession(next);
+    setSession(next);
+    location.hash = href("account");
+  };
+  if (user.mustChangePassword && passwordChangeEnabled) {
+    return <ChangePassword required onChanged={passwordChanged} />;
+  }
+  const pending = sync.outbox.filter((i) => !i.failed).length + sync.dailyOutbox.length;
   const status = sync.renewing ? { state: "busy", text: "جارٍ التحديث…" } : !sync.online
     ? { state: "offline", text: pending ? `دون اتصال (${pending})` : "دون اتصال" }
-    : sync.flushing ? { state: "busy", text: "جارٍ الإرسال…" }
+    : sync.flushing || sync.dailyFlushing ? { state: "busy", text: "جارٍ الإرسال…" }
       : pending ? { state: "offline", text: `بانتظار الإرسال (${pending})` }
         : { state: "online", text: sync.data ? `محدّث ${shortStamp(sync.data.syncedAt)}` : "جارٍ التحديث…" };
   const section = sectionOf(user.workspace, route[0]);
@@ -102,13 +113,15 @@ export function App() {
         {!sync.data
           ? sync.online ? <p className="sub">جارٍ تحميل بياناتك لأول مرة…</p>
             : <Notice tone="warn">لم تُحمَّل بياناتك بعد، ولا يوجد اتصال. <button className="btn btn-primary btn-sm" onClick={renewNow}>أعد المحاولة</button></Notice>
-          : <Guard key={IN_PLACE.has(route[0] ?? "") ? route.slice(0, route[0] === "students" ? 2 : 1).join("/") : route.join("/")}><Page route={route} user={user} /></Guard>}
+          : <Guard key={IN_PLACE.has(route[0] ?? "") ? route.slice(0, route[0] === "students" ? 2 : 1).join("/") : route.join("/")}>
+            <Page route={route} user={user} passwordChangeEnabled={passwordChangeEnabled} onPasswordChanged={passwordChanged} />
+          </Guard>}
         {!route[0] && <Version />}
       </main>
       <Sheet open={leaving} title="هل تريد الخروج الآن؟" onClose={() => setLeaving(false)}
         footer={<><button className="btn btn-quiet" onClick={() => setLeaving(false)}>البقاء</button>
           <button className="btn btn-primary" onClick={logout}>خروج على أي حال</button></>}>
-        {pending > 0 && <p>في الجهاز كشوف لم تُرسل بعد (<span className="num">{pending}</span>). تبقى محفوظة، وتُرسل حين تدخل بحسابك من جديد.</p>}
+        {pending > 0 && <p>في الجهاز سجلات لم تُرسل بعد (<span className="num">{pending}</span>). تبقى محفوظة، وتُرسل حين تدخل بحسابك من جديد.</p>}
         {!sync.online && <p><b>لا يوجد اتصال الآن.</b> إن خرجت فلن تستطيع الدخول حتى يعود الاتصال.</p>}
       </Sheet>
     </div>

@@ -51,7 +51,6 @@ export function Login({ onLogin, expired, username: known }: { onLogin: (token: 
             {busy ? "جارٍ الدخول…" : "دخول"}
           </button>
         </form>
-        <p className="version">النسخة <bdi className="num">{__APP_VERSION__}</bdi></p>
       </div>
     </main>
   );

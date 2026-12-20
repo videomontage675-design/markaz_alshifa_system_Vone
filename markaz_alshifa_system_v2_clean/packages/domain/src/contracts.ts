@@ -75,6 +75,8 @@ export interface Bootstrap {
   studentPaths: StudentPathDTO[];
   grades: { code: string; label: string }[];
   dailyRecitationTypes: DailyRecitationTypeDTO[];
+  /** آخر موضع سمّعه كل طالب من كل نوع: لاقتراح البداية التالية دون اتصال. قد يغيب عن بيانات محفوظة قبله */
+  lastRecitations?: { studentId: number; typeCode: string; range: Range }[];
   settings: {
     dropout_weeks: number;
     upload_deadline: { weekday: number; time: string };

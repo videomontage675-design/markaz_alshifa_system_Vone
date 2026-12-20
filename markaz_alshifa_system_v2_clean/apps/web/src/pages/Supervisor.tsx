@@ -220,7 +220,7 @@ export function PastWeeks() {
   const weeks = Array.from({ length: WEEKS_KNOWN }, (_, i) => addWeeks(currentWeekStart(), -i - 1)).filter((w) => w >= first && liveCircles(data, w).length > 0);
   return (
     <div className="narrow">
-      <PageHead back={href("")} title="أسابيع سابقة" sub="اختر الأسبوع لترى حلقاته." />
+      <PageHead back={href("")} title="أسابيع سابقة" />
       <ul className="plain-list">
         {weeks.map((w) => {
           const left = liveCircles(data, w).filter((c) => isOpen(sheetState(data, outbox, c.id, w))).length;
@@ -240,7 +240,7 @@ export function PickExcel() {
   if (!data) return null;
   return (
     <div className="narrow">
-      <PageHead back={href("")} title="ملفات Excel" sub={`أدخل كشف الأسبوع بملف. اختر الحلقة. ${weekLabel(week)}`} />
+      <PageHead back={href("")} title="ملفات Excel" sub={weekLabel(week)} />
       {!online && <Notice>العمل بملف Excel يحتاج اتصالاً.</Notice>}
       <ul className="plain-list">
         {data.circles.filter((c) => c.status === "active").map((c) => {
@@ -278,7 +278,6 @@ export function Sheets({ week: w }: { week?: string }) {
       <PageHead title="التقارير" />
       <SupervisorReportTabs current="sheets" />
       <WeekPicker value={week} oldest={weeks.at(-1)} onChange={(x) => go(`sheets/${x}`)} />
-      <p className="sub">الكشوف التي رفعتها، للعرض والطباعة وطلب التعديل.</p>
       {rows.length ? (
         <ul className="plain-list">
           {rows.map(({ c, state }) => (

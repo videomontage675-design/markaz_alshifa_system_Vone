@@ -67,26 +67,30 @@ export function App() {
   if (user.mustChangePassword && passwordChangeEnabled) {
     return <ChangePassword required onChanged={passwordChanged} />;
   }
-  const pending = sync.outbox.filter((i) => !i.failed).length + sync.dailyOutbox.length;
+  const pending = sync.outbox.filter((i) => !i.failed).length + sync.dailyOutbox.filter((i) => !i.failed).length;
   const status = sync.renewing ? { state: "busy", text: "جارٍ التحديث…" } : !sync.online
     ? { state: "offline", text: pending ? `دون اتصال (${pending})` : "دون اتصال" }
     : sync.flushing || sync.dailyFlushing ? { state: "busy", text: "جارٍ الإرسال…" }
       : pending ? { state: "offline", text: `بانتظار الإرسال (${pending})` }
         : { state: "online", text: sync.data ? `محدّث ${shortStamp(sync.data.syncedAt)}` : "جارٍ التحديث…" };
-  const section = sectionOf(user.workspace, route[0]);
+  const section = user.role === "teacher" && ["students", "student", "circle"].includes(route[0] ?? "")
+    ? "students" : sectionOf(user.workspace, route[0]);
   const unread = sync.data?.unreadNotifications ?? 0;
 
+  // المعلم: اسمه وحلقته في الشريط بدل اسم التطبيق
+  const teacher = user.role === "teacher";
+  const circleNames = sync.data?.circles.filter((c) => c.status === "active").map((c) => c.name).join("، ");
+
   return (
-    <div className="shell" data-task={route[0] === "week" ? "entry" : undefined}>
+    <div className="shell" data-task={route[0] === "week" || (teacher && route[0] === "day") ? "entry" : undefined}>
       <div className="top">
-        <div className="demo-ribbon">نسخة تجريبية · بيانات وهمية</div>
         <UpdateBar entering={route[0] === "week"} />
-        <header className="statusbar">
+        <header className="statusbar" data-role={user.role}>
           <a className="who" href={href("")}>
             <img src={`${import.meta.env.BASE_URL}logo-96.webp`} alt="" width={40} height={40} />
             <span className="brand-user">
-              <strong>متابعة الحلقات</strong>
-              <small>{user.displayName}</small>
+              <strong>{teacher ? user.displayName : "متابعة الحلقات"}</strong>
+              <small>{teacher ? circleNames : user.displayName}</small>
             </span>
           </a>
           <button className="sync" data-state={status.state} title="اضغط لتحديث البيانات" onClick={() => { expireInsights(); renewNow(); checkForUpdate(); }}>
@@ -116,7 +120,6 @@ export function App() {
           : <Guard key={IN_PLACE.has(route[0] ?? "") ? route.slice(0, route[0] === "students" ? 2 : 1).join("/") : route.join("/")}>
             <Page route={route} user={user} passwordChangeEnabled={passwordChangeEnabled} onPasswordChanged={passwordChanged} />
           </Guard>}
-        {!route[0] && <Version />}
       </main>
       <Sheet open={leaving} title="هل تريد الخروج الآن؟" onClose={() => setLeaving(false)}
         footer={<><button className="btn btn-quiet" onClick={() => setLeaving(false)}>البقاء</button>
@@ -128,8 +131,6 @@ export function App() {
   );
 }
 
-/** رقم النسخة: يقرؤه المستخدم بالهاتف لمن يساعده، فيُعرف هل وصله التحديث. */
-const Version = () => <p className="version">النسخة <bdi className="num">{__APP_VERSION__}</bdi></p>;
 
 /** نسخة جديدة لم يأتِ وقت مناسب لتطبيقها (lib/update.ts): يقرر المستخدم. */
 function UpdateBar({ entering }: { entering: boolean }) {

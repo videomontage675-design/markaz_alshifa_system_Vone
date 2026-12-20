@@ -46,9 +46,9 @@ export function CirclePage({ circleId, canEdit }: { circleId: number; canEdit: b
   return (
     <>
       <PageHead back={href("")} stepBack title={`طلاب ${circle.name}`}
-        sub={<>بترتيب الدفتر الورقي · <span className="num">{active.length}</span> منتظم ومنقطع</>}
+        sub={<><span className="num">{active.length}</span> منتظم ومنقطع</>}
         actions={canEdit && <button className="btn btn-primary btn-sm" disabled={!online} onClick={() => setAdding(true)}>إضافة طالب</button>} />
-      {!online && canEdit && <Notice>إضافة الطلاب ونقلهم تحتاج اتصالاً. الإدخال الأسبوعي يعمل دونه.</Notice>}
+      {!online && canEdit && <Notice>الإضافة والنقل تحتاج اتصالاً.</Notice>}
       {msg && <Notice tone={msg.tone}>{msg.text}</Notice>}
       <ol className="rows students">
         {active.map((s, i) => (
@@ -90,6 +90,8 @@ export function CirclePage({ circleId, canEdit }: { circleId: number; canEdit: b
 
       {target && (
         <StudentActions id={target.id} name={target.fullName} status={target.status} enrolledOn={target.enrolledOn} circleId={circleId} busy={busy}
+          guardianPhone={target.guardianPhone ?? ""} level={target.baseline}
+          onData={async (body) => { if (await run(() => api(`/students/${target.id}`, { method: "PATCH", body }), `حُفظت بيانات ${target.fullName}.`)) setActing(null); }}
           onClose={() => setActing(null)}
           onEnrolled={async (enrolledOn) => { if (await run(() => api(`/students/${target.id}`, { method: "PATCH", body: { enrolledOn } }), `تغيّر تاريخ التحاق ${target.fullName}.`)) setActing(null); }}
           onStatus={async (status) => { if (await run(() => api(`/students/${target.id}`, { method: "PATCH", body: { status } }), `تغيّرت حالة ${target.fullName} إلى «${STUDENT_STATUS_LABELS[status]}».`)) setActing(null); }}
@@ -99,11 +101,14 @@ export function CirclePage({ circleId, canEdit }: { circleId: number; canEdit: b
   );
 }
 
-function StudentActions({ id, name, status, enrolledOn, circleId, busy, onClose, onStatus, onTransfer, onEnrolled }: {
+function StudentActions({ id, name, status, enrolledOn, circleId, busy, onClose, onStatus, onTransfer, onEnrolled, guardianPhone, level, onData }: {
+  guardianPhone: string; level: Range | null; onData: (body: { guardianPhone: string; baseline?: Range }) => void;
   id: number; name: string; status: StudentStatus; enrolledOn: string; circleId: number; busy: boolean; onClose: () => void;
   onStatus: (s: StudentStatus) => void; onTransfer: (to: number, label: string) => void; onEnrolled: (date: string) => void;
 }) {
   const [date, setDate] = useState(enrolledOn);
+  const [phone, setPhone] = useState(guardianPhone);
+  const [position, setPosition] = useState(level);
   const [dir, setDir] = useState<{ id: number; name: string; branchName: string }[] | null>(null);
   const [to, setTo] = useState<number | null>(null);
   const [err, setErr] = useState<string | null>(null);
@@ -128,12 +133,15 @@ function StudentActions({ id, name, status, enrolledOn, circleId, busy, onClose,
   const choice = dir?.find((c) => c.id === to);
   return (
     <Sheet open title={name} onClose={onClose}>
+      <h3 className="sheet-sub">البيانات</h3>
+      <Field label="جوال ولي الأمر"><input className="input ltr" inputMode="tel" value={phone} onChange={(e) => setPhone(e.target.value)} /></Field>
+      <RangeEditor label="موضعه الحالي في الحفظ" value={position} onChange={setPosition} />
+      <button type="button" className="btn btn-quiet" disabled={busy}
+        onClick={() => onData({ guardianPhone: phone, ...(position && position !== level ? { baseline: position } : {}) })}>حفظ البيانات</button>
       <h3 className="sheet-sub">الحالة</h3>
-      <p className="sub">لا يُحذف سجل طالب أبداً، بل تتغير حالته. و«منقطع» يضعها النظام وحده بعد مدة الانقطاع.</p>
       <Segmented label="الحالة" value={status} onChange={onStatus}
         options={(["regular", "khatim", "left", "transferred"] as StudentStatus[]).map((s) => ({ value: s, label: STUDENT_STATUS_LABELS[s] }))} />
       <h3 className="sheet-sub">مسار الحفظ</h3>
-      <p className="sub">تغيير المسار يؤثر في الاقتراحات التالية فقط، ولا يعدل الكشوف السابقة.</p>
       <select className="input" value={pathCode} onChange={(e) => setPathCode(e.target.value)}>
         {paths.map((p) => <option key={p.code} value={p.code}>{p.label}</option>)}
       </select>
@@ -155,7 +163,6 @@ function StudentActions({ id, name, status, enrolledOn, circleId, busy, onClose,
         <button className="btn btn-quiet" disabled={busy || !date || date === enrolledOn} onClick={() => onEnrolled(date)}>حفظ التاريخ</button>
       </div>
       <h3 className="sheet-sub">النقل إلى حلقة أخرى</h3>
-      <p className="sub">ينتقل برقمه وسجل حفظه ومراجعته، ويُحفظ تاريخ النقل.</p>
       {err && <Notice tone="error">{err}</Notice>}
       <select className="input" value={to ?? ""} onChange={(e) => setTo(Number(e.target.value) || null)} aria-label="الحلقة الجديدة">
         <option value="">اختر الحلقة الجديدة</option>

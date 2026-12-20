@@ -34,7 +34,10 @@ export const NAV: Record<Workspace, NavItem[]> = {
   manager: [["", "الرئيسية", "home"], ["stats", "الإحصاء", "chart", "insights.view"], ["students", "الطلاب", "person"], ["reports", "التقارير", "report"]],
   admin: [["", "الرئيسية", "home"], ["admin", "الإعداد", "gear"], ["overview", "المتابعة", "chart"], ["monthly", "التقارير", "report"]],
 };
-export const navFor = (user: User) => NAV[user.workspace].filter(([path, , , needs]) =>
+// المعلم عمله يومي: لا كشوف أسبوعية ولا تقارير
+const TEACHER_NAV: NavItem[] = [["", "الرئيسية", "home"], ["day", "اليوم", "calendar"], ["students", "طلابي", "person"]];
+const WEEKLY = new Set(["week", "at", "circles", "weeks", "sheets", "period", "pick", "report", "monthly", "month"]);
+export const navFor = (user: User) => (user.role === "teacher" ? TEACHER_NAV : NAV[user.workspace]).filter(([path, , , needs]) =>
   (path !== "day" || (user.workspace === "supervisor" && user.circleIds != null && can(user, "week.submit"))) &&
   (!needs || can(user, needs)));
 
@@ -72,6 +75,7 @@ export function Page({ route, user, passwordChangeEnabled, onPasswordChanged }: 
   const n = (x?: string) => Number(x);
   const sup = user.workspace === "supervisor";
   const may = (p: Permission) => can(user, p);
+  if (user.role === "teacher" && WEEKLY.has(a ?? "")) return <NotFound />;
   if (user.workspace === "manager") {
     switch (a) {
       case "stats": return may("insights.view") ? <Stats route={route} /> : <NotFound />;

@@ -139,7 +139,6 @@ test("الإدارة: تغيير كلمة مرور مشرف", async ({ page }) =
   const NEW = "new-pass-9";
   await login(page, "admin");
   await open(page, "admin/users/password");
-  await expect(page.getByText("اضغط «تعديل» عند صاحب الحساب")).toBeVisible();
   await page.locator(".account-card", { hasText: "sup.dhayah" }).getByRole("button", { name: "تعديل" }).click();
   const sheet = page.getByRole("dialog");
   await sheet.getByLabel(/كلمة مرور جديدة/).fill(NEW);

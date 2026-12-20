@@ -62,7 +62,6 @@ export function Settings() {
         <h3 className="group-title">تغيير كلمة المرور</h3>
         <label className="check"><input type="checkbox" checked={s.password_change_enabled !== false}
           onChange={(e) => setS({ ...s, password_change_enabled: e.target.checked })} /> السماح بتغيير كلمة المرور ذاتياً</label>
-        <p className="sub">عند التعطيل، يتجاوز المستخدمون تغيير كلمة المرور الإلزامي ويُمنع تغييرها من صفحة «حسابي». يبقى المسؤول قادراً على تعيين كلمة مرور جديدة من إدارة الحسابات.</p>
         <h3 className="group-title">الانقطاع والرفع</h3>
         <Field label="مدة الانقطاع (أسابيع متتالية من الغياب الكامل دون عذر)">
           <select className="input" value={s.dropout_weeks} onChange={(e) => setS({ ...s, dropout_weeks: Number(e.target.value) })}>
@@ -80,7 +79,6 @@ export function Settings() {
           <Segmented label="الاتجاه الافتراضي" value={s.default_direction} onChange={(default_direction) => setS({ ...s, default_direction })}
             options={[{ value: "backward", label: "من الناس" }, { value: "forward", label: "من البقرة" }]} /></div>
         <h3 className="group-title">الأسبوع الدراسي والتقارير</h3>
-        <p className="sub">يبدأ الأسبوع السبت دائماً. ويُعرض بتاريخ بدايته وآخر يوم دراسي فيه.</p>
         <Field label="آخر يوم دراسي في الأسبوع">
           <select className="input" value={s.study_last_day} onChange={(e) => setS({ ...s, study_last_day: Number(e.target.value) })}>
             {[0, 1, 2, 3, 4, 5].map((i) => <option key={i} value={i}>{WEEKDAYS[i]}</option>)}
@@ -100,20 +98,17 @@ export function Settings() {
         <LimitField label="أطول فترة تقرير للمشرف" value={s.report_max.supervisor} onChange={(v) => setS({ ...s, report_max: { ...s.report_max, supervisor: v } })} />
         <LimitField label="أطول فترة تقرير للمديرة" value={s.report_max.manager} onChange={(v) => setS({ ...s, report_max: { ...s.report_max, manager: v } })} />
         <h3 className="group-title">حدود التنبيه على الحضور</h3>
-        <p className="sub">متى ينبّه النظام المديرة والمشرفين إلى حضور فرع أو حلقة، في الرئيسية والإحصاء والتقارير الشهرية.</p>
         <div className="form-row">
           <Field label="الحضور المنخفض: أقل من (%)">
             <NumField value={s.low_attendance} min={1} max={100} onChange={(low_attendance) => setS({ ...s, low_attendance })} /></Field>
           <Field label="هبوط الحضور: بمقدار (نقطة) فأكثر">
             <NumField value={s.drop_alert} min={1} max={100} onChange={(drop_alert) => setS({ ...s, drop_alert })} /></Field>
         </div>
-        <p className="sub">مثال: حضور <span className="num">{s.low_attendance - 1}%</span> يظهر عليه تنبيه لأنه أقل من <span className="num">{s.low_attendance}%</span>. وإن كان الحضور <span className="num">90%</span> ثم صار <span className="num">{Math.max(0, 90 - s.drop_alert)}%</span> فهذا هبوط <span className="num">{s.drop_alert}</span> نقطة، فيظهر تنبيه.</p>
         <button className="btn btn-primary" disabled={busy}>حفظ الإعدادات</button>
       </form>
       {grades && (
         <form className="form" onSubmit={(e) => { e.preventDefault(); void run(() => api("/admin/grades", { method: "PUT", body: { grades } }), "حُفظ سلّم التقدير."); }}>
           <h3 className="group-title">سلّم التقدير</h3>
-          <p className="sub">بالترتيب من الأعلى. الدرجة الموقوفة لا تظهر في الإدخال، وتبقى في الأسابيع القديمة.</p>
           {grades.map((g, i) => (
             <div key={g.code ?? `new-${i}`} className="inline-form">
               <input className="input" value={g.label} aria-label={`تسمية التقدير ${i + 1}`}
@@ -137,7 +132,6 @@ export function Settings() {
           }), "حُفظت أنواع التسميع.");
         }}>
           <h3 className="group-title">أنواع التسميع اليومي</h3>
-          <p className="sub">تظهر الأنواع المفعّلة للمعلم. النوع الموقوف يبقى في السجلات السابقة.</p>
           {recitationTypes.map((type, i) => (
             <div className="inline-form" key={type.code}>
               <input className="input" value={type.label} aria-label={`اسم نوع التسميع ${i + 1}`}

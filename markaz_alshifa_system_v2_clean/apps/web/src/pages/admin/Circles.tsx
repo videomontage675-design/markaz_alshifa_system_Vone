@@ -81,7 +81,6 @@ export function Circles({ arg }: { arg?: string }) {
               {teachersOf(edit.branchId).map((t) => <option key={t.id} value={t.id}>{t.fullName}</option>)}
             </select></Field>
           <NumberChips label="أيام الانعقاد" value={edit.meetingDays} max={7} onChange={(n) => setEdit({ ...edit, meetingDays: Math.max(1, n) })} />
-          <p className="sub">تغيير أيام الانعقاد يسري على الأسابيع الجديدة؛ وكل أسبوع مرفوع يحفظ أيامه (R19).</p>
           <Segmented label="الحالة" value={edit.status} onChange={(status) => setEdit({ ...edit, status })}
             options={[{ value: "active", label: "نشطة" }, { value: "inactive", label: "موقوفة" }]} />
         </Sheet>

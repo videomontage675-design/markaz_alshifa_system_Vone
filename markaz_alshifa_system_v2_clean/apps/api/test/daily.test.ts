@@ -156,7 +156,7 @@ describe("المتابعة اليومية", () => {
        join students st on st.circle_id = c.id where b.name = 'ضية' order by c.id, st.id limit 1`,
     );
     expect((await call("teacher.daily", `/daily/${outside!.id}/${DATE}`)).status).toBe(403);
-    expect((await call("teacher.daily", "/daily/recitation-types")).body.items).toHaveLength(4);
+    expect((await call("teacher.daily", "/daily/recitation-types")).body.items).toHaveLength(2);
     expect((await call("teacher.daily", "/admin/daily/recitation-types")).status).toBe(403);
     expect((await call("teacher.daily", "/admin/daily/recitation-types", "PUT", { items: [] })).status).toBe(403);
     const listed = await call("admin", "/admin/daily/recitation-types");

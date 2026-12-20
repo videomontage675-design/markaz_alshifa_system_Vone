@@ -38,8 +38,7 @@ export function Users({ arg, me }: { arg?: string; me: User }) {
     <section className="admin-section">
       {note}{err && <Notice tone="error">{err}</Notice>}
       {savedFor && <Notice tone="ok">حُفظت أذونات {savedFor}.</Notice>}
-      {orphan && users && !linked && <Notice>فرع {orphan.name} بلا مشرف. اضغط «تعديل» عند من سيشرف عليه وحدد الفرع، أو أضف حساباً جديداً.</Notice>}
-      {arg === "password" && <Notice>اضغط «تعديل» عند صاحب الحساب، واكتب كلمة المرور الجديدة.</Notice>}
+      {orphan && users && !linked && <Notice>فرع {orphan.name} بلا مشرف.</Notice>}
       <button className="btn btn-primary btn-sm" disabled={!catalog} onClick={() => setEdit(fresh())}>إضافة حساب</button>
       {users && (
         // بطاقة لكل حساب بدل الجدول: الجدول كان يتجاوز عرض الجوال (17 ديسمبر 2026). نمط بطاقات «الأدوار» المعتمد.

@@ -185,7 +185,7 @@ export function ManagerMonthly({ month: m }: { month?: string }) {
   );
   return (
     <div className="narrow">
-      <PageHead back={href("reports")} stepBack title={`تقارير ${monthLabel(month)}`} sub={over ? undefined : "لم ينتهِ الشهر بعد. تتغير التقارير مع كل كشف يُرفع."} />
+      <PageHead back={href("reports")} stepBack title={`تقارير ${monthLabel(month)}`} sub={over ? undefined : "لم ينتهِ الشهر"} />
       <MonthPicker value={month} disabled={!!progress} onChange={(x) => { setMsg(null); replace(`monthly/${x}`); }} />
       {staleAt && <Notice>دون اتصال: هذه آخر نسخة محفوظة ({shortStamp(staleAt)}).</Notice>}
       {!data && (error ? <Notice tone="error">{error}</Notice> : <p className="sub" role="status">جارٍ التحميل…</p>)}
@@ -196,7 +196,6 @@ export function ManagerMonthly({ month: m }: { month?: string }) {
             <section className="next-card">
               <div>
                 <h2>{arCount(sound.length, { one: "تقرير واحد سليم", two: "تقريران سليمان", few: "تقارير سليمة", many: "تقريراً سليماً" })}</h2>
-                <p className="sub">أسابيعها كاملة، ولا تعديل ينتظر، ولم يهبط حضورها 10 نقاط أو أكثر.</p>
               </div>
               <button className="btn btn-primary btn-big" disabled={!!progress || !!staleAt} onClick={approveAll}>
                 {progress ? `جارٍ الاعتماد: ${progress.done} من ${progress.of}` : sound.length === 1 ? "اعتمديه" : sound.length === 2 ? "اعتمديهما معاً" : "اعتمديها كلها"}</button>
@@ -330,7 +329,6 @@ function Report({ m, period, scope, role }: { m: Model; period: Period; scope: S
           <thead><tr>{columns.map((c) => <th key={c}>{c}</th>)}</tr></thead>
           <tbody>{data.map((r) => <tr key={r.key}><td>{r.name}{r.sub && <small className="cell-sub sub">{r.sub}</small>}</td>{r.n !== null && <td className="num">{r.n}</td>}{r.v.map((v, i) => <td key={i} className="num">{show(KEYS[i]!, v)}</td>)}</tr>)}</tbody>
         </table></div>
-        <p className="sub">عدد الطلاب كما هو الآن. و«الحفظ» نسبة من وصلوا كل أسبوع إلى سورة أو جزء أبعد، و«التقدير» نسبة {title("grade")}.</p>
       </section>
       {!isBranch && follow.length > 0 && (
         <section className="group"><h2 className="group-title">يحتاج متابعة الآن</h2>
@@ -338,7 +336,6 @@ function Report({ m, period, scope, role }: { m: Model; period: Period; scope: S
       )}
       {isBranch && lists.map((l) => (
         <section key={l.key} className="group"><h2 className="group-title">{l.title} <span className="num count-soft">({l.who.length})</span></h2>
-          <p className="sub">{l.about}.</p>
           <ul className="pairs">{l.who.map((s) => <li key={s.id}><span>{s.fullName}</span><span className="sub">{m.circles.get(s.circleId)?.name}</span></li>)}</ul></section>
       ))}
       <Share doc={{

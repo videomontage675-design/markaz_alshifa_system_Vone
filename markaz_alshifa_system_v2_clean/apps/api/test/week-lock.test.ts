@@ -112,10 +112,10 @@ describe("الإقفال وطلب التعديل", () => {
     expect((await call(SUP, "/notifications")).body.items[0]).toMatchObject({ kind: "edit_allowed", link: `#/week/${c0}/${WEEK}` });
     expect((await ask(c0)).status).toBe(409); // مفتوح أصلاً
     const cmd = command(await boot(), c0);
-    cmd.records[0] = { ...cmd.records[0]!, grade: "weak" };
+    cmd.records[0] = { ...cmd.records[0]!, grade: "average" };
     const r = await put(cmd);
     expect(r.body.submission).toMatchObject({ revision: 2, locked: true, editRequest: null });
-    expect(r.body.records.find((x: any) => x.studentId === cmd.records[0]!.studentId).grade).toBe("weak");
+    expect(r.body.records.find((x: any) => x.studentId === cmd.records[0]!.studentId).grade).toBe("average");
     expect((await put({ ...cmd, idempotencyKey: crypto.randomUUID() })).status).toBe(409);
     expect((await put(cmd)).body.duplicate).toBe(true); // إعادة إرسال الأمر نفسه تعيد نتيجته ولو أُقفل
     const log = await db.query<{ action: string }>("select action from audit_log where action like 'week_edit_%' order by id");
@@ -237,7 +237,7 @@ describe("ترحيل قاعدة فيها بيانات (0003)", () => {
       );
       expect(await migrate(old)).toEqual(["0003_week_lock_edit_requests.sql", "0004_status_since_reminders.sql", "0005_close_public_access.sql", "0006_one_supervisor_per_branch.sql", "0007_ayah_ranges.sql", "0008_branch_launch.sql",
         "0009_roles_permissions.sql", "0010_position_units.sql", "0011_notification_channels.sql", "0012_announcements.sql",
-        "0013_teacher_circle_scope.sql", "0014_teacher_onboarding_paths.sql", "0015_password_change_setting.sql", "0016_daily_attendance.sql"]);
+        "0013_teacher_circle_scope.sql", "0014_teacher_onboarding_paths.sql", "0015_password_change_setting.sql", "0016_daily_attendance.sql", "0017_grades_and_recitation_types.sql"]);
       expect(await old.query(
         `select (select count(*)::int from users) as users, (select count(*)::int from branches) as branches,
                 (select count(*)::int from circles) as circles, (select count(*)::int from students) as students,

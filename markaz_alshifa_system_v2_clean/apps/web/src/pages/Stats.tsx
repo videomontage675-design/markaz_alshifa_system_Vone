@@ -94,7 +94,6 @@ function View({ m, route, picker, alerts }: { m: Model; route: string[]; picker:
                 <div><dt>{word[2]}</dt><dd className="num">{show(k, a.lowest!.value)}</dd></div>
               </dl>
             )}
-            <p className="sub">{def.about}</p>
           </section>
           {a.people > 0 && (
             <section className="group">
@@ -103,7 +102,6 @@ function View({ m, route, picker, alerts }: { m: Model; route: string[]; picker:
                 key: String(b.id), label: b.label, value: b.ids.length, href: b.ids.length ? href(`students/by-${k}-${period ? rangeKey(period.weeks) : "now"}-${b.id}/${scope.key}`) : undefined,
                 text: <>{b.ids.length} <small>({b.ids.length && b.ids.length / a.people < 0.005 ? "أقل من 1" : Math.round((b.ids.length / a.people) * 100)}%)</small></>,
               }))} />
-              {k === "grade" && <p className="sub">حسب آخر تقدير لكل طالب في الفترة.</p>}
             </section>
           )}
         </div>
@@ -122,7 +120,6 @@ function View({ m, route, picker, alerts }: { m: Model; route: string[]; picker:
                   {a.byOptions.map((b) => <option key={b} value={b}>{BY_LABEL[b]}</option>)}
                 </select>}
               </div>
-              <p className="sub">{k === "count" ? "من الأكبر إلى الأصغر" : "من الأقل إلى الأعلى"}{a.by !== "gender" && a.average !== null && ". الخط العمودي هو المتوسط"}.{a.by !== "gender" && <span className="no-print"> المسي أي سطر لتفاصيله.</span>}</p>
               <Bars max={max} average={a.by === "gender" ? null : a.average} rows={a.rows.map((r) => ({
                 key: r.key, label: r.label, sub: r.sub, value: r.value, text: show(k, r.value),
                 href: r.link === "student" ? href(`student/${r.key}`) : r.link === "scope" ? href(path({ s: r.key, by: "circle" })) : undefined,

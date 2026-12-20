@@ -178,7 +178,7 @@ export async function seedHistory(db: Db): Promise<{ submissions: number; record
     const md = new Map(circles.map((c) => [c.id, c.meeting_days]));
 
     const cols: Record<string, unknown[]> = { sub: [], st: [], w: [], ab: [], ex: [], hu: [], hf: [], ht: [], ru: [], rf: [], rt: [], g: [], note: [] };
-    const gradesList = ["very_good", "good", "good", "average", "weak"];
+    const gradesList = ["excellent", "very_good", "good", "good", "average"];
     for (const st of students) {
       const back = st.direction === "backward";
       let f = back ? 70 + Math.floor(rand() * 30) : 2 + Math.floor(rand() * 8); // موضع البداية

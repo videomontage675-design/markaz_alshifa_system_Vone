@@ -114,7 +114,7 @@ export function MonthlyReport({ user, circleId, month }: { user: User; circleId:
         {data.report.missingWeeks.length > 0 && (
           <Notice tone="warn">أسابيع لم تُرفع: {data.report.missingWeeks.map(weekLabel).join("، ")}.</Notice>
         )}
-        {!data.monthOver && <Notice>لم ينتهِ الشهر بعد. يُستخرج التقرير وحده من الكشوف، ويتغير مع كل كشف يُرفع.</Notice>}
+        {!data.monthOver && <Notice>لم ينتهِ الشهر</Notice>}
         {msg && <Notice tone="error">{msg}</Notice>}
         <div className="actions-row no-print">
           {canFix && data.report.weeks.filter((w) => w <= currentWeekStart() && (data.report.missingWeeks.includes(w) || isWeekOpen(w))).map((w) => (
@@ -163,7 +163,7 @@ export function MonthlyReport({ user, circleId, month }: { user: User; circleId:
           <textarea className="input" rows={3} maxLength={500} value={note} onChange={(e) => setNote(e.target.value)}
             placeholder="مثل: غياب الأسبوع الثاني غير مطابق للدفتر" />
         </label>
-        <p className="sub">تُفتح كشوف الشهر للمشرف ليصحّحها ويرفعها، ثم يعود التقرير إليك لاعتماده.</p>
+        <p className="sub">تُفتح كشوف الشهر للمشرف.</p>
       </Sheet>
     </>
   );

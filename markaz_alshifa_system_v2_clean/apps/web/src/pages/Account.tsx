@@ -1,7 +1,6 @@
 // «حسابي»: عرض بيانات المستخدم فقط، لا تعديل فيها (قرار صاحب المشروع، 16 ديسمبر 2026).
 // التصميم المعتمد: الشكل 1 «بطاقة الهوية» في docs/design/account/options.png، بتنظيم أحسن:
-// بطاقة هوية واحدة، ثم «فروعي»، ثم «أستطيع» مجموعةً بمجال العمل. شارات لا جمل.
-import { PERMISSION_GROUPS, PERMISSION_SHORT } from "@alshifa/domain";
+// بطاقة هوية واحدة، ثم «فروعي» و«حلقاتي». شارات لا جمل.
 import type { User } from "../lib/api";
 import { useSync } from "../lib/sync";
 import { href } from "../lib/router";
@@ -16,8 +15,6 @@ export function Account({ user }: { user: User }) {
   const branches = user.branchIds === null ? null
     : user.branchIds.map((id) => data?.branches.find((b) => b.id === id)?.name).filter((n): n is string => Boolean(n));
   const circles = user.circleIds?.map((id) => data?.circles.find((c) => c.id === id)?.name).filter((n): n is string => Boolean(n)) ?? [];
-  const groups = PERMISSION_GROUPS.map(([label, ps]) => [label, ps.filter((p) => user.permissions.includes(p))] as const)
-    .filter(([, ps]) => ps.length);
 
   return (
     <>
@@ -47,16 +44,6 @@ export function Account({ user }: { user: User }) {
             <ul className="acc-chips">{circles.map((circle) => <li key={circle}>{circle}</li>)}</ul>
           </div>
         )}
-
-        <div className="acc-block">
-          <h3>أستطيع <span className="num">{user.permissions.length}</span></h3>
-          {groups.map(([label, ps]) => (
-            <div key={label} className="acc-group">
-              <span className="acc-group-name">{label}</span>
-              <ul className="acc-chips can">{ps.map((p) => <li key={p}>{PERMISSION_SHORT[p]}</li>)}</ul>
-            </div>
-          ))}
-        </div>
       </section>
     </>
   );

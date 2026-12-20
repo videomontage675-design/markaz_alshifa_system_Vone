@@ -272,7 +272,7 @@ export function EditRequests() {
 
   return (
     <div className="narrow">
-      <PageHead back={href("")} title="طلبات التعديل" sub="كشوف رفعها المشرفون ووجدوا فيها خطأ. السماح يفتح الكشف لرفعة واحدة." />
+      <PageHead back={href("")} title="طلبات التعديل" />
       {requests.error && !requests.data && <Notice tone="error">{requests.error}</Notice>}
       {requests.staleAt && <Notice>دون اتصال: قد يكون وصلك طلب جديد لم يظهر هنا.</Notice>}
       <div aria-live="polite">{msg && <Notice tone={msg.tone}>{msg.text}</Notice>}</div>

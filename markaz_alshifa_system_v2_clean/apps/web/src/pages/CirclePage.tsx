@@ -46,9 +46,9 @@ export function CirclePage({ circleId, canEdit }: { circleId: number; canEdit: b
   return (
     <>
       <PageHead back={href("")} stepBack title={`طلاب ${circle.name}`}
-        sub={<>بترتيب الدفتر الورقي · <span className="num">{active.length}</span> منتظم ومنقطع</>}
+        sub={<><span className="num">{active.length}</span> منتظم ومنقطع</>}
         actions={canEdit && <button className="btn btn-primary btn-sm" disabled={!online} onClick={() => setAdding(true)}>إضافة طالب</button>} />
-      {!online && canEdit && <Notice>إضافة الطلاب ونقلهم تحتاج اتصالاً. الإدخال الأسبوعي يعمل دونه.</Notice>}
+      {!online && canEdit && <Notice>الإضافة والنقل تحتاج اتصالاً.</Notice>}
       {msg && <Notice tone={msg.tone}>{msg.text}</Notice>}
       <ol className="rows students">
         {active.map((s, i) => (
@@ -139,11 +139,9 @@ function StudentActions({ id, name, status, enrolledOn, circleId, busy, onClose,
       <button type="button" className="btn btn-quiet" disabled={busy}
         onClick={() => onData({ guardianPhone: phone, ...(position && position !== level ? { baseline: position } : {}) })}>حفظ البيانات</button>
       <h3 className="sheet-sub">الحالة</h3>
-      <p className="sub">لا يُحذف سجل طالب أبداً، بل تتغير حالته. و«منقطع» يضعها النظام وحده بعد مدة الانقطاع.</p>
       <Segmented label="الحالة" value={status} onChange={onStatus}
         options={(["regular", "khatim", "left", "transferred"] as StudentStatus[]).map((s) => ({ value: s, label: STUDENT_STATUS_LABELS[s] }))} />
       <h3 className="sheet-sub">مسار الحفظ</h3>
-      <p className="sub">تغيير المسار يؤثر في الاقتراحات التالية فقط، ولا يعدل الكشوف السابقة.</p>
       <select className="input" value={pathCode} onChange={(e) => setPathCode(e.target.value)}>
         {paths.map((p) => <option key={p.code} value={p.code}>{p.label}</option>)}
       </select>
@@ -165,7 +163,6 @@ function StudentActions({ id, name, status, enrolledOn, circleId, busy, onClose,
         <button className="btn btn-quiet" disabled={busy || !date || date === enrolledOn} onClick={() => onEnrolled(date)}>حفظ التاريخ</button>
       </div>
       <h3 className="sheet-sub">النقل إلى حلقة أخرى</h3>
-      <p className="sub">ينتقل برقمه وسجل حفظه ومراجعته، ويُحفظ تاريخ النقل.</p>
       {err && <Notice tone="error">{err}</Notice>}
       <select className="input" value={to ?? ""} onChange={(e) => setTo(Number(e.target.value) || null)} aria-label="الحلقة الجديدة">
         <option value="">اختر الحلقة الجديدة</option>

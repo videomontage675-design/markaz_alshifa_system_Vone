@@ -89,16 +89,16 @@ export function ExcelPanel({ open, onClose, circleId, week, female, onDone }: {
     <Sheet open={open} title="العمل بقالب Excel" onClose={onClose}>
       <ol className="steps">
         <li>
-          <p>نزّل قالب هذا الأسبوع: الطلاب بترتيب الدفتر، ومعبأ بآخر ما وصلوا إليه.</p>
+          <p>نزّل القالب</p>
           <button className="btn btn-quiet" disabled={busy} onClick={() => download(`/weeks/${circleId}/${week}/template.xlsx`).catch((e) => setError(errorText(e)))}>
             تنزيل القالب
           </button>
         </li>
         <li>
-          <p>عدّل في Excel ما تغيّر عند كل طالب، ثم احفظ الملف. في «من» و«إلى» اكتب السورة ورقم الآية، مثل: عبس 42.</p>
+          <p>عدّله. «من» و«إلى»: السورة والآية، مثل: عبس 42</p>
         </li>
         <li>
-          <p>اختر الملف. نفحصه ونعرض لك ملخصه قبل الرفع.</p>
+          <p>اختر الملف</p>
           <input className="input" type="file" aria-label="ملف Excel" accept=".xlsx,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
             // يُفرَّغ ليُقبل اختيار الملف نفسه بعد تصحيحه
             onClick={(e) => { e.currentTarget.value = ""; setFile(null); }}

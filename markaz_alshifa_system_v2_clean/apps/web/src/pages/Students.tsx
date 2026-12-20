@@ -185,7 +185,6 @@ export function StudentPage({ id, workspace, excel }: { id: number; workspace: W
                 <tr key={x.month}><td>{monthLabel(x.month)}</td><td className="num">{show("attendance", x.attendance)}</td><td className="num">{of(x.advanced)}</td><td className="num">{of(x.reviewed)}</td></tr>
               ))}</tbody>
             </table></div>
-            <p className="sub">«3 من 4»: تقدّم الحفظ أو تمت المراجعة في 3 أسابيع من 4. ولا تُحسب الأسابيع التي {f ? "غابتها" : "غابها"} كلها.</p>
           </section>
           <section className="group">
             <h2 className="group-title">حسب الأسبوع</h2>

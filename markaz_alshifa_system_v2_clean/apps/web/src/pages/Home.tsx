@@ -45,7 +45,6 @@ export function WeekPicker({ value, onChange, oldest }: { value: string; onChang
             aria-label="اختر يوماً من الأسبوع" onChange={(e) => { if (e.target.value) onChange(weekStartOf(e.target.value)); }} />
         </label>
       </div>
-      <p className="hint">اختر أي يوم، ويظهر الأسبوع الذي فيه.</p>
       <div className="period-card" role="status">
         <b>{weekTitle(value)}</b>
         <span className="period-dates">{spanText(value, value, last)}</span>
@@ -141,7 +140,6 @@ export function Overview() {
 
           <section className="group">
             <SectionHead title="الفروع" link={{ href: href("dropouts"), label: "كل المنقطعين" }} />
-            <p className="sub">مرتبة بحسب الحاجة: المتأخر أولاً، ثم الأدنى حضوراً.</p>
             <table className="report compare">
               <thead><tr><th>الفرع</th><th>الحضور</th><th>التغيّر</th><th>الرفع</th><th>المنقطعون</th><th>الطلاب</th></tr></thead>
               <tbody>

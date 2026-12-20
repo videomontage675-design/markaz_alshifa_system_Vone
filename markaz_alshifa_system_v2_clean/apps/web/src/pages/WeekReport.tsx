@@ -174,7 +174,6 @@ function AskEdit({ open, onClose, circleId, week }: { open: boolean; onClose: ()
   return (
     <Sheet open={open} title="أين الخطأ؟" onClose={() => { setError(null); onClose(); }}
       footer={<button className="btn btn-primary btn-big" disabled={busy || !fields.length} onClick={send}>{busy ? "جارٍ الإرسال…" : "أرسل الطلب إلى المديرة"}</button>}>
-      <p className="sub">اختر واحداً أو أكثر، ليصل إلى المديرة مع الطلب.</p>
       <div className="ask-grid">
         {EDIT_FIELDS.map((f) => {
           const on = fields.includes(f);

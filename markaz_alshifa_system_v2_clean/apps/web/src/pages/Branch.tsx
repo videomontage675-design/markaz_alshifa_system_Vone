@@ -55,7 +55,7 @@ export function BranchPage({ branchId, excel }: { branchId: number; excel: boole
 
       <section className="group">
         <SectionHead title="الحلقات" />
-        <p className="sub">{weekLabel(week)}. الخط الصغير اتجاه الحضور في آخر {TREND_WEEKS} أسابيع، والفجوة فيه أسبوع لم يُرفع.</p>
+        <p className="sub">{weekLabel(week)}</p>
         {rows.length === 0 ? <Empty>لا حلقات نشطة في هذا الفرع.</Empty> : (
           <table className="report compare">
             <thead><tr><th>الحلقة</th><th>الأسبوع</th><th>الحضور</th><th>الاتجاه</th><th>المنقطعون</th><th>الطلاب</th></tr></thead>

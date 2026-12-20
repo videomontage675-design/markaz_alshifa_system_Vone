@@ -62,7 +62,7 @@ export function LaunchPage() {
   return (
     <div className="narrow">
       <PageHead back={href("")} title="الفروع في النظام"
-        sub={<>بدأ {live} من {branches.length} · الموعد ومتى يصبح التقرير رسمياً بيدك</>} />
+        sub={<>بدأ {live} من {branches.length}</>} />
       <div className="launch-meter" aria-hidden="true"><span style={{ inlineSize: `${branches.length ? (live / branches.length) * 100 : 0}%` }} /></div>
       <div aria-live="polite">{msg && <Notice tone={msg.tone}>{msg.text}</Notice>}</div>
 
@@ -72,7 +72,6 @@ export function LaunchPage() {
         return (
           <section key={g.stage} className="launch-group">
             <h2>{g.title} <span className="num count-soft">({list.length})</span></h2>
-            <p className="sub">{g.hint}</p>
             <ul className="plain-list">
               {list.map((b) => (
                 <li key={b.id}>
@@ -142,7 +141,7 @@ function StartSheet({ branch, week, busy, error, onClose, onSave }: {
           {options.map((w) => <option key={w} value={w}>{saturdayLabel(w)}{w === week ? " (هذا الأسبوع)" : ""}</option>)}
         </select>
       </label>
-      <p className="sub">لا يُرفع شيء قبل هذا اليوم. يمكنك تقديمه متى شئت، وتأخيره ما لم يُرفع أسبوع بعده.</p>
+      <p className="sub">لا يُرفع شيء قبل هذا اليوم.</p>
     </Sheet>
   );
 }

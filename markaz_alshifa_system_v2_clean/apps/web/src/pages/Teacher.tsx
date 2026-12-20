@@ -35,15 +35,14 @@ export function TeacherHome() {
         <blockquote>{phrase.text}</blockquote>
         {phrase.source && <figcaption>{phrase.source}</figcaption>}
       </figure>
-      {!online && <Notice>لا يوجد اتصال الآن. إدخالات اليوم تُحفظ على هذا الجهاز حتى تتوفر المزامنة.</Notice>}
+      {!online && <Notice>دون اتصال: يُحفظ على الجهاز.</Notice>}
       {firstActive ? (
         <section className="week-card" aria-label="اليوم">
           <p className="week-name">{dayLabel(todayAtCenter())}</p>
-          <h2>جاهز لتسجيل الحضور والتسميع</h2>
           <a className="btn btn-big" href={href(`day/${firstActive.id}/${todayAtCenter()}`)}>افتح متابعة اليوم</a>
         </section>
       ) : <Notice>لا حلقات نشطة مسندة إليك. راجع مسؤول النظام.</Notice>}
-      <section className="group">
+      {active.length > 1 && <section className="group">
         <h2 className="group-title">حلقاتي</h2>
         {active.length ? (
           <ul className="circle-cards">
@@ -53,15 +52,13 @@ export function TeacherHome() {
                 <li key={circle.id}>
                   <a href={href(`day/${circle.id}/${todayAtCenter()}`)}>
                     <span className="cc-top"><b>{circle.name}</b><span className="badge">{count} طالبًا</span></span>
-                    <span className="cc-sub">{count ? "متابعة الحضور والتسميع اليومي" : "لا طلاب مسجلون بعد"}</span>
-                    <span className="cc-end"><span>افتح متابعة اليوم</span><span className="cc-go">‹</span></span>
                   </a>
                 </li>
               );
             })}
           </ul>
         ) : <Empty>لا حلقات مسندة إليك حاليًا.</Empty>}
-      </section>
+      </section>}
     </div>
   );
 }
@@ -213,7 +210,7 @@ export function TeacherDay({ circleId, date }: { circleId?: number; date?: strin
         <input type="date" className="day-pick" aria-label="اليوم" max={todayAtCenter()} value={resolvedDate}
           onChange={(e) => { if (e.target.value) window.location.hash = `#/day/${resolvedCircleId}/${e.target.value}`; }} />
       </header>
-      {!online && <Notice>دون اتصال: ما تحفظه يبقى على الجهاز ويُرسل وحده.</Notice>}
+      {!online && <Notice>دون اتصال: يُحفظ على الجهاز.</Notice>}
       {error && <Notice tone="error">{error}</Notice>}
       {searching && <input className="input" type="search" autoComplete="off" aria-label="بحث عن طالب" placeholder="بحث عن طالب…" value={text} onChange={(e) => setText(e.target.value)} />}
       <ol className="ec-cards" aria-label="طلاب الحلقة">{shown.filter((s) => !saved.includes(s)).map(card)}</ol>

@@ -27,7 +27,7 @@ export function ChangePassword({ onChanged, required = false }: { onChanged: () 
     <main className="login">
       <div className="login-card">
         <h1>تغيير كلمة المرور</h1>
-        <p className="sub">{required ? "يجب تغيير كلمة المرور المؤقتة قبل فتح النظام." : "اختر كلمة مرور جديدة لحسابك."}</p>
+        {required && <p className="sub">غيّر كلمة المرور المؤقتة.</p>}
         <form className="login-form" onSubmit={submit}>
           {error && <div className="notice notice-error" role="alert">{error}</div>}
           <label className="field"><span>كلمة المرور الجديدة</span>

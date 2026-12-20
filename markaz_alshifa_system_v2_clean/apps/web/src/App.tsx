@@ -84,7 +84,6 @@ export function App() {
   return (
     <div className="shell" data-task={route[0] === "week" || (teacher && route[0] === "day") ? "entry" : undefined}>
       <div className="top">
-        <div className="demo-ribbon">نسخة تجريبية · بيانات وهمية</div>
         <UpdateBar entering={route[0] === "week"} />
         <header className="statusbar" data-role={user.role}>
           <a className="who" href={href("")}>
@@ -121,7 +120,6 @@ export function App() {
           : <Guard key={IN_PLACE.has(route[0] ?? "") ? route.slice(0, route[0] === "students" ? 2 : 1).join("/") : route.join("/")}>
             <Page route={route} user={user} passwordChangeEnabled={passwordChangeEnabled} onPasswordChanged={passwordChanged} />
           </Guard>}
-        {!route[0] && <Version />}
       </main>
       <Sheet open={leaving} title="هل تريد الخروج الآن؟" onClose={() => setLeaving(false)}
         footer={<><button className="btn btn-quiet" onClick={() => setLeaving(false)}>البقاء</button>
@@ -133,8 +131,6 @@ export function App() {
   );
 }
 
-/** رقم النسخة: يقرؤه المستخدم بالهاتف لمن يساعده، فيُعرف هل وصله التحديث. */
-const Version = () => <p className="version">النسخة <bdi className="num">{__APP_VERSION__}</bdi></p>;
 
 /** نسخة جديدة لم يأتِ وقت مناسب لتطبيقها (lib/update.ts): يقرر المستخدم. */
 function UpdateBar({ entering }: { entering: boolean }) {

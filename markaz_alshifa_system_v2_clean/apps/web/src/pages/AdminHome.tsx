@@ -1,5 +1,6 @@
 // رئيسية مسؤول النظام: ترحيب، ثم جاهزية النظام وما ينقصه، ثم أقسام الإعداد، ثم أعمال سريعة.
 // أرقام الحضور والرفع في «المتابعة»: عمله أن يضبط النظام ويصلحه.
+import { Praise } from "../components/Praise";
 import { useState } from "react";
 import type { UserDTO } from "@alshifa/domain";
 import type { User } from "../lib/api";
@@ -33,7 +34,7 @@ export function AdminHome({ user }: { user: User }) {
   const students = data.students.filter((s) => s.status === "regular" || s.status === "dropout").length;
   return (
     <div className="home wide-home">
-      <header className="greet"><p>السلام عليكم</p><h1>{user.displayName}</h1></header>
+      <Praise />
       <div className="home-main">
         {!users && (error ? <Notice tone="error">تعذّر فحص جاهزية النظام. {error}</Notice> : <p className="sub" role="status">جارٍ فحص جاهزية النظام…</p>)}
         {staleAt && <Notice>دون اتصال: هذه آخر بيانات محفوظة، والتعديل متاح عند عودة الاتصال.</Notice>}

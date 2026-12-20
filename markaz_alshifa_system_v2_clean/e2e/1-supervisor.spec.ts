@@ -11,7 +11,7 @@ test("كلمة مرور خاطئة تُرفض، والصحيحة تُدخل", as
   await page.locator("form button[type=submit]").click();
   await expect(page.getByRole("alert").or(page.locator(".notice"))).toContainText(/غير صحيح/);
   await login(page, "sup.wadi");
-  await expect(page.getByRole("heading", { level: 1 })).toContainText("مشرف وبرة والعين والوادي");
+  await expect(page.locator(".brand-user strong")).toContainText("مشرف وبرة والعين والوادي");
 });
 
 test("حلقاتي: تصفية الحلقات بالفرع", async ({ page }) => {

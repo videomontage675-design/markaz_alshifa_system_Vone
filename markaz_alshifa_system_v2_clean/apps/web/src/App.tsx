@@ -77,20 +77,22 @@ export function App() {
     ? "students" : sectionOf(user.workspace, route[0]);
   const unread = sync.data?.unreadNotifications ?? 0;
 
-  // المعلم: اسمه وحلقته في الشريط بدل اسم التطبيق
+  // الشريط: اسم المستخدم، وتحته حلقته (المعلم) أو فروعه (المشرف) أو دوره
   const teacher = user.role === "teacher";
-  const circleNames = sync.data?.circles.filter((c) => c.status === "active").map((c) => c.name).join("، ");
+  const under = teacher ? sync.data?.circles.filter((c) => c.status === "active").map((c) => c.name).join("، ")
+    : user.workspace === "supervisor" ? sync.data?.branches.map((b) => b.name).join("، ")
+      : user.roleLabel !== user.displayName ? user.roleLabel : "";
 
   return (
     <div className="shell" data-task={route[0] === "week" || (teacher && route[0] === "day") ? "entry" : undefined}>
       <div className="top">
         <UpdateBar entering={route[0] === "week"} />
-        <header className="statusbar" data-role={user.role}>
+        <header className="statusbar">
           <a className="who" href={href("")}>
             <img src={`${import.meta.env.BASE_URL}logo-96.webp`} alt="" width={40} height={40} />
             <span className="brand-user">
-              <strong>{teacher ? user.displayName : "متابعة الحلقات"}</strong>
-              <small>{teacher ? circleNames : user.displayName}</small>
+              <strong>{user.displayName}</strong>
+              <small>{under}</small>
             </span>
           </a>
           <button className="sync" data-state={status.state} title="اضغط لتحديث البيانات" onClick={() => { expireInsights(); renewNow(); checkForUpdate(); }}>

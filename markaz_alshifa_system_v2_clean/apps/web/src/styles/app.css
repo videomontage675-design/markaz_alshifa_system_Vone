@@ -139,8 +139,7 @@ input[type="checkbox"] { width: 20px; height: 20px; accent-color: var(--brown-90
 .brand-user strong { color: var(--gold-2); font: 700 var(--fs-md)/1.25 var(--font-display); white-space: nowrap; }
 .brand-user small { color: var(--cream); font-size: var(--fs-xs); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 @media (max-width: 480px) {
-  .brand-user small { display: none; }
-  .brand-user strong { max-width: 100%; overflow: hidden; text-overflow: ellipsis; }
+  .brand-user strong { max-width: 100%; overflow: hidden; text-overflow: ellipsis; font-size: var(--fs-sm); }
   .sync { max-width: 30vw; }
 }
 
@@ -371,17 +370,12 @@ a.row-main:hover .title { text-decoration: underline; text-decoration-color: var
 .actionbar-note { flex: 1 1 100%; text-align: center; font-weight: 600; }
 
 /* ═══ رئيسية المشرف: ترحيب، ثم بطاقة الأسبوع، ثم أقسام ثابتة المكان ═══ */
-.greet { display: grid; }
-.greet p { color: var(--text-muted); }
-.greet h1 { font-size: var(--fs-xl); line-height: 1.35; }
 .home { gap: var(--s4); }
 /* رئيسية المعلم: عبارة اليوم في الوسط دون بطاقة */
-.praise { margin: 0; padding: var(--s4) var(--s2); display: grid; justify-items: center; gap: var(--s2); text-align: center; }
-.praise span { color: var(--gold); font-size: 22px; }
-.praise blockquote { margin: 0; font: 700 var(--fs-xl)/1.7 var(--font-display); color: var(--text-heading); text-wrap: balance; }
-.praise figcaption { font-size: var(--fs-sm); color: var(--text-muted); }
-.entry-bar .day-pick { min-height: 40px; max-width: 9.5rem; border: 0; background: transparent; color: inherit; font: inherit; }
-.praise::after { content: ""; width: 56px; height: 2px; background: var(--gold); }
+.praise { margin: 0; display: grid; justify-items: center; text-align: center; }
+.praise blockquote { margin: 0; font: 700 var(--fs-md)/1.7 var(--font-display); color: var(--text-heading); text-wrap: balance; }
+.praise blockquote::before, .praise blockquote::after { content: "۞"; color: var(--gold); margin-inline: 8px; }
+.praise figcaption { font-size: var(--fs-xs); color: var(--text-muted); }
 .week-card { display: grid; gap: 6px; padding: var(--s4); border-radius: var(--r-lg); background: var(--accent-hover); color: var(--on-accent); }
 .week-card h2 { font-size: var(--fs-xl); line-height: 1.4; color: inherit; }
 .week-name { color: var(--gold-2); font-weight: 600; }
@@ -429,7 +423,7 @@ a.row-main:hover .title { text-decoration: underline; text-decoration-color: var
 .week-card h2.week-name { font-size: var(--fs-md); color: var(--gold-2); }
 @media (min-width: 900px) {
   .wide-home { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--s5) var(--s6); align-items: start; grid-template-rows: auto auto 1fr; }
-  .wide-home .greet { grid-column: 1 / -1; }
+  .wide-home .praise { grid-column: 1 / -1; }
   .wide-home .home-tiles { grid-column: 2; grid-row: 2 / span 2; }
   .wide-home .home-main, .wide-home .home-state { grid-column: 1; }
 }
@@ -735,13 +729,9 @@ a.bar-row:hover .bar-name { text-decoration: underline; text-decoration-color: v
 .paper { display: none; }
 .narrow > div:empty { display: none; }
 @media (max-width: 480px) {
-  /* مع الجرس لا يتسع الشريط للاسم: الشعار يكفي، وحال الاتصال أهم */
-  .statusbar:has(.bell) .brand-user { display: none; }
+  /* الاسم ظاهر، ووقت آخر تحديث تكفي عنه الأيقونة (وحال الانقطاع والإرسال تبقى مكتوبة) */
   .statusbar:has(.bell) .sync { max-width: none; }
-  /* المعلم: الاسم ظاهر، ووقت آخر تحديث تكفي عنه الأيقونة (وحال الانقطاع والإرسال تبقى مكتوبة) */
-  .statusbar[data-role="teacher"]:has(.bell) .brand-user { display: grid; }
-  .statusbar[data-role="teacher"] .brand-user small { display: block; }
-  .statusbar[data-role="teacher"] .sync[data-state="online"] span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  .statusbar .sync[data-state="online"] span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
 }
 @media screen and (max-width: 640px) {
   .wide-table .report th, .wide-table .report td { padding: var(--s2) 5px; }
@@ -1006,8 +996,7 @@ a.kpi:hover { border-color: var(--mark); }
 .glance-home { display: grid; gap: var(--s4); inline-size: 100%; }
 .glance-home > * { min-inline-size: 0; }
 .glance-main { display: grid; gap: var(--s4); align-content: start; }
-.glance-top { display: flex; align-items: center; justify-content: space-between; gap: var(--s3); }
-.glance-hello { color: var(--text-muted); }
+.glance-top { display: flex; align-items: center; justify-content: center; gap: var(--s3); }
 .decide-pill { padding: 6px 14px; border-radius: var(--r-pill); background: var(--tone-ok-bg); color: var(--tone-ok); font-weight: 700; font-size: var(--fs-sm); text-decoration: none; white-space: nowrap; }
 a.decide-pill[data-on] { background: var(--tone-warn-bg); color: var(--tone-warn); }
 .glance-card { display: grid; gap: var(--s2); padding: var(--s4); border-radius: var(--r-lg); background: var(--accent-hover); color: var(--on-accent); }
@@ -1069,7 +1058,7 @@ a.decide-pill[data-on] { background: var(--tone-warn-bg); color: var(--tone-warn
 .bd-actions .btn { flex: 1; }
 @media (min-width: 1024px) {
   .glance-home { grid-template-columns: minmax(0, 1fr) 340px; gap: var(--s4) var(--s5); align-items: start; }
-  .glance-top { grid-column: 1 / -1; }
+  .glance-home > .praise, .glance-top { grid-column: 1 / -1; }
   .branch-tiles { grid-template-columns: repeat(4, minmax(0, 1fr)); }
   .glance-side { position: sticky; top: 100px; padding: var(--s4); border: 1px solid var(--border); border-radius: var(--r-lg); background: var(--surface); box-shadow: var(--elev-1); }
   .glance-side .bd-stats { grid-template-columns: repeat(2, minmax(0, 1fr)); }

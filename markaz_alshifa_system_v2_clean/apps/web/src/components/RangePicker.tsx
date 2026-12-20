@@ -56,7 +56,8 @@ export function RangeEditor({ label, value, onChange, allowNone, noneLabel = "ل
   const apply = (end: "from" | "to", n: number) => {
     const u = value?.unit ?? unit;
     const cur = value && value.unit === u ? value : { unit: u, from: n, to: n };
-    let next = { ...cur, [end]: n };
+    // موضع جديد: آيات الموضع السابق لا تصح له
+    let next: Range = { unit: u, from: cur.from, to: cur.to, [end]: n };
     // «إلى» لا يسبق «من»: نصحح بدل أن نرفض (R6)
     if (next.from > next.to) next = end === "from" ? { ...next, to: n } : { ...next, from: n };
     onChange(next);

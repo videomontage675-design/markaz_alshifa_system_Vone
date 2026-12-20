@@ -311,13 +311,13 @@ describe("قالب Excel (ق-04)", () => {
     const ws = wb.getWorksheet("الأسبوع")!;
     ws.getCell("C11").value = 9;
     ws.getCell("E10").value = "سورة غير موجودة";
-    ws.getCell("I12").value = "ممتاز";
+    ws.getCell("I12").value = "رائع";
     const r = await upload("sup.wadi", `/weeks/${circleId}/${WEEK}/import`, await wb.xlsx.writeBuffer() as ArrayBuffer);
     expect(r.status).toBe(422);
     const msgs = r.body.error.details.map((d: any) => d.message).join("\n");
     expect(msgs).toMatch(/السطر 10: «سورة غير موجودة»/);
     expect(msgs).toMatch(/السطر 11: .*أيام انعقاد/);
-    expect(msgs).toMatch(/السطر 12: التقدير «ممتاز»/);
+    expect(msgs).toMatch(/السطر 12: التقدير «رائع»/);
     const none = await db.query("select 1 from week_submissions where circle_id = $1 and week_start = $2", [circleId, WEEK]);
     expect(none).toHaveLength(0);
   });

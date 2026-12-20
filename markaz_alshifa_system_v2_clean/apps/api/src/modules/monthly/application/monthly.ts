@@ -108,9 +108,10 @@ export async function listMonthly(q: Queryable, user: AuthUser, month: string, c
        from circles c join branches b on b.id = c.branch_id
        left join monthly_reports m on m.circle_id = c.id and m.month = $2
       where c.status = 'active' and ($1::smallint[] is null or c.branch_id = any($1)) and ($5::int is null or c.id = $5)
+        and ($6::int[] is null or c.id = any($6))
         and exists (select 1 from unnest($3::date[]) w where w >= b.live_from)
       order by b.id, c.id`,
-    [user.branchIds, month, weeks, weeksOfMonth(previousMonth(month)), circleId],
+    [user.branchIds, month, weeks, weeksOfMonth(previousMonth(month)), circleId, user.circleIds ?? null],
   );
 }
 

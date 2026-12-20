@@ -90,6 +90,8 @@ export function CirclePage({ circleId, canEdit }: { circleId: number; canEdit: b
 
       {target && (
         <StudentActions id={target.id} name={target.fullName} status={target.status} enrolledOn={target.enrolledOn} circleId={circleId} busy={busy}
+          guardianPhone={target.guardianPhone ?? ""} level={target.baseline}
+          onData={async (body) => { if (await run(() => api(`/students/${target.id}`, { method: "PATCH", body }), `حُفظت بيانات ${target.fullName}.`)) setActing(null); }}
           onClose={() => setActing(null)}
           onEnrolled={async (enrolledOn) => { if (await run(() => api(`/students/${target.id}`, { method: "PATCH", body: { enrolledOn } }), `تغيّر تاريخ التحاق ${target.fullName}.`)) setActing(null); }}
           onStatus={async (status) => { if (await run(() => api(`/students/${target.id}`, { method: "PATCH", body: { status } }), `تغيّرت حالة ${target.fullName} إلى «${STUDENT_STATUS_LABELS[status]}».`)) setActing(null); }}
@@ -99,11 +101,14 @@ export function CirclePage({ circleId, canEdit }: { circleId: number; canEdit: b
   );
 }
 
-function StudentActions({ id, name, status, enrolledOn, circleId, busy, onClose, onStatus, onTransfer, onEnrolled }: {
+function StudentActions({ id, name, status, enrolledOn, circleId, busy, onClose, onStatus, onTransfer, onEnrolled, guardianPhone, level, onData }: {
+  guardianPhone: string; level: Range | null; onData: (body: { guardianPhone: string; baseline?: Range }) => void;
   id: number; name: string; status: StudentStatus; enrolledOn: string; circleId: number; busy: boolean; onClose: () => void;
   onStatus: (s: StudentStatus) => void; onTransfer: (to: number, label: string) => void; onEnrolled: (date: string) => void;
 }) {
   const [date, setDate] = useState(enrolledOn);
+  const [phone, setPhone] = useState(guardianPhone);
+  const [position, setPosition] = useState(level);
   const [dir, setDir] = useState<{ id: number; name: string; branchName: string }[] | null>(null);
   const [to, setTo] = useState<number | null>(null);
   const [err, setErr] = useState<string | null>(null);
@@ -128,6 +133,11 @@ function StudentActions({ id, name, status, enrolledOn, circleId, busy, onClose,
   const choice = dir?.find((c) => c.id === to);
   return (
     <Sheet open title={name} onClose={onClose}>
+      <h3 className="sheet-sub">البيانات</h3>
+      <Field label="جوال ولي الأمر"><input className="input ltr" inputMode="tel" value={phone} onChange={(e) => setPhone(e.target.value)} /></Field>
+      <RangeEditor label="موضعه الحالي في الحفظ" value={position} onChange={setPosition} />
+      <button type="button" className="btn btn-quiet" disabled={busy}
+        onClick={() => onData({ guardianPhone: phone, ...(position && position !== level ? { baseline: position } : {}) })}>حفظ البيانات</button>
       <h3 className="sheet-sub">الحالة</h3>
       <p className="sub">لا يُحذف سجل طالب أبداً، بل تتغير حالته. و«منقطع» يضعها النظام وحده بعد مدة الانقطاع.</p>
       <Segmented label="الحالة" value={status} onChange={onStatus}

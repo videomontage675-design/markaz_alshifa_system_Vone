@@ -20,10 +20,10 @@ export type * from "./contracts";
 
 /** سلّم التقدير الافتراضي (§4، أ-4). يُعدَّل من الإعدادات (م غ-10). */
 export const DEFAULT_GRADES = [
+  { code: "excellent", label: "ممتاز" },
   { code: "very_good", label: "جيد جداً" },
   { code: "good", label: "جيد" },
-  { code: "average", label: "متوسط" },
-  { code: "weak", label: "ضعيف" },
+  { code: "average", label: "مقبول" },
 ] as const;
 
 export * from "./report-doc";

@@ -18,7 +18,7 @@ export async function bootstrap(q: Queryable, user: AuthUser, now = new Date()):
   const s = scope(user);
   const cs = circleScope(user);
   const since = addWeeks(currentWeekStart(now), -12);
-  const [branches, teachers, circles, students, studentPaths, grades, dailyRecitationTypes, settings, submissions, records, unread] = await Promise.all([
+  const [branches, teachers, circles, students, studentPaths, grades, dailyRecitationTypes, settings, submissions, records, unread, lasts] = await Promise.all([
     q.query<Bootstrap["branches"][number]>(
       `select id, name, status, live_from as "liveFrom", official_at as "officialAt" from branches
         where ($1::smallint[] is null or id = any($1)) order by id`, [s]),
@@ -79,6 +79,13 @@ export async function bootstrap(q: Queryable, user: AuthUser, now = new Date()):
             where n <= $2 or open or before_open or before_gap`, [s, RECORDS_PER_STUDENT, cs])
       : Promise.resolve([] as RecordRow[]),
     unreadCount(q, user.id),
+    q.query<{ studentId: number; typeCode: string } & PositionFields<"range">>(
+      `select distinct on (r.student_id, r.type_code) r.student_id as "studentId", r.type_code as "typeCode",
+              ${positionSelect("r", "daily", "range")}
+         from daily_recitations r join students st on st.id = r.student_id join circles c on c.id = st.circle_id
+        where ($1::smallint[] is null or c.branch_id = any($1))
+          and ($2::int[] is null or c.id = any($2))
+        order by r.student_id, r.type_code, r.recitation_date desc, r.recorded_at desc`, [s, cs]),
   ]);
   return {
     syncedAt: now.toISOString(),
@@ -103,5 +110,9 @@ export async function bootstrap(q: Queryable, user: AuthUser, now = new Date()):
     submissions: submissions.map((x) => mapSubmission(x as never)),
     records: records.map(toRecord),
     unreadNotifications: unread,
+    lastRecitations: lasts.flatMap((row) => {
+      const [range, rest] = takePosition(row, "range");
+      return range ? [{ ...(rest as { studentId: number; typeCode: string }), range }] : [];
+    }),
   };
 }

@@ -105,7 +105,7 @@ export function Card({ r, n, female, meetingDays, grades, current, problem, onEd
  * لا تقبل الخانة رقم آية ليس في السورة. و«أكثر من سورة» للحفظ وحده، وتجعل السطر: من سورة، إلى سورة.
  * والمراجعة سورة واحدة دائماً (ADR-0008، قاعدة 7). وما سُجّل قبلها من سورة إلى سورة يُعرض كما هو، و«سورة واحدة» تغيّره.
  */
-function RangeLine({ label, value, disabled, order, same, suggested, span, fromStart, onSurah, onChange }: {
+export function RangeLine({ label, value, disabled, order, same, suggested, span, fromStart, onSurah, onChange }: {
   label: string; value: Range | null | undefined; disabled: boolean; order: number[];
   /** «لم يتقدّم» أو «لم يراجع» */
   same: { label: string; range: Range | null } | null;

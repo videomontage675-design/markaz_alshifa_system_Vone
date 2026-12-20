@@ -22,7 +22,7 @@ export const WEEKDAYS = ["الأحد", "الاثنين", "الثلاثاء", "ا
 export function Home({ user }: { user: User }) {
   // الرئيسية بمساحة العمل: الدور الجديد يرث رئيسية مساحته
   return user.workspace === "supervisor"
-    ? (user.role === "teacher" ? <TeacherHome user={user} /> : <SupervisorHome user={user} />)
+    ? (user.role === "teacher" ? <TeacherHome /> : <SupervisorHome user={user} />)
     : user.workspace === "manager" ? <ManagerHome user={user} /> : <AdminHome user={user} />;
 }
 

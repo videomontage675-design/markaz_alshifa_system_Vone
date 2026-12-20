@@ -6,7 +6,8 @@ import {
   loadDailyEntry, saveDailyEntry, type DailyAttendance, type DailyEntry, type DailyRecitation,
   type DailyStudentEntry,
 } from "../lib/store";
-import { dayLabel, phraseOfDay } from "../lib/appreciation";
+import { dayLabel } from "../lib/appreciation";
+import { Praise } from "../components/Praise";
 import { nextStart } from "../lib/daily-suggest";
 import { nextSurahs, notesOf, pickSpan, pickSurah, READY_NOTES, surahOrder, toggleNote } from "../lib/entry";
 import { spanText } from "../lib/format";
@@ -27,14 +28,9 @@ export function TeacherHome() {
   const active = data.circles.filter((c) => c.status === "active");
   const firstActive = active[0];
   const students = data.students.filter((s) => active.some((c) => c.id === s.circleId));
-  const phrase = phraseOfDay(todayAtCenter());
   return (
     <div className="narrow home">
-      <figure className="praise">
-        <span aria-hidden>۞</span>
-        <blockquote>{phrase.text}</blockquote>
-        {phrase.source && <figcaption>{phrase.source}</figcaption>}
-      </figure>
+      <Praise />
       {!online && <Notice>دون اتصال: يُحفظ على الجهاز.</Notice>}
       {firstActive ? (
         <section className="week-card" aria-label="اليوم">

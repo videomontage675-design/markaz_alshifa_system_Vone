@@ -1,4 +1,5 @@
 // شاشات المشرف: الرئيسية، و«حلقاتي» (كشوف الأسبوع)، وكشوف الأسابيع المرفوعة، واختيار حلقة لملف Excel.
+import { Praise } from "../components/Praise";
 import { useEffect, useState } from "react";
 import { addWeeks, saturdayLabel, currentMonth, currentWeekStart, monthLabel, monthOfWeek, previousMonth, spanText, weekLabel, weekTitle, type CircleDTO, type MonthlyListItem, type PeriodChoice } from "@alshifa/domain";
 import { useSync } from "../lib/sync";
@@ -89,15 +90,9 @@ export function SupervisorHome({ user }: { user: User }) {
   const done = active.length - left;
   const deadline = data.settings.upload_deadline;
   const counts = sectionCounts(data, tasks, returned.length);
-  // حساب اسمه «مشرف عناقب»: لا نكرر الفرع تحته
-  const named = data.branches.every((b) => user.displayName.includes(b.name));
   return (
     <div className="narrow home">
-      <header className="greet">
-        <p>السلام عليكم</p>
-        <h1>{user.displayName}</h1>
-        {!named && <p>{branchesText(data.branches.map((b) => b.name))}</p>}
-      </header>
+      <Praise />
 
       {active.length > 0 ? (
         <section className="week-card" aria-label="هذا الأسبوع">

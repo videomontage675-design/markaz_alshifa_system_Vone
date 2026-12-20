@@ -1,6 +1,7 @@
 // رئيسية المديرة: نظرة واحدة على الفروع (تصميمها المعتمد).
 // سطر القرار، ثم بطاقة الأسبوع الماضي (ما لم يُرفع، وتذكير المشرفين)، ثم مربع لكل فرع مرتب بالحاجة،
 // ثم شريط الأقسام. الضغط على فرع يفتح تفاصيله: نافذة من الأسفل على الهاتف، ولوحة جانبية على الحاسوب.
+import { Praise } from "../components/Praise";
 import { useEffect, useState } from "react";
 import { addWeeks, currentWeekStart, EDIT_FIELD_LABELS, latestDueWeek, monthLabel, studyEndOf, weekLabel, type DashboardBranch, type EditRequestItem } from "@alshifa/domain";
 import { api, errorText, type User } from "../lib/api";
@@ -123,8 +124,8 @@ export function ManagerHome({ user }: { user: User }) {
 
   return (
     <div className="glance-home">
+      <Praise />
       <div className="glance-top">
-        <p className="glance-hello">السلام عليكم</p>
         {requests.data && months.data && (pending > 0 && decideHref
           ? <a className="decide-pill" data-on href={decideHref}>{items.length
               ? `${arCount(items.length, { one: "طلب تعديل", two: "طلبا تعديل", few: "طلبات تعديل", many: "طلب تعديل" })} ${items.length === 2 ? "ينتظران" : "ينتظر"} قرارك`

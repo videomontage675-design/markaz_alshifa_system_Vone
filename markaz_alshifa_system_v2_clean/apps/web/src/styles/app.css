@@ -208,6 +208,18 @@ input[type="checkbox"] { width: 20px; height: 20px; accent-color: var(--brown-90
 .quick-next .quick-icon .nav-icon { color: var(--brown-900); }
 .quick-next .decide-text small { color: var(--cream-2); }
 .quick-next > .nav-icon { flex: none; color: var(--gold-2); }
+/* صفحة الحلقة في أسبوعها: التقدّم، ثم من لم يُدخل، ثم من أُدخل مطويّين */
+.cw-card { display: flex; align-items: center; gap: var(--s3); padding: var(--s3) var(--s4); background: var(--surface); border: 1px solid var(--line); border-radius: 18px; }
+.cw-card .decide-text b { font-size: var(--fs-lg); }
+.cw-done { background: var(--surface); border: 1px solid var(--line); border-radius: 16px; }
+.cw-done summary { min-block-size: 56px; display: flex; align-items: center; padding-inline: var(--s4); font-weight: 800; cursor: pointer; }
+.cw-done ol { list-style: none; margin: 0; padding: 0; }
+.cw-done a { min-block-size: 56px; display: grid; align-content: center; gap: 2px; padding: var(--s2) var(--s4); border-block-start: 1px solid var(--line); color: var(--ink); text-decoration: none; }
+.cw-done small { color: var(--muted); font-size: 14px; }
+.cw-bar { display: flex; gap: var(--s2); }
+.cw-bar > :first-child { flex: 1; }
+.cw-bar > :nth-child(2) { flex: none; inline-size: auto; padding-inline: var(--s5); }
+.entry-count { margin: 0; text-align: end; color: var(--muted); }
 
 .content { min-width: 0; width: 100%; max-width: 1200px; margin: 0 auto; padding: var(--s5) var(--s4) 104px; display: grid; gap: var(--s5); align-content: start; }
 

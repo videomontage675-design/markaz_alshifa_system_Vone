@@ -31,7 +31,8 @@ test("حلقاتي: تصفية الحلقات بالفرع", async ({ page }) =>
 test("إدخال أسبوع كامل ورفعه", async ({ page }) => {
   await login(page, "sup.wadi");
   await open(page, `week/1/${WEEK}`);
-  // بطاقة ناقصة لا تُحفظ: تبقى مفتوحة برسالة
+  // صفحة الحلقة أولاً، ثم بطاقة ناقصة لا تُحفظ: تبقى مفتوحة برسالة
+  await page.getByRole("link", { name: "ابدأ الإدخال" }).click();
   const first = page.locator("li.ec[data-current]");
   await first.getByRole("button", { name: "حفظ", exact: true }).click();
   await expect(first.getByRole("alert")).toBeVisible();

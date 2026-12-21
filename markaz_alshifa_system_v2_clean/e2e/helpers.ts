@@ -27,23 +27,32 @@ export const notFound = (page: Page) => page.getByText("هذه الصفحة غي
 
 /** يملأ كل بطاقات الأسبوع: كامل السورة للحفظ والمراجعة، بالتقدير المختار مسبقاً، ثم «حفظ». */
 export async function fillWeek(page: Page) {
-  const left = page.getByText(/^بقي \d+ من \d+$/).first();
-  await expect(left).toBeVisible();
+  // صفحة الحلقة، ثم طالب في كل شاشة حتى تعود إليها
+  if (!/\/s\/\d+$/.test(page.url())) {
+    await expect(page.getByText(/^بقي \d+ من \d+$/).first()).toBeVisible();
+    await page.getByRole("link", { name: /^(ابدأ الإدخال|أكمل من)/ }).click();
+  }
+  await expect(page.locator("li.ec[data-current]")).toHaveCount(1);
   for (let i = 0; i < 60; i++) {
-    const card = page.locator("li.ec[data-current]");
-    if (!(await card.count())) break;
+    const id = page.url().match(/\/s\/(\d+)$/)?.[1];
+    if (!id) break;
+    // الرابط يتغير قبل أن تُرسم البطاقة التالية: ننتظر بطاقة صاحب الرابط
+    const card = page.locator(`li#st-${id}[data-current]`);
+    await expect(card).toHaveCount(1);
     const whole = card.getByRole("button", { name: "كامل السورة" });
     for (let k = 0; k < (await whole.count()); k++) await whole.nth(k).click();
     const grades = card.getByRole("group", { name: "التقدير" }).getByRole("button");
     if (!(await card.locator("[aria-pressed=true]").count())) await grades.first().click();
+    const at = page.url();
     await card.getByRole("button", { name: "حفظ", exact: true }).click();
+    await expect(page).not.toHaveURL(at);
   }
-  await expect(page.locator("li.ec[data-current]")).toHaveCount(0);
+  await expect(page.getByRole("link", { name: "راجع الكشف وارفعه" })).toBeVisible();
 }
 
 /** «انتهيت» ثم «نعم، ارفع الكشف». */
 export async function uploadWeek(page: Page) {
-  await page.getByRole("link", { name: "انتهيت، راجع الكشف" }).click();
+  await page.getByRole("link", { name: "راجع الكشف وارفعه" }).click();
   await expect(page.getByText("هل هذا صحيح؟")).toBeVisible();
   await page.getByRole("button", { name: "نعم، ارفع الكشف" }).click();
 }

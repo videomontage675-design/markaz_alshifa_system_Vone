@@ -89,7 +89,7 @@ export function Page({ route, user, passwordChangeEnabled, onPasswordChanged, on
   onPasswordChanged: () => void | Promise<void>;
   onLogout: () => void;
 }) {
-  const [a, b, c, d] = route;
+  const [a, b, c, d, e] = route;
   const n = (x?: string) => Number(x);
   const sup = user.workspace === "supervisor";
   const may = (p: Permission) => can(user, p);
@@ -109,7 +109,7 @@ export function Page({ route, user, passwordChangeEnabled, onPasswordChanged, on
   switch (a) {
     case undefined: return <Home user={user} />;
     case "day": return sup && user.circleIds != null && may("week.submit") ? <TeacherDay key={`${b ?? ""}/${c ?? ""}`} circleId={b ? n(b) : undefined} date={c} /> : <NotFound />;
-    case "week": return may("week.submit") && b && c ? <WeekEntry key={`${b}/${c}`} circleId={n(b)} week={c} reviewing={d === "review"} /> : <NotFound />;
+    case "week": return may("week.submit") && b && c ? <WeekEntry key={`${b}/${c}`} circleId={n(b)} week={c} reviewing={d === "review"} focus={d === "s" && e ? n(e) : undefined} /> : <NotFound />;
     case "at": return sup && b ? <Circles key={b} week={b} /> : <NotFound />;
     case "circles": return sup ? <Circles /> : <NotFound />;
     case "weeks": return sup ? <PastWeeks /> : <NotFound />;

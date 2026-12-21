@@ -32,19 +32,19 @@ export async function fillWeek(page: Page) {
     await expect(page.getByText(/^بقي \d+ من \d+$/).first()).toBeVisible();
     await page.getByRole("link", { name: /^(ابدأ الإدخال|أكمل من)/ }).click();
   }
-  await expect(page.locator("li.ec[data-current]")).toHaveCount(1);
+  await expect(page.locator("li.one[data-current]")).toHaveCount(1);
   for (let i = 0; i < 60; i++) {
     const id = page.url().match(/\/s\/(\d+)$/)?.[1];
     if (!id) break;
     // الرابط يتغير قبل أن تُرسم البطاقة التالية: ننتظر بطاقة صاحب الرابط
     const card = page.locator(`li#st-${id}[data-current]`);
     await expect(card).toHaveCount(1);
-    const whole = card.getByRole("button", { name: "كامل السورة" });
+    const whole = card.getByRole("button", { name: /كامل السورة|إلى آخر السورة/ });
     for (let k = 0; k < (await whole.count()); k++) await whole.nth(k).click();
     const grades = card.getByRole("group", { name: "التقدير" }).getByRole("button");
     if (!(await card.locator("[aria-pressed=true]").count())) await grades.first().click();
     const at = page.url();
-    await card.getByRole("button", { name: "حفظ", exact: true }).click();
+    await card.getByRole("button", { name: /^حفظ/ }).click();
     await expect(page).not.toHaveURL(at);
   }
   await expect(page.getByRole("link", { name: "راجع الكشف وارفعه" })).toBeVisible();

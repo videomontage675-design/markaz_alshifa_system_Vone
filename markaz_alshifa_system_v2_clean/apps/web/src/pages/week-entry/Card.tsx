@@ -1,5 +1,5 @@
 // بطاقة الطالب في الإدخال الأسبوعي: مطوية سطراً واحداً، أو مفتوحة للتعديل، وسطر «من/إلى» للحفظ والمراجعة.
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { ayahCount, reachedLabel, surahName, wholeSurah, type Bootstrap, type Range } from "@alshifa/domain";
 import { daysPhrase, rangeText, spanText } from "../../lib/format";
 import {
@@ -7,6 +7,7 @@ import {
   stayed, surahOrder, toggleNote, withMissed, type DraftEntry,
 } from "../../lib/entry";
 import { NumberChips } from "../../components/ui";
+import { NavIcon } from "../../components/Icon";
 import { SurahBox, type Special } from "../../components/SurahBox";
 import { absenceText } from "../../components/WeekSummary";
 import type { Row } from "../WeekEntry";
@@ -22,61 +23,80 @@ export function summary(r: Row, grades: Bootstrap["grades"], female: boolean): s
   ].filter(Boolean).join("، ");
 }
 
-/** البطاقة كلها في مكان واحد: الاسم، ثم الحفظ، ثم المراجعة، ثم التقدير و«حفظ». لا نوافذ، ولا يتغير شكلها. */
-export function Card({ r, n, female, meetingDays, grades, current, problem, onEdit, onSave }: {
-  r: Row; n: number; female: boolean; meetingDays: number; grades: Bootstrap["grades"]; current: boolean; problem: string | null;
+/** طالب واحد في الشاشة (التصميم المعتمد): الحضور، ثم الحفظ، ثم المراجعة، ثم التقدير، و«حفظ» ثابت أسفلها. */
+export function Card({ r, female, meetingDays, grades, problem, prev, last, onEdit, onSave }: {
+  r: Row; female: boolean; meetingDays: number; grades: Bootstrap["grades"]; problem: string | null;
+  /** رابط الطالب السابق، أو صفحة الحلقة للأول */
+  prev: { href: string; label: string }; last: boolean;
   onEdit: (e: DraftEntry) => void; onSave: () => void;
 }) {
   const { entry: e, s, before } = r;
   const d = s.direction;
   const [more, setMore] = useState(false);
+  const confirm = useRef<HTMLLabelElement>(null);
+  useEffect(() => { if (problem === CONFIRM_LESS) confirm.current?.scrollIntoView({ block: "center" }); }, [problem]);
   const w = (m: string, f: string) => (female ? f : m);
   const missed = missedDays(e);
-  const mixed = e.absenceDays > 0 && e.excuseDays > 0;
   const regressed = e.regressionConfirmed || r.issues.some((i) => i.code === "HIFZ_REGRESSED");
   const away = r.fullyAbsent && e.hifz !== null;
   const order = useMemo(() => surahOrder(before, d), [before, d]);
   const suggested = useMemo(() => oneReview(r.history, d), [r.history, d]);
   const near = nextSurahs(before, d, 2);
-  const days = (x: number) => (x === meetingDays ? "الأسبوع كله" : daysPhrase(x));
-  const all = Array.from({ length: meetingDays }, (_, i) => i + 1);
-  const previousReview = r.history[0]
-    ? r.history[0].review ? spanText(r.history[0].review, "") : w("لم يراجع", "لم تراجع")
-    : "لا يوجد سجل سابق";
+  const attend = (days: number, excused: boolean) => onEdit(withMissed(e, days, excused, meetingDays, s, r.history));
+  const excusedOnly = e.excuseDays > 0 && !e.absenceDays;
+  const last1 = r.history[0];
+  const previous = [
+    before && `الحفظ السابق: ${reachedLabel(before, d)}`,
+    last1 && `المراجعة: ${last1.review ? spanText(last1.review, "") : w("لم يراجع", "لم تراجع")}`,
+  ].filter(Boolean).join(" · ");
 
   return (
-    <li id={`st-${s.id}`} tabIndex={-1} className="ec" data-current={current || undefined}>
+    <li id={`st-${s.id}`} className="one" data-current>
       <header>
-        <span className="ec-n num">{n}</span>
-        <b>{r.name}</b>
-        <select className="ec-select" aria-label="الغياب" data-on={missed > 0 || undefined} value={mixed ? "mixed" : `${missed}${e.excuseDays ? "e" : ""}`}
-          onChange={(x) => { const v = x.target.value; onEdit(withMissed(e, parseInt(v, 10), v.endsWith("e"), meetingDays, s, r.history)); }}>
-          <option value="0">{w("لم يغب", "لم تغب")}</option>
-          {mixed && <option value="mixed" disabled>{absenceText(asEntry(e), female)}</option>}
-          <optgroup label="دون عذر">{all.map((x) => <option key={x} value={x}>{w("غاب", "غابت")} {days(x)}</option>)}</optgroup>
-          <optgroup label="بعذر">{all.map((x) => <option key={x} value={`${x}e`}>عذر {days(x)}</option>)}</optgroup>
-        </select>
+        <h1>{r.name}</h1>
+        <span>{s.status === "dropout" && `${w("منقطع", "منقطعة")}. `}{previous || "لا سجل سابق"}</span>
       </header>
-      <p className="ec-prev">
-        <span>{s.status === "dropout" && `${w("منقطع", "منقطعة")}. `}{before && <>الحفظ السابق: <b>{reachedLabel(before, d)}</b></>}</span>
-        <button type="button" aria-expanded={more} onClick={() => setMore(!more)}>{e.note ? "ملاحظة ✓" : "ملاحظة"}</button>
-      </p>
-      <p className="ec-prev"><span>المراجعة السابقة: <b>{previousReview}</b></span></p>
 
-      <RangeLine label="الحفظ" disabled={away} value={e.hifz ?? undefined} order={order}
+      <div className="one-block">
+        <b>الحضور</b>
+        <div className="one-three" role="group" aria-label="الغياب">
+          <button type="button" className="chip" aria-pressed={!missed} data-on={!missed} onClick={() => attend(0, false)}>{w("لم يغب", "لم تغب")}</button>
+          <button type="button" className="chip" aria-pressed={e.absenceDays > 0} data-on={e.absenceDays > 0} onClick={() => attend(missed || 1, false)}>{w("غاب", "غابت")}</button>
+          <button type="button" className="chip" aria-pressed={excusedOnly} data-on={excusedOnly} onClick={() => attend(missed || 1, true)}>بعذر</button>
+        </div>
+        {missed > 0 && meetingDays > 1 && (
+          <div className="chips" role="radiogroup" aria-label="أيام الغياب">
+            {Array.from({ length: meetingDays }, (_, i) => i + 1).map((x) => (
+              <button key={x} type="button" role="radio" aria-checked={missed === x} className="chip" data-on={missed === x}
+                onClick={() => attend(x, excusedOnly)}>{x === meetingDays ? "الأسبوع كله" : daysPhrase(x)}</button>
+            ))}
+          </div>
+        )}
+      </div>
+
+      <RangeLine big label="الحفظ" disabled={away} value={e.hifz ?? undefined} order={order}
         same={before && { label: w("لم يتقدّم", "لم تتقدّم"), range: stayed(before, d) }}
         span={pickSpan("surah", near[0] ?? 114, near[1] ?? near[0] ?? 113)}
         onSurah={(x) => pickSurah(x, before, d)} onChange={(hifz) => onEdit({ ...e, hifz, regressionConfirmed: false })} />
-      <RangeLine label="المراجعة" fromStart disabled={away} value={e.review} order={order} suggested={suggested}
+      <RangeLine big label="المراجعة" fromStart disabled={away} value={e.review} order={order} suggested={suggested}
         same={{ label: w("لم يراجع", "لم تراجع"), range: null }}
         onSurah={wholeSurah} onChange={(review) => onEdit({ ...e, review })} />
 
       {regressed && !away && (
-        <label className="confirm" data-alert={problem === CONFIRM_LESS || undefined}>
+        <label ref={confirm} className="confirm" data-alert={problem === CONFIRM_LESS || undefined}>
           <input type="checkbox" checked={e.regressionConfirmed === true} onChange={(x) => onEdit({ ...e, regressionConfirmed: x.target.checked })} />
           الحفظ أقل من الأسبوع السابق ({rangeText(r.history[0]?.hifz)}). أؤكد أن هذا صحيح.
         </label>
       )}
+
+      <div className="one-block">
+        <b>التقدير</b>
+        <div className="one-two" role="group" aria-label="التقدير">
+          {grades.map((g) => <button key={g.code} type="button" className="chip" aria-pressed={e.grade === g.code} data-on={e.grade === g.code} onClick={() => onEdit({ ...e, grade: g.code })}>{g.label}</button>)}
+        </div>
+      </div>
+
+      <button type="button" className="one-note" aria-expanded={more} onClick={() => setMore(!more)}>{e.note ? "ملاحظة ✓" : "+ ملاحظة"}</button>
       {more && (
         <div className="ec-more">
           <div className="chips">
@@ -89,12 +109,11 @@ export function Card({ r, n, female, meetingDays, grades, current, problem, onEd
           {missed > 1 && <NumberChips label={`كم يوماً بعذر، من ${daysPhrase(missed)}؟`} value={e.excuseDays} max={missed} onChange={(x) => onEdit({ ...e, excuseDays: x, absenceDays: missed - x })} />}
         </div>
       )}
-      {problem && problem !== CONFIRM_LESS && <p className="field-error" role="alert">{problem}</p>}
-      <div className="ec-foot">
-        <div className="ec-grades" role="group" aria-label="التقدير">
-          {grades.map((g) => <button key={g.code} type="button" aria-pressed={e.grade === g.code} onClick={() => onEdit({ ...e, grade: g.code })}>{g.label}</button>)}
-        </div>
-        <button type="button" className="ec-save" onClick={onSave}>حفظ</button>
+
+      <div className="actionbar one-bar">
+        {problem && problem !== CONFIRM_LESS && <p className="field-error actionbar-note" role="alert">{problem}</p>}
+        <a className="btn btn-quiet one-prev" href={prev.href} aria-label={prev.label} onClick={() => window.scrollTo(0, 0)}><NavIcon name="back" /></a>
+        <button type="button" className="btn btn-primary btn-big" onClick={onSave}>{last ? "حفظ" : "حفظ والتالي"}</button>
       </div>
     </li>
   );
@@ -105,7 +124,7 @@ export function Card({ r, n, female, meetingDays, grades, current, problem, onEd
  * لا تقبل الخانة رقم آية ليس في السورة. و«أكثر من سورة» للحفظ وحده، وتجعل السطر: من سورة، إلى سورة.
  * والمراجعة سورة واحدة دائماً (ADR-0008، قاعدة 7). وما سُجّل قبلها من سورة إلى سورة يُعرض كما هو، و«سورة واحدة» تغيّره.
  */
-export function RangeLine({ label, value, disabled, order, same, suggested, span, fromStart, onSurah, onChange }: {
+export function RangeLine({ label, value, disabled, order, same, suggested, span, fromStart, big, onSurah, onChange }: {
   label: string; value: Range | null | undefined; disabled: boolean; order: number[];
   /** «لم يتقدّم» أو «لم يراجع» */
   same: { label: string; range: Range | null } | null;
@@ -114,6 +133,8 @@ export function RangeLine({ label, value, disabled, order, same, suggested, span
   span?: Range;
   /** «كامل السورة» من أولها دائماً (المراجعة). والحفظ يكمل من آيته */
   fromStart?: boolean;
+  /** شكل صفحة الطالب عند المشرف: سطر لكل جزء بعناصر كبيرة */
+  big?: boolean;
   onSurah: (n: number) => Range; onChange: (r: Range | null) => void;
 }) {
   const isSame = value !== undefined && same !== null && equalRange(value, same.range);
@@ -124,6 +145,8 @@ export function RangeLine({ label, value, disabled, order, same, suggested, span
   const start = (!fromStart && one?.fromAyah) || 1;
   const whole = one !== null && one.toAyah === max && one.fromAyah === start;
   const text = value === undefined ? "" : isSame ? same!.label : one ? surahName(one.from) : spanText(value, "");
+  /** المراجعة الكبيرة: «من/إلى» لا تظهر إلا لجزء من السورة */
+  const [part, setPart] = useState(() => one !== null && one.toAyah !== undefined && !whole);
   const to = (n: number) => onChange({ ...one!, fromAyah: one!.fromAyah ?? 1, toAyah: n });
   const field = (what: string, v: number | undefined, change: (n: number | undefined) => void) => (
     <input className="num" inputMode="numeric" autoComplete="off" aria-label={`${label}: ${what}`} disabled={!one || disabled} value={v ?? ""}
@@ -135,31 +158,78 @@ export function RangeLine({ label, value, disabled, order, same, suggested, span
     ...(suggested ? [{ key: "suggested", label: `المتوقع: ${spanText(suggested, "")}`, pick: () => onChange(suggested) }] : []),
     ...(span ? [{ key: "many", label: "أكثر من سورة…", pick: () => onChange(span) }] : []),
   ];
+  const pickWhole = () => { setPart(false); onChange({ ...one!, fromAyah: start, toAyah: max }); };
+  const surah = (
+    <SurahBox label={`${label}: السورة`} text={text} order={order} specials={specials} disabled={disabled}
+      onSurah={(n) => { setPart(false); onChange(onSurah(n)); }} onJuz={(n) => onChange(pickSpan("juz", n, n))} />
+  );
+  const stepper = (
+    <div className="ec-to">
+      <button type="button" aria-label={`${label}: آية أقل`} disabled={disabled || !one?.toAyah || one.toAyah <= 1} onClick={() => to(one!.toAyah! - 1)}>−</button>
+      {field("إلى آية", one?.toAyah, (n) => onChange({ ...one!, fromAyah: one!.fromAyah ?? 1, toAyah: n }))}
+      <button type="button" aria-label={`${label}: آية أكثر`} disabled={disabled || !one || (one.toAyah ?? 0) >= max} onClick={() => to(one!.toAyah === undefined ? one!.fromAyah ?? 1 : one!.toAyah + 1)}>+</button>
+    </div>
+  );
+  const severalBoxes = many && (
+    <>
+      <SurahBox label={`${label}: من سورة`} text={surahName(many.from)} order={order} disabled={disabled} onSurah={(n) => onChange(pickSpan("surah", n, many.to))} />
+      <small>إلى</small>
+      <SurahBox label={`${label}: إلى سورة`} text={surahName(many.to)} order={order} disabled={disabled} onSurah={(n) => onChange(pickSpan("surah", many.from, n))} />
+    </>
+  );
+  const single = several && <button type="button" className="chip" disabled={disabled} onClick={() => onChange(onSurah(several.from))}>سورة واحدة</button>;
+  const fields = (
+    <div className="one-ayat">
+      <label><small>من آية</small>{field("من آية", one?.fromAyah, (n) => onChange({ ...one!, fromAyah: n }))}</label>
+      <div><small>إلى آية</small>{stepper}</div>
+    </div>
+  );
+
+  if (big) {
+    return (
+      <div className="ec-line one-card" role="group" aria-label={label}>
+        <div className="one-head">
+          <b>{label}</b>
+          {same && <button type="button" className="chip" aria-pressed={isSame} data-on={isSame} disabled={disabled} onClick={() => onChange(isSame ? onSurah(order[0]!) : same.range)}>{same.label}</button>}
+        </div>
+        {severalBoxes ?? surah}
+        {fromStart ? (
+          <>
+            {one && (
+              <div className="one-two">
+                <button type="button" className="chip" aria-pressed={whole && !part} data-on={whole && !part} disabled={disabled} onClick={pickWhole}>كامل السورة</button>
+                <button type="button" className="chip" aria-pressed={part} data-on={part} disabled={disabled} onClick={() => setPart(true)}>جزء منها</button>
+              </div>
+            )}
+            {one && part && fields}
+          </>
+        ) : one && (
+          <>
+            {fields}
+            <button type="button" className="chip one-whole" aria-pressed={whole} data-on={whole} disabled={disabled} onClick={pickWhole}>
+              {start > 1 ? "إلى آخر السورة" : "كامل السورة"} · <span className="num">{max}</span>
+            </button>
+          </>
+        )}
+        {single}
+      </div>
+    );
+  }
+
   return (
     <div className="ec-line" role="group" aria-label={label} data-many={many ? true : undefined}>
       <div className="ec-head">
         <b>{label}</b>{one && <small>آياتها <span className="num">{max}</span></small>}
-        {one && <button type="button" aria-pressed={whole} disabled={disabled} onClick={() => onChange({ ...one, fromAyah: start, toAyah: max })}>{whole && "✓ "}{start > 1 ? "إلى آخر السورة" : "كامل السورة"}</button>}
+        {one && <button type="button" aria-pressed={whole} disabled={disabled} onClick={pickWhole}>{whole && "✓ "}{start > 1 ? "إلى آخر السورة" : "كامل السورة"}</button>}
         {several && <button type="button" disabled={disabled} onClick={() => onChange(onSurah(several.from))}>سورة واحدة</button>}
       </div>
-      {many ? (
+      {severalBoxes ?? (
         <>
-          <SurahBox label={`${label}: من سورة`} text={surahName(many.from)} order={order} disabled={disabled} onSurah={(n) => onChange(pickSpan("surah", n, many.to))} />
-          <small>إلى</small>
-          <SurahBox label={`${label}: إلى سورة`} text={surahName(many.to)} order={order} disabled={disabled} onSurah={(n) => onChange(pickSpan("surah", many.from, n))} />
-        </>
-      ) : (
-        <>
-          <SurahBox label={`${label}: السورة`} text={text} order={order} specials={specials} disabled={disabled}
-            onSurah={(n) => onChange(onSurah(n))} onJuz={(n) => onChange(pickSpan("juz", n, n))} />
+          {surah}
           <small>من</small>
           {field("من آية", one?.fromAyah, (n) => onChange({ ...one!, fromAyah: n }))}
           <small>إلى</small>
-          <div className="ec-to">
-            <button type="button" aria-label={`${label}: آية أقل`} disabled={disabled || !one?.toAyah || one.toAyah <= 1} onClick={() => to(one!.toAyah! - 1)}>−</button>
-            {field("إلى آية", one?.toAyah, (n) => onChange({ ...one!, fromAyah: one!.fromAyah ?? 1, toAyah: n }))}
-            <button type="button" aria-label={`${label}: آية أكثر`} disabled={disabled || !one || (one.toAyah ?? 0) >= max} onClick={() => to(one!.toAyah === undefined ? one!.fromAyah ?? 1 : one!.toAyah + 1)}>+</button>
-          </div>
+          {stepper}
         </>
       )}
     </div>

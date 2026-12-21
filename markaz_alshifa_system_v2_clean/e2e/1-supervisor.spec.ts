@@ -33,8 +33,8 @@ test("إدخال أسبوع كامل ورفعه", async ({ page }) => {
   await open(page, `week/1/${WEEK}`);
   // صفحة الحلقة أولاً، ثم بطاقة ناقصة لا تُحفظ: تبقى مفتوحة برسالة
   await page.getByRole("link", { name: "ابدأ الإدخال" }).click();
-  const first = page.locator("li.ec[data-current]");
-  await first.getByRole("button", { name: "حفظ", exact: true }).click();
+  const first = page.locator("li.one[data-current]");
+  await first.getByRole("button", { name: /^حفظ/ }).click();
   await expect(first.getByRole("alert")).toBeVisible();
   await fillWeek(page);
   await uploadWeek(page);

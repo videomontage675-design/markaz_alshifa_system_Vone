@@ -1,7 +1,7 @@
 // الإدخال الأسبوعي (ق-03، ق-05، ق-06، ق-13): بطاقة لكل طالب كسطر الدفتر، معبأة من آخر تسميع (ADR-0008).
 // «حفظ» يطويها إلى سطر وينتقل إلى التالي، ومن بقي في الأعلى دائماً.
 // كل لمسة تُحفظ على الجهاز فوراً، والرفع يمر بالطابور فيعمل دون اتصال. وما رُفع صار للعرض فقط (R16).
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import {
   canSubmit, compareProgress, currentWeekStart, EDIT_FIELD_LABELS, normalizeArabic, shortNames, validateWeeklyEntry, weekLabel,
   weekRoster, type Bootstrap, type CircleDTO, type Issue, type Range, type StoredRecord, type StudentDTO, type SubmissionDTO,
@@ -206,13 +206,14 @@ function EntryForm({ data, circle, week, submission, failed, reviewing, focus, o
     }
   }
 
-  const bar = (
-    <header className="entry-bar">
-      <a href={href(showReview || focus ? page : "circles")}>→ {showReview ? "تعديل" : "رجوع"}</a>
-      <strong>{circle.name}</strong>
-      <span>{weekLabel(week)}</span>
+  const head = (trailing: ReactNode) => (
+    <header className="week-head">
+      <a className="back" href={href(showReview || focus ? page : "circles")} aria-label={showReview ? "تعديل" : "رجوع"}><NavIcon name="back" /></a>
+      <b>{circle.name}</b>
+      {trailing}
     </header>
   );
+  const bar = head(<small>{weekLabel(week)}</small>);
   const saveNotice = saveFailed && <Notice tone="error">تعذّر الحفظ على هذا الجهاز. أفرغ مساحة فيه، ولا تغلق الصفحة قبل الرفع.</Notice>;
 
   if (showReview) return <>{bar}{saveNotice}<Review rows={rows} female={female} meetingDays={meetingDays} gradeCodes={gradeCodes} onSend={send} /></>;
@@ -227,14 +228,19 @@ function EntryForm({ data, circle, week, submission, failed, reviewing, focus, o
   // طالب واحد في الشاشة (التصميم المعتمد): بطاقته، و«حفظ» ينقل إلى التالي
   const one = focus === undefined ? undefined : rows.find((r) => r.s.id === focus);
   if (one) {
+    const before = rows[rows.indexOf(one) - 1];
     return (
       <>
-        {bar}
+        {head(<strong role="status"><span className="num">{n(one)}</span> <small>من <span className="num">{rows.length}</span></small></strong>)}
+        <div className="week-steps" aria-hidden>
+          {rows.map((r) => <i key={r.s.id} data-state={r === one ? "now" : r.done ? "done" : undefined} />)}
+        </div>
         {saveNotice}
-        <p className="entry-count" role="status"><b className="num">{n(one)}</b> من <span className="num">{rows.length}</span></p>
-        <ol className="ec-cards">
-          <Card key={one.s.id} r={one} n={n(one)} female={female} meetingDays={meetingDays} grades={data.grades}
-            current problem={tried === one.s.id ? one.missing : null} onEdit={(e) => edit(one, e)} onSave={() => save(one)} />
+        <ol className="one-list">
+          <Card key={one.s.id} r={one} female={female} meetingDays={meetingDays} grades={data.grades}
+            problem={tried === one.s.id ? one.missing : null} last={!left.some((x) => x !== one)}
+            prev={before ? { href: href(`${page}/s/${before.s.id}`), label: w("الطالب السابق", "الطالبة السابقة") } : { href: href(page), label: "رجوع إلى الحلقة" }}
+            onEdit={(e) => edit(one, e)} onSave={() => save(one)} />
         </ol>
       </>
     );

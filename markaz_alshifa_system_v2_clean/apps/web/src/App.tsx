@@ -101,7 +101,7 @@ export function App() {
   ));
 
   return (
-    <div className="shell" data-task={route[0] === "week" || (teacher && route[0] === "day") ? "entry" : undefined}>
+    <div className="shell" data-task={route[0] === "week" ? "week" : teacher && route[0] === "day" ? "entry" : undefined}>
       <div className="top">
         <UpdateBar entering={route[0] === "week"} />
         <header className="statusbar">

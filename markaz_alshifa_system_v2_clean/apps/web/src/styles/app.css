@@ -185,7 +185,7 @@ input[type="checkbox"] { width: 20px; height: 20px; accent-color: var(--brown-90
 .nav a[aria-current="page"] .nav-icon { color: var(--brown-900); stroke-width: 2.4; }
 .nav a[aria-current="page"]::after { content: ""; position: absolute; top: 0; width: 28px; height: 3px; border-radius: 0 0 3px 3px; background: var(--gold); }
 .nav .count { position: absolute; top: 4px; inset-inline-start: calc(50% + 6px); min-width: 18px; height: 18px; font-size: 11px; }
-.shell[data-task="entry"] .nav { display: none; }
+.shell[data-task] .nav { display: none; }
 
 /* «إجراء سريع» وسط الشريط: دائرة ذهبية مرفوعة، واسمها يظهر على الحاسوب فقط */
 .nav-fab { display: grid; justify-items: center; align-content: start; min-height: 56px; padding: 0; border: 0; background: none; cursor: pointer; font: inherit; }
@@ -219,14 +219,45 @@ input[type="checkbox"] { width: 20px; height: 20px; accent-color: var(--brown-90
 .cw-bar { display: flex; gap: var(--s2); }
 .cw-bar > :first-child { flex: 1; }
 .cw-bar > :nth-child(2) { flex: none; inline-size: auto; padding-inline: var(--s5); }
-.entry-count { margin: 0; text-align: end; color: var(--muted); }
+/* إدخال المشرف: الشريط البني باقٍ، وتحته صف فاتح ثابت، ثم طالب واحد بعناصر 52px */
+.shell[data-task="week"] .content { max-width: 720px; }
+.week-head { display: flex; align-items: center; gap: var(--s2); min-block-size: 56px; margin: calc(-1 * var(--s5)) calc(-1 * var(--s4)) 0; padding: var(--s1) var(--s4); background: var(--cream); border-block-end: 1px solid var(--line); }
+.week-head > b { flex: 1; min-inline-size: 0; }
+.week-head small { color: var(--muted); font-size: var(--fs-sm); font-weight: 400; }
+.week-steps { display: flex; gap: 3px; margin: calc(-1 * var(--s5)) calc(-1 * var(--s4)) 0; padding: 0 var(--s4) 10px; background: var(--cream); border-block-end: 1px solid var(--line); }
+.week-head:has(+ .week-steps) { border: 0; }
+.week-steps i { flex: 1; block-size: 5px; border-radius: 3px; background: var(--line); }
+.week-steps i[data-state="done"] { background: var(--ok); }
+.week-steps i[data-state="now"] { background: var(--gold); }
+.one-list { list-style: none; margin: 0; padding: 0; }
+.one { display: grid; gap: 18px; min-inline-size: 0; }
+.one h1 { font-size: 26px; line-height: 1.35; }
+.one > header span { color: var(--muted); font-size: var(--fs-sm); }
+.one-block { display: grid; gap: var(--s2); }
+.one .chip { min-block-size: 52px; justify-content: center; }
+.one-three { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--s2); }
+.one-two { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--s2); }
+.one .ec-line.one-card { grid-template-columns: minmax(0, 1fr); gap: var(--s3); padding: var(--s4); background: var(--surface); border: 1px solid var(--line); border-radius: 18px; }
+.one .ec-line.one-card > small { text-align: center; }
+.one-head { display: flex; align-items: center; justify-content: space-between; gap: var(--s2); }
+.one .one-head .chip { min-block-size: 44px; }
+.one .one-card .sb input { min-block-size: 52px; font-size: var(--fs-md); }
+.one-ayat { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+.one-ayat > * { display: grid; gap: var(--s1); }
+.one-card .one-ayat input, .one-card .ec-to { min-block-size: 52px; font-size: var(--fs-lg); }
+.one-card .ec-to button { inline-size: 52px; }
+.one .one-whole { justify-self: start; }
+.one-note { min-block-size: 56px; border: 1px solid var(--line); border-radius: 16px; background: var(--surface); color: var(--gold-deep); font: 700 var(--fs-md) var(--font-body); cursor: pointer; }
+.one-bar { flex-wrap: wrap; }
+.actionbar.one-bar .one-prev { flex: none; inline-size: 56px; min-block-size: 56px; padding: 0; border-radius: 14px; }
+.actionbar.one-bar .btn-big { flex: 1 1 0; inline-size: auto; }
 
 .content { min-width: 0; width: 100%; max-width: 1200px; margin: 0 auto; padding: var(--s5) var(--s4) 104px; display: grid; gap: var(--s5); align-content: start; }
 
 @media (min-width: 1024px) {
   .shell { grid-template-columns: 228px minmax(0, 1fr); grid-template-rows: auto 1fr; grid-template-areas: "top top" "nav main"; }
   .top { grid-area: top; }
-  .nav, .shell[data-task="entry"] .nav {
+  .nav, .shell[data-task] .nav {
     grid-area: nav; display: flex; flex-direction: column; gap: var(--s1); align-self: start; position: sticky; top: 90px; inset: auto;
     border-top: 0; border-inline-end: 1px solid var(--line); background: var(--paper);
     min-height: calc(100dvh - 90px); padding: var(--s4) var(--s3);

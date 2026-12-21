@@ -30,9 +30,9 @@ test("طلب التعديل: رفع ← طلب ← سماح ← تعديل ← �
   await expect(sup.getByText("مفتوح للتعديل").first()).toBeVisible({ timeout: 20_000 });
   await sup.getByRole("link", { name: "عدّل الكشف" }).or(sup.getByRole("button", { name: "عدّل الكشف" })).click();
   await sup.getByRole("link", { name: /^تعديل / }).first().click();
-  const grades = sup.locator("li.ec[data-current]");
+  const grades = sup.locator("li.one[data-current]");
   await grades.getByRole("group", { name: "التقدير" }).getByRole("button").last().click();
-  await grades.getByRole("button", { name: "حفظ", exact: true }).click();
+  await grades.getByRole("button", { name: /^حفظ/ }).click();
   await uploadWeek(sup);
   await open(sup, `report/week/3/${WEEK}`);
   await expect(sup.getByText("✓ رُفع الكشف")).toBeVisible({ timeout: 20_000 });

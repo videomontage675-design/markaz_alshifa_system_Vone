@@ -1,5 +1,5 @@
 // صياغة الأعداد والأوقات بالعربية الصحيحة.
-import { rangeLabel, type Range } from "@alshifa/domain";
+import { monthLabel, rangeLabel, studyEndOf, type Range } from "@alshifa/domain";
 
 /** تمييز العدد: 1 حلقة، 2 حلقتان، 3–10 حلقات، 11+ حلقة. */
 export function countNoun(n: number, forms: { one: string; two: string; few: string; many: string }): string {
@@ -45,3 +45,14 @@ export const spanText = (r: Range | null, none: string) =>
   r ? rangeLabel(r, " إلى ") : none;
 
 export const daysPhrase = (n: number) => countNoun(n, { one: "يوماً واحداً", two: "يومين", few: "أيام", many: "يوماً" });
+
+/** اسم الشهر وحده: «ديسمبر» */
+export const monthName = (d: string) => monthLabel(d.slice(0, 7)).split(" ")[0]!;
+/** «12/12» */
+export const dayMonth = (d: string) => `${Number(d.slice(8, 10))}/${Number(d.slice(5, 7))}`;
+/** أيام الدراسة في أسبوع: «12–16 ديسمبر»، أو «29 نوفمبر – 3 ديسمبر» */
+export function daySpan(week: string, lastDay: number) {
+  const end = studyEndOf(week, lastDay);
+  const a = Number(week.slice(8, 10)), b = Number(end.slice(8, 10));
+  return week.slice(0, 7) === end.slice(0, 7) ? `${a}–${b} ${monthName(end)}` : `${a} ${monthName(week)} – ${b} ${monthName(end)}`;
+}

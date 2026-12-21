@@ -159,7 +159,7 @@ test("الإدارة: تغيير كلمة مرور مشرف", async ({ page }) =
 test("الشهري: «اعتمديها كلها» تعتمد السليمة دفعة واحدة", async ({ page }) => {
   await login(page, "manager");
   await open(page, `monthly/${LAST_MONTH}`);
-  const all = page.getByRole("button", { name: /^اعتمدي(ه|هما معاً|ها كلها)$/ });
+  const all = page.getByRole("button", { name: /^اعتمدي السليمة/ });
   await expect(all).toBeVisible();
   await all.click();
   await expect(page.getByText(/اعتُمدت التقارير السليمة كلها \(\d+\)، ووصل الخبر إلى المشرفين\./)).toBeVisible();

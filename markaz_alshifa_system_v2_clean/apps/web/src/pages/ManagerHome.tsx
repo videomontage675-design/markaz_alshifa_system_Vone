@@ -3,13 +3,13 @@
 // والفروع واحداً واحداً في «متابعة الرفع» وصفحة كل فرع.
 import { Praise } from "../components/Praise";
 import { useState } from "react";
-import { addWeeks, can, currentWeekStart, EDIT_FIELD_LABELS, latestDueWeek, monthLabel, studyEndOf, weekLabel, type DashboardBranch, type EditRequestItem } from "@alshifa/domain";
+import { can, currentWeekStart, EDIT_FIELD_LABELS, latestDueWeek, type DashboardBranch, type EditRequestItem } from "@alshifa/domain";
 import { api, errorText, type User } from "../lib/api";
 import { useFetch } from "../lib/useFetch";
 import { useSync } from "../lib/sync";
 import { liveCircles } from "../lib/live";
 import { useModel } from "../lib/useInsights";
-import { shortStamp } from "../lib/format";
+import { dayMonth as dm, daySpan, monthName, shortStamp } from "../lib/format";
 import { href } from "../lib/router";
 import { arCount, isPastDeadline } from "../lib/insights";
 import { managerSections, type Waiting } from "../lib/sections";
@@ -20,14 +20,6 @@ import { Tiles } from "../components/Tiles";
 import { Empty, Notice, PageHead } from "../components/ui";
 import { useDashboard } from "./Home";
 
-const monthName = (d: string) => monthLabel(d.slice(0, 7)).split(" ")[0];
-const dm = (d: string) => `${Number(d.slice(8, 10))}/${Number(d.slice(5, 7))}`;
-/** «12–16 ديسمبر»، أو «29 نوفمبر – 3 ديسمبر» */
-function daySpan(week: string, lastDay: number) {
-  const end = studyEndOf(week, lastDay);
-  const a = Number(week.slice(8, 10)), b = Number(end.slice(8, 10));
-  return week.slice(0, 7) === end.slice(0, 7) ? `${a}–${b} ${monthName(end)}` : `${a} ${monthName(week)} – ${b} ${monthName(end)}`;
-}
 const sheets = (n: number) => arCount(n, { one: "كشف واحد", two: "كشفان", few: "كشوف", many: "كشفاً" });
 const isToday = (at: string | null | undefined) => Boolean(at) && new Date(at!).toDateString() === new Date().toDateString();
 
@@ -163,11 +155,20 @@ function remindWord(n: number) {
 
 // ═══ طلبات تعديل الكشوف (R20) ═════════════════════════════════════
 
+/** «اليوم»، «أمس»، أو «12/12» */
+function dayAgo(at: string) {
+  const d = new Date(at), t = new Date();
+  const days = Math.round((new Date(t.toDateString()).getTime() - new Date(d.toDateString()).getTime()) / 864e5);
+  return days <= 0 ? "اليوم" : days === 1 ? "أمس" : `${d.getDate()}/${d.getMonth() + 1}`;
+}
+
 export function EditRequests() {
+  const { data, online } = useSync();
   const requests = useFetch<{ items: EditRequestItem[] }>("/edit-requests");
   const [busy, setBusy] = useState<number | null>(null);
   const [msg, setMsg] = useState<{ tone: "ok" | "error"; text: string } | null>(null);
   const items = requests.data?.items ?? [];
+  const lastDay = data!.settings.study_last_day;
   const decide = async (r: EditRequestItem, allow: boolean) => {
     setBusy(r.id); setMsg(null);
     try {
@@ -183,20 +184,26 @@ export function EditRequests() {
 
   return (
     <div className="narrow">
-      <PageHead back={href("")} title="طلبات التعديل" />
+      <PageHead back={href("")} stepBack title="طلبات التعديل" sub={items.length ? `${arCount(items.length, { one: "طلب واحد", two: "طلبان", few: "طلبات", many: "طلباً" })} ${items.length === 1 ? "ينتظرك" : items.length === 2 ? "ينتظرانك" : "تنتظرك"}` : undefined} />
       {requests.error && !requests.data && <Notice tone="error">{requests.error}</Notice>}
       {requests.staleAt && <Notice>دون اتصال: قد يكون وصلك طلب جديد لم يظهر هنا.</Notice>}
       <div aria-live="polite">{msg && <Notice tone={msg.tone}>{msg.text}</Notice>}</div>
       {items.map((r) => (
         <article key={r.id} className="request-card">
-          <div>
-            <h2>طلب تعديل كشف {r.circleName}</h2>
-            <p className="sub">فرع {r.branchName}، {weekLabel(r.weekStart)}. من {r.requestedBy}، {shortStamp(r.requestedAt)}.</p>
-          </div>
-          <p>الخطأ في: <b>{r.fields.map((x) => EDIT_FIELD_LABELS[x]).join("، ")}</b>. <a href={href(`report/week/${r.circleId}/${r.weekStart}`)}>عرض الكشف</a></p>
+          <header className="req-head">
+            <div className="decide-text">
+              <h2>{r.circleName}</h2>
+              <small>فرع {r.branchName} · {r.requestedBy}</small>
+            </div>
+            <span className="badge" data-tone="warn">{dayAgo(r.requestedAt)}</span>
+          </header>
+          <a className="req-week" href={href(`report/week/${r.circleId}/${r.weekStart}`)}>
+            <span>أسبوع {daySpan(r.weekStart, lastDay)}</span><b>عرض الكشف</b>
+          </a>
+          <p className="req-fields">الخطأ في: {r.fields.map((x) => <span key={x} className="badge">{EDIT_FIELD_LABELS[x]}</span>)}</p>
           <div className="request-actions">
-            <button className="btn btn-primary" disabled={busy !== null} onClick={() => decide(r, true)}>اسمحي بالتعديل</button>
-            <button className="btn btn-quiet" disabled={busy !== null} onClick={() => decide(r, false)}>لا، يبقى كما هو</button>
+            <button className="btn btn-primary" disabled={busy !== null || !online} onClick={() => decide(r, true)}>اسمحي بالتعديل</button>
+            <button className="btn btn-quiet" disabled={busy !== null || !online} onClick={() => decide(r, false)}>ارفضي</button>
           </div>
         </article>
       ))}

@@ -2,12 +2,13 @@
 // الفترة الفعلية تُكتب بتاريخيها وعدد أسابيعها، وحد الدور يأتي من إعدادات مسؤول النظام.
 import { useState } from "react";
 import {
-  currentMonth, limitFor, limitText, PERIOD_PRESETS, previousMonth, resolvePeriod, spanText, todayAtCenter, withinLimit,
+  currentMonth, limitFor, monthLabel, limitText, PERIOD_PRESETS, previousMonth, resolvePeriod, spanText, todayAtCenter, withinLimit,
   type PeriodChoice, type ResolvedPeriod, type Workspace,
 } from "@alshifa/domain";
 import { useSync } from "../lib/sync";
 import { arCount } from "../lib/insights";
 import { Segmented } from "./ui";
+import { NavIcon } from "./Icon";
 
 const KEY = "report-period";
 /** آخر فترة اختارها المستخدم على هذا الجهاز. */
@@ -88,18 +89,22 @@ export function PeriodPicker({ role, value, onChange, allWeeks }: { role: Worksp
 }
 
 /** اختيار الشهر (R25): «هذا الشهر» و«الشهر الماضي» بلمسة، وأي شهر مضى بحقل الشهر. */
+/** الشهر الماضي وهذا الشهر باسميهما، وأي شهر آخر من التقويم. */
 export function MonthPicker({ value, onChange, disabled }: { value: string; onChange: (m: string) => void; disabled?: boolean }) {
   const cur = currentMonth(), last = previousMonth(cur);
   const other = value !== cur && value !== last;
+  const name = (m: string) => monthLabel(m).split(" ")[0];
   return (
-    <div className="period-controls no-print">
-      <button type="button" className="pill" data-on={value === cur} aria-pressed={value === cur} disabled={disabled} onClick={() => onChange(cur)}>هذا الشهر</button>
-      <button type="button" className="pill" data-on={value === last} aria-pressed={value === last} disabled={disabled} onClick={() => onChange(last)}>الشهر الماضي</button>
-      <label className="date-field">
-        <span>شهر آخر:</span>
-        {!other && <span className="date-placeholder" aria-hidden>اختر الشهر</span>}
-        <input type="month" className="ltr" lang="en-GB" data-empty={!other} max={cur} value={other ? value : ""} disabled={disabled}
-          aria-label="اختر الشهر" onChange={(e) => { if (e.target.value) onChange(e.target.value); }} />
+    <div className="period-chips no-print" role="group" aria-label="الشهر">
+      {[last, cur].map((m) => (
+        <button key={m} type="button" className="pill" data-on={value === m} aria-pressed={value === m} disabled={disabled} onClick={() => onChange(m)}>{name(m)}</button>
+      ))}
+      <label className="pill date-pill" data-on={other}>
+        <NavIcon name="calendar" />
+        <span>{other ? monthLabel(value) : "شهر آخر"}</span>
+        <input type="month" lang="en-GB" max={cur} value={other ? value : ""} disabled={disabled} aria-label="شهر آخر: اختاري الشهر"
+          onClick={(e) => { try { e.currentTarget.showPicker?.(); } catch { /* المتصفح يفتحه وحده */ } }}
+          onChange={(e) => { if (e.target.value) onChange(e.target.value); }} />
       </label>
     </div>
   );

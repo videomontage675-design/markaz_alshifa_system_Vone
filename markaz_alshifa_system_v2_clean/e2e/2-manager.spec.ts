@@ -45,7 +45,7 @@ test("متابعة الرفع: تذكير مشرف واحد", async ({ page }) =
   await login(page, "manager");
   await open(page, `uploads/${WEEK}`);
   await expect(page.getByRole("heading", { name: "متابعة الرفع" })).toBeVisible();
-  await page.getByRole("button", { name: "ذكّري المشرف" }).first().click();
+  await page.getByRole("button", { name: /^ذكّري مشرف/ }).first().click();
   await expect(page.getByText(/وصل التذكير|ذُكّر/).first()).toBeVisible();
 });
 

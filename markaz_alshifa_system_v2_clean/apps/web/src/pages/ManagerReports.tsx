@@ -2,29 +2,23 @@
 import { liveCircles } from "../lib/live";
 import { useState } from "react";
 import {
-  addWeeks, currentMonth, currentWeekStart, isCounted, isMonthOver, MONTHLY_STATUS_LABELS, monthlyConcerns, monthLabel, monthOfWeek, numbered, previousMonth, previousWeeks, rateOf, SIGN_ALL, SIGN_MANAGER, spanText, weekLabel, weeksOfMonth, type PeriodChoice,
-  type BulkApproval, type MonthlyListItem, type RateKey, type SupportersReportDTO,
+  addWeeks, currentMonth, currentWeekStart, isCounted, monthLabel, monthOfWeek, numbered, previousMonth, rateOf, SIGN_ALL, SIGN_MANAGER, spanText, weeksOfMonth, type PeriodChoice,
+  type MonthlyListItem, type RateKey, type SupportersReportDTO,
 } from "@alshifa/domain";
-import { api, errorText } from "../lib/api";
 import { useSync } from "../lib/sync";
 import { useFetch } from "../lib/useFetch";
 import { href, replace } from "../lib/router";
-import { pct, shortStamp } from "../lib/format";
-import { arCount, dropOf, isPastDeadline } from "../lib/insights";
+import { arCount, isPastDeadline } from "../lib/insights";
 import { circlesPhrase, measures, show, studentsPhrase } from "../lib/stats-answer";
 import { parseScope, periodTitle, scopeFacts, enrolled, type Model, type Period, type Scope } from "../lib/stats";
 import { signals } from "../lib/signals";
 import { studentLists } from "../lib/student-lists";
 import { Bars } from "../components/Bars";
-import { checkPeriod, MonthPicker, PeriodPicker, savedChoice } from "../components/PeriodPicker";
+import { checkPeriod, PeriodPicker, savedChoice } from "../components/PeriodPicker";
 import { RangeGate } from "../components/ModelGate";
-import { Ring } from "../components/Ring";
 import { Share } from "../components/Share";
 import { ScopePicker } from "../components/ScopePicker";
 import { Notice, PageHead } from "../components/ui";
-import { deadlineText, useDashboard, WeekPicker } from "./Home";
-
-const sheetsLeft = (n: number) => arCount(n, { one: "كشف واحد", two: "كشفان", few: "كشوف", many: "كشفاً" });
 
 export function ReportsHub() {
   const { data } = useSync();
@@ -65,157 +59,6 @@ export function ReportsHub() {
         </section>
       </div>
     </>
-  );
-}
-
-// ═══ كشوف الأسبوع: من لم يرفع؟ ═════════════════════════════════════
-
-export function Uploads({ week: w }: { week?: string }) {
-  const { data } = useSync();
-  const cw = currentWeekStart();
-  const week = w ?? cw;
-  const { d: dash, error, stale } = useDashboard(week);
-  const [busy, setBusy] = useState<number | null>(null);
-  const [done, setDone] = useState<Record<number, string>>({});
-  const [failed, setFailed] = useState<{ id: number; text: string } | null>(null);
-  const deadline = data!.settings.upload_deadline;
-  const d = dash?.weekStart === week ? dash : null;
-  const left = (d?.branches ?? []).filter((b) => b.notUploaded.length).sort((a, b) => b.notUploaded.length - a.notUploaded.length);
-  const n = left.reduce((a, b) => a + b.notUploaded.length, 0);
-  const remind = async (branchId: number) => {
-    setBusy(branchId); setFailed(null);
-    try {
-      const r = await api<{ remindedAt: string }>("/reminders", { body: { branchId, weekStart: week } });
-      setDone((x) => ({ ...x, [branchId]: r.remindedAt }));
-    } catch (e) { setFailed({ id: branchId, text: errorText(e) }); } finally { setBusy(null); }
-  };
-  return (
-    <div className="narrow">
-      <PageHead back={href("reports")} stepBack title="متابعة الرفع"
-        sub={<>{weekLabel(week)}{d && <>، {n ? `بقي ${sheetsLeft(n)}` : "رُفعت كل الكشوف"}</>}. {isPastDeadline(week, deadline) ? "كان الموعد" : "الموعد"} {deadlineText(week, deadline)}.</>} />
-      <WeekPicker value={week} onChange={(x) => replace(`uploads/${x}`)} />
-      {stale && <Notice>دون اتصال: هذه آخر بيانات محفوظة ({shortStamp(stale)}).</Notice>}
-      {!d && (error ? <Notice tone="error">{error}</Notice> : <p className="sub" role="status">جارٍ التحميل…</p>)}
-      {d && (
-        <ul className="branch-map" aria-label="ما رُفع في كل فرع">
-          {d.branches.filter((b) => b.circles > 0).map((b) => (
-            <li key={b.id}><a href={href(`branch/${b.id}`)}><Ring done={b.circles - b.notUploaded.length} of={b.circles} /><b>{b.name}</b></a></li>
-          ))}
-        </ul>
-      )}
-      {left.length > 0 && <h2 className="group-title">فروع بقي فيها كشوف</h2>}
-      {left.length > 0 && (
-        <ul className="remind-list">
-          {left.map((b) => {
-            const at = done[b.id] ?? b.remindedAt;
-            const today = at && new Date(at).toDateString() === new Date().toDateString();
-            return (
-              <li key={b.id}>
-                <div>
-                  <a href={href(`branch/${b.id}`)}><b>فرع {b.name}</b></a>
-                  <p className="sub">{b.notUploaded.length === b.circles ? `لم يُرفع شيء من ${b.circles}` : `رُفع ${b.circles - b.notUploaded.length} من ${b.circles}. بقي: ${b.notUploaded.map((c) => c.name).join("، ")}`}</p>
-                  {at && !today && <p className="sub">آخر تذكير {shortStamp(at)}</p>}
-                </div>
-                {today ? <span className="reminded" role="status">✓ ذُكّر المشرف</span>
-                  : <button className="btn btn-quiet" disabled={busy !== null} onClick={() => remind(b.id)}>{busy === b.id ? "جارٍ الإرسال…" : "ذكّري المشرف"}</button>}
-                {failed?.id === b.id && <p className="field-error" role="alert">{failed.text}</p>}
-              </li>
-            );
-          })}
-        </ul>
-      )}
-      {d && d.branches.length > 0 && (
-        <Share doc={{
-          title: "متابعة رفع الكشوف", sub: weekLabel(week),
-          info: [["الحلقات", d.branches.reduce((a, b) => a + b.circles, 0)], ["رُفع", d.branches.reduce((a, b) => a + b.circles - b.notUploaded.length, 0)], ["بقي", n]],
-          ...numbered({
-            columns: ["الفرع", "الحلقات", "رُفع", "بقي", "الحلقات التي لم ترفع"],
-            rows: d.branches.filter((b) => b.circles > 0).map((b) => [b.name, b.circles, b.circles - b.notUploaded.length, b.notUploaded.length, b.notUploaded.map((c) => c.name).join("، ") || "—"]),
-          }),
-          signatures: SIGN_MANAGER,
-        }} />
-      )}
-    </div>
-  );
-}
-
-// ═══ تقارير الشهر: السليم دفعة واحدة، وما يحتاج نظراً واحداً واحداً ═══
-
-const CHUNK = 10;
-
-const reasons = (i: MonthlyListItem, drop: number) => monthlyConcerns(i, drop).map((c) =>
-  c === "missing" ? `لم يُرفع ${arCount(i.missingWeeks, { one: "أسبوع واحد", two: "أسبوعان", few: "أسابيع", many: "أسبوعاً" })}`
-    : c === "edit_open" ? "فيه كشف ينتظر التعديل" : `هبط الحضور من ${pct(i.previousRate)} إلى ${pct(i.attendanceRate)}`).join("، ");
-
-export function ManagerMonthly({ month: m }: { month?: string }) {
-  const last = previousMonth(currentMonth());
-  const month = m ?? last;
-  const { data, error, staleAt, reload } = useFetch<{ items: MonthlyListItem[] }>(`/monthly?month=${month}`);
-  const [progress, setProgress] = useState<{ done: number; of: number } | null>(null);
-  const [msg, setMsg] = useState<{ tone: "ok" | "warn" | "error"; text: string } | null>(null);
-  const items = data?.items ?? [];
-  const over = isMonthOver(month);
-  const turn = items.filter((i) => i.status === "draft" && over && i.missingWeeks < i.weeks);
-  const drop = dropOf(useSync().data!.settings);
-  const sound = turn.filter((i) => !monthlyConcerns(i, drop).length);
-  const look = turn.filter((i) => monthlyConcerns(i, drop).length);
-  const rest = items.filter((i) => !turn.includes(i));
-
-  const approveAll = async () => {
-    const ids = sound.map((i) => i.circleId);
-    let done = 0, skipped = 0;
-    setMsg(null); setProgress({ done, of: ids.length });
-    try {
-      for (let i = 0; i < ids.length; i += CHUNK) {
-        const r = await api<BulkApproval>("/monthly/approve-sound", { body: { month, circleIds: ids.slice(i, i + CHUNK) } });
-        done += r.approved.length; skipped += r.skipped.length;
-        setProgress({ done, of: ids.length });
-      }
-      setMsg(skipped ? { tone: "warn", text: `اعتُمد ${done} من ${ids.length}. والباقي تغيّر منذ فتحتِ الصفحة، فراجعيه قبل اعتماده.` }
-        : { tone: "ok", text: `اعتُمدت التقارير السليمة كلها (${done})، ووصل الخبر إلى المشرفين.` });
-    } catch (e) {
-      setMsg({ tone: "error", text: `${done ? `اعتُمد ${done} من ${ids.length} ثم توقف. ` : ""}${errorText(e)}` });
-    } finally {
-      setProgress(null);
-      reload();
-    }
-  };
-  const row = (i: MonthlyListItem, small: string, end: string, tone?: string) => (
-    <li key={i.circleId}><a href={href(`month/${i.circleId}/${month}`)}><b>{i.circleName}، {i.branchName}<small>{small}</small></b><span data-tone={tone}>{end}</span></a></li>
-  );
-  return (
-    <div className="narrow">
-      <PageHead back={href("reports")} stepBack title={`تقارير ${monthLabel(month)}`} sub={over ? undefined : "لم ينتهِ الشهر"} />
-      <MonthPicker value={month} disabled={!!progress} onChange={(x) => { setMsg(null); replace(`monthly/${x}`); }} />
-      {staleAt && <Notice>دون اتصال: هذه آخر نسخة محفوظة ({shortStamp(staleAt)}).</Notice>}
-      {!data && (error ? <Notice tone="error">{error}</Notice> : <p className="sub" role="status">جارٍ التحميل…</p>)}
-      <div aria-live="polite">{msg && <Notice tone={msg.tone}>{msg.text}</Notice>}</div>
-      {data && over && (
-        <>
-          {sound.length > 0 && (
-            <section className="next-card">
-              <div>
-                <h2>{arCount(sound.length, { one: "تقرير واحد سليم", two: "تقريران سليمان", few: "تقارير سليمة", many: "تقريراً سليماً" })}</h2>
-              </div>
-              <button className="btn btn-primary btn-big" disabled={!!progress || !!staleAt} onClick={approveAll}>
-                {progress ? `جارٍ الاعتماد: ${progress.done} من ${progress.of}` : sound.length === 1 ? "اعتمديه" : sound.length === 2 ? "اعتمديهما معاً" : "اعتمديها كلها"}</button>
-              <details className="more"><summary>اعرضي أسماءها</summary><ul className="plain-list">{sound.map((i) => row(i, `الحضور ${pct(i.attendanceRate)}`, "‹"))}</ul></details>
-            </section>
-          )}
-          <section className="group">
-            <h2 className="group-title">{look.length ? <>تحتاج نظرك <span className="num count-soft">({look.length})</span></> : sound.length ? "لا تقرير يحتاج نظراً خاصاً" : "لا شيء ينتظر اعتمادك في هذا الشهر"}</h2>
-            <ul className="plain-list">{look.map((i) => row(i, reasons(i, drop), "راجعي ‹"))}</ul>
-          </section>
-        </>
-      )}
-      {rest.length > 0 && (
-        <details className="more" open={!turn.length}>
-          <summary>{turn.length ? "بقية الحلقات" : "كل الحلقات"} ({rest.length})</summary>
-          <ul className="plain-list">{rest.map((i) => row(i, i.missingWeeks ? `لم يُرفع ${i.missingWeeks} من ${i.weeks}` : `الحضور ${pct(i.attendanceRate)}`,
-            i.status === "draft" ? (over ? "لم ترفع شيئاً" : "لم ينتهِ الشهر") : MONTHLY_STATUS_LABELS[i.status], i.status === "approved" ? "ok" : i.status === "returned" ? "error" : undefined))}</ul>
-        </details>
-      )}
-    </div>
   );
 }
 

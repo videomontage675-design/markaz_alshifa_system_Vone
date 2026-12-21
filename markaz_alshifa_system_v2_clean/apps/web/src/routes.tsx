@@ -14,7 +14,8 @@ import { Circles, PastWeeks, PickExcel, Sheets, SupervisorPeriod } from "./pages
 import { Admin } from "./pages/admin/Admin";
 import { BranchPage, DropoutsPage } from "./pages/Branch";
 import { LaunchPage } from "./pages/Launch";
-import { ManagerMonthly, MakeReport, ReportsHub, Uploads } from "./pages/ManagerReports";
+import { MakeReport, ReportsHub } from "./pages/ManagerReports";
+import { ManagerMonthly, Uploads } from "./pages/ManagerFollow";
 import { Stats } from "./pages/Stats";
 import { StudentPage, StudentsHome, StudentsList } from "./pages/Students";
 import { MyStudents } from "./pages/MyStudents";

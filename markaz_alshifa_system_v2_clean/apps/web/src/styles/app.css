@@ -1104,6 +1104,13 @@ a.decide-text { color: inherit; text-decoration: none; }
 @media (min-width: 1024px) {
   .decide-bar { inset-block-end: var(--s4); margin-inline: 0; border: 1px solid var(--line); border-radius: 16px; max-inline-size: 520px; }
 }
+/* صفحة الفرع */
+.branch-page { display: grid; gap: var(--s4); }
+.mr-kpis dd[data-tone="error"] { color: var(--error); }
+.mr-kpis dd[data-tone="warn"] { color: var(--warn); }
+.mr-kpis dd.mr-none { font-size: var(--fs-md); line-height: 29px; }
+.sup-card { padding: var(--s3) var(--s4); display: flex; flex-wrap: wrap; align-items: center; gap: var(--s3); background: var(--surface); border: 1px solid var(--line); border-radius: 16px; }
+.sup-card > .field-error { flex-basis: 100%; }
 .all-clear { padding: var(--s3) var(--s4); border-radius: 16px; background: var(--tone-ok-bg); color: var(--tone-ok); font-weight: 700; }
 .nowrap { white-space: nowrap; }
 .scope-choose { display: grid; gap: var(--s2); margin-block-end: var(--s3); }

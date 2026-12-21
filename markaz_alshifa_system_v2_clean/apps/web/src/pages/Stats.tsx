@@ -13,6 +13,7 @@ import { useModel } from "../lib/useInsights";
 import { Bars } from "../components/Bars";
 import { Share } from "../components/Share";
 import { PageHead } from "../components/ui";
+import { NavIcon } from "../components/Icon";
 
 const BY_LABEL: Record<By, string> = { branch: "بين الفروع", circle: "بين الحلقات والمعلمين", gender: "بين البنين والبنات", student: "بين الطلاب" };
 
@@ -25,7 +26,7 @@ export function Stats({ route }: { route: string[] }) {
   const p = checkPeriod(choice, "manager", data.settings);
   const picker = <PeriodPicker role="manager" value={choice} onChange={setChoice} />;
   const alerts = now ? signals(now).filter((s) => s.section === "stats") : [];
-  if (p.error) return <><PageHead title="البيانات والإحصاء" />{picker}</>;
+  if (p.error) return <><PageHead title="الإحصاء" />{picker}</>;
   return (
     <RangeGate key={rangeKey(p.weeks)} weeks={p.weeks} name={p.name}>
       {(m) => <View m={m} route={route} picker={picker} alerts={alerts} />}
@@ -45,6 +46,10 @@ function View({ m, route, picker, alerts }: { m: Model; route: string[]; picker:
   const extremes = a.rows.filter((r) => r.value !== null).length > 1;
   const single = k === "count" && scope.circle !== null;
   const word = k === "count" ? ["المجموع", "الأكبر", "الأصغر"] : ["المتوسط", "الأعلى", "الأقل"];
+  // التغيّر بين آخر شهرين في الفترة، بالنقاط (للنسب فقط)
+  const known = a.trend.filter((t) => t.value !== null);
+  const [prevMonth, lastMonth] = def.unit === "%" && known.length > 1 ? [known.at(-2)!, known.at(-1)!] : [null, null];
+  const change = prevMonth && lastMonth ? Math.round((lastMonth.value! - prevMonth.value!) * 100) : null;
 
   const sections: ReportSection[] = [
     ...(!single && a.rows.length ? [numbered({
@@ -59,23 +64,17 @@ function View({ m, route, picker, alerts }: { m: Model; route: string[]; picker:
 
   return (
     <>
-      <PageHead title={scope.key === "all" ? "البيانات والإحصاء" : scope.name}
+      <PageHead title={scope.key === "all" ? "الإحصاء" : scope.name}
         back={scope.circle ? href(path({ s: `b${scope.branchId}`, by: "circle" })) : scope.key !== "all" ? href(path({ s: "all", by: "branch" })) : undefined}
         backLabel={scope.circle ? `كل حلقات ${branch?.name ?? ""}` : "كل الفروع"}
         sub={scope.circle && <>{teacher}، فرع {branch?.name}</>} />
-      {scope.key === "all" && alerts.length > 0 && (
-        <details className="more no-print" open={!route[1]}>
-          <summary>يحتاج متابعة ({alerts.length})</summary>
-          <ul className="plain-list">{alerts.map((s) => <li key={s.id}><a href={href(s.path)}><b>{s.title}<small>{s.detail}</small></b><span aria-hidden>‹</span></a></li>)}</ul>
-        </details>
-      )}
       <div className="halves">
         <div className="half">
           <div className="pick-three no-print" role="group" aria-label="عن ماذا؟">
             {measures(m).map((d) => <button key={d.key} type="button" className="chip" data-on={d.key === k} aria-pressed={d.key === k} onClick={() => replace(path({ m: d.key }))}>{d.label}</button>)}
           </div>
-          <div className="pick-two no-print">
-            <label className="field"><span>لمن؟</span>
+          <div className="pick-scope no-print">
+            <label className="field"><span className="visually-hidden">لمن؟</span>
               <select className="input" value={scope.key} onChange={(e) => replace(path({ s: e.target.value }))}>
                 <option value="all">المركز كله</option>
                 {m.boot.branches.filter((b) => b.status === "active" || b.id === scope.branchId).map((b) => <option key={b.id} value={`b${b.id}`}>فرع {b.name}</option>)}
@@ -85,13 +84,19 @@ function View({ m, route, picker, alerts }: { m: Model; route: string[]; picker:
               </select></label>
           </div>
           {period && picker}
-          <section className="next-card answer" aria-live="polite">
-            <p className="lead">{a.text}</p>
+          <section className="glance-card stat-card" aria-live="polite">
+            <span className="week-name">{def.title}{a.value !== null && !single ? ` · ${word[0]}` : ""}{a.people > 0 ? ` · ${a.people} طالباً` : ""}</span>
+            {a.value !== null && !single ? (
+              <div className="stat-big">
+                <b className="num" dir="ltr">{show(k, a.value)}</b>
+                {change !== null && change !== 0 && <span className="badge" data-tone={change > 0 ? "ok" : "error"}>{change > 0 ? "▲" : "▼"} <span className="num">{Math.abs(change)}</span> {Math.abs(change) === 1 ? "نقطة" : Math.abs(change) === 2 ? "نقطتان" : Math.abs(change) <= 10 ? "نقاط" : "نقطة"}</span>}
+              </div>
+            ) : <p className="lead">{a.text}</p>}
+            {prevMonth && <p>كان <span className="num" dir="ltr">{show(k, prevMonth.value)}</span> في {prevMonth.label}</p>}
             {a.value !== null && !single && extremes && (
-              <dl className="three-figures">
-                <div><dt>{word[0]}</dt><dd className="num">{show(k, a.value)}</dd></div>
-                <div><dt>{word[1]}</dt><dd className="num">{show(k, a.highest!.value)}</dd></div>
-                <div><dt>{word[2]}</dt><dd className="num">{show(k, a.lowest!.value)}</dd></div>
+              <dl className="month-stats">
+                <div><dd className="num" dir="ltr">{show(k, a.highest!.value)}</dd><dt>{word[1]}</dt></div>
+                <div><dd className="num" dir="ltr">{show(k, a.lowest!.value)}</dd><dt>{word[2]}</dt></div>
               </dl>
             )}
           </section>
@@ -124,6 +129,18 @@ function View({ m, route, picker, alerts }: { m: Model; route: string[]; picker:
                 key: r.key, label: r.label, sub: r.sub, value: r.value, text: show(k, r.value),
                 href: r.link === "student" ? href(`student/${r.key}`) : r.link === "scope" ? href(path({ s: r.key, by: "circle" })) : undefined,
               }))} />
+            </section>
+          )}
+          {scope.key === "all" && alerts.length > 0 && (
+            <section className="no-print" aria-labelledby="st-alerts">
+              <h2 id="st-alerts" className="group-title">يحتاج متابعة <span className="num count-soft">({alerts.length})</span></h2>
+              <ul className="decide-rows">{alerts.map((x) => (
+                <li key={x.id}><a className="decide-row" href={href(x.path)}>
+                  <span className="decide-icon" data-tone="warn"><NavIcon name="chart" /></span>
+                  <span className="decide-text"><b>{x.title}</b><small>{x.detail}</small></span>
+                  <NavIcon name="chev" />
+                </a></li>
+              ))}</ul>
             </section>
           )}
           {a.rows.filter((r) => r.value !== null).length > 2 && !single && (

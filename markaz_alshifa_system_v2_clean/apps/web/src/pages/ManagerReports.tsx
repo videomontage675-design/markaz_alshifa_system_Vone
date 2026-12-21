@@ -2,7 +2,7 @@
 import { liveCircles } from "../lib/live";
 import { useState } from "react";
 import {
-  addWeeks, currentMonth, currentWeekStart, isCounted, monthLabel, monthOfWeek, numbered, previousMonth, rateOf, SIGN_ALL, SIGN_MANAGER, spanText, weeksOfMonth, type PeriodChoice,
+  addWeeks, currentMonth, currentWeekStart, deadlineOf, isCounted, monthLabel, monthOfWeek, numbered, previousMonth, rateOf, SIGN_ALL, SIGN_MANAGER, spanText, weeksOfMonth, type PeriodChoice,
   type MonthlyListItem, type RateKey, type SupportersReportDTO,
 } from "@alshifa/domain";
 import { useSync } from "../lib/sync";
@@ -13,12 +13,13 @@ import { circlesPhrase, measures, show, studentsPhrase } from "../lib/stats-answ
 import { parseScope, periodTitle, scopeFacts, enrolled, type Model, type Period, type Scope } from "../lib/stats";
 import { signals } from "../lib/signals";
 import { studentLists } from "../lib/student-lists";
-import { Bars } from "../components/Bars";
 import { checkPeriod, PeriodPicker, savedChoice } from "../components/PeriodPicker";
 import { RangeGate } from "../components/ModelGate";
 import { Share } from "../components/Share";
 import { ScopePicker } from "../components/ScopePicker";
 import { Notice, PageHead } from "../components/ui";
+import { NavIcon } from "../components/Icon";
+import { dayMonth } from "../lib/format";
 
 export function ReportsHub() {
   const { data } = useSync();
@@ -30,35 +31,54 @@ export function ReportsHub() {
   const week = (w: string, label: string) => {
     const active = liveCircles(data, w);
     const n = active.filter((c) => data.submissions.some((s) => s.circleId === c.id && s.weekStart === w)).length;
-    return { key: w, label, n, sub: isPastDeadline(w, deadline) ? "انتهى موعد الرفع" : undefined, value: n, of: active.length, text: `${n} من ${active.length}`, href: href(`uploads/${w}`) };
+    const due = dayMonth(deadlineOf(w, deadline));
+    const left = active.length - n;
+    return { key: w, label, n, of: active.length, sub: `${left ? `ناقص ${left} · ` : ""}${isPastDeadline(w, deadline) ? "انتهى الموعد" : "الموعد"} ${due}`, tone: left && isPastDeadline(w, deadline) ? "error" : undefined, href: href(`uploads/${w}`) };
   };
-  const last = week(addWeeks(cw, -1), "كشوف الأسبوع الماضي");
   const items = monthly.data?.items;
   const done = items?.filter((i) => i.status === "approved").length ?? 0;
+  const rows = [week(cw, "كشوف هذا الأسبوع"), week(addWeeks(cw, -1), "كشوف الأسبوع الماضي")];
+  const live = data.branches.filter((b) => b.liveFrom && b.liveFrom <= cw).length;
   return (
-    <>
+    <div className="reports-hub">
       <PageHead title="التقارير" />
-      <div className="halves">
-        <section className="half group">
-          <h2 className="group-title">متابعة التقارير</h2>
-          <Bars max={liveCircles(data, cw).length} rows={[
-            week(cw, "كشوف هذا الأسبوع"),
-            ...(last.n < last.of ? [last] : []),
-            ...(items ? [{ key: "m", label: `تقارير ${monthLabel(month)}`, sub: done === items.length ? "اعتُمدت كلها" : "ما اعتمدتِه منها", value: done, text: `${done} من ${items.length}`, href: href(`monthly/${month}`) }] : []),
-          ]} />
-          {monthly.error && !items && <Notice tone="error">{monthly.error}</Notice>}
-          <p><a href={href(`monthly/${month}`)}>تقارير الأشهر السابقة</a></p>
-        </section>
-        <section className="half group">
-          <h2 className="group-title">تقرير جديد</h2>
-          <ul className="plain-list">
-            {[["make/center", "للإدارة", "كل الفروع: ما تحسّن وما يحتاج متابعة"], ["make/branch", "لمشرف فرع", "أرقام فرعه مقارنة بالمركز، ومن يحتاج متابعة"], ["supporters", "للداعمين", "أرقام مجمّعة، دون أسماء ولا صور"]].map(([p, t, s]) => (
-              <li key={p}><a href={href(p!)}><b>{t}<small>{s}</small></b><span>أنشئي ‹</span></a></li>
-            ))}
-          </ul>
-        </section>
-      </div>
-    </>
+      <section aria-labelledby="rp-follow">
+        <h2 id="rp-follow" className="group-title">المتابعة</h2>
+        <ul className="decide-rows">
+          {rows.map((r) => (
+            <li key={r.key}><a className="decide-row" href={r.href}>
+              <span className="decide-icon" data-tone={r.tone}><NavIcon name="upload" /></span>
+              <span className="decide-text"><b>{r.label}</b><small>{r.sub}</small></span>
+              <b className="num row-count" data-tone={r.tone}>{r.n}/{r.of}</b>
+            </a></li>
+          ))}
+          {items && (
+            <li><a className="decide-row" href={href(`monthly/${month}`)}>
+              <span className="decide-icon"><NavIcon name="check" /></span>
+              <span className="decide-text"><b>تقارير {monthLabel(month).split(" ")[0]}</b><small>{done === items.length ? "اعتُمدت كلها" : `اعتُمد ${done} من ${items.length}`}</small></span>
+              {done < items.length ? <span className="badge" data-tone="warn">اعتمدي</span> : <NavIcon name="chev" />}
+            </a></li>
+          )}
+        </ul>
+        {monthly.error && !items && <Notice tone="error">{monthly.error}</Notice>}
+      </section>
+      <section aria-labelledby="rp-new">
+        <h2 id="rp-new" className="group-title">تقرير جديد</h2>
+        <ul className="tiles">
+          {([["make/center", "للإدارة", "building"], ["make/branch", "لمشرف فرع", "person"], ["supporters", "للداعمين", "report"]] as const).map(([p, t, icon]) => (
+            <li key={p}><a href={href(p)}><span className="tile-icon"><NavIcon name={icon} /></span><span>{t}</span></a></li>
+          ))}
+        </ul>
+      </section>
+      <section aria-labelledby="rp-branches">
+        <h2 id="rp-branches" className="group-title">الفروع</h2>
+        <a className="decide-row" href={href("launch")}>
+          <span className="decide-icon"><NavIcon name="building" /></span>
+          <span className="decide-text"><b>الفروع في النظام</b><small>{arCount(live, { one: "فرع واحد يعمل", two: "فرعان يعملان", few: "فروع تعمل", many: "فرعاً يعمل" })}</small></span>
+          <NavIcon name="chev" />
+        </a>
+      </section>
+    </div>
   );
 }
 

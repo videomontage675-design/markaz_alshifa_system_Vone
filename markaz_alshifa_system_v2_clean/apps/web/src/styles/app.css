@@ -1111,6 +1111,27 @@ a.decide-text { color: inherit; text-decoration: none; }
 .mr-kpis dd.mr-none { font-size: var(--fs-md); line-height: 29px; }
 .sup-card { padding: var(--s3) var(--s4); display: flex; flex-wrap: wrap; align-items: center; gap: var(--s3); background: var(--surface); border: 1px solid var(--line); border-radius: 16px; }
 .sup-card > .field-error { flex-basis: 100%; }
+/* الإحصاء */
+.stat-card { gap: var(--s2); }
+.stat-big { display: flex; align-items: baseline; flex-wrap: wrap; gap: var(--s3); }
+.stat-big > b { font-size: 44px; line-height: 1.1; }
+.stat-card .lead { color: var(--cream); font-size: var(--fs-md); line-height: 1.6; }
+.stat-card .month-stats { grid-template-columns: repeat(2, minmax(0, 1fr)); margin-block-start: var(--s2); }
+.pick-three .chip { min-block-size: 44px; }
+.pick-scope select { min-block-size: 48px; border-radius: 14px; font-weight: 700; }
+.visually-hidden { position: absolute; inline-size: 1px; block-size: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+/* الطلاب */
+.search-field { position: relative; }
+.search-field > .nav-icon { position: absolute; inset-inline-start: 14px; inset-block-start: 50%; translate: 0 -50%; inline-size: 20px; block-size: 20px; color: var(--muted); pointer-events: none; }
+.search-field input { min-block-size: 52px; padding-inline-start: 44px; border-radius: 16px; }
+.row-count { min-inline-size: 36px; text-align: center; font-size: var(--fs-lg); }
+.row-count[data-tone="error"] { color: var(--error); }
+.row-count[data-tone="warn"] { color: var(--warn); }
+.state-strip { padding: var(--s2) var(--s3); border-radius: 12px; background: var(--warn-soft); color: var(--warn); font-weight: 700; font-size: 14px; }
+.state-strip[data-tone="error"] { background: var(--error-soft); color: var(--error); }
+.mr-kpis dd.kpi-text { font-size: var(--fs-md); line-height: 1.4; text-align: center; min-block-size: 29px; display: grid; place-items: center; }
+.call-btn { inline-size: 100%; }
+.reports-hub, .stats-page { display: grid; gap: var(--s5); }
 .all-clear { padding: var(--s3) var(--s4); border-radius: 16px; background: var(--tone-ok-bg); color: var(--tone-ok); font-weight: 700; }
 .nowrap { white-space: nowrap; }
 .scope-choose { display: grid; gap: var(--s2); margin-block-end: var(--s3); }

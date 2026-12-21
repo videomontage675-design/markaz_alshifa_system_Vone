@@ -93,7 +93,7 @@ function buckets(m: Model, k: Measure, weeks: number, facts: Fact[], students: S
   const rate = new Map(each.map(([id, l]) => { const v = rateOf(k, l, m.good); return [id, v === null ? null : Math.round(v * 100)]; }));
   const pick = (test: (v: number | null) => boolean) => [...rate].filter(([, v]) => test(v)).map(([id]) => id);
   const num = (test: (v: number) => boolean) => pick((v) => v !== null && test(v));
-  if (k === "attendance") return out([["90% فأكثر", num((v) => v >= 90)], ["من 75% إلى 89%", num((v) => v >= 75 && v < 90)], ["أقل من 75%", num((v) => v < 75)]]);
+  if (k === "attendance") return out([["\u206690%\u2069 فأكثر", num((v) => v >= 90)], ["من \u206675%\u2069 إلى \u206689%\u2069", num((v) => v >= 75 && v < 90)], ["أقل من \u206675%\u2069", num((v) => v < 75)]]);
   const many = weeks > 1;
   const [all, none] = k === "hifz" ? [many ? "تقدّموا كل أسبوع" : "تقدّموا", "لم يتقدّموا"] : [many ? "راجعوا كل أسبوع" : "راجعوا", "لم يراجعوا"];
   return out([

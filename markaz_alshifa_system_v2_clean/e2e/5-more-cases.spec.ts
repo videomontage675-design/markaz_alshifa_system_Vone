@@ -153,7 +153,7 @@ test("الإدارة: تغيير كلمة مرور مشرف", async ({ page }) =
   await page.locator("form button[type=submit]").click();
   await expect(page.getByRole("alert").or(page.locator(".notice"))).toContainText(/غير صحيح/);
   await login(page, "sup.dhayah", NEW);
-  await expect(page.locator(".brand-user strong")).toContainText("مشرف ضية");
+  await expect(page.locator(".brand-user strong")).toHaveText("ضية");
 });
 
 test("الشهري: «اعتمديها كلها» تعتمد السليمة دفعة واحدة", async ({ page }) => {

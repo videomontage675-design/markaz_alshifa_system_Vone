@@ -73,7 +73,7 @@ export function App() {
     ? { state: "offline", text: pending ? `دون اتصال (${pending})` : "دون اتصال" }
     : sync.flushing || sync.dailyFlushing ? { state: "busy", text: "جارٍ الإرسال…" }
       : pending ? { state: "offline", text: `بانتظار الإرسال (${pending})` }
-        : { state: "online", text: sync.data ? `محدّث ${shortStamp(sync.data.syncedAt)}` : "جارٍ التحديث…" };
+        : { state: "online", text: sync.data ? shortStamp(sync.data.syncedAt) : "جارٍ التحديث…" };
   const section = user.role === "teacher" && ["students", "student", "circle"].includes(route[0] ?? "")
     ? "students" : sectionOf(user.workspace, route[0]);
   const unread = sync.data?.unreadNotifications ?? 0;
@@ -81,7 +81,7 @@ export function App() {
   // الشريط: اسم المستخدم، وتحته حلقته (المعلم) أو فروعه (المشرف) أو دوره
   const teacher = user.role === "teacher";
   const under = teacher ? sync.data?.circles.filter((c) => c.status === "active").map((c) => c.name).join("، ")
-    : user.workspace === "supervisor" ? sync.data?.branches.map((b) => b.name).join("، ")
+    : user.workspace === "supervisor" ? sync.data?.branches.map((b) => b.name).join(" · ")
       : user.roleLabel !== user.displayName ? user.roleLabel : "";
 
   // الأقسام، وزر «إجراء سريع» في وسطها لمن له إجراءات
@@ -106,16 +106,24 @@ export function App() {
         <header className="statusbar">
           <a className="who" href={href("")}>
             <img src={`${import.meta.env.BASE_URL}logo-96.webp`} alt="" width={40} height={40} />
-            <span className="brand-user">
-              <strong>{user.displayName}</strong>
-              <small>{under}</small>
-            </span>
+            {/* المشرف اسمه «مشرف فروع كذا» فيطول: دوره سطراً صغيراً، وفروعه تحته بخط واضح */}
+            {user.workspace === "supervisor" && !teacher && under ? (
+              <span className="brand-user" data-flip>
+                <small>{user.roleLabel}</small>
+                <strong>{under}</strong>
+              </span>
+            ) : (
+              <span className="brand-user">
+                <strong>{user.displayName}</strong>
+                <small>{under}</small>
+              </span>
+            )}
           </a>
           {/* الحال ظاهرة نصاً على كل شاشة، والضغط عليها يحدّث البيانات */}
           <button className="sync" data-state={status.state} title="اضغط لتحديث البيانات" onClick={() => { expireInsights(); renewNow(); checkForUpdate(); }}>
             <span role="status">
               {!sync.online ? <NavIcon name="wifi-off" /> : status.state === "busy" ? <NavIcon name="refresh" /> : <i className="dot" aria-hidden />}
-              {status.text}
+              {status.state === "online" && sync.data && <span className="sync-word">محدّث </span>}{status.text}
             </span>
           </button>
           <a className="bell" href={href("notifications")} aria-current={section === "notifications" ? "page" : undefined}

@@ -31,7 +31,7 @@ import type { IconName } from "./components/Icon";
 // والقسم الذي يحتاج إذناً يختفي عمن لا يملكه (سحب إذن «الإحصاء» من مستخدم يخفي القسم دون تعديل هنا).
 type NavItem = [path: string, label: string, icon: IconName, needs?: Permission];
 export const NAV: Record<Workspace, NavItem[]> = {
-  supervisor: [["", "الرئيسية", "home"], ["day", "اليوم", "calendar"], ["circles", "حلقاتي", "book"], ["sheets", "التقارير", "report"]],
+  supervisor: [["", "الرئيسية", "home"], ["day", "اليوم", "calendar"], ["circles", "حلقاتي", "book"], ["students", "الطلاب", "person"], ["sheets", "التقارير", "report"]],
   manager: [["", "الرئيسية", "home"], ["stats", "الإحصاء", "chart", "insights.view"], ["students", "الطلاب", "person"], ["reports", "التقارير", "report"]],
   admin: [["", "الرئيسية", "home"], ["admin", "الإعداد", "gear"], ["overview", "المتابعة", "chart"], ["monthly", "التقارير", "report"]],
 };
@@ -65,7 +65,7 @@ const MANAGER_SECTION: Record<string, string> = {
 
 /** عند المشرف: كشف الأسبوع والتقرير الشهري كلاهما في «التقارير»، والإدخال في «حلقاتي»، وبقية الأقسام تُفتح من الرئيسية. */
 const SUPERVISOR_SECTION: Record<string, string> = {
-  day: "day", circles: "circles", week: "circles", at: "circles",
+  day: "day", circles: "circles", week: "circles", at: "circles", students: "students", student: "students", circle: "students",
   sheets: "sheets", period: "sheets", report: "sheets", monthly: "sheets", month: "sheets",
   notifications: "notifications",
 };

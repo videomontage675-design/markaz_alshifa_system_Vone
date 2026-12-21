@@ -1077,6 +1077,33 @@ a.decide-text { color: inherit; text-decoration: none; }
 .month-stats div[data-tone="warn"] dd { color: var(--gold-2); }
 .decide-icon[data-tone="warn"] { background: var(--warn-soft); }
 .decide-icon[data-tone="warn"] .nav-icon { color: var(--warn); }
+/* تقرير الحلقة الشهري: الأرقام، ثم بطاقة لكل طالب، والقرار في شريط أسفل الشاشة */
+.month-report { display: grid; gap: var(--s4); }
+.icon-btn { inline-size: 44px; block-size: 44px; display: grid; place-items: center; border-radius: 12px; border: 1px solid var(--line); background: var(--surface); cursor: pointer; }
+.mr-kpis { margin: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--s2); }
+.mr-kpis div { padding: var(--s3) var(--s2); display: flex; flex-direction: column; align-items: center; gap: 2px; background: var(--surface); border: 1px solid var(--line); border-radius: 16px; }
+.mr-kpis dd { order: -1; margin: 0; font-size: 24px; font-weight: 800; line-height: 1.2; }
+.mr-kpis dt { font-size: 14px; color: var(--muted); }
+.mr-kpis small { font-size: 14px; font-weight: 700; color: var(--ok); }
+.mr-kpis small[data-dir="down"] { color: var(--error); }
+.mr-cards { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--s2); }
+.mr-cards li { padding: var(--s3) var(--s4); display: grid; gap: 4px; background: var(--surface); border: 1px solid var(--line); border-radius: 16px; }
+.mr-card-top { display: flex; align-items: center; justify-content: space-between; gap: var(--s2); }
+.mr-card-top b { font-size: var(--fs-md); }
+.mr-cards p { font-size: 14px; line-height: 1.6; }
+.mr-cards small { font-size: 14px; color: var(--muted); }
+.mr-cards small[data-tone="error"] { color: var(--error); font-weight: 700; }
+.mr-table { display: none; }
+.decide-bar { position: sticky; inset-block-end: calc(76px + env(safe-area-inset-bottom)); z-index: 5; display: grid; grid-template-columns: 2fr 1fr; gap: var(--s2);
+  margin-inline: calc(-1 * var(--s4)); padding: var(--s3) var(--s4); background: var(--paper); border-block-start: 1px solid var(--line); }
+.decide-bar .btn:only-child { grid-column: 1 / -1; }
+@media (min-width: 768px) {
+  .mr-cards, .month-report > .group-title { display: none; }
+  .mr-table { display: block; }
+}
+@media (min-width: 1024px) {
+  .decide-bar { inset-block-end: var(--s4); margin-inline: 0; border: 1px solid var(--line); border-radius: 16px; max-inline-size: 520px; }
+}
 .all-clear { padding: var(--s3) var(--s4); border-radius: 16px; background: var(--tone-ok-bg); color: var(--tone-ok); font-weight: 700; }
 .nowrap { white-space: nowrap; }
 .scope-choose { display: grid; gap: var(--s2); margin-block-end: var(--s3); }

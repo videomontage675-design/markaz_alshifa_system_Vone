@@ -52,13 +52,13 @@ test("متابعة الرفع: تذكير مشرف واحد", async ({ page }) =
 test("التقرير الشهري: الاعتماد، والإعادة إلى المشرف", async ({ page }) => {
   await login(page, "manager");
   await open(page, `month/3/${LAST_MONTH}`);
-  await page.getByRole("button", { name: "اعتماد التقرير" }).click();
+  await page.getByRole("button", { name: "اعتمدي التقرير" }).click();
   await expect(page.getByText(/معتمد/).first()).toBeVisible();
-  await expect(page.getByRole("button", { name: "اعتماد التقرير" })).toHaveCount(0);
+  await expect(page.getByRole("button", { name: "اعتمدي التقرير" })).toHaveCount(0);
   await open(page, `month/4/${LAST_MONTH}`);
-  await page.getByRole("button", { name: "إعادة إلى المشرف" }).click();
+  await page.getByRole("button", { name: "أعيديه", exact: true }).click();
   const sheet = page.getByRole("dialog");
-  const send = sheet.getByRole("button", { name: "إعادة بالملاحظة" });
+  const send = sheet.getByRole("button", { name: "أعيديه بالملاحظة" });
   await expect(send).toBeDisabled(); // لا إعادة دون ملاحظة
   await sheet.locator("textarea, input").first().fill("أسبوع ناقص، راجع الكشوف.");
   await send.click();

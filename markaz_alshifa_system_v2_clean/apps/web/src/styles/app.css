@@ -201,6 +201,13 @@ input[type="checkbox"] { width: 20px; height: 20px; accent-color: var(--brown-90
   border: 1px solid var(--line); border-radius: 16px; background: var(--surface); color: var(--ink); text-decoration: none; font-weight: 700; font-size: var(--fs-sm);
 }
 .quick-icon { inline-size: 44px; block-size: 44px; display: grid; place-items: center; border-radius: 12px; background: var(--cream-2); }
+/* المشرف: الحلقة التالية فوق الإجراءات، داكنة لأنها أكثر ما يُفتح */
+.quick-next { min-block-size: 76px; margin-block-end: var(--s3); padding: var(--s2) var(--s3); display: flex; align-items: center; gap: var(--s3);
+  border-radius: 16px; background: var(--accent-hover); color: var(--on-accent); text-decoration: none; }
+.quick-next .quick-icon { background: var(--gold-2); }
+.quick-next .quick-icon .nav-icon { color: var(--brown-900); }
+.quick-next .decide-text small { color: var(--cream-2); }
+.quick-next > .nav-icon { flex: none; color: var(--gold-2); }
 
 .content { min-width: 0; width: 100%; max-width: 1200px; margin: 0 auto; padding: var(--s5) var(--s4) 104px; display: grid; gap: var(--s5); align-content: start; }
 

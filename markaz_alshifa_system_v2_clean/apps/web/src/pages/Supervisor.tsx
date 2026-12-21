@@ -169,6 +169,23 @@ export function SupervisorHome({ user }: { user: User }) {
   );
 }
 
+/** أول سطر في «إجراء سريع»: الحلقة التالية، وما أُدخل منها. لا شيء إن لم يبقَ عمل. */
+export function NextEntry({ onGo }: { onGo: () => void }) {
+  const work = useWeekWork();
+  const next = work?.tasks[0];
+  if (!work || !next) return null;
+  const n = next.week === work.week && next.state === "todo" ? work.entered(next.circle) : 0;
+  const sub = [next.circle.name, branchOf(work.data, next.circle), next.week !== work.week && weekLabel(next.week),
+    n > 0 && `أدخلت ${n} من ${work.roster(next.circle).length}`].filter(Boolean).join(" · ");
+  return (
+    <a className="quick-next" href={href(`week/${next.circle.id}/${next.week}`)} onClick={onGo}>
+      <span className="quick-icon"><NavIcon name="pen" /></span>
+      <span className="decide-text"><b>{actionText(next, work.hasDraft(next.circle.id))}</b><small>{sub}</small></span>
+      <NavIcon name="chev" />
+    </a>
+  );
+}
+
 /** لا كشف مطلوب هذا الأسبوع: إما لم يبدأ الفرع في النظام بعد (R27)، وإما لا حلقات فيه. */
 function NotStarted({ data, week }: { data: NonNullable<ReturnType<typeof useSync>["data"]>; week: string }) {
   if (!data.circles.some((c) => c.status === "active")) return <Notice>لا حلقات نشطة في فروعك بعد. يضيفها مسؤول النظام.</Notice>;

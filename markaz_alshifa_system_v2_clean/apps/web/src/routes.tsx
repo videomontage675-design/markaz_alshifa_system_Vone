@@ -47,8 +47,16 @@ const MANAGER_ACTIONS: NavItem[] = [
   ["uploads", "ذكّري المشرفين", "send"], ["monthly", "اعتمدي السليمة", "check"],
   ["notifications/new", "إشعار جديد", "bell", "announcements.send"], ["reports", "تقرير جديد", "report"],
 ];
-export const quickActionsFor = (user: User) =>
-  user.workspace === "manager" && user.role !== "teacher" ? MANAGER_ACTIONS.filter(([, , , needs]) => !needs || can(user, needs)) : [];
+/** والمشرف: «أكمل الإدخال» فوقها (من بيانات الأسبوع، في النافذة نفسها)، ثم هذه. */
+const SUPERVISOR_ACTIONS: NavItem[] = [
+  ["students", "طالب جديد", "plus", "students.manage"], ["pick/excel", "ملف Excel", "table", "week.submit"],
+  ["sheets", "شارك كشف الأسبوع", "send"], ["notifications/new", "إشعار جديد", "bell", "announcements.send"],
+];
+export const quickActionsFor = (user: User) => {
+  if (user.role === "teacher") return [];
+  const list = user.workspace === "manager" ? MANAGER_ACTIONS : user.workspace === "supervisor" ? SUPERVISOR_ACTIONS : [];
+  return list.filter(([, , , needs]) => !needs || can(user, needs));
+};
 
 /** القسم الذي تنتمي إليه كل صفحة، ليبقى موضع المستخدم ظاهراً في التنقل. هذا لمسؤول النظام، وبعده المديرة والمشرف. */
 const SECTION: Record<string, string> = {

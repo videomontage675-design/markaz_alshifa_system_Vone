@@ -13,6 +13,7 @@ import { NavIcon } from "./components/Icon";
 import { navFor, Page, quickActionsFor, sectionOf } from "./routes";
 import { initialOf } from "./pages/Account";
 import { ChangePassword } from "./pages/ChangePassword";
+import { NextEntry } from "./pages/Supervisor";
 
 export function App() {
   const [session, setSession] = useState<Session | null | undefined>(undefined);
@@ -154,6 +155,7 @@ export function App() {
       </Sheet>
       {actions.length > 0 && (
         <Sheet open={quick} title="إجراء سريع" onClose={() => setQuick(false)}>
+          {user.workspace === "supervisor" && !teacher && <NextEntry onGo={() => setQuick(false)} />}
           <div className="quick-grid">
             {actions.map(([path, label, icon]) => (
               <a key={path} href={href(path)} onClick={() => setQuick(false)}>

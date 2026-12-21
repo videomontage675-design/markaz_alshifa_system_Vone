@@ -41,6 +41,14 @@ export const navFor = (user: User) => (user.role === "teacher" ? TEACHER_NAV : N
   (path !== "day" || (user.workspace === "supervisor" && user.circleIds != null && can(user, "week.submit"))) &&
   (!needs || can(user, needs)));
 
+/** زر «إجراء سريع» وسط شريط المديرة: أكثر ما تفعله في أسبوعها، بلمستين من أي صفحة. */
+const MANAGER_ACTIONS: NavItem[] = [
+  ["uploads", "ذكّري المشرفين", "send"], ["monthly", "اعتمدي السليمة", "check"],
+  ["notifications/new", "إشعار جديد", "bell", "announcements.send"], ["reports", "تقرير جديد", "report"],
+];
+export const quickActionsFor = (user: User) =>
+  user.workspace === "manager" && user.role !== "teacher" ? MANAGER_ACTIONS.filter(([, , , needs]) => !needs || can(user, needs)) : [];
+
 /** القسم الذي تنتمي إليه كل صفحة، ليبقى موضع المستخدم ظاهراً في التنقل. هذا لمسؤول النظام، وبعده المديرة والمشرف. */
 const SECTION: Record<string, string> = {
   monthly: "monthly", month: "monthly",
@@ -65,11 +73,12 @@ export const sectionOf = (workspace: Workspace, page = "") =>
   // «حسابي» خارج الأقسام: لا يُضاء له قسم (ولا «الرئيسية»)
   page === "account" ? "account" : workspace === "manager" ? MANAGER_SECTION[page] ?? "" : workspace === "supervisor" ? SUPERVISOR_SECTION[page] ?? "" : SECTION[page] ?? "";
 
-export function Page({ route, user, passwordChangeEnabled, onPasswordChanged }: {
+export function Page({ route, user, passwordChangeEnabled, onPasswordChanged, onLogout }: {
   route: string[];
   user: User;
   passwordChangeEnabled: boolean;
   onPasswordChanged: () => void | Promise<void>;
+  onLogout: () => void;
 }) {
   const [a, b, c, d] = route;
   const n = (x?: string) => Number(x);
@@ -109,7 +118,7 @@ export function Page({ route, user, passwordChangeEnabled, onPasswordChanged }: 
     case "supporters": return may("reports.supporters") ? <Supporters /> : <NotFound />;
     case "overview": return user.workspace === "admin" ? <Overview /> : <NotFound />;
     case "notifications": return <Notifications key={route.slice(0, 3).join("/")} route={route} user={user} />;
-    case "account": return <Account user={user} />;
+    case "account": return <Account user={user} onLogout={onLogout} />;
     case "change-password": return passwordChangeEnabled
       ? <ChangePassword onChanged={onPasswordChanged} />
       : <NotFound />;

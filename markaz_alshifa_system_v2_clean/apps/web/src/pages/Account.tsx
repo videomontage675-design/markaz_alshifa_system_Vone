@@ -5,11 +5,12 @@ import type { User } from "../lib/api";
 import { useSync } from "../lib/sync";
 import { href } from "../lib/router";
 import { PageHead } from "../components/ui";
+import { NavIcon } from "../components/Icon";
 
 /** الحرف الأول من الاسم الظاهر: دائرة الحساب في الشريط العلوي وفي البطاقة. */
 export const initialOf = (name: string) => [...name.trim()][0] ?? "؟";
 
-export function Account({ user }: { user: User }) {
+export function Account({ user, onLogout }: { user: User; onLogout: () => void }) {
   const { data } = useSync();
   const passwordChangeEnabled = data?.settings.password_change_enabled ?? user.passwordChangeEnabled !== false;
   const branches = user.branchIds === null ? null
@@ -29,7 +30,11 @@ export function Account({ user }: { user: User }) {
           {/* الاسم الظاهر قد يكون اسم الدور نفسه («مديرة المركز»): لا يُكرر */}
           {user.roleLabel !== user.displayName && <span className="role-badge">{user.roleLabel}</span>}
         </div>
-        {passwordChangeEnabled && <a className="btn btn-quiet btn-sm" href={href("change-password")}>تغيير كلمة المرور</a>}
+        {passwordChangeEnabled && (
+          <a className="acc-row" href={href("change-password")}>
+            <span className="acc-row-icon"><NavIcon name="key" /></span>تغيير كلمة المرور<NavIcon name="chev" />
+          </a>
+        )}
 
         <div className="acc-block">
           <h3>فروعي {branches && <span className="num">{branches.length}</span>}</h3>
@@ -44,6 +49,10 @@ export function Account({ user }: { user: User }) {
             <ul className="acc-chips">{circles.map((circle) => <li key={circle}>{circle}</li>)}</ul>
           </div>
         )}
+
+        <button type="button" className="acc-row acc-logout" onClick={onLogout}>
+          <span className="acc-row-icon"><NavIcon name="logout" /></span>خروج
+        </button>
       </section>
     </>
   );

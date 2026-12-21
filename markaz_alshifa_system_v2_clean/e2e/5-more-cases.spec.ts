@@ -144,6 +144,7 @@ test("الإدارة: تغيير كلمة مرور مشرف", async ({ page }) =
   await sheet.getByLabel(/كلمة مرور جديدة/).fill(NEW);
   await sheet.getByRole("button", { name: "حفظ" }).click();
   await expect(page.getByText("حُفظ الحساب.")).toBeVisible();
+  await page.getByRole("link", { name: /^حسابي/ }).click();
   await page.getByRole("button", { name: "خروج" }).click();
 
   // القديمة لا تُدخل، والجديدة تُدخل

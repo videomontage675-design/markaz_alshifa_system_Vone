@@ -20,6 +20,13 @@ const ICONS = {
   print: "M7 9V3h10v6M7 18H4v-8h16v8h-3M7 14h10v7H7z",
   refresh: "M20 11a8 8 0 1 0-2.3 6.3M20 4v7h-7",
   pen: "M4 20l1-4L16 5l3 3L8 19zM14 7l3 3",
+  // الاتجاهان على الواجهة العربية: الرجوع يشير يميناً، والتقدم يساراً
+  back: "M9 5l7 7-7 7",
+  chev: "M15 5l-7 7 7 7",
+  close: "M6 6l12 12M18 6L6 18",
+  send: "M21 3L3 10.5l7 2.5 2.5 7zM10 13l11-10",
+  "wifi-off": "M2 8.5a15 15 0 0 1 20 0M5.5 12a10 10 0 0 1 13 0M9 15.5a5 5 0 0 1 6 0M12 19h.01M3 3l18 18",
+  logout: "M14 4h5v16h-5M10 8l-4 4 4 4M6 12h10",
 } as const;
 export type IconName = keyof typeof ICONS;
 export const NavIcon = ({ name }: { name: IconName }) => (

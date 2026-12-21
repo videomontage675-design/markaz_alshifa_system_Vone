@@ -100,6 +100,7 @@ test("الطلاب: البحث، وإضافة طالب إلى الحلقة", asy
 
 test("الخروج يعيد إلى شاشة الدخول", async ({ page }) => {
   await login(page, "sup.wadi");
+  await page.getByRole("link", { name: /^حسابي/ }).click();
   await page.getByRole("button", { name: "خروج" }).click();
   await expect(page.getByLabel("اسم المستخدم")).toBeVisible();
 });

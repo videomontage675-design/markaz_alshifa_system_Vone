@@ -240,26 +240,36 @@ export function Circles({ week: past }: { week?: string }) {
       {branches.length > 1 && <div className="branch-bar" role="group" aria-label="الفروع">{chip(null, "الكل")}{branches.map((b) => chip(b.id, b.name))}</div>}
       {searching && <input className="input" type="search" autoComplete="off" aria-label="ابحث عن حلقة" placeholder="ابحث باسم الحلقة أو المعلم" value={text} onChange={(e) => setText(e.target.value)} />}
 
-      <ul className="circle-cards">
-        {shown.map((t) => {
-          const c = t.circle, total = roster(c).length, n = inWeek(t);
-          const shut = t.state === "todo" && closed(c);
-          const rate = isOpen(t.state) ? null : data.submissions.find((s) => s.circleId === c.id && s.weekStart === t.week)?.attendanceRate;
-          const state = n ? { text: "قيد الإدخال", tone: "warn" } : t.state === "todo" ? { text: "لم تبدأ", tone: undefined } : STATE[t.state];
-          const body = (
-            <>
-              <span className="cc-top"><b>{c.name}</b><span className="badge" data-tone={shut ? undefined : state.tone}>{shut ? "لم تُرفع" : state.text}</span></span>
-              <span className="cc-sub">{[branch === null && branchOf(data, c), t.week !== week && weekLabel(t.week), studentsWord(total, c.gender), teacher(c)].filter(Boolean).join("، ")}</span>
-              {n > 0 && <span className="cc-bar" aria-hidden><span style={{ inlineSize: `${(n / total) * 100}%` }} /></span>}
-              <span className="cc-end">
-                <span>{shut ? "اعتُمد تقرير الشهر" : n > 0 ? `أدخلت ${n} من ${total}` : t.state === "fix" ? "لم يُقبل، افتحه لتعرف السبب" : t.state === "reopened" ? "سمحت المديرة بتعديله" : rate != null ? `الحضور ${pct(rate)}` : ""}</span>
-                {!shut && <span className="cc-go">{isOpen(t.state) ? actionText(t, n > 0) : "عرض الكشف"} ‹</span>}
-              </span>
-            </>
-          );
-          return <li key={`${c.id}:${t.week}`}>{shut ? <div>{body}</div> : <a href={sheetHref(c.id, t.week, t.state)} data-now={n > 0 || undefined}>{body}</a>}</li>;
-        })}
-      </ul>
+      {/* التصميم المعتمد: ما يحتاج إدخالاً أولاً، ثم ما رُفع. صف لكل حلقة، والتقدّم رقماً وشريطاً */}
+      {[shown.filter((t) => isOpen(t.state) && !(t.state === "todo" && closed(t.circle))), shown.filter((t) => !isOpen(t.state) || (t.state === "todo" && closed(t.circle)))]
+        .map((group, i) => group.length > 0 && (
+          <section key={i} aria-labelledby={`cg${i}`}>
+            <h2 id={`cg${i}`} className="home-title">{i ? "رُفعت" : "تحتاج إدخالاً"} <span className="num count-soft">({group.length})</span></h2>
+            <ul className="decide-rows">
+              {group.map((t) => {
+                const c = t.circle, total = roster(c).length, n = inWeek(t);
+                const shut = t.state === "todo" && closed(c);
+                const rate = isOpen(t.state) ? null : data.submissions.find((s) => s.circleId === c.id && s.weekStart === t.week)?.attendanceRate;
+                const look = ROW[n ? "doing" : t.state];
+                const body = (
+                  <>
+                    <span className="decide-icon" data-tone={shut ? undefined : look.tone}><NavIcon name={look.icon} /></span>
+                    <span className="decide-text">
+                      <b>{c.name}</b>
+                      <small>{[branch === null && branchOf(data, c), t.week !== week && weekLabel(t.week), teacher(c)].filter(Boolean).join(" · ")}</small>
+                      {n > 0 && <span className="cc-bar" aria-hidden><span style={{ inlineSize: `${(n / total) * 100}%` }} /></span>}
+                    </span>
+                    {shut ? <span className="badge">اعتُمد الشهر</span>
+                      : t.state === "todo" ? <b className="row-count num" aria-label={`أُدخل ${n} من ${total}`}>{n}/{total}</b>
+                        : rate != null ? <span className="badge" data-tone="ok">الحضور {"\u2066"}{pct(rate)}{"\u2069"}</span>
+                          : <span className="badge" data-tone={look.tone}>{look.text}</span>}
+                  </>
+                );
+                return <li key={`${c.id}:${t.week}`}>{shut ? <div className="decide-row">{body}</div> : <a className="decide-row" href={sheetHref(c.id, t.week, t.state)}>{body}</a>}</li>;
+              })}
+            </ul>
+          </section>
+        ))}
       {searching && !shown.length && <Empty>لا حلقة بهذا الاسم هنا.</Empty>}
       {!active.length && <Notice>لا حلقات نشطة في فروعك بعد. يضيفها مسؤول النظام.</Notice>}
     </div>

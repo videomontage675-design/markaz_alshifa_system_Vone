@@ -10,6 +10,7 @@ import { useSync } from "../lib/sync";
 import { countNoun, dateTime, rangeText } from "../lib/format";
 import { go, href } from "../lib/router";
 import { Badge, Notice, PageHead, Sheet } from "../components/ui";
+import { NavIcon } from "../components/Icon";
 import { Paper } from "../components/Paper";
 import { SupervisorReportTabs } from "./Supervisor";
 import { MonthPicker } from "../components/PeriodPicker";
@@ -76,8 +77,9 @@ export function MonthlyList({ month: m, user }: { month?: string; user: User }) 
 // ═══ التقرير الشهري: التفاصيل والاعتماد (ق-11) ═════════════════════
 
 export function MonthlyReport({ user, circleId, month }: { user: User; circleId: number; month: string }) {
-  const { data: boot } = useSync();
+  const { data: boot, online } = useSync();
   const { data, setData, error, staleAt } = useFetch<MonthlyDTO>(`/monthly/${circleId}/${month}`);
+  const list = useFetch<{ items: MonthlyListItem[] }>(`/monthly?month=${month}`);
   const [busy, setBusy] = useState(false);
   const [msg, setMsg] = useState<string | null>(null);
   const [returning, setReturning] = useState(false);
@@ -93,53 +95,80 @@ export function MonthlyReport({ user, circleId, month }: { user: User; circleId:
       setReturning(false);
     } catch (e) { setMsg(errorText(e)); } finally { setBusy(false); }
   };
-  const empty = data.report.missingWeeks.length === data.report.weeks.length;
+  const { weeks, missingWeeks, rows } = data.report;
+  const empty = missingWeeks.length === weeks.length;
   const canApprove = can(user, "monthly.decide") && data.status !== "approved" && data.monthOver && !empty;
   const canReturn = can(user, "monthly.decide") && data.status !== "returned" && data.monthOver && !empty;
   const canFix = can(user, "week.submit") && data.status !== "approved";
+  const fixWeeks = canFix ? weeks.filter((w) => w <= currentWeekStart() && (missingWeeks.includes(w) || isWeekOpen(w))) : [];
+  // الحضور من قائمة الشهر: نسبته، وما تغيّر عن الشهر الذي قبله
+  const item = list.data?.items.find((i) => i.circleId === circleId);
+  const rate = item?.attendanceRate ?? null, was = item?.previousRate ?? null;
+  const change = rate !== null && was !== null ? Math.round((rate - was) * 100) : null;
+  const decider = canApprove || canReturn;
+  const exportXlsx = () => download(`/monthly/${circleId}/${month}/export.xlsx`).catch((e) => setMsg(errorText(e)));
 
   return (
-    <>
-      <PageHead back={href(`monthly/${month}`)} title={`تقرير ${monthLabel(month)} · ${data.circleName}`}
-        sub={<>فرع {data.branchName} · {data.teacherName}</>}
+    <div className="month-report" data-decide={decider || undefined}>
+      <PageHead back={href(`monthly/${month}`)} stepBack title={data.circleName}
+        sub={<>{monthLabel(month)} · فرع {data.branchName} · {data.teacherName}</>}
         actions={<>
-          <button className="btn btn-quiet btn-sm" onClick={() => download(`/monthly/${circleId}/${month}/export.xlsx`).catch((e) => setMsg(errorText(e)))}>Excel</button>
-          <button className="btn btn-quiet btn-sm" onClick={printPage}>طباعة أو PDF</button>
+          <button className="icon-btn" aria-label="Excel" title="ملف Excel" onClick={exportXlsx}><NavIcon name="table" /></button>
+          <button className="icon-btn" aria-label="طباعة أو PDF" title="طباعة أو PDF" onClick={printPage}><NavIcon name="print" /></button>
         </>} />
       <Stale at={staleAt} />
-      <div className="approval">
-        <p className="status-line"><Badge tone={STATUS_TONE[data.status]}>{statusLabel(data.status, month)}</Badge>
-          {data.managerApproved && <span className="sub">{data.managerApproved.by}، {dateTime(data.managerApproved.at)}</span>}</p>
-        {data.returned && <Notice tone="error">أعادته {data.returned.by} ({dateTime(data.returned.at)}): {data.returned.note}</Notice>}
-        {data.report.missingWeeks.length > 0 && (
-          <Notice tone="warn">أسابيع لم تُرفع: {data.report.missingWeeks.map(weekLabel).join("، ")}.</Notice>
-        )}
-        {!data.monthOver && <Notice>لم ينتهِ الشهر</Notice>}
-        {msg && <Notice tone="error">{msg}</Notice>}
+      <p className="status-line"><Badge tone={STATUS_TONE[data.status]}>{statusLabel(data.status, month)}</Badge>
+        {data.managerApproved && <span className="sub">{data.managerApproved.by}، {dateTime(data.managerApproved.at)}</span>}</p>
+      {data.returned && <Notice tone="error">أعادته {data.returned.by} ({dateTime(data.returned.at)}): {data.returned.note}</Notice>}
+      {missingWeeks.length > 0 && <Notice tone="warn">لم يُرفع: {missingWeeks.map(weekLabel).join("، ")}.</Notice>}
+      {msg && <Notice tone="error">{msg}</Notice>}
+
+      <dl className="mr-kpis">
+        <div><dd className="num" dir="ltr">{rate === null ? "—" : `${Math.round(rate * 100)}%`}</dd><dt>الحضور</dt>
+          {change !== null && change !== 0 && <small data-dir={change < 0 ? "down" : "up"}>{change < 0 ? "▼" : "▲"} <span className="num">{countNoun(Math.abs(change), { one: "نقطة", two: "نقطتان", few: "نقاط", many: "نقطة" })}</span></small>}</div>
+        <div><dd className="num">{weeks.length - missingWeeks.length}/{weeks.length}</dd><dt>أسابيع</dt></div>
+        <div><dd className="num">{rows.length}</dd><dt>طلاب</dt></div>
+      </dl>
+
+      {fixWeeks.length > 0 && (
         <div className="actions-row no-print">
-          {canFix && data.report.weeks.filter((w) => w <= currentWeekStart() && (data.report.missingWeeks.includes(w) || isWeekOpen(w))).map((w) => (
-            <a key={w} className="btn btn-quiet" href={href(`week/${circleId}/${w}`)}>{data.report.missingWeeks.includes(w) ? "أدخل" : "عدّل"} {weekLabel(w)}</a>
-          ))}
-          {canApprove && <button className="btn btn-primary" disabled={busy} onClick={() => act("approve")}>اعتماد التقرير</button>}
-          {canReturn && <button className="btn btn-quiet" disabled={busy} onClick={() => setReturning(true)}>إعادة إلى المشرف</button>}
+          {fixWeeks.map((w) => <a key={w} className="btn btn-quiet" href={href(`week/${circleId}/${w}`)}>{missingWeeks.includes(w) ? "أدخل" : "عدّل"} {weekLabel(w)}</a>)}
         </div>
-      </div>
-      <div className="table-wrap">
+      )}
+
+      <h2 className="group-title no-print">الطلاب</h2>
+      <ul className="mr-cards no-print">
+        {rows.map((r) => (
+          <li key={r.studentId}>
+            <div className="mr-card-top"><b>{r.fullName}</b>{r.lastGrade && <Badge tone="ok">{grade(r.lastGrade)}</Badge>}</div>
+            <p>حفظ: <b>{r.hifz ? rangeText(r.hifz) : "—"}</b> · مراجعة: <b>{r.weeksRecorded ? rangeText(r.review) : "—"}</b></p>
+            <small data-tone={r.absenceTotal >= 3 ? "error" : undefined}>غياب <span className="num">{r.absenceTotal}</span> · عذر <span className="num">{r.excuseTotal}</span>
+              {r.weeksRecorded < weeks.length && <> · <span className="num">{r.weeksRecorded}/{weeks.length}</span> أسابيع</>}</small>
+          </li>
+        ))}
+      </ul>
+      <div className="table-wrap mr-table">
         <table className="report">
           <thead><tr><th>الرقم</th><th>الاسم</th><th>ما وصل إليه في الحفظ</th><th>في المراجعة</th><th>مجموع الغياب</th><th>مجموع العذر</th><th>آخر تقدير</th><th>الأسابيع</th></tr></thead>
           <tbody>
-            {data.report.rows.map((r) => (
+            {rows.map((r) => (
               <tr key={r.studentId}>
                 <td className="num">{r.studentId}</td><td>{r.fullName}</td>
                 <td>{r.hifz ? rangeText(r.hifz) : "—"}</td><td>{r.weeksRecorded ? rangeText(r.review) : "—"}</td>
                 <td className="num" data-tone={r.absenceTotal ? "warn" : undefined}>{r.absenceTotal}</td>
                 <td className="num">{r.excuseTotal}</td><td>{grade(r.lastGrade)}</td>
-                <td className="num">{r.weeksRecorded}/{data.report.weeks.length}</td>
+                <td className="num">{r.weeksRecorded}/{weeks.length}</td>
               </tr>
             ))}
           </tbody>
         </table>
       </div>
+      {decider && (
+        <div className="decide-bar no-print">
+          {canApprove && <button className="btn btn-primary" disabled={busy || !online} onClick={() => act("approve")}>{online ? "اعتمدي التقرير" : "الاعتماد يحتاج اتصالاً"}</button>}
+          {canReturn && <button className="btn btn-quiet" disabled={busy || !online} onClick={() => setReturning(true)}>أعيديه</button>}
+        </div>
+      )}
       <Paper doc={{
         title: "التقرير الشهري للحلقة", sub: `شهر ${monthLabel(month)}`,
         info: [["الفرع", data.branchName], ["الحلقة", data.circleName], ["المعلم", data.teacherName],
@@ -157,14 +186,13 @@ export function MonthlyReport({ user, circleId, month }: { user: User; circleId:
       {data.frozen && <p className="meta">نسخة مجمّدة يوم الاعتماد: لا تتغير بعده.</p>}
       <Sheet open={returning} title="إعادة التقرير إلى المشرف" onClose={() => setReturning(false)}
         footer={<><button className="btn btn-quiet" onClick={() => setReturning(false)}>إلغاء</button>
-          <button className="btn btn-primary" disabled={busy || !note.trim()} onClick={() => act("return", { note })}>إعادة بالملاحظة</button></>}>
+          <button className="btn btn-primary" disabled={busy || !note.trim() || !online} onClick={() => act("return", { note })}>أعيديه بالملاحظة</button></>}>
         <label className="field">
           <span>ما الذي يحتاج تصحيحاً؟</span>
           <textarea className="input" rows={3} maxLength={500} value={note} onChange={(e) => setNote(e.target.value)}
             placeholder="مثل: غياب الأسبوع الثاني غير مطابق للدفتر" />
         </label>
-        <p className="sub">تُفتح كشوف الشهر للمشرف.</p>
       </Sheet>
-    </>
+    </div>
   );
 }

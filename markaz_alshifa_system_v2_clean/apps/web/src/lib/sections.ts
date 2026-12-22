@@ -24,14 +24,14 @@ export const SUPERVISOR_SECTIONS: Section[] = [
   { key: "excel", path: "pick/excel", label: "ملفات Excel", icon: "table" },
 ];
 
+// مهام المديرة في الرئيسية. الإحصاء والطلاب والتقارير في الشريط السفلي، فلا تتكرر هنا.
 export const MANAGER_SECTIONS: Section[] = [
-  { key: "monthly", path: "monthly", label: "اعتماد الشهر", icon: "check" },
   { key: "uploads", path: "uploads", label: "متابعة الرفع", icon: "upload" },
-  { key: "students", path: "students", label: "الطلاب", icon: "person" },
-  { key: "stats", path: "stats", label: "الإحصاء", icon: "chart" },
+  { key: "monthly", path: "monthly", label: "اعتماد الشهر", icon: "check" },
+  { key: "requests", path: "requests", label: "طلبات التعديل", icon: "pen" },
+  { key: "launch", path: "launch", label: "الفروع", icon: "building" },
   { key: "dropouts", path: "dropouts", label: "المنقطعون", icon: "away" },
-  { key: "supporters", path: "supporters", label: "تقرير الداعمين", icon: "report" },
-  { key: "launch", path: "launch", label: "الفروع في النظام", icon: "building", fresh: true },
+  { key: "announce", path: "notifications/new", label: "إشعار جديد", icon: "send" },
 ];
 
 export interface Waiting { month: string; count: number }

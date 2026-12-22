@@ -1,6 +1,7 @@
 // عناصر الواجهة المشتركة. الاختيار لا الكتابة (§6)، وكل هدف لمس 48 بكسل على الأقل.
 import { useEffect, useId, useRef, type ReactNode } from "react";
 import { canStepBack } from "../lib/router";
+import { NavIcon } from "./Icon";
 
 /** نافذة سفلية على الجوال، ووسطية على الحاسوب. تُغلق بزر الرجوع في لوحة المفاتيح (Esc). */
 export function Sheet({ open, title, onClose, children, footer, className }: {
@@ -74,10 +75,11 @@ export function PageHead({ title, sub, actions, back, backLabel = "رجوع", st
   title: string; sub?: ReactNode; actions?: ReactNode; back?: string; backLabel?: string; stepBack?: boolean;
 }) {
   return (
-    <header className="page-head">
-      {back && <a className="back" href={back} onClick={(e) => { if (stepBack && canStepBack()) { e.preventDefault(); history.back(); } }}>{backLabel}</a>}
+    <header className="page-head" data-inner={back ? "" : undefined}>
       <div className="page-head-row">
-        <div>
+        {back && <a className="back" href={back} aria-label={backLabel} title={backLabel}
+          onClick={(e) => { if (stepBack && canStepBack()) { e.preventDefault(); history.back(); } }}><NavIcon name="back" /></a>}
+        <div className="page-head-title">
           <h1>{title}</h1>
           {sub && <p>{sub}</p>}
         </div>

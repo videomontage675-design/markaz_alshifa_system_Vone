@@ -4,7 +4,7 @@ import { fromToColumns, numbered, placeCells, isCounted, limitFor, missedWeek, m
 import { useSync } from "../lib/sync";
 import { useFetch } from "../lib/useFetch";
 import { href, replace } from "../lib/router";
-import { rangeText, shortStamp } from "../lib/format";
+import { daySpan, rangeText, shortStamp } from "../lib/format";
 import { findStudents } from "../lib/students";
 import { absentStreak, isStuck, monthsOf, RISK_WEEKS, studentLists } from "../lib/student-lists";
 import { answer, show, studentsPhrase } from "../lib/stats-answer";
@@ -12,7 +12,8 @@ import { enrolled, parseRangeKey, parseScope, type Measure, type Model } from ".
 import { ModelGate, RangeGate } from "../components/ModelGate";
 import { Share } from "../components/Share";
 import { checkPeriod, PeriodPicker } from "../components/PeriodPicker";
-import { Empty, Notice, PageHead } from "../components/ui";
+import { Badge, Empty, Notice, PageHead } from "../components/ui";
+import { NavIcon, type IconName } from "../components/Icon";
 
 const place = (m: Model, s: StudentDTO) => {
   const c = m.circles.get(s.circleId);
@@ -31,29 +32,47 @@ export function StudentsHome() {
   return <><PageHead title="الطلاب" /><ModelGate>{(m) => <Finder m={m} />}</ModelGate></>;
 }
 
+/** القوائم الهادئة تحت «الكل»، وما سواها «تحتاج متابعة». */
+const CALM = new Set(["best", "all"]);
+const LIST_ICON: Record<string, IconName> = { dropout: "away", risk: "clock", stuck: "book", noreview: "refresh", absent: "calendar", weak: "pen", best: "check", all: "person" };
+
 function Finder({ m }: { m: Model }) {
   const [text, setText] = useState(lastSearch);
   const found = findStudents(m.boot.students, text);
   const active = found !== null, hits = found ?? [];
   const counted = enrolled(m, parseScope(m, "all"));
+  const lists = studentLists(m);
   return (
     <div className="halves">
       <div className="half">
-        <label className="field"><span>ابحثي عن طالب</span>
+        <label className="field search-field"><span className="visually-hidden">ابحثي عن طالب</span>
+          <NavIcon name="search" />
           <input className="input" type="search" autoComplete="off" placeholder="اكتبي جزءاً من الاسم" value={text} onChange={(e) => { lastSearch = e.target.value; setText(e.target.value); }} /></label>
         <div aria-live="polite">
           {active && <p className="sub">{hits.length ? `${studentsPhrase(hits.length)}${hits.length > FOUND ? `. هؤلاء أول ${FOUND}، أكملي الاسم لتقليلهم.` : ""}` : "لا يوجد طالب بهذا الاسم."}</p>}
         </div>
         {hits.length > 0 && <ul className="plain-list">{hits.slice(0, FOUND).map((s) => <Row key={s.id} m={m} s={s} />)}</ul>}
       </div>
-      <section className="half group">
-        <h2 className="group-title">أو اختاري من تريدين</h2>
-        <ul className="plain-list">
-          {studentLists(m).map((l) => (
-            <li key={l.key}><a href={href(`students/${l.key}`)}><b>{l.title}<small>{l.about}</small></b><span className="num tally">{counted.filter(l.test).length}</span></a></li>
-          ))}
-        </ul>
-      </section>
+      <div className="half">
+        {[["تحتاج متابعة", lists.filter((l) => !CALM.has(l.key))], ["الكل", lists.filter((l) => CALM.has(l.key))]].map(([title, group]) => (
+          <section key={title as string} aria-label={title as string}>
+            <h2 className="group-title">{title as string}</h2>
+            <ul className="decide-rows">
+              {(group as typeof lists).map((l) => {
+                const n = counted.filter(l.test).length;
+                const tone = CALM.has(l.key) ? undefined : l.key === "dropout" || l.key === "risk" ? "error" : "warn";
+                return (
+                  <li key={l.key}><a className="decide-row" href={href(`students/${l.key}`)} title={l.about}>
+                    <span className="decide-icon" data-tone={n ? tone : undefined}><NavIcon name={LIST_ICON[l.key] ?? "person"} /></span>
+                    <span className="decide-text"><b>{l.title}</b></span>
+                    <b className="num row-count" data-tone={n ? tone : undefined}>{n}</b>
+                  </a></li>
+                );
+              })}
+            </ul>
+          </section>
+        ))}
+      </div>
     </div>
   );
 }
@@ -166,13 +185,26 @@ export function StudentPage({ id, workspace, excel }: { id: number; workspace: W
         : isStuck(facts) ? `${f ? "تحضر" : "يحضر"}، ولم يتقدّم ${f ? "حفظها" : "حفظه"} في آخر 3 أسابيع.` : null;
   const absence = (w: StudentHistoryDTO["weeks"][number]) => (w.absenceDays + w.excuseDays === 0 ? "0" : !w.absenceDays ? `${w.excuseDays} بعذر` : w.excuseDays ? `${w.absenceDays} + ${w.excuseDays} بعذر` : String(w.absenceDays));
   const of = ([a, b]: readonly [number, number]) => (b ? `${a} من ${b}` : "—");
+  // آخر ما سُجّل: الأسابيع مرتبة من الأحدث
+  const months = monthsOf(facts);
+  const latest = full.weeks.length > 0;
+  const lastHifz = full.weeks.find((w) => w.hifz)?.hifz ?? null;
+  const lastGrade = full.weeks.find((w) => !missedWeek(w) && w.grade)?.grade ?? null;
+  const lastDay = boot.settings.study_last_day;
   return (
     <div className="narrow wide-table">
       <PageHead back={href(`circle/${s.circleId}`)} stepBack title={s.fullName}
-        sub={<>{s.circleName}، فرع {s.branchName}. {s.teacherName}{age !== null && <>. العمر نحو {show("age", age)}</>}</>} />
-      {staleAt && <Notice>دون اتصال: هذه آخر نسخة محفوظة ({shortStamp(staleAt)}).</Notice>}
-      {state && <p className="say">{state}</p>}
-      {s.guardianPhone && <p className="no-print"><a className="btn btn-quiet" href={`tel:${s.guardianPhone}`}>اتصال بولي الأمر <span className="num ltr">{s.guardianPhone}</span></a></p>}
+        sub={<>{s.circleName} · فرع {s.branchName}{age !== null && <> · نحو {show("age", age)}</>}</>} />
+      {staleAt && <Notice>دون اتصال: آخر نسخة محفوظة ({shortStamp(staleAt)}).</Notice>}
+      {state && <p className="state-strip" data-tone={s.status === "dropout" || streak >= RISK_WEEKS ? "error" : "warn"}>{state}</p>}
+      {latest && (
+        <dl className="mr-kpis">
+          <div><dd className="num" dir="ltr">{months[0] ? show("attendance", months[0].attendance) : "—"}</dd><dt>الحضور{months[0] ? ` · ${monthLabel(months[0].month).split(" ")[0]}` : ""}</dt></div>
+          <div><dd className="kpi-text">{lastHifz ? rangeText(lastHifz) : "—"}</dd><dt>آخر حفظ</dt></div>
+          <div><dd className="kpi-text">{lastGrade ? grade(lastGrade) : "—"}</dd><dt>التقدير</dt></div>
+        </dl>
+      )}
+      {s.guardianPhone && <a className="btn btn-quiet call-btn no-print" href={`tel:${s.guardianPhone}`}>اتصال بولي الأمر <span className="num ltr">{s.guardianPhone}</span></a>}
       <PeriodPicker role={workspace} value={choice} onChange={(c) => { setChoice(c); setEverything(false); }}
         allWeeks={limited ? undefined : { on: everything, pick: () => setEverything(true) }} />
       {data.weeks.length === 0 ? <Empty>{full.weeks.length ? "لا كشوف مرفوعة لهذا الاسم في هذه الفترة." : "لا كشوف مرفوعة لهذا الاسم بعد."}</Empty> : (
@@ -187,8 +219,18 @@ export function StudentPage({ id, workspace, excel }: { id: number; workspace: W
             </table></div>
           </section>
           <section className="group">
-            <h2 className="group-title">حسب الأسبوع</h2>
-            <div className="table-wrap"><table className="report">
+            <h2 className="group-title">الأسابيع</h2>
+            <ul className="mr-cards no-print">
+              {data.weeks.slice(0, all ? undefined : RECENT).map((w) => (
+                <li key={w.weekStart}>
+                  <div className="mr-card-top"><b>{daySpan(w.weekStart, lastDay)}</b>
+                    {missedWeek(w) ? <Badge tone="error">{f ? "غائبة" : "غائب"}</Badge> : w.grade && <Badge tone="ok">{grade(w.grade)}</Badge>}</div>
+                  {!missedWeek(w) && <p>حفظ: <b>{rangeText(w.hifz)}</b> · مراجعة: <b>{rangeText(w.review, "لا")}</b></p>}
+                  <small data-tone={w.absenceDays >= 3 ? "error" : undefined}>غياب {absence(w)}{w.circleName !== s.circleName && ` · ${w.circleName}`}{w.note && ` · ${w.note}`}</small>
+                </li>
+              ))}
+            </ul>
+            <div className="table-wrap mr-table"><table className="report">
               <thead><tr><th>الأسبوع</th><th>الحفظ</th><th>المراجعة</th><th>الغياب</th><th>التقدير</th></tr></thead>
               <tbody>{data.weeks.slice(0, all ? undefined : RECENT).map((w) => (
                 <tr key={w.weekStart}>

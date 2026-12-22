@@ -6,6 +6,7 @@ import { useEffect, useState } from "react";
 import { addWeeks, currentWeekStart, deadlineOf, latestDueWeek, spanText, todayAtCenter, weekLabel, weekStartOf, weekTitle, type DashboardDTO } from "@alshifa/domain";
 import type { User } from "../lib/api";
 import { api, errorText, Offline } from "../lib/api";
+import { NavIcon } from "../components/Icon";
 import { useSync } from "../lib/sync";
 import { loadCached, saveCached } from "../lib/store";
 import { pct, shortStamp } from "../lib/format";
@@ -30,25 +31,27 @@ export function Home({ user }: { user: User }) {
  * اختيار الأسبوع (R26): «هذا الأسبوع» بلمسة، وأي أسبوع آخر بحقل التاريخ. أي يوم يُختار يُعرض أسبوعه كاملاً.
  * oldest: أقدم أسبوع يُختار، إن كانت البيانات في الجهاز وحده. ودونه يُختار أي أسبوع مضى.
  */
+/** هذا الأسبوع، والماضي، وأي أسبوع آخر من التقويم. وتحتها أيام الأسبوع المختار. */
 export function WeekPicker({ value, onChange, oldest }: { value: string; onChange: (w: string) => void; oldest?: string }) {
   const { data } = useSync();
   const last = data?.settings.study_last_day ?? 3;
   const cw = currentWeekStart();
+  const prev = addWeeks(cw, -1);
+  const other = value !== cw && value !== prev;
   return (
     <div className="week-choose">
-      <div className="period-controls">
+      <div className="period-chips" role="group" aria-label="الأسبوع">
         <button type="button" className="pill" data-on={value === cw} aria-pressed={value === cw} onClick={() => onChange(cw)}>هذا الأسبوع</button>
-        <label className="date-field">
-          <span>أسبوع آخر:</span>
-          {value === cw && <span className="date-placeholder" aria-hidden>اختر تاريخاً</span>}
-          <input type="date" className="ltr" lang="en-GB" data-empty={value === cw} min={oldest} max={todayAtCenter()} value={value === cw ? "" : value}
-            aria-label="اختر يوماً من الأسبوع" onChange={(e) => { if (e.target.value) onChange(weekStartOf(e.target.value)); }} />
+        <button type="button" className="pill" data-on={value === prev} aria-pressed={value === prev} disabled={Boolean(oldest && prev < oldest)} onClick={() => onChange(prev)}>الماضي</button>
+        <label className="pill date-pill" data-on={other}>
+          <NavIcon name="calendar" />
+          <span className={other ? "num" : undefined}>{other ? `${Number(value.slice(8, 10))}/${Number(value.slice(5, 7))}` : "أسبوع آخر"}</span>
+          <input type="date" lang="en-GB" min={oldest} max={todayAtCenter()} value={other ? value : ""} aria-label="أسبوع آخر: اختاري يوماً منه"
+            onClick={(e) => { try { e.currentTarget.showPicker?.(); } catch { /* المتصفح يفتحه وحده */ } }}
+            onChange={(e) => { if (e.target.value) onChange(weekStartOf(e.target.value)); }} />
         </label>
       </div>
-      <div className="period-card" role="status">
-        <b>{weekTitle(value)}</b>
-        <span className="period-dates">{spanText(value, value, last)}</span>
-      </div>
+      <p className="period-line" role="status">{spanText(value, value, last)}</p>
     </div>
   );
 }

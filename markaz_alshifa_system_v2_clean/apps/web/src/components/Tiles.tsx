@@ -3,10 +3,10 @@ import { href } from "../lib/router";
 import { isFresh, markSeen, type Section } from "../lib/sections";
 import { NavIcon } from "./Icon";
 
-export function Tiles({ sections, counts, userId }: { sections: Section[]; counts: Record<string, number>; userId: number }) {
+export function Tiles({ sections, counts, userId, title = "الأقسام" }: { sections: Section[]; counts: Record<string, number>; userId: number; title?: string }) {
   return (
     <nav className="home-tiles" aria-labelledby="home-sections">
-      <h2 id="home-sections" className="home-title">الأقسام</h2>
+      <h2 id="home-sections" className="home-title">{title}</h2>
       <ul className="tiles">
         {sections.map((s) => (
           <li key={s.key}>

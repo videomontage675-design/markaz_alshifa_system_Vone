@@ -28,10 +28,10 @@ describe("أقسام الصفحة الرئيسية", () => {
       [signal("uploads", 3, "uploads/2026-11-28"), signal("stats", 1, "a"), signal("stats", 1, "b"), signal("dropouts", 4)]);
     expect(counts).toEqual({ monthly: 17, uploads: 3, stats: 2, dropouts: 4 });
     const path = (k: string) => sections.find((s) => s.key === k)!.path;
-    expect([path("monthly"), path("uploads"), path("stats")]).toEqual(["monthly/2026-10", "uploads/2026-11-28", "stats"]);
+    expect([path("monthly"), path("uploads"), path("requests")]).toEqual(["monthly/2026-10", "uploads/2026-11-28", "requests"]);
     const quiet = managerSections([], []);
     expect(quiet.counts).toEqual({ monthly: 0 });
-    expect(quiet.sections.map((s) => s.path)).toEqual(["monthly", "uploads", "students", "stats", "dropouts", "supporters", "launch"]);
+    expect(quiet.sections.map((s) => s.path)).toEqual(["uploads", "monthly", "requests", "launch", "dropouts", "notifications/new"]);
   });
   it("أسماء الفروع", () => {
     expect(branchesText(["عناقب"])).toBe("فرع عناقب");

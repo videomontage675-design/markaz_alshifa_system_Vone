@@ -10,7 +10,7 @@ import { shortStamp } from "./lib/format";
 import { Login } from "./pages/Login";
 import { Notice, Sheet } from "./components/ui";
 import { NavIcon } from "./components/Icon";
-import { navFor, Page, sectionOf } from "./routes";
+import { navFor, Page, quickActionsFor, sectionOf } from "./routes";
 import { initialOf } from "./pages/Account";
 import { ChangePassword } from "./pages/ChangePassword";
 
@@ -19,6 +19,7 @@ export function App() {
   const sync = useSync();
   const route = useRoute();
   const [leaving, setLeaving] = useState(false);
+  const [quick, setQuick] = useState(false);
 
   useEffect(() => {
     void loadSession().catch(() => undefined).then((s) => {
@@ -83,6 +84,21 @@ export function App() {
     : user.workspace === "supervisor" ? sync.data?.branches.map((b) => b.name).join("، ")
       : user.roleLabel !== user.displayName ? user.roleLabel : "";
 
+  // الأقسام، وزر «إجراء سريع» في وسطها لمن له إجراءات
+  const actions = quickActionsFor(user);
+  const navItems = navFor(user).map(([path, label, icon]) => (
+    <a key={path} href={href(path)} aria-current={section === path ? "page" : undefined}>
+      <NavIcon name={icon} />
+      <span>{label}</span>
+    </a>
+  ));
+  if (actions.length) navItems.splice(Math.ceil(navItems.length / 2), 0, (
+    <button key="quick" type="button" className="nav-fab" aria-haspopup="dialog" aria-expanded={quick} onClick={() => setQuick(true)}>
+      <span className="fab-ring"><NavIcon name="plus" /></span>
+      <span className="fab-label">إجراء سريع</span>
+    </button>
+  ));
+
   return (
     <div className="shell" data-task={route[0] === "week" || (teacher && route[0] === "day") ? "entry" : undefined}>
       <div className="top">
@@ -95,8 +111,12 @@ export function App() {
               <small>{under}</small>
             </span>
           </a>
+          {/* الحال ظاهرة نصاً على كل شاشة، والضغط عليها يحدّث البيانات */}
           <button className="sync" data-state={status.state} title="اضغط لتحديث البيانات" onClick={() => { expireInsights(); renewNow(); checkForUpdate(); }}>
-            <NavIcon name="refresh" /><span role="status">{status.text}</span>
+            <span role="status">
+              {!sync.online ? <NavIcon name="wifi-off" /> : status.state === "busy" ? <NavIcon name="refresh" /> : <i className="dot" aria-hidden />}
+              {status.text}
+            </span>
           </button>
           <a className="bell" href={href("notifications")} aria-current={section === "notifications" ? "page" : undefined}
             aria-label={`الإشعارات${unread ? `، ${unread} جديدة` : ""}`}>
@@ -104,23 +124,18 @@ export function App() {
           </a>
           <a className="me" href={href("account")} aria-current={route[0] === "account" ? "page" : undefined}
             aria-label={`حسابي: ${user.displayName}`}>{initialOf(user.displayName)}</a>
-          <button className="link logout" onClick={() => (pending || !sync.online ? setLeaving(true) : logout())}>خروج</button>
         </header>
       </div>
       <nav className="nav" aria-label="الأقسام">
-          {navFor(user).map(([path, label, icon]) => (
-            <a key={path} href={href(path)} aria-current={section === path ? "page" : undefined}>
-              <NavIcon name={icon} />
-              <span>{label}</span>
-            </a>
-          ))}
+        {navItems}
       </nav>
       <main className="content">
         {!sync.data
           ? sync.online ? <p className="sub">جارٍ تحميل بياناتك لأول مرة…</p>
             : <Notice tone="warn">لم تُحمَّل بياناتك بعد، ولا يوجد اتصال. <button className="btn btn-primary btn-sm" onClick={renewNow}>أعد المحاولة</button></Notice>
           : <Guard key={IN_PLACE.has(route[0] ?? "") ? route.slice(0, route[0] === "students" ? 2 : 1).join("/") : route.join("/")}>
-            <Page route={route} user={user} passwordChangeEnabled={passwordChangeEnabled} onPasswordChanged={passwordChanged} />
+            <Page route={route} user={user} passwordChangeEnabled={passwordChangeEnabled} onPasswordChanged={passwordChanged}
+              onLogout={() => (pending || !sync.online ? setLeaving(true) : void logout())} />
           </Guard>}
       </main>
       <Sheet open={leaving} title="هل تريد الخروج الآن؟" onClose={() => setLeaving(false)}
@@ -129,6 +144,17 @@ export function App() {
         {pending > 0 && <p>في الجهاز سجلات لم تُرسل بعد (<span className="num">{pending}</span>). تبقى محفوظة، وتُرسل حين تدخل بحسابك من جديد.</p>}
         {!sync.online && <p><b>لا يوجد اتصال الآن.</b> إن خرجت فلن تستطيع الدخول حتى يعود الاتصال.</p>}
       </Sheet>
+      {actions.length > 0 && (
+        <Sheet open={quick} title="إجراء سريع" onClose={() => setQuick(false)}>
+          <div className="quick-grid">
+            {actions.map(([path, label, icon]) => (
+              <a key={path} href={href(path)} onClick={() => setQuick(false)}>
+                <span className="quick-icon"><NavIcon name={icon} /></span>{label}
+              </a>
+            ))}
+          </div>
+        </Sheet>
+      )}
     </div>
   );
 }

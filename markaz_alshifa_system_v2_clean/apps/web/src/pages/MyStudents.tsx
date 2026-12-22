@@ -2,14 +2,15 @@
 // والإضافة والنقل وتغيير الحالة والترتيب في دفتر الحلقة (CirclePage.tsx).
 import { useState } from "react";
 import { STUDENT_STATUS_LABELS, type StudentDTO } from "@alshifa/domain";
-import { useSync } from "../lib/sync";
+import { refresh, useSync } from "../lib/sync";
 import type { BranchChoice } from "../lib/circles";
 import { findStudents, followUps, rosterOf, type FollowKey } from "../lib/students";
 import { branchOf } from "../lib/tasks";
 import { studentsWord } from "../lib/format";
-import { href } from "../lib/router";
+import { go, href, replace } from "../lib/router";
 import { Notice, PageHead, Sheet } from "../components/ui";
 import { NavIcon, type IconName } from "../components/Icon";
+import { AddStudent } from "./CirclePage";
 
 /** ما اختاره المشرف يبقى حين يعود من صفحة طالب. */
 const kept: { branch?: BranchChoice; text: string } = { text: "" };
@@ -17,8 +18,10 @@ const kept: { branch?: BranchChoice; text: string } = { text: "" };
 const FOUND = 8;
 const ICON: Record<FollowKey, IconName> = { dropout: "away", stuck: "book", absent: "calendar" };
 
-export function MyStudents() {
+/** adding: من «إجراء سريع ← طالب جديد»: اختيار الحلقة، ثم نافذة الإضافة. */
+export function MyStudents({ adding = false }: { adding?: boolean }) {
   const { data } = useSync();
+  const [pick, setPick] = useState<number | null>(null);
   const [view, setView] = useState({ ...kept });
   const [open, setOpen] = useState<FollowKey | null>(null);
   if (!data) return null;
@@ -99,6 +102,23 @@ export function MyStudents() {
         </>
       )}
 
+      {adding && (() => {
+        const chosen = pick ?? (active.length === 1 ? active[0]!.id : null);
+        const close = () => { setPick(null); replace("students"); };
+        return chosen === null ? (
+          <Sheet open title="إضافة طالب" onClose={close}>
+            <ul className="decide-rows">
+              {active.map((c) => (
+                <li key={c.id}><button type="button" className="decide-row" onClick={() => setPick(c.id)}>
+                  <span className="decide-icon"><NavIcon name="book" /></span>
+                  <span className="decide-text"><b>{c.name}</b><small>{branchOf(data, c)}</small></span>
+                </button></li>
+              ))}
+            </ul>
+          </Sheet>
+        ) : <AddStudent circleId={chosen} defaultDirection={data.settings.default_direction} onClose={close}
+          onAdded={async () => { await refresh(); go(`circle/${chosen}`); }} />;
+      })()}
       {shown && (
         <Sheet open title={shown.title} onClose={() => setOpen(null)}>
           <ul className="ros-rows">

@@ -53,7 +53,7 @@ const MANAGER_ACTIONS: NavItem[] = [
 ];
 /** والمشرف: «أكمل الإدخال» فوقها (من بيانات الأسبوع، في النافذة نفسها)، ثم هذه. */
 const SUPERVISOR_ACTIONS: NavItem[] = [
-  ["students", "طالب جديد", "plus", "students.manage"], ["pick/excel", "ملف Excel", "table", "week.submit"],
+  ["students/new", "طالب جديد", "plus", "students.manage"], ["pick/excel", "ملف Excel", "table", "week.submit"],
   ["sheets", "شارك كشف الأسبوع", "send"], ["notifications/new", "إشعار جديد", "bell", "announcements.send"],
 ];
 export const quickActionsFor = (user: User) => {
@@ -119,7 +119,7 @@ export function Page({ route, user, passwordChangeEnabled, onPasswordChanged, on
     case "weeks": return sup ? <PastWeeks /> : <NotFound />;
     case "sheets": return sup ? <Sheets week={b} /> : <NotFound />;
     case "period": return sup ? <SupervisorPeriod key={b} branch={b} /> : <NotFound />;
-    case "students": return sup ? <MyStudents /> : <NotFound />;
+    case "students": return sup ? <MyStudents adding={b === "new"} /> : <NotFound />;
     case "pick": return sup && b === "excel" ? <PickExcel /> : <NotFound />;
     case "report": return b === "week" && c && d ? <WeekReport key={`${c}/${d}`} circleId={n(c)} week={d} supervisor={sup} /> : <NotFound />;
     case "circle": return b ? <CirclePage circleId={n(b)} canEdit={may("students.manage")} /> : <NotFound />;

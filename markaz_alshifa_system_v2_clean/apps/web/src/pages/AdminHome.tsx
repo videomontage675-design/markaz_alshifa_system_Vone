@@ -1,26 +1,25 @@
-// رئيسية مسؤول النظام: ترحيب، ثم جاهزية النظام وما ينقصه، ثم أقسام الإعداد، ثم أعمال سريعة.
-// أرقام الحضور والرفع في «المتابعة»: عمله أن يضبط النظام ويصلحه.
+// رئيسية مسؤول النظام، بنمط رئيسية المديرة: بطاقة حالة واحدة (جاهزية الفروع)، ثم أرقام المركز،
+// ثم «بقي للتجهيز» وكل صف يفتح موضع إصلاحه، ثم الأقسام. متابعة الرفع والإعلانات عمل المديرة فلا تظهر هنا.
 import { Praise } from "../components/Praise";
 import { useState } from "react";
-import type { UserDTO } from "@alshifa/domain";
+import { can, type UserDTO } from "@alshifa/domain";
 import type { User } from "../lib/api";
 import { useFetch } from "../lib/useFetch";
 import { useSync } from "../lib/sync";
 import { href } from "../lib/router";
-import { studentsWord } from "../lib/format";
 import { arCount } from "../lib/insights";
-import { adminSections, setupGaps } from "../lib/setup";
-import { NavIcon, type IconName } from "../components/Icon";
+import { branchReadiness, setupGaps, setupRows } from "../lib/setup";
+import type { Section } from "../lib/sections";
+import { NavIcon } from "../components/Icon";
+import { Ring } from "../components/Ring";
 import { Tiles } from "../components/Tiles";
 import { Notice } from "../components/ui";
 
-/** ما يظهر من النقص قبل «اعرض الباقي»: أول الإعداد قد تنقصه عشرات الكشوف. */
-const FIRST = 3;
-
-const QUICK: [string, string, IconName][] = [
-  ["admin/users/new", "إضافة حساب", "plus"], ["admin/users/password", "تغيير كلمة مرور", "key"],
-  ["admin/roster", "رفع كشف حلقة", "table"], ["admin/settings", "تغيير موعد الرفع", "clock"],
-];
+/** ما يظهر من «بقي للتجهيز» قبل «الكل». */
+const FIRST = 4;
+/** اسم المعدود بعد الرقم: «3 حلقات»، «18 حلقة». */
+const noun = (n: number, few: string, many: string) => (n >= 3 && n <= 10 ? few : many);
+const branchesWord = (n: number) => arCount(n, { one: "فرع واحد", two: "فرعان", few: "فروع", many: "فرعاً" });
 
 export function AdminHome({ user }: { user: User }) {
   const { data } = useSync();
@@ -29,35 +28,71 @@ export function AdminHome({ user }: { user: User }) {
   if (!data) return null;
   const users = res?.users ?? null;
   const gaps = users ? setupGaps(data, users) : [];
-  const { sections, counts } = adminSections(data, users, gaps);
+  const rows = setupRows(data, gaps);
+  const { ready, total } = branchReadiness(data, gaps);
+  const short = data.branches.filter((b) => b.status === "active" && !ready.includes(b));
   const circles = data.circles.filter((c) => c.status === "active").length;
   const students = data.students.filter((s) => s.status === "regular" || s.status === "dropout").length;
+  const sections: Section[] = [
+    { key: "roster", path: "roster", label: "الكشوف الأولى", icon: "sheet-up" },
+    { key: "monthly", path: "monthly", label: "التقارير", icon: "report" },
+    ...(can(user, "access.manage") ? [{ key: "roles", path: "roles", label: "الأدوار", icon: "shield" } as Section] : []),
+  ];
+  const accounts = users?.filter((u) => u.isActive).length;
+  const counts = { roster: gaps.filter((g) => g.section === "roster").length };
   return (
     <div className="home wide-home">
       <Praise />
       <div className="home-main">
-        {!users && (error ? <Notice tone="error">تعذّر فحص جاهزية النظام. {error}</Notice> : <p className="sub" role="status">جارٍ فحص جاهزية النظام…</p>)}
-        {staleAt && <Notice>دون اتصال: هذه آخر بيانات محفوظة، والتعديل متاح عند عودة الاتصال.</Notice>}
+        {!users && (error ? <Notice tone="error">تعذّر فحص الجاهزية. {error}</Notice> : <p className="sub" role="status">جارٍ فحص الجاهزية…</p>)}
+        {staleAt && <Notice>دون اتصال: آخر بيانات محفوظة.</Notice>}
         {users && (
-          <section className="week-card" aria-labelledby="ready">
-            <p className="week-name">جاهزية النظام</p>
-            <h2 id="ready">{gaps.length ? `ينقصه ${arCount(gaps.length, { one: "أمر واحد", two: "أمران", few: "أمور", many: "أمراً" })}` : "النظام جاهز"}</h2>
-            {gaps.length ? (
-              <ul className="decisions">
-                {(all ? gaps : gaps.slice(0, FIRST)).map((g) => (
-                  <li key={g.id}><a href={href(g.path)}><span><b>{g.title}</b><small>{g.detail}</small></span><span className="do">{g.action} ‹</span></a></li>
+          <section className="glance-card" aria-labelledby="ready">
+            <div className="glance-card-top">
+              <span className="week-name">جاهزية الفروع</span>
+              {short.length > 0 && <span className="badge" data-tone="warn">ناقص</span>}
+            </div>
+            <div className="glance-card-row">
+              <Ring done={ready.length} of={total} />
+              <div>
+                <h2 id="ready">{short.length ? `بقي ${short.length === 1 ? "فرع واحد" : short.length === 2 ? "فرعان" : branchesWord(short.length)}` : "الفروع جاهزة"}</h2>
+                <p>{short.length ? short.slice(0, 3).map((b) => b.name).join(" · ") + (short.length > 3 ? " · …" : "") : `${total} من ${total}`}</p>
+              </div>
+            </div>
+            <a className="glance-foot" href={href("branches")}><span>الفروع</span><b className="num">{data.branches.length}</b></a>
+          </section>
+        )}
+
+        <dl className="mr-kpis">
+          <div><dd className="num">{circles}</dd><dt>{noun(circles, "حلقات", "حلقة")}</dt></div>
+          <div><dd className="num">{students}</dd><dt>{noun(students, "طلاب", "طالباً")}</dt></div>
+          <div><dd className="num">{accounts ?? "—"}</dd><dt>{noun(accounts ?? 0, "حسابات", "حساباً")}</dt></div>
+        </dl>
+
+        {users && (
+          <section className="decisions-list" aria-labelledby="todo">
+            <h2 id="todo" className="home-title">بقي للتجهيز {rows.length > 0 && <span className="num count-soft">({rows.length})</span>}</h2>
+            {rows.length ? (
+              <ul className="decide-rows">
+                {(all ? rows : rows.slice(0, FIRST)).map((r) => (
+                  <li key={r.id}>
+                    <a className="decide-row" href={href(r.path)}>
+                      <span className="decide-icon" data-tone={r.tone}><NavIcon name={r.icon} /></span>
+                      <span className="decide-text"><b>{r.title}</b>{r.detail && <small>{r.detail}</small>}</span>
+                      <span className="badge" data-tone={r.tone === "neutral" ? undefined : "warn"}>{r.action}</span>
+                    </a>
+                  </li>
                 ))}
+                {rows.length > FIRST && (
+                  <li><button type="button" className="decide-row row-more" aria-expanded={all} onClick={() => setAll(!all)}>{all ? "أقل" : `الكل (${rows.length})`}</button></li>
+                )}
               </ul>
-            ) : <p>{arCount(data.branches.filter((b) => b.status === "active").length, { one: "فرع واحد", two: "فرعان", few: "فروع", many: "فرعاً" })}، {arCount(circles, { one: "حلقة واحدة", two: "حلقتان", few: "حلقات", many: "حلقة" })}، {studentsWord(students)}</p>}
-            {gaps.length > FIRST && !all && <button type="button" className="show-rest" onClick={() => setAll(true)}>اعرض الباقي ({gaps.length - FIRST})</button>}
+            ) : <p className="all-clear">✓ اكتمل التجهيز</p>}
           </section>
         )}
       </div>
+
       <Tiles sections={sections} counts={counts} userId={user.id} />
-      <section className="home-state" aria-labelledby="quick">
-        <h2 id="quick" className="home-title">أعمال سريعة</h2>
-        <ul className="quick">{QUICK.map(([path, label, icon]) => <li key={path}><a href={href(path)}><NavIcon name={icon} /><span>{label}</span></a></li>)}</ul>
-      </section>
     </div>
   );
 }

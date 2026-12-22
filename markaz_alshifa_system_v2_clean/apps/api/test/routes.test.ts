@@ -128,4 +128,23 @@ describe("التنبيهات واشتراك الإشعارات", () => {
     expect((await call("sup.anaqib", "/push/unsubscribe", "POST", { endpoint })).status).toBe(200);
     expect(await count()).toBe(0);
   });
+
+  it("جوال مسؤول النظام: يضبطه المسؤول، وتقرؤه شاشة الدخول بلا جلسة", async () => {
+    const help = async () => ((await (await app.request("/auth/help")).json()) as any).adminPhone;
+    expect(await help()).toBeNull();
+    expect((await call("admin", "/admin/settings", "PUT", { admin_phone: "abc" })).status).toBe(400);
+    expect((await call("admin", "/admin/settings", "PUT", { admin_phone: "+967 770 000 000" })).status).toBe(200);
+    expect(await help()).toBe("967770000000");
+    expect((await call("admin", "/admin/settings", "PUT", { admin_phone: "" })).status).toBe(200);
+    expect(await help()).toBeNull();
+  });
+
+  it("كلمة يسلّمها المسؤول لمن نسي: يغيّرها صاحبها عند دخوله التالي", async () => {
+    const id = (await db.query<{ id: number }>("select id from users where username = 'sup.dhayah'"))[0]!.id;
+    const u = (await call("admin", "/admin/users")).body.users.find((x: any) => x.id === id);
+    const { overrides: _o, roleLabel: _l, workspace: _w, scope: _s, ...rest } = u;
+    expect((await call("admin", `/admin/users/${id}`, "PATCH", { ...rest, password: "temp-pass-77", mustChangePassword: true })).status).toBe(200);
+    const r = (await (await login("sup.dhayah", "temp-pass-77")).json()) as any;
+    expect(r.user.mustChangePassword).toBe(true);
+  });
 });

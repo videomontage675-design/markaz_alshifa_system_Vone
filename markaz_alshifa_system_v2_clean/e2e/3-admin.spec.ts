@@ -4,44 +4,56 @@ import ExcelJS from "exceljs";
 import { download, login, notFound, open, WEEK } from "./helpers";
 
 test.describe.configure({ mode: "serial" });
-const BRANCH = "فرع اختبار";
+const BRANCH = "الاختبار";
+
+/** صفحة الفرع الجديد من «الفروع»، وقسم بعينه فيها. */
+async function openBranch(page: import("@playwright/test").Page, tab?: string) {
+  await open(page, "branches");
+  await page.getByRole("link", { name: new RegExp(`^${BRANCH}`) }).click();
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText(`فرع ${BRANCH}`);
+  if (tab) await page.getByRole("navigation", { name: "أقسام الفرع" }).getByRole("link", { name: tab }).click();
+}
 
 test("الفروع: إضافة فرع", async ({ page }) => {
   await login(page, "admin");
-  await open(page, "admin/branches");
-  await page.getByLabel("اسم الفرع").fill(BRANCH);
-  await page.getByRole("button", { name: "إضافة فرع" }).click();
-  await expect(page.getByText(`أُضيف فرع ${BRANCH}`)).toBeVisible();
-  await expect(page.getByRole("cell", { name: BRANCH })).toBeVisible();
+  await open(page, "branches");
+  await page.getByRole("link", { name: "فرع جديد" }).click();
+  await page.getByRole("dialog").getByLabel("اسم الفرع").fill(BRANCH);
+  await page.getByRole("button", { name: "أضف الفرع" }).click();
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText(`فرع ${BRANCH}`);
+  await open(page, "branches");
+  await expect(page.getByRole("link", { name: new RegExp(`^${BRANCH}`) })).toBeVisible();
 });
 
 test("المعلمون: إضافة معلم للفرع الجديد", async ({ page }) => {
   await login(page, "admin");
-  await open(page, "admin/teachers");
-  await page.getByLabel("الاسم").fill("الأستاذ اختبار الوهمي");
-  await page.getByLabel("الجوال").fill("770000000");
-  await page.getByLabel("الفرع").selectOption({ label: BRANCH });
-  await page.getByRole("button", { name: "إضافة معلم" }).click();
+  await openBranch(page, "الأشخاص");
+  await page.getByRole("button", { name: "معلم", exact: true }).click();
+  const sheet = page.getByRole("dialog");
+  await sheet.getByLabel("الاسم").fill("الأستاذ اختبار الوهمي");
+  await sheet.getByLabel("الجوال").fill("770000000");
+  await sheet.getByRole("button", { name: "إضافة معلم" }).click();
   await expect(page.getByText("أُضيف الأستاذ اختبار الوهمي")).toBeVisible();
+  await expect(page.getByText("بلا حلقة").first()).toBeVisible();
 });
 
 test("الحلقات: إضافة حلقة بمعلمها وأيامها", async ({ page }) => {
   await login(page, "admin");
-  await open(page, "admin/circles");
-  await page.getByText("إضافة حلقة", { exact: true }).click();
-  await page.getByLabel("اسم الحلقة").fill("حلقة الاختبار");
-  await page.getByLabel("الفرع").selectOption({ label: BRANCH });
-  await page.getByLabel("المعلم").selectOption({ label: "الأستاذ اختبار الوهمي" });
-  await page.getByRole("radio", { name: "ذكور" }).click();
-  await page.getByRole("radiogroup", { name: "أيام الانعقاد في الأسبوع" }).getByRole("radio", { name: "4" }).click();
-  await page.getByRole("button", { name: "حفظ الحلقة" }).click();
-  await expect(page.getByRole("cell", { name: "حلقة الاختبار" })).toBeVisible();
+  await openBranch(page);
+  await page.getByRole("button", { name: "حلقة جديدة" }).click();
+  const sheet = page.getByRole("dialog");
+  await sheet.getByLabel("اسم الحلقة").fill("حلقة الاختبار");
+  await sheet.getByLabel("المعلم").selectOption({ label: "الأستاذ اختبار الوهمي" });
+  await sheet.getByRole("radio", { name: "ذكور" }).click();
+  await sheet.getByRole("radiogroup", { name: "أيام الانعقاد" }).getByRole("radio", { name: "4" }).click();
+  await sheet.getByRole("button", { name: "حفظ الحلقة" }).click();
+  await expect(page.getByRole("link", { name: /حلقة الاختبار/ })).toBeVisible();
 });
 
 test("الحسابات: إضافة مشرف للفرع الجديد، ودخوله", async ({ page }) => {
   await login(page, "admin");
-  await open(page, "admin/users");
-  await page.getByRole("button", { name: "إضافة حساب" }).click();
+  await openBranch(page, "الأشخاص");
+  await page.getByRole("link", { name: /لا يوجد مشرف/ }).click();
   const sheet = page.getByRole("dialog");
   await sheet.getByLabel("اسم المستخدم").fill("sup.test");
   await sheet.getByLabel("الاسم الظاهر").fill("مشرف الاختبار");
@@ -49,7 +61,8 @@ test("الحسابات: إضافة مشرف للفرع الجديد، ودخول
   await sheet.getByRole("textbox", { name: /كلمة المرور/ }).fill("test-pass-1");
   await sheet.getByLabel(BRANCH).check();
   await sheet.getByRole("button", { name: "حفظ" }).click();
-  await expect(page.locator(".account-card", { hasText: "sup.test" })).toBeVisible();
+  await expect(page.getByText(/أُنشئ حساب sup\.test/)).toBeVisible();
+  await expect(page.locator(".ros-row", { hasText: "مشرف الاختبار" })).toBeVisible();
   await page.getByRole("link", { name: /^حسابي/ }).click();
   await page.getByRole("button", { name: "خروج" }).click();
   await login(page, "sup.test", "test-pass-1");
@@ -62,20 +75,22 @@ test("الحسابات: إضافة مشرف للفرع الجديد، ودخول
 
 test("الإعدادات: حفظ الإعدادات وسلّم التقدير", async ({ page }) => {
   await login(page, "admin");
-  await open(page, "admin/settings");
-  await page.getByRole("button", { name: "حفظ الإعدادات" }).click();
-  await expect(page.getByText(/حُفظت|حُفظ/).first()).toBeVisible();
+  await open(page, "settings");
+  await page.getByRole("link", { name: /الأسبوع الدراسي/ }).click();
+  await page.getByRole("button", { name: "حفظ", exact: true }).click();
+  await expect(page.getByText("حُفظت الإعدادات.")).toBeVisible();
+  await open(page, "settings/grades");
   await page.getByRole("button", { name: "حفظ السلّم" }).click();
   await expect(page.getByText(/حُفظ/).first()).toBeVisible();
 });
 
 test("الكشوف الأولى: تنزيل القالب وتعبئته ورفعه وحفظه", async ({ page }) => {
   await login(page, "admin");
-  await open(page, "admin/roster");
-  const circle = page.getByLabel("الحلقة");
-  const value = await circle.locator("option").evaluateAll((os) => (os as HTMLOptionElement[]).find((o) => o.textContent!.includes("حلقة الاختبار"))!.value);
-  await circle.selectOption(value);
-  const [d] = await Promise.all([page.waitForEvent("download"), page.getByRole("button", { name: "تنزيل قالب الكشف" }).click()]);
+  await openBranch(page, "الكشوف");
+  await page.getByRole("link", { name: /حلقة الاختبار/ }).click();
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText("الكشف الأول · حلقة الاختبار");
+  const value = page.url().split("/").pop()!;
+  const [d] = await Promise.all([page.waitForEvent("download"), page.getByRole("button", { name: "نزّل القالب" }).click()]);
   const path = await d.path();
   const wb = new ExcelJS.Workbook();
   await wb.xlsx.readFile(path);
@@ -90,7 +105,7 @@ test("الكشوف الأولى: تنزيل القالب وتعبئته ورفع
   await wb.xlsx.writeFile(out);
   await page.locator("input[type=file]").setInputFiles(out);
   await expect(page.getByText("سعيد أحمد علي الوهمي")).toBeVisible();
-  await page.getByRole("button", { name: /احفظ|حفظ|أضف/ }).last().click();
+  await page.getByRole("button", { name: /^احفظ الكشف/ }).click();
   await expect(page.getByText(/أُضيف|حُفظ/).first()).toBeVisible();
   // الطالبان صارا في الحلقة فعلاً
   await open(page, `circle/${value}`);

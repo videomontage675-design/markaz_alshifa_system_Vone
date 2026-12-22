@@ -3,9 +3,16 @@ import { Hono } from "hono";
 import type { AppContext, Env } from "../../../shared/context";
 import { int, json } from "../../../shared/http";
 import { authorize } from "../../access/index";
-import { getBranch } from "../application/organization";
+import { adminPhone, getBranch } from "../application/organization";
 import { setLaunch, setOfficial } from "../application/launch";
 import { listGrades, saveBranch, saveCircle, saveGrades, saveSettings, saveTeacher } from "../application/structure";
+
+/** بلا جلسة: جوال مسؤول النظام لزر «راسل مسؤول النظام» في شاشة الدخول. */
+export function publicOrganizationRoutes(ctx: AppContext) {
+  const r = new Hono<Env>();
+  r.get("/auth/help", async (c) => c.json({ adminPhone: await adminPhone(ctx.db) }));
+  return r;
+}
 
 export function organizationRoutes(ctx: AppContext) {
   const r = new Hono<Env>();

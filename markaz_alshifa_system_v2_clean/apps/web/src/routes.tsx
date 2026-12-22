@@ -15,7 +15,12 @@ import { Notifications } from "./pages/Notifications";
 import { Circles, SupervisorPeriod } from "./pages/Supervisor";
 import { PastWeeks } from "./pages/SupervisorWeeks";
 import { PickExcel } from "./pages/SupervisorExcel";
-import { Admin } from "./pages/admin/Admin";
+import { BranchList } from "./pages/admin/BranchList";
+import { BranchPage as AdminBranch } from "./pages/admin/BranchPage";
+import { People } from "./pages/admin/People";
+import { Roster, RosterList } from "./pages/admin/Roster";
+import { SettingsHome, SettingsSection } from "./pages/admin/Settings";
+import { Roles } from "./pages/admin/Roles";
 import { BranchPage, DropoutsPage } from "./pages/Branch";
 import { LaunchPage } from "./pages/Launch";
 import { MakeReport, ReportsHub } from "./pages/ManagerReports";
@@ -37,7 +42,7 @@ type NavItem = [path: string, label: string, icon: IconName, needs?: Permission]
 export const NAV: Record<Workspace, NavItem[]> = {
   supervisor: [["", "الرئيسية", "home"], ["day", "اليوم", "calendar"], ["circles", "حلقاتي", "book"], ["students", "الطلاب", "person"], ["sheets", "التقارير", "report"]],
   manager: [["", "الرئيسية", "home"], ["stats", "الإحصاء", "chart", "insights.view"], ["students", "الطلاب", "person"], ["reports", "التقارير", "report"]],
-  admin: [["", "الرئيسية", "home"], ["admin", "الإعداد", "gear"], ["overview", "المتابعة", "chart"], ["monthly", "التقارير", "report"]],
+  admin: [["", "الرئيسية", "home"], ["branches", "الفروع", "building"], ["people", "الأشخاص", "person"], ["settings", "الإعدادات", "gear"]],
 };
 // المعلم عمله يومي: لا كشوف أسبوعية ولا تقارير
 const TEACHER_NAV: NavItem[] = [["", "الرئيسية", "home"], ["day", "اليوم", "calendar"], ["students", "طلابي", "person"]];
@@ -64,9 +69,8 @@ export const quickActionsFor = (user: User) => {
 
 /** القسم الذي تنتمي إليه كل صفحة، ليبقى موضع المستخدم ظاهراً في التنقل. هذا لمسؤول النظام، وبعده المديرة والمشرف. */
 const SECTION: Record<string, string> = {
-  monthly: "monthly", month: "monthly",
-  overview: "overview", report: "overview", branch: "overview", dropouts: "overview", student: "overview",
-  admin: "admin", circle: "admin", notifications: "notifications",
+  branches: "branches", roster: "branches", circle: "branches", student: "branches",
+  people: "people", settings: "settings", roles: "settings", notifications: "notifications",
 };
 
 const MANAGER_SECTION: Record<string, string> = {
@@ -110,6 +114,15 @@ export function Page({ route, user, passwordChangeEnabled, onPasswordChanged, on
       case "make": return b === "center" || b === "branch" || b === "circle" ? <MakeReport route={route} /> : <NotFound />;
     }
   }
+  if (user.workspace === "admin") {
+    switch (a) {
+      case "branches": return b === undefined || b === "new" ? <BranchList adding={b === "new"} /> : <AdminBranch key={b} branchId={n(b)} tab={c} />;
+      case "roster": return b ? <Roster key={b} circleId={n(b)} /> : <RosterList />;
+      case "people": return <People arg={b} me={user} />;
+      case "settings": return b ? <SettingsSection key={b} section={b} /> : <SettingsHome user={user} />;
+      case "roles": return may("access.manage") ? <Roles key={b ?? ""} arg={b} /> : <NotFound />;
+    }
+  }
   switch (a) {
     case undefined: return <Home user={user} />;
     case "day": return sup && user.circleIds != null && may("week.submit") ? <TeacherDay key={`${b ?? ""}/${c ?? ""}`} circleId={b ? n(b) : undefined} date={c} /> : <NotFound />;
@@ -135,7 +148,6 @@ export function Page({ route, user, passwordChangeEnabled, onPasswordChanged, on
     case "change-password": return passwordChangeEnabled
       ? <ChangePassword onChanged={onPasswordChanged} />
       : <NotFound />;
-    case "admin": return user.workspace === "admin" ? <Admin tab={b} arg={c} user={user} /> : <NotFound />;
     default: return <NotFound />;
   }
 }

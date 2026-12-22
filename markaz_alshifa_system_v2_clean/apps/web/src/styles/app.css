@@ -230,6 +230,10 @@ input[type="checkbox"] { width: 20px; height: 20px; accent-color: var(--brown-90
 .chip-icon .nav-icon { inline-size: 18px; block-size: 18px; }
 button.decide-row { inline-size: 100%; font: inherit; color: inherit; text-align: start; cursor: pointer; }
 .sup-card { display: flex; align-items: center; gap: var(--s3); padding: var(--s3) var(--s4); background: var(--surface); border: 1px solid var(--line); border-radius: 18px; }
+.off-banner { background: #F6EDD6; border-color: #E4CC8E; }
+.off-banner .decide-icon { background: var(--surface); }
+.off-row { opacity: .6; }
+.quick-grid.three { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 .sup-card .chip { display: grid; place-items: center; text-decoration: none; }
 .card-return { display: grid; gap: var(--s3); padding: var(--s3); background: var(--surface); border: 1px solid var(--error-soft, #E8B4AE); border-radius: 18px; }
 .card-return .decide-row { padding: 0; min-block-size: 0; border: 0; background: none; }

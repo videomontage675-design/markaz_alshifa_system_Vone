@@ -18,6 +18,7 @@ import { href, replace } from "../lib/router";
 import { ScopePicker } from "../components/ScopePicker";
 import { Empty, Notice, PageHead } from "../components/ui";
 import { Tiles } from "../components/Tiles";
+import { OfflineBanner, OfflineSections } from "./SupervisorOffline";
 import { WEEKDAYS } from "./Home";
 import { RangeReport } from "./ManagerReports";
 import { checkPeriod, PeriodPicker, savedChoice } from "../components/PeriodPicker";
@@ -80,10 +81,12 @@ const ROW_ORDER: (SheetState | "doing")[] = ["fix", "reopened", "doing", "todo",
 const HOME_ROWS = 3;
 
 export function SupervisorHome({ user }: { user: User }) {
+  const { online } = useSync();
   const work = useWeekWork();
   if (!work) return null;
   const { data, outbox, week, tasks, active, left, returned, hasDraft, roster, entered } = work;
   const next = tasks[0];
+  const pending = outbox.filter((i) => !i.failed).length;
   const done = active.length - left;
   const deadline = data.settings.upload_deadline;
   const late = isPastDeadline(week, deadline);
@@ -104,13 +107,14 @@ export function SupervisorHome({ user }: { user: User }) {
 
   return (
     <div className="mgr-home">
-      <Praise />
+      {online ? <Praise /> : <OfflineBanner />}
 
       {active.length > 0 ? (
         <section className="glance-card" aria-labelledby="this-week">
           <div className="glance-card-top">
             <span className="week-name">هذا الأسبوع · {daySpan(week, data.settings.study_last_day)}</span>
-            {left > 0 && <span className="badge" data-tone={late ? "error" : "warn"}>{late ? "انتهى الموعد" : `الرفع حتى ${WEEKDAYS[deadline.weekday]}`}</span>}
+            {!online && pending > 0 ? <span className="badge" data-tone="warn">{pending} بانتظار الإرسال</span>
+              : left > 0 && <span className="badge" data-tone={late ? "error" : "warn"}>{late ? "انتهى الموعد" : `الرفع حتى ${WEEKDAYS[deadline.weekday]}`}</span>}
           </div>
           <div className="glance-card-row">
             <Ring done={done} of={active.length} />
@@ -125,7 +129,9 @@ export function SupervisorHome({ user }: { user: User }) {
         </section>
       ) : <NotStarted data={data} week={week} />}
 
-      {rows.length > 0 && (
+      {!online && <OfflineSections queued={rows.filter((r) => r.state === "queued").map((r) => r.c.name)}
+        entry={next ? `week/${next.circle.id}/${next.week}` : "circles"} roster={active[0] ? `circle/${(next?.circle ?? active[0]).id}` : null} />}
+      {online && rows.length > 0 && (
         <section aria-labelledby="week-circles">
           <h2 id="week-circles" className="home-title">حلقات الأسبوع</h2>
           <ul className="decide-rows">
@@ -146,7 +152,7 @@ export function SupervisorHome({ user }: { user: User }) {
         </section>
       )}
 
-      <Tiles sections={sections} counts={counts} userId={user.id} title="المهام" />
+      {online && <Tiles sections={sections} counts={counts} userId={user.id} title="المهام" />}
     </div>
   );
 }

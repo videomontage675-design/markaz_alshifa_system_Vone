@@ -117,7 +117,7 @@ input[type="checkbox"] { width: 20px; height: 20px; accent-color: var(--brown-90
 .shell { min-height: 100dvh; display: grid; grid-template-columns: minmax(0, 1fr); grid-template-rows: auto auto 1fr; }
 .top { position: sticky; top: 0; z-index: 20; }
 
-.statusbar, .login-brand {
+.statusbar {
   color: var(--cream);
   background-color: var(--brown-700);
   /* نسيج النجمة الثمانية يبقى محصوراً في مواضع الهوية. */
@@ -782,16 +782,31 @@ a.row-main:hover .title { text-decoration: underline; text-decoration-color: var
 
 /* ═══ الدخول ═══ */
 .login {
-  min-height: 100dvh;
-  display: grid; place-items: center;
-  padding: var(--s5) var(--s4);
-  background: var(--paper);
+  min-height: 100dvh; inline-size: 100%; max-inline-size: 440px; margin-inline: auto;
+  display: flex; flex-direction: column; justify-content: center; gap: var(--s6);
+  padding: var(--s5) var(--s5) var(--s3); background: var(--paper);
 }
-.login-card { width: 100%; max-width: 420px; display: grid; gap: var(--s4); padding: var(--s4); background: var(--surface); border: 1px solid var(--line); border-radius: var(--r-lg); box-shadow: var(--elev-1); }
-.login-brand { display: grid; justify-items: center; gap: var(--s3); text-align: center; padding: var(--s5) var(--s4); border-bottom: 2px solid var(--gold); border-radius: var(--r-sm); }
-.login-brand img { width: 80px; height: 80px; padding: 3px; border: 2px solid var(--gold); border-radius: 50%; background: var(--surface); }
-.login-brand h1, .login-brand p { color: var(--cream); }
-.login-form { display: grid; gap: var(--s4); }
+.login-brand { display: grid; justify-items: center; gap: var(--s2); text-align: center; }
+.login-brand img { inline-size: 120px; block-size: 120px; padding: 4px; border: 3px solid var(--gold); border-radius: 50%; background: var(--surface); }
+.login-brand h1 { margin-block-start: var(--s2); font-size: 28px; color: var(--ink); }
+.login-brand p { color: var(--muted); }
+.login-form { display: grid; gap: var(--s3); }
+.login-form .field { gap: var(--s1); }
+.login-form label { font-weight: 700; }
+.login-input { position: relative; }
+.login-input > .nav-icon { position: absolute; inset-block: 0; inset-inline-start: 14px; margin-block: auto; inline-size: 22px; block-size: 22px; color: var(--muted); pointer-events: none; }
+.login-input .input { min-block-size: 56px; padding-inline-start: 48px; font-size: 17px; }
+.login-input .input[type="password"], .login-input .input#password { padding-inline-end: 52px; }
+.login-input .input[aria-invalid="true"] { border-color: var(--error); background: var(--error-soft); }
+.login-eye { position: absolute; inset-block: 0; inset-inline-end: 4px; margin-block: auto; inline-size: 48px; block-size: 48px; display: grid; place-items: center; border: 0; background: none; color: var(--muted); cursor: pointer; border-radius: 12px; }
+.login-eye[aria-pressed="true"] { color: var(--ink); }
+.login-form .field-error { min-block-size: 1.4em; }
+.login-submit { min-block-size: 56px; font-size: 18px; margin-block-start: var(--s2); }
+.login-forgot { justify-self: center; min-block-size: 44px; padding-inline: var(--s3); border: 0; background: none; color: var(--brown-700); font: 700 var(--fs-md) var(--font-body); text-decoration: underline; text-underline-offset: 4px; cursor: pointer; }
+.login-foot { margin-block-start: auto; display: flex; justify-content: center; align-items: center; gap: 6px; font-size: var(--fs-sm); color: var(--muted); }
+.login-foot i { inline-size: 8px; block-size: 8px; border-radius: 50%; background: var(--ok); }
+.login-forgot-msg { font-size: var(--fs-md); line-height: 1.8; }
+.login-wa { inline-size: 100%; min-block-size: 56px; gap: var(--s2); }
 
 .notice { padding: var(--s3) var(--s4); border-radius: var(--r-sm); font-size: var(--fs-sm); display: grid; gap: var(--s2); justify-items: start; }
 .notice ul { margin: 0; padding-inline-start: var(--s4); }

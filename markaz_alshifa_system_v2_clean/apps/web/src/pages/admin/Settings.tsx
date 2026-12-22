@@ -47,7 +47,7 @@ function LimitField({ label, value, onChange }: { label: string; value: PeriodLi
 type Section = "week" | "upload" | "attendance" | "accounts" | "grades" | "recitation";
 const TITLES: Record<Section, string> = {
   week: "الأسبوع الدراسي والتقارير", upload: "الانقطاع والرفع", attendance: "حدود الحضور",
-  accounts: "الحسابات", grades: "سلّم التقدير", recitation: "أنواع التسميع",
+  accounts: "كلمة المرور وجوال المسؤول", grades: "سلّم التقدير", recitation: "أنواع التسميع",
 };
 const ltr = (t: string) => `\u2066${t}\u2069`;
 
@@ -81,7 +81,7 @@ export function SettingsHome({ user }: { user: User }) {
       <section aria-labelledby="set-acc">
         <h2 id="set-acc" className="home-title">الحسابات</h2>
         <ul className="decide-rows">
-          {row("settings/accounts", "key", "تغيير كلمة المرور ذاتياً", s.password_change_enabled !== false ? "مسموح" : "ممنوع")}
+          {row("settings/accounts", "key", "كلمة المرور وجوال المسؤول", `${s.password_change_enabled !== false ? "التغيير الذاتي مسموح" : "التغيير الذاتي ممنوع"} · ${s.admin_phone ? ltr(s.admin_phone) : "بلا جوال"}`)}
           {row("account", "person", "حسابي")}
         </ul>
       </section>
@@ -159,9 +159,13 @@ function GeneralForm({ section }: { section: Exclude<Section, "grades" | "recita
         </div>
       )}
       {section === "accounts" && (
-        <ul className="switch-list">
-          <SwitchRow label="تغيير كلمة المرور ذاتياً" on={s.password_change_enabled !== false} onChange={(on) => setS({ ...s, password_change_enabled: on })} />
-        </ul>
+        <>
+          <ul className="switch-list">
+            <SwitchRow label="تغيير كلمة المرور ذاتياً" on={s.password_change_enabled !== false} onChange={(on) => setS({ ...s, password_change_enabled: on })} />
+          </ul>
+          <Field label="جوال مسؤول النظام (واتساب)" hint="مع رمز الدولة، مثل 967770000000. يظهر في «نسيت كلمة المرور؟».">
+            <input className="input ltr" inputMode="tel" autoComplete="tel" value={s.admin_phone ?? ""} onChange={(e) => setS({ ...s, admin_phone: e.target.value })} /></Field>
+        </>
       )}
       <SaveBar busy={busy} disabled={!online} onSave={() => void run(() => api("/admin/settings", { method: "PUT", body: s }), "حُفظت الإعدادات.")} />
     </>

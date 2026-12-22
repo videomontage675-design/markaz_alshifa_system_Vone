@@ -78,6 +78,11 @@ export async function saveUser(db: Db, user: AuthUser, id: number | null, b: Rec
                 password_hash = coalesce($4, password_hash), email = case when $6 then $5 else email end where id = $1`,
         [id, b.displayName === undefined ? null : str(b.displayName, "الاسم الظاهر", 80),
          typeof b.isActive === "boolean" ? b.isActive : null, hash, email ?? null, email !== undefined]);
+      // كلمة يسلّمها المسؤول لمن نسي كلمته: مؤقتة، يغيّرها صاحبها عند دخوله التالي
+      if (hash && b.mustChangePassword === true) {
+        await q.query("update users set must_change_password = true, temporary_password_expires_at = $2 where id = $1",
+          [id, new Date(Date.now() + 7 * 24 * 60 * 60 * 1000).toISOString()]);
+      }
       // تغيير كلمة المرور أو إيقاف الحساب يُنهي جلساته
       if (hash || b.isActive === false) {
         await q.query("update sessions set revoked_at = now() where user_id = $1 and revoked_at is null", [id]);

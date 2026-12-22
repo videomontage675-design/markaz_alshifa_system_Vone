@@ -160,6 +160,10 @@ test("الإدارة: تغيير كلمة مرور مشرف", async ({ page }) =
   await page.locator("form button[type=submit]").click();
   await expect(page.getByRole("alert").or(page.locator(".notice"))).toContainText(/غير صحيح/);
   await login(page, "sup.dhayah", NEW);
+  // الكلمة التي يضعها المسؤول مؤقتة: يغيّرها المشرف عند دخوله
+  await page.getByLabel("كلمة المرور الجديدة").fill("own-pass-77");
+  await page.getByLabel("تأكيد كلمة المرور").fill("own-pass-77");
+  await page.getByRole("button", { name: "حفظ والدخول" }).click();
   await expect(page.locator(".brand-user strong")).toHaveText("ضية");
 });
 

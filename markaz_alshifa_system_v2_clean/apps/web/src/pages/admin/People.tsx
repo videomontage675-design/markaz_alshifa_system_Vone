@@ -9,7 +9,7 @@ import { NavIcon, type IconName } from "../../components/Icon";
 import { Field, Notice, PageHead, Sheet } from "../../components/ui";
 import { AccountSheet, freshDraft, Overrides, type Catalog, type Draft } from "./AccountSheet";
 import { TeacherSheet } from "./TeacherSheet";
-import { useAction } from "./parts";
+import { SwitchRow, useAction } from "./parts";
 
 type Group = "teacher" | "supervisor" | "admin";
 const GROUPS: [Group | null, string][] = [[null, "الكل"], ["teacher", "معلمون"], ["supervisor", "مشرفون"], ["admin", "إدارة"]];
@@ -137,14 +137,17 @@ function PasswordSheet({ user, onClose }: { user: UserDTO; onClose: (msg?: strin
   const { online } = useSync();
   const { run, busy, note } = useAction();
   const [password, setPassword] = useState("");
+  // كلمة يسلّمها المسؤول: يغيّرها صاحبها عند دخوله التالي
+  const [mustChange, setMustChange] = useState(true);
   return (
     <Sheet open title={`كلمة مرور ${user.displayName}`} onClose={() => onClose()}
       footer={<button className="btn btn-primary" disabled={busy || !online || password.length < 8} onClick={async () => {
-        if (await run(() => api(`/admin/users/${user.id}`, { method: "PATCH", body: patchBody(user, { password }) }), "حُفظ الحساب.")) onClose("حُفظ الحساب.");
+        if (await run(() => api(`/admin/users/${user.id}`, { method: "PATCH", body: patchBody(user, { password, mustChangePassword: mustChange }) }), "حُفظ الحساب.")) onClose("حُفظ الحساب.");
       }}>حفظ</button>}>
       {note}
       <Field label="كلمة مرور جديدة" hint="8 أحرف على الأقل. تغييرها يُخرج الحساب من كل أجهزته.">
         <input className="input ltr" type="text" autoComplete="new-password" value={password} onChange={(e) => setPassword(e.target.value)} /></Field>
+      <ul className="switch-list"><SwitchRow label="يغيّرها عند دخوله التالي" on={mustChange} onChange={setMustChange} /></ul>
       <button type="button" className="btn btn-quiet" onClick={() => setPassword(`M${crypto.randomUUID().replace(/-/g, "").slice(0, 12)}x`)}>توليد كلمة مؤقتة</button>
       {password.length >= 8 && <button type="button" className="btn btn-quiet" onClick={() => navigator.clipboard?.writeText(`اسم المستخدم: ${user.username}\nكلمة المرور: ${password}`)}>نسخ بيانات الدخول</button>}
     </Sheet>

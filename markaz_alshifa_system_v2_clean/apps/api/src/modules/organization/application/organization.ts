@@ -13,6 +13,7 @@ export async function loadSettings(q: Queryable): Promise<Bootstrap["settings"]>
     upload_deadline: (s.upload_deadline as Bootstrap["settings"]["upload_deadline"]) ?? { weekday: 4, time: "20:00" },
     default_direction: (s.default_direction as "forward" | "backward") ?? "backward",
     password_change_enabled: s.password_change_enabled !== false,
+    admin_phone: typeof s.admin_phone === "string" && s.admin_phone ? s.admin_phone : null,
     ...timeSettingsFrom(s),
   };
 }
@@ -22,6 +23,12 @@ export async function passwordChangeEnabled(q: Queryable): Promise<boolean> {
     q, "select value from settings where key = 'password_change_enabled'",
   );
   return setting?.value !== false;
+}
+
+/** جوال مسؤول النظام لشاشة الدخول («نسيت كلمة المرور؟»): لا يكشف شيئاً آخر من الإعدادات. */
+export async function adminPhone(q: Queryable): Promise<string | null> {
+  const setting = await one<{ value: unknown }>(q, "select value from settings where key = 'admin_phone'");
+  return typeof setting?.value === "string" && setting.value ? setting.value : null;
 }
 
 export interface CircleRow {

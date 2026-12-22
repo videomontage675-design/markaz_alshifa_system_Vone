@@ -5,7 +5,7 @@ import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import type { Db } from "./db";
 
-/** يبحث صعوداً عن prototype/db/migrations، فيعمل من المصدر ومن الناتج المجمّع معاً. */
+/** يبحث صعوداً عن db/migrations، فيعمل من المصدر ومن الناتج المجمّع معاً. */
 function findMigrationsDir(): string {
   let dir = dirname(fileURLToPath(import.meta.url));
   for (let i = 0; i < 8; i++) {

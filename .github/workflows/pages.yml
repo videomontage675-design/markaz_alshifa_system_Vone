@@ -1,5 +1,4 @@
 # نشر الواجهة على GitHub Pages (ADR-0015)، من النسخة الثانية markaz_alshifa_system_v2_clean (17 ديسمبر 2026).
-# النسخة الأولى prototype/ باقية في المستودع ولا تُنشر.
 # عنوان الخادم يأتي من متغير المستودع API_URL (ليس سراً: يراه كل متصفح).
 name: Deploy web to Pages
 

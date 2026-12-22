@@ -1,0 +1,15 @@
+{
+  "permissions": {
+    "deny": [
+      "Read(./**/node_modules/**)",
+      "Read(./**/.vercel/**)",
+      "Read(./**/dist/**)",
+      "Read(./**/coverage/**)",
+      "Read(./**/test-results/**)",
+      "Read(./**/playwright-report/**)",
+      "Read(./**/.data/**)",
+      "Read(./**/.env)",
+      "Read(./markaz_alshifa_system_v2_clean/.restructure/**)"
+    ]
+  }
+}

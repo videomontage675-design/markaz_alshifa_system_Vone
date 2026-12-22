@@ -19,7 +19,7 @@ import { ScopePicker } from "../components/ScopePicker";
 import { Empty, Notice, PageHead, SubTabs } from "../components/ui";
 import { Tiles } from "../components/Tiles";
 import { ExcelPanel } from "./ExcelPanel";
-import { WEEKDAYS, WeekPicker } from "./Home";
+import { WEEKDAYS } from "./Home";
 import { RangeReport } from "./ManagerReports";
 import { checkPeriod, PeriodPicker, savedChoice } from "../components/PeriodPicker";
 
@@ -286,7 +286,7 @@ export function PastWeeks() {
   const weeks = Array.from({ length: WEEKS_KNOWN }, (_, i) => addWeeks(currentWeekStart(), -i - 1)).filter((w) => w >= first && liveCircles(data, w).length > 0);
   return (
     <div className="narrow">
-      <PageHead back={href("")} title="أسابيع سابقة" />
+      <PageHead back={href("sheets")} title="أسابيع سابقة" />
       <ul className="plain-list">
         {weeks.map((w) => {
           const left = liveCircles(data, w).filter((c) => isOpen(sheetState(data, outbox, c.id, w))).length;
@@ -306,7 +306,7 @@ export function PickExcel() {
   if (!data) return null;
   return (
     <div className="narrow">
-      <PageHead back={href("")} title="ملفات Excel" sub={weekLabel(week)} />
+      <PageHead back={href("sheets")} title="ملفات Excel" sub={weekLabel(week)} />
       {!online && <Notice>العمل بملف Excel يحتاج اتصالاً.</Notice>}
       <ul className="plain-list">
         {data.circles.filter((c) => c.status === "active").map((c) => {
@@ -326,34 +326,8 @@ export function PickExcel() {
   );
 }
 
-// ═══ التقارير: كشوف الأسابيع ═════════════════════════════════════
-
 const TABS: [string, string][] = [["sheets", "الكشوف"], ["period", "تقرير فترة"], ["monthly", "التقارير الشهرية"]];
 export const SupervisorReportTabs = ({ current }: { current: "sheets" | "period" | "monthly" }) => <SubTabs items={TABS} current={current} label="أنواع التقارير" />;
-
-export function Sheets({ week: w }: { week?: string }) {
-  const { data, outbox } = useSync();
-  const week = w ?? currentWeekStart();
-  if (!data) return null;
-  const weeks = Array.from({ length: WEEKS_KNOWN + 1 }, (_, i) => addWeeks(currentWeekStart(), -i));
-  const rows = data.circles
-    .map((c) => ({ c, state: sheetState(data, outbox, c.id, week), up: data.submissions.some((s) => s.circleId === c.id && s.weekStart === week) }))
-    .filter((r) => r.up || r.state === "queued");
-  return (
-    <div className="narrow">
-      <PageHead title="التقارير" />
-      <SupervisorReportTabs current="sheets" />
-      <WeekPicker value={week} oldest={weeks.at(-1)} onChange={(x) => go(`sheets/${x}`)} />
-      {rows.length ? (
-        <ul className="plain-list">
-          {rows.map(({ c, state }) => (
-            <li key={c.id}><a href={href(`report/week/${c.id}/${week}`)}><Name c={c} /><span data-tone={STATE[state].tone}>{STATE[state].text}</span></a></li>
-          ))}
-        </ul>
-      ) : <Empty>لم ترفع أي حلقة في {weekLabel(week)}.</Empty>}
-    </div>
-  );
-}
 
 // ═══ تقرير فترة (R25): أي فترة في حدود ما يضبطه مسؤول النظام ═══════════
 
@@ -368,8 +342,7 @@ export function SupervisorPeriod({ branch: b }: { branch?: string }) {
   const period = checkPeriod(choice, "supervisor", data.settings);
   return (
     <div className="narrow wide-table">
-      <PageHead title="التقارير" />
-      <SupervisorReportTabs current="period" />
+      <PageHead back={href("sheets")} title="تقرير فترة" />
       <ScopePicker role="supervisor" value={scope} onChange={(k) => replace(`period/${k}`)} />
       <PeriodPicker role="supervisor" value={choice} onChange={setChoice} />
       {first && !period.error && <RangeReport key={`${scope}/${period.weeks[0]}/${period.weeks.at(-1)}`} weeks={period.weeks} name={period.name} scopeKey={scope} role="supervisor" />}

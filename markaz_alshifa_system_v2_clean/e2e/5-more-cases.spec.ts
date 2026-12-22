@@ -13,7 +13,7 @@ const roster = (page: Page) => page.locator("ol.students li .decide-text b").all
 async function openExcel(page: Page) {
   await open(page, "pick/excel");
   await expect(page.getByRole("heading", { name: "ملفات Excel" })).toBeVisible();
-  await page.locator("ul.plain-list li button").first().click();
+  await page.locator("ul.decide-rows li button.decide-row").first().click();
   await expect(page.getByRole("dialog")).toContainText("العمل بقالب Excel");
 }
 

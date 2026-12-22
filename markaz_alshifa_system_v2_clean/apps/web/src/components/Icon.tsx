@@ -32,6 +32,12 @@ const ICONS = {
   send: "M21 3L3 10.5l7 2.5 2.5 7zM10 13l11-10",
   "wifi-off": "M2 8.5a15 15 0 0 1 20 0M5.5 12a10 10 0 0 1 13 0M9 15.5a5 5 0 0 1 6 0M12 19h.01M3 3l18 18",
   logout: "M14 4h5v16h-5M10 8l-4 4 4 4M6 12h10",
+  // أيقونات دلالية: الوظيفة تُقرأ من الرسم قبل الاسم
+  "user-plus": "M10 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM2 21c0-4.4 3.6-7 8-7 1.5 0 2.9.3 4 .9M19 14v6m-3-3h6",
+  "sheet-up": "M14 3H7a1 1 0 0 0-1 1v16a1 1 0 0 0 1 1h10a1 1 0 0 0 1-1V7zm0 0v4h4M12 18v-6m-2.5 2.5L12 12l2.5 2.5",
+  assign: "M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM2 21c0-4.4 3.1-7 7-7 1.2 0 2.3.2 3.3.6M15 17h7m-3-3 3 3-3 3",
+  megaphone: "M3 10v4h3l7 4V6L6 10zM16.5 9a4 4 0 0 1 0 6M6 14l1.5 6h2.5l-1-5.4",
+  shield: "M12 3l8 3v6c0 4.5-3.4 8-8 9-4.6-1-8-4.5-8-9V6zM8.5 12l2.5 2.5 4.5-5",
 } as const;
 export type IconName = keyof typeof ICONS;
 export const NavIcon = ({ name }: { name: IconName }) => (

@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import type { Bootstrap, UserDTO } from "@alshifa/domain";
-import { adminSections, setupGaps } from "./setup";
+import { adminSections, branchReadiness, setupGaps, setupRows } from "./setup";
 
 const data = {
   branches: [{ id: 1, name: "عناقب", status: "active" }, { id: 2, name: "ضية", status: "active" }, { id: 3, name: "قديم", status: "suspended" }],
@@ -29,5 +29,17 @@ describe("جاهزية الإعداد", () => {
     expect(counts).toEqual({ users: 1, circles: 2, roster: 1 });
     expect(sections.find((s) => s.key === "branches")!.total).toBe(3);
     expect(sections.find((s) => s.key === "users")!.total).toBeUndefined();
+  });
+  it("الكشوف الأولى الناقصة صف واحد، والمعلم بلا حلقة آخراً بلون هادئ", () => {
+    const d = { ...data, circles: [...data.circles, { id: 4, branchId: 2, teacherId: 1, name: "حلقة الفجر", status: "active" }],
+      teachers: [...data.teachers, { id: 3, fullName: "سمية", isActive: true }] } as unknown as Bootstrap;
+    const rows = setupRows(d, setupGaps(d, [sup([1])]));
+    expect(rows.find((r) => r.id === "roster")).toMatchObject({ title: "حلقتان بلا كشف أول", detail: "عناقب · ضية", path: "admin/roster" });
+    expect(rows.at(-1)).toMatchObject({ id: "idle", title: "معلم بلا حلقة", detail: "سمية", tone: "neutral" });
+  });
+  it("الفرع الجاهز لا نقص عليه، والموقوف لا يُعدّ", () => {
+    const r = branchReadiness(data, setupGaps(data, [sup([1, 2])]));
+    expect(r.total).toBe(2);
+    expect(r.ready).toEqual([]);
   });
 });

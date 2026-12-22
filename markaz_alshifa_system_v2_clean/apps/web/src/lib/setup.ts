@@ -1,8 +1,9 @@
 // جاهزية الإعداد (س-1): ما ينقص ليعمل المشرفون، وكل نقص يفتح الموضع الذي يُصلح فيه. دوال صرفة لتُختبر وحدها.
 import type { Bootstrap, UserDTO } from "@alshifa/domain";
 import type { Section } from "./sections";
+import type { IconName } from "../components/Icon";
 
-export interface Gap { id: string; section: "users" | "circles" | "roster"; title: string; detail: string; path: string; action: string }
+export interface Gap { id: string; section: "users" | "circles" | "roster"; title: string; detail: string; path: string; action: string; branchId: number; icon: IconName }
 
 export function setupGaps(data: Pick<Bootstrap, "branches" | "circles" | "teachers" | "students">, users: readonly UserDTO[]): Gap[] {
   const out: Gap[] = [];
@@ -14,17 +15,49 @@ export function setupGaps(data: Pick<Bootstrap, "branches" | "circles" | "teache
     const sup = users.filter((u) => u.workspace === "supervisor" && u.branchIds.includes(b.id));
     if (sup.some((u) => u.isActive)) continue;
     out.push({
-      id: `sup-${b.id}`, section: "users", title: `فرع ${b.name} بلا مشرف`, path: `admin/users/branch-${b.id}`, action: "اربطه",
-      detail: sup[0] ? `حساب مشرفه موقوف: ${sup[0].displayName}` : "لن تُرفع كشوفه حتى يُربط بمشرف",
+      id: `sup-${b.id}`, section: "users", title: `فرع ${b.name} بلا مشرف`, path: `admin/users/branch-${b.id}`, action: "اربطه", branchId: b.id, icon: "user-plus",
+      detail: sup[0] ? `${sup[0].displayName} موقوف` : "",
     });
   }
   for (const b of branches.filter((x) => !circles.some((c) => c.branchId === x.id)))
-    out.push({ id: `cir-${b.id}`, section: "circles", title: `فرع ${b.name} بلا حلقات`, detail: "أضف حلقته الأولى ومعلمها", path: "admin/circles/new", action: "أضف" });
+    out.push({ id: `cir-${b.id}`, section: "circles", title: `فرع ${b.name} بلا حلقات`, detail: "", path: "admin/circles/new", action: "أضف", branchId: b.id, icon: "book" });
   for (const c of circles.filter((x) => !data.teachers.find((t) => t.id === x.teacherId)?.isActive))
-    out.push({ id: `tch-${c.id}`, section: "circles", title: `معلم ${c.name} موقوف`, detail: `${inBranch(c.branchId)}. اختر معلماً على رأس العمل`, path: `admin/circles/${c.id}`, action: "اختر" });
+    out.push({ id: `tch-${c.id}`, section: "circles", title: `معلم ${c.name} موقوف`, detail: inBranch(c.branchId), path: `admin/circles/${c.id}`, action: "اختر", branchId: c.branchId, icon: "away" });
   for (const c of circles.filter((x) => !data.students.some((s) => s.circleId === x.id)))
-    out.push({ id: `std-${c.id}`, section: "roster", title: `${c.name} بلا طلاب`, detail: `${inBranch(c.branchId)}. ارفع كشفها الأول من Excel`, path: `admin/roster/${c.id}`, action: "ارفعه" });
+    out.push({ id: `std-${c.id}`, section: "roster", title: `${c.name} بلا طلاب`, detail: inBranch(c.branchId), path: `admin/roster/${c.id}`, action: "ارفعه", branchId: c.branchId, icon: "sheet-up" });
   return out;
+}
+
+/** صف في «بقي للتجهيز»: الكشوف الأولى الناقصة صف واحد، فأول الإعداد قد تنقصه عشرات الكشوف. */
+export interface SetupRow { id: string; title: string; detail: string; path: string; action: string; icon: IconName; tone: "error" | "warn" | "neutral" }
+
+const plural = (n: number, one: string, two: string, few: string, many: string) => n === 1 ? one : n === 2 ? two : `${n} ${n <= 10 ? few : many}`;
+const names = (list: string[]) => list.length > 3 ? `${list.slice(0, 3).join(" · ")} · …` : list.join(" · ");
+
+export function setupRows(data: Pick<Bootstrap, "branches" | "circles" | "teachers">, gaps: readonly Gap[]): SetupRow[] {
+  const rows: SetupRow[] = gaps.filter((g) => g.section !== "roster")
+    .map((g) => ({ id: g.id, title: g.title, detail: g.detail, path: g.path, action: g.action, icon: g.icon, tone: g.section === "users" ? "error" : "warn" }));
+  const roster = gaps.filter((g) => g.section === "roster");
+  if (roster.length === 1) rows.push({ ...roster[0]!, tone: "warn" });
+  else if (roster.length > 1) {
+    const where = [...new Set(roster.map((g) => data.branches.find((b) => b.id === g.branchId)?.name ?? ""))];
+    rows.push({ id: "roster", title: `${plural(roster.length, "حلقة", "حلقتان", "حلقات", "حلقة")} بلا كشف أول`, detail: names(where), path: "admin/roster", action: "ارفع", icon: "sheet-up", tone: "warn" });
+  }
+  // معلم على رأس العمل لا يدرّس حلقة: ليس نقصاً يوقف الفرع، فيأتي آخراً بلون هادئ
+  const busy = new Set(data.circles.filter((c) => c.status === "active").map((c) => c.teacherId));
+  const idle = data.teachers.filter((t) => t.isActive && !busy.has(t.id));
+  if (idle.length) rows.push({
+    id: "idle", title: `${plural(idle.length, "معلم", "معلمان", "معلمين", "معلماً")} بلا حلقة`, detail: names(idle.map((t) => t.fullName)),
+    path: "admin/teachers", action: "عيّن", icon: "assign", tone: "neutral",
+  });
+  return rows;
+}
+
+/** الفروع النشطة الجاهزة: لا نقص عليها. */
+export function branchReadiness(data: Pick<Bootstrap, "branches">, gaps: readonly Gap[]): { ready: { id: number; name: string }[]; total: number } {
+  const active = data.branches.filter((b) => b.status === "active");
+  const short = new Set(gaps.map((g) => g.branchId));
+  return { ready: active.filter((b) => !short.has(b.id)), total: active.length };
 }
 
 /** أقسام مسؤول النظام: عدد ما في كل قسم بجانب اسمه، وعدد ما ينقص عليه. */

@@ -262,7 +262,7 @@ function EntryForm({ data, circle, week, submission, failed, reviewing, focus, o
         </Notice>
       )}
       {submission
-        ? <p className="entry-hint"><b>الكشف مفتوح للتعديل.</b> {asked && <>موضع الخطأ: {asked.map((f) => EDIT_FIELD_LABELS[f]).join("، ")}. </>}صحّح الخطأ واضغط «حفظ»، ثم ارفع الكشف من جديد.</p>
+        ? <p className="entry-hint"><span className="badge" data-tone="warn">مفتوح للتعديل</span>{asked && <> موضع الخطأ: {asked.map((f) => EDIT_FIELD_LABELS[f]).join("، ")}</>}</p>
         : null}
 
       {searching && <input className="input" type="search" autoComplete="off" aria-label={`بحث عن ${w("طالب", "طالبة")}`} placeholder={`بحث عن ${w("طالب", "طالبة")}…`} value={text} onChange={(e) => setText(e.target.value)} />}

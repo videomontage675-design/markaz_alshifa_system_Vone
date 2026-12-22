@@ -369,3 +369,21 @@ describe("تعديل حلقة أُوقف معلمها", () => {
     }
   });
 });
+
+describe("حساب معلم حلقته موقوفة", () => {
+  it("تُغيَّر كلمته ويُوقف حسابه بإرسال التغيير وحده", async () => {
+    const c = b.circles[0]!;
+    const id = (await db.query<{ id: number }>("select id from users where username = 'teacher1'"))[0]!.id;
+    await db.query("update circles set status = 'inactive' where id = $1", [c.id]);
+    try {
+      expect((await call("admin", `/admin/users/${id}`, "PATCH", { password: "new-pass-66", mustChangePassword: false })).status).toBe(200);
+      expect((await call("admin", `/admin/users/${id}`, "PATCH", { isActive: false })).status).toBe(200);
+      expect((await call("admin", `/admin/users/${id}`, "PATCH", { isActive: true })).status).toBe(200);
+      // الحلقات تبقى كما هي حين لا تُرسل
+      const u = (await call("admin", "/admin/users")).body.users.find((x: any) => x.id === id);
+      expect(u.circleIds).toEqual([c.id]);
+    } finally {
+      await db.query("update circles set status = 'active' where id = $1", [c.id]);
+    }
+  });
+});

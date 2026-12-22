@@ -118,7 +118,7 @@ export function Page({ route, user, passwordChangeEnabled, onPasswordChanged, on
     switch (a) {
       case "branches": return b === undefined || b === "new" ? <BranchList adding={b === "new"} /> : <AdminBranch key={b} branchId={n(b)} tab={c} />;
       case "roster": return b ? <Roster key={b} circleId={n(b)} /> : <RosterList />;
-      case "people": return <People arg={b} me={user} />;
+      case "people": return <People key={b ?? ""} arg={b} me={user} />;
       case "settings": return b ? <SettingsSection key={b} section={b} /> : <SettingsHome user={user} />;
       case "roles": return may("access.manage") ? <Roles key={b ?? ""} arg={b} /> : <NotFound />;
     }

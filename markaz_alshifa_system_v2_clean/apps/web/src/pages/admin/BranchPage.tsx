@@ -148,7 +148,7 @@ function PeopleTab({ branchId, users, onDone }: { branchId: number; users: UserD
                 </a>
               </li>
             ))}
-            {!sups.some((u) => u.isActive) && (
+            {sups.length === 0 && (
               <li>
                 <a className="decide-row" href={href(`people/branch-${branchId}`)}>
                   <span className="decide-icon" data-tone="error"><NavIcon name="user-plus" /></span>

@@ -23,6 +23,8 @@ describe("جاهزية الإعداد", () => {
     const g = setupGaps(data, [sup([1, 2], false)]).filter((x) => x.section === "users");
     expect(g).toHaveLength(2);
     expect(g[0]!.detail).toContain("سالم");
+    // يُفتح حسابه ليُعاد تفعيله: حساب جديد للفرع يرفضه الخادم ما دام الموقوف مسنداً إليه
+    expect(g[0]).toMatchObject({ path: "people/u1", action: "فعّله" });
   });
   it("نقاط الفرع: الحلقات والمشرف والكشوف", () => {
     const gaps = setupGaps(data, [sup([1])]);

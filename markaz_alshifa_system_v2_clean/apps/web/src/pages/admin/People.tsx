@@ -17,10 +17,7 @@ interface Person { key: string; name: string; sub: string; group: Group; active:
 type Open = { kind: "menu"; user: UserDTO } | { kind: "account"; draft: Draft } | { kind: "perms"; user: UserDTO } | { kind: "password"; user: UserDTO }
   | { kind: "teacher"; teacher?: TeacherDTO } | { kind: "add" };
 
-/** ما يُرسل لتعديل حساب: الحساب كما هو مع التغيير، دون حقوله المشتقة. */
-const patchBody = (u: UserDTO, change: Partial<Draft>) => { const { overrides: _o, roleLabel: _l, workspace: _w, scope: _s, ...rest } = u; return { ...rest, ...change }; };
-
-/** رسالة تبقى بعد الرجوع إلى «people»: التطبيق يعيد تركيب الصفحة مع كل رابط. */
+/** رسالة تبقى بعد الرجوع إلى «people»: الصفحة يُعاد تركيبها مع كل رابط (key في routes). */
 let pendingFlash: string | null = null;
 
 export function People({ arg, me }: { arg?: string; me: User }) {
@@ -41,10 +38,14 @@ export function People({ arg, me }: { arg?: string; me: User }) {
     });
     if (can(me, "access.manage")) void api<Catalog>("/admin/roles").then(setCatalog).catch((e) => setErr(errorText(e)));
   }, []);
+  // فرعٌ مشرفه موقوف ما زال له: يُفتح حسابه ليُعاد تفعيله، لا حساب جديد يرفضه الخادم
+  const branchArg = arg?.startsWith("branch-") ? Number(arg.slice(7)) : null;
+  const held = branchArg !== null ? users?.find((u) => u.workspace === "supervisor" && u.branchIds.includes(branchArg)) : undefined;
   useEffect(() => {
     if (arg === "new") setOpen({ kind: "add" });
-    else if (arg?.startsWith("branch-") && catalog) setOpen({ kind: "account", draft: freshDraft(catalog, Number(arg.slice(7))) });
-  }, [arg, catalog]);
+    else if (held) setOpen({ kind: "menu", user: held });
+    else if (branchArg !== null && users && catalog) setOpen({ kind: "account", draft: freshDraft(catalog, branchArg) });
+  }, [arg, catalog, users === null]);
   if (!data) return null;
 
   const close = (m?: string) => {
@@ -79,7 +80,7 @@ export function People({ arg, me }: { arg?: string; me: User }) {
       <PageHead title="الأشخاص" actions={<a className="icon-btn" href={href("people/new")} aria-label="شخص جديد"><NavIcon name="user-plus" /></a>} />
       {err && <Notice tone="error">{err}</Notice>}
       <div aria-live="polite">{msg && <Notice tone="ok">{msg}</Notice>}{note}
-        {arg?.startsWith("branch-") && !can(me, "access.manage") && <Notice tone="warn">ربط المشرف يحتاج صلاحية إدارة الحسابات.</Notice>}</div>
+        {branchArg !== null && users && !held && !can(me, "access.manage") && <Notice tone="warn">ربط المشرف يحتاج صلاحية إدارة الحسابات.</Notice>}</div>
       <label className="find-box"><NavIcon name="search" />
         <input className="input" type="search" autoComplete="off" aria-label="ابحث بالاسم" placeholder="ابحث بالاسم" value={text} onChange={(e) => setText(e.target.value)} />
       </label>
@@ -120,7 +121,7 @@ export function People({ arg, me }: { arg?: string; me: User }) {
             {open.user.id !== me.id && (
               <button type="button" className="act-row" data-tone={open.user.isActive ? "error" : undefined} disabled={busy || !online} onClick={async () => {
                 const done = open.user.isActive ? `أُوقف حساب ${open.user.displayName}.` : `أُعيد تفعيل ${open.user.displayName}.`;
-                if (await run(() => api(`/admin/users/${open.user.id}`, { method: "PATCH", body: patchBody(open.user, { isActive: !open.user.isActive }) }), done)) close(done);
+                if (await run(() => api(`/admin/users/${open.user.id}`, { method: "PATCH", body: { isActive: !open.user.isActive } }), done)) close(done);
               }}><span className="decide-icon" data-tone={open.user.isActive ? "error" : "ok"}><NavIcon name={open.user.isActive ? "away" : "check"} /></span><b>{open.user.isActive ? "أوقف الحساب" : "أعد تفعيله"}</b></button>
             )}
           </div>
@@ -143,7 +144,7 @@ function PasswordSheet({ user, onClose }: { user: UserDTO; onClose: (msg?: strin
   return (
     <Sheet open title={`كلمة مرور ${user.displayName}`} onClose={() => onClose()}
       footer={<button className="btn btn-primary" disabled={busy || !online || password.length < 8} onClick={async () => {
-        if (await run(() => api(`/admin/users/${user.id}`, { method: "PATCH", body: patchBody(user, { password, mustChangePassword: mustChange }) }), "حُفظ الحساب.")) onClose("حُفظ الحساب.");
+        if (await run(() => api(`/admin/users/${user.id}`, { method: "PATCH", body: { password, mustChangePassword: mustChange } }), "حُفظ الحساب.")) onClose("حُفظ الحساب.");
       }}>حفظ</button>}>
       {note}
       <Field label="كلمة مرور جديدة" hint="8 أحرف على الأقل. تغييرها يُخرج الحساب من كل أجهزته.">

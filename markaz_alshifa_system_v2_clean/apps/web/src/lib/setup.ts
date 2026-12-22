@@ -14,7 +14,7 @@ export function setupGaps(data: Pick<Bootstrap, "branches" | "circles" | "teache
     const sup = users.filter((u) => u.workspace === "supervisor" && u.branchIds.includes(b.id));
     if (sup.some((u) => u.isActive)) continue;
     out.push({
-      id: `sup-${b.id}`, section: "users", title: `فرع ${b.name} بلا مشرف`, path: `people/branch-${b.id}`, action: "اربطه", branchId: b.id, icon: "user-plus",
+      id: `sup-${b.id}`, section: "users", title: `فرع ${b.name} بلا مشرف`, path: sup[0] ? `people/u${sup[0].id}` : `people/branch-${b.id}`, action: sup[0] ? "فعّله" : "اربطه", branchId: b.id, icon: "user-plus",
       detail: sup[0] ? `${sup[0].displayName} موقوف` : "",
     });
   }

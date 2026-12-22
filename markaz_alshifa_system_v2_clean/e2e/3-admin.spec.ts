@@ -120,3 +120,11 @@ test("لا يفتح الإحصاء ولا إدخال المشرف", async ({ pag
     await expect(notFound(page), p).toBeVisible();
   }
 });
+
+test("الأشخاص: إزالة «بلا حلقة» تعيد القائمة كلها", async ({ page }) => {
+  await login(page, "admin");
+  await open(page, "people/idle");
+  await expect(page.getByRole("button", { name: "معلمون" })).toHaveAttribute("aria-pressed", "true");
+  await page.getByRole("link", { name: "بلا حلقة ✕" }).click();
+  await expect(page.getByRole("button", { name: "الكل" })).toHaveAttribute("aria-pressed", "true");
+});

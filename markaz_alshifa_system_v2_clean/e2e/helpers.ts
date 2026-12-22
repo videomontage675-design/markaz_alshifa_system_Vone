@@ -50,11 +50,11 @@ export async function fillWeek(page: Page) {
   await expect(page.getByRole("link", { name: "راجع الكشف وارفعه" })).toBeVisible();
 }
 
-/** «انتهيت» ثم «نعم، ارفع الكشف». */
+/** «راجع الكشف وارفعه» ثم «ارفع الكشف». */
 export async function uploadWeek(page: Page) {
   await page.getByRole("link", { name: "راجع الكشف وارفعه" }).click();
-  await expect(page.getByText("هل هذا صحيح؟")).toBeVisible();
-  await page.getByRole("button", { name: "نعم، ارفع الكشف" }).click();
+  await expect(page.getByRole("heading", { name: "راجع قبل الرفع" })).toBeVisible();
+  await page.getByRole("button", { name: "ارفع الكشف" }).click();
 }
 
 /** ينتظر تنزيلاً من زر، ويعيد اسم الملف. */

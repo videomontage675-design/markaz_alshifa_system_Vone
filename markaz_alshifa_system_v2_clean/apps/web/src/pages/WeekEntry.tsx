@@ -206,17 +206,20 @@ function EntryForm({ data, circle, week, submission, failed, reviewing, focus, o
     }
   }
 
-  const head = (trailing: ReactNode) => (
+  const head = (trailing: ReactNode, title: ReactNode = <b>{circle.name}</b>) => (
     <header className="week-head">
       <a className="back" href={href(showReview || focus ? page : "circles")} aria-label={showReview ? "تعديل" : "رجوع"}><NavIcon name="back" /></a>
-      <b>{circle.name}</b>
+      {title}
       {trailing}
     </header>
   );
   const bar = head(<small>{weekLabel(week)}</small>);
   const saveNotice = saveFailed && <Notice tone="error">تعذّر الحفظ على هذا الجهاز. أفرغ مساحة فيه، ولا تغلق الصفحة قبل الرفع.</Notice>;
 
-  if (showReview) return <>{bar}{saveNotice}<Review rows={rows} female={female} meetingDays={meetingDays} gradeCodes={gradeCodes} onSend={send} /></>;
+  if (showReview) {
+    const title = <span className="week-title"><h1>راجع قبل الرفع</h1><small>{circle.name} · {weekLabel(week)}</small></span>;
+    return <>{head(null, title)}{saveNotice}<Review rows={rows} female={female} meetingDays={meetingDays} gradeCodes={gradeCodes} grades={data.grades} page={page} onSend={send} /></>;
+  }
 
   const asked = submission?.editRequest?.status === "allowed" ? submission.editRequest.fields : null;
   const searching = rows.length > SEARCH_FROM;

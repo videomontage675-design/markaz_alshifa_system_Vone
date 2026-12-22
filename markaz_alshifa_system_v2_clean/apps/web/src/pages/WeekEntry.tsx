@@ -228,6 +228,19 @@ function EntryForm({ data, circle, week, submission, failed, reviewing, focus, o
   const saved = shown.filter((r) => r.done);
   const n = (r: Row) => rows.indexOf(r) + 1;
 
+  const status = (
+    <>
+      {failed?.failed && (
+        <Notice tone="error">
+          لم يُقبل آخر رفع: {failed.failed.message}
+          {failed.failed.details.length > 0 && <ul>{failed.failed.details.slice(0, 6).map((d, i) => <li key={i}>{d.message}</li>)}</ul>}
+          <button className="btn btn-quiet btn-sm" onClick={() => dismissFailed(failed.cmd)}>فهمت</button>
+        </Notice>
+      )}
+      {submission && <p className="entry-hint"><span className="badge" data-tone="warn">مفتوح للتعديل</span>{asked && <> موضع الخطأ: {asked.map((f) => EDIT_FIELD_LABELS[f]).join("، ")}</>}</p>}
+    </>
+  );
+
   // طالب واحد في الشاشة (التصميم المعتمد): بطاقته، و«حفظ» ينقل إلى التالي
   const one = focus === undefined ? undefined : rows.find((r) => r.s.id === focus);
   if (one) {
@@ -239,6 +252,7 @@ function EntryForm({ data, circle, week, submission, failed, reviewing, focus, o
           {rows.map((r) => <i key={r.s.id} data-state={r === one ? "now" : r.done ? "done" : undefined} />)}
         </div>
         {saveNotice}
+        {status}
         <ol className="one-list">
           <Card key={one.s.id} r={one} female={female} meetingDays={meetingDays} grades={data.grades}
             problem={tried === one.s.id ? one.missing : null} last={!left.some((x) => x !== one)}
@@ -254,16 +268,7 @@ function EntryForm({ data, circle, week, submission, failed, reviewing, focus, o
     <>
       {bar}
       {saveNotice}
-      {failed?.failed && (
-        <Notice tone="error">
-          لم يُقبل آخر رفع: {failed.failed.message}
-          {failed.failed.details.length > 0 && <ul>{failed.failed.details.slice(0, 6).map((d, i) => <li key={i}>{d.message}</li>)}</ul>}
-          <button className="btn btn-quiet btn-sm" onClick={() => dismissFailed(failed.cmd)}>فهمت</button>
-        </Notice>
-      )}
-      {submission
-        ? <p className="entry-hint"><span className="badge" data-tone="warn">مفتوح للتعديل</span>{asked && <> موضع الخطأ: {asked.map((f) => EDIT_FIELD_LABELS[f]).join("، ")}</>}</p>
-        : null}
+      {status}
 
       {searching && <input className="input" type="search" autoComplete="off" aria-label={`بحث عن ${w("طالب", "طالبة")}`} placeholder={`بحث عن ${w("طالب", "طالبة")}…`} value={text} onChange={(e) => setText(e.target.value)} />}
 

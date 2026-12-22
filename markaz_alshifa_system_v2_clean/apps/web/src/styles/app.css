@@ -228,6 +228,17 @@ input[type="checkbox"] { width: 20px; height: 20px; accent-color: var(--brown-90
 .ros-row .decide-text { flex: 1; min-inline-size: 0; color: var(--ink); text-decoration: none; }
 .chip-icon { display: inline-flex; align-items: center; gap: 6px; padding-inline: var(--s3); }
 .chip-icon .nav-icon { inline-size: 18px; block-size: 18px; }
+button.decide-row { inline-size: 100%; font: inherit; color: inherit; text-align: start; cursor: pointer; }
+.sup-card { display: flex; align-items: center; gap: var(--s3); padding: var(--s3) var(--s4); background: var(--surface); border: 1px solid var(--line); border-radius: 18px; }
+.sup-card .chip { display: grid; place-items: center; text-decoration: none; }
+.card-return { display: grid; gap: var(--s3); padding: var(--s3); background: var(--surface); border: 1px solid var(--error-soft, #E8B4AE); border-radius: 18px; }
+.card-return .decide-row { padding: 0; min-block-size: 0; border: 0; background: none; }
+.return-note { margin: 0; padding: var(--s2) var(--s3); background: var(--cream); border-radius: 12px; font-size: var(--fs-md); }
+.month-sum { margin: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; padding: var(--s4); background: var(--brown-700); color: var(--on-accent); border-radius: 20px; text-align: center; }
+.month-sum div { display: flex; flex-direction: column; }
+.month-sum dd { order: -1; margin: 0; font-size: 24px; font-weight: 800; }
+.month-sum dd[data-tone="error"] { color: #F2B8B2; }
+.month-sum dt { font-size: 13px; color: var(--cream-2); }
 .act-list { display: grid; gap: var(--s2); }
 .act-row { inline-size: 100%; min-block-size: 64px; padding: var(--s2) var(--s3); display: flex; align-items: center; gap: var(--s3); background: var(--surface); border: 1px solid var(--line); border-radius: 16px; color: var(--ink); text-decoration: none; text-align: start; font: 700 var(--fs-md) var(--font-body); cursor: pointer; }
 .act-row[data-tone="error"] { color: var(--error); }

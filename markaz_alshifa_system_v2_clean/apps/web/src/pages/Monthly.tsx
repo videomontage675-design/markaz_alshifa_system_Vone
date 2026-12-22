@@ -1,78 +1,21 @@
 // التقارير الشهرية (ق-11): القائمة، والتفاصيل، والاعتماد أو الإعادة.
 import { useState } from "react";
 import {
-  currentMonth, currentWeekStart, fromToColumns, isMonthOver, MONTHLY_STATUS_LABELS, monthLabel, numbered, placeCells,
-  previousMonth, SIGN_ALL, weekLabel, type MonthlyDTO, type MonthlyListItem, can } from "@alshifa/domain";
+  currentWeekStart, fromToColumns, isMonthOver, MONTHLY_STATUS_LABELS, monthLabel, numbered, placeCells,
+  SIGN_ALL, weekLabel, type MonthlyDTO, type MonthlyListItem, can } from "@alshifa/domain";
 import type { User } from "../lib/api";
 import { api, download, errorText } from "../lib/api";
 import { useFetch } from "../lib/useFetch";
 import { useSync } from "../lib/sync";
 import { countNoun, dateTime, rangeText } from "../lib/format";
-import { go, href } from "../lib/router";
+import { href } from "../lib/router";
 import { Badge, Notice, PageHead, Sheet } from "../components/ui";
 import { NavIcon } from "../components/Icon";
 import { Paper } from "../components/Paper";
-import { SupervisorReportTabs } from "./Supervisor";
-import { MonthPicker } from "../components/PeriodPicker";
 import { printPage, Stale } from "./report-parts";
 
-// ═══ التقارير الشهرية: القائمة (ق-11) ════════════════════════════
-
 const STATUS_TONE = { draft: "warn", approved: "ok", returned: "error" } as const;
-
-/** التقرير يُستخرج وحده (R21): المشرف يصحّح ما أُعيد إليه فقط. وقائمة المديرة في ManagerReports.tsx. */
-const isMyTurn = (user: User, i: MonthlyListItem) => can(user, "week.submit") && i.status === "returned";
-
 const statusLabel = (status: MonthlyListItem["status"], month: string) => (status === "draft" && !isMonthOver(month) ? "لم ينتهِ الشهر" : MONTHLY_STATUS_LABELS[status]);
-
-export function MonthlyList({ month: m, user }: { month?: string; user: User }) {
-  const month = m ?? previousMonth(currentMonth());
-  const { data, error, staleAt } = useFetch<{ items: MonthlyListItem[] }>(`/monthly?month=${month}`);
-  const items = data?.items ?? [];
-  const mine = items.filter((i) => isMyTurn(user, i));
-  const rest = items.filter((i) => !mine.includes(i));
-  const branches = [...new Map(rest.map((i) => [i.branchId, i.branchName])).entries()];
-  const many = new Set(items.map((i) => i.branchId)).size > 1;
-  const row = (i: MonthlyListItem, withBranch: boolean) => (
-    <li key={i.circleId}>
-      <a className="circle-card" href={href(`month/${i.circleId}/${month}`)}>
-        <span className="row-main">
-          <span className="title">{i.circleName}</span>
-          <span className="sub">{withBranch && many ? `فرع ${i.branchName} · ` : ""}{i.missingWeeks ? `لم يُرفع ${countNoun(i.missingWeeks, { one: "أسبوع واحد", two: "أسبوعان", few: "أسابيع", many: "أسبوعاً" })}` : "كل الأسابيع مرفوعة"}</span>
-        </span>
-        <span className="pill" data-tone={mine.includes(i) ? "action" : STATUS_TONE[i.status] === "ok" ? "done" : STATUS_TONE[i.status] === "error" ? "error" : undefined}>
-          {mine.includes(i) ? "أُرجع إليك" : statusLabel(i.status, month)}
-        </span>
-      </a>
-    </li>
-  );
-  return (
-    <>
-      <PageHead title="التقارير" />
-      {user.workspace === "supervisor" && <SupervisorReportTabs current="monthly" />}
-      <MonthPicker value={month} onChange={(x) => go(`monthly/${x}`)} />
-      <Stale at={staleAt} />
-      {error && !data && <Notice tone="error">{error}</Notice>}
-      {mine.length > 0 && (
-        <section className="group">
-          <h2 className="group-title">بانتظارك <span className="num">({mine.length})</span></h2>
-          <ul className="cards">{mine.map((i) => row(i, true))}</ul>
-        </section>
-      )}
-      {branches.length > 0 && (
-        <details className="others" open={mine.length === 0 || items.length <= 6}>
-          <summary><span>{mine.length ? "بقية الحلقات" : "الحلقات"} <span className="num">({rest.length})</span></span></summary>
-          {branches.map(([id, name]) => (
-            <section key={id} className="group">
-              {many && <h3 className="group-title">فرع {name}</h3>}
-              <ul className="cards">{rest.filter((i) => i.branchId === id).map((i) => row(i, false))}</ul>
-            </section>
-          ))}
-        </details>
-      )}
-    </>
-  );
-}
 
 // ═══ التقرير الشهري: التفاصيل والاعتماد (ق-11) ═════════════════════
 

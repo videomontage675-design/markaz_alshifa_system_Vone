@@ -16,7 +16,7 @@ import { Ring } from "../components/Ring";
 import { arCount, isPastDeadline } from "../lib/insights";
 import { go, href, replace } from "../lib/router";
 import { ScopePicker } from "../components/ScopePicker";
-import { Empty, Notice, PageHead, SubTabs } from "../components/ui";
+import { Empty, Notice, PageHead } from "../components/ui";
 import { Tiles } from "../components/Tiles";
 import { ExcelPanel } from "./ExcelPanel";
 import { WEEKDAYS } from "./Home";
@@ -325,9 +325,6 @@ export function PickExcel() {
     </div>
   );
 }
-
-const TABS: [string, string][] = [["sheets", "الكشوف"], ["period", "تقرير فترة"], ["monthly", "التقارير الشهرية"]];
-export const SupervisorReportTabs = ({ current }: { current: "sheets" | "period" | "monthly" }) => <SubTabs items={TABS} current={current} label="أنواع التقارير" />;
 
 // ═══ تقرير فترة (R25): أي فترة في حدود ما يضبطه مسؤول النظام ═══════════
 

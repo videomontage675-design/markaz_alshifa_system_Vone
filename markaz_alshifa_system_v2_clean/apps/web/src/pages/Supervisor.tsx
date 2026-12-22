@@ -1,7 +1,7 @@
 // شاشات المشرف: الرئيسية، و«حلقاتي» (كشوف الأسبوع)، وكشوف الأسابيع المرفوعة، واختيار حلقة لملف Excel.
 import { Praise } from "../components/Praise";
 import { useEffect, useState } from "react";
-import { addWeeks, saturdayLabel, currentMonth, currentWeekStart, monthOfWeek, previousMonth, weekLabel, type CircleDTO, type MonthlyListItem, type PeriodChoice } from "@alshifa/domain";
+import { saturdayLabel, currentMonth, currentWeekStart, monthOfWeek, previousMonth, weekLabel, type CircleDTO, type MonthlyListItem, type PeriodChoice } from "@alshifa/domain";
 import { useSync } from "../lib/sync";
 import { liveCircles } from "../lib/live";
 import { useFetch } from "../lib/useFetch";
@@ -23,9 +23,6 @@ import { WEEKDAYS } from "./Home";
 import { RangeReport } from "./ManagerReports";
 import { checkPeriod, PeriodPicker, savedChoice } from "../components/PeriodPicker";
 
-/** بيانات الجهاز تحمل ما رُفع في آخر 12 أسبوعاً. */
-const WEEKS_KNOWN = 12;
-
 const STATE: Record<SheetState, { text: string; tone?: string }> = {
   fix: { text: "تحتاج تصحيحاً", tone: "error" },
   reopened: { text: "مفتوحة للتعديل", tone: "warn" },
@@ -34,10 +31,10 @@ const STATE: Record<SheetState, { text: string; tone?: string }> = {
   asked: { text: "طُلب تعديلها", tone: "warn" },
   done: { text: "✓ رُفعت", tone: "ok" },
 };
-const isOpen = (s: SheetState) => s === "fix" || s === "reopened" || s === "todo";
-const sheetHref = (circleId: number, week: string, s: SheetState) => href(isOpen(s) ? `week/${circleId}/${week}` : `report/week/${circleId}/${week}`);
+export const isOpen = (s: SheetState) => s === "fix" || s === "reopened" || s === "todo";
+export const sheetHref = (circleId: number, week: string, s: SheetState) => href(isOpen(s) ? `week/${circleId}/${week}` : `report/week/${circleId}/${week}`);
 
-const CIRCLES = { one: "حلقة واحدة", two: "حلقتان", few: "حلقات", many: "حلقة" };
+export const CIRCLES = { one: "حلقة واحدة", two: "حلقتان", few: "حلقات", many: "حلقة" };
 
 function Name({ c, extra }: { c: CircleDTO; extra?: string }) {
   const { data } = useSync();
@@ -277,25 +274,6 @@ export function Circles({ week: past }: { week?: string }) {
 }
 
 // ═══ أسبوع سابق ══════════════════════════════════════════════════
-
-export function PastWeeks() {
-  const { data, outbox } = useSync();
-  if (!data) return null;
-  // لا نعرض أسابيع قبل بدء العمل بالنظام، ولا أسبوعاً لم يكن فيه فرع من فروعه قد بدأ (R27)
-  const first = data.submissions.reduce((a, s) => (s.weekStart < a ? s.weekStart : a), addWeeks(currentWeekStart(), -4));
-  const weeks = Array.from({ length: WEEKS_KNOWN }, (_, i) => addWeeks(currentWeekStart(), -i - 1)).filter((w) => w >= first && liveCircles(data, w).length > 0);
-  return (
-    <div className="narrow">
-      <PageHead back={href("sheets")} title="أسابيع سابقة" />
-      <ul className="plain-list">
-        {weeks.map((w) => {
-          const left = liveCircles(data, w).filter((c) => isOpen(sheetState(data, outbox, c.id, w))).length;
-          return <li key={w}><a href={href(`at/${w}`)}><b>{weekLabel(w)}</b>{left ? <span>بقي {arCount(left, CIRCLES)}</span> : <span data-tone="ok">✓ مكتمل</span>}</a></li>;
-        })}
-      </ul>
-    </div>
-  );
-}
 
 // ═══ ملفات Excel: اختيار الحلقة ══════════════════════════════════
 

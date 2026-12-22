@@ -310,7 +310,7 @@ object-src 'none';
 - تطبيق الاختبار الآلي على كل جدول جديد.
 - عدم فتح views أو functions للدورين العامين.
 
-اختبار الوصول العام في [db-access.test.ts](/D:/Development/markaz_alshifa_system_v1/prototype/apps/api/src/db-access.test.ts) يُعد شرطاً لدمج أي ترحيل قاعدة (Migration).
+اختبار الوصول العام في [db-access.test.ts](../../markaz_alshifa_system_v2_clean/apps/api/test/db-access.test.ts) يُعد شرطاً لدمج أي ترحيل قاعدة (Migration).
 
 ### 7.3 القيود الخطيرة
 

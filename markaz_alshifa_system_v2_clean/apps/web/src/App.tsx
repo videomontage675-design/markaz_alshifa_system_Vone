@@ -155,7 +155,7 @@ export function App() {
       </Sheet>
       {actions.length > 0 && (
         <Sheet open={quick} title="إجراء سريع" onClose={() => setQuick(false)}>
-          {user.workspace === "supervisor" && !teacher && <NextEntry onGo={() => setQuick(false)} />}
+          {quick && user.workspace === "supervisor" && !teacher && <NextEntry onGo={() => setQuick(false)} />}
           <div className="quick-grid">
             {actions.map(([path, label, icon]) => (
               <a key={path} href={href(path)} onClick={() => setQuick(false)}>

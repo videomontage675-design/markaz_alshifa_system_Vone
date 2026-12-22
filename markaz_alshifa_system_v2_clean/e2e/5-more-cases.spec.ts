@@ -7,13 +7,13 @@ import { LAST_MONTH, login, open, PASSWORD, WEEK } from "./helpers";
 test.describe.configure({ mode: "serial" });
 
 /** أسماء طلاب الحلقة المعروضين بترتيب الدفتر. */
-const roster = (page: Page) => page.locator("ol.students li .title").allTextContents();
+const roster = (page: Page) => page.locator("ol.students li .decide-text b").allTextContents();
 
 /** يفتح لوحة Excel لأول حلقة كشفها مفتوح. */
 async function openExcel(page: Page) {
   await open(page, "pick/excel");
   await expect(page.getByRole("heading", { name: "ملفات Excel" })).toBeVisible();
-  await page.locator("ul.plain-list li button").first().click();
+  await page.locator("ul.decide-rows li button.decide-row").first().click();
   await expect(page.getByRole("dialog")).toContainText("العمل بقالب Excel");
 }
 
@@ -70,6 +70,7 @@ test("طلاب الحلقة: ترتيب الدفتر، وتغيير الحالة
   expect(before.length).toBeGreaterThan(3);
 
   // الترتيب: الأول ينزل درجة
+  await page.getByRole("button", { name: "ترتيب", exact: true }).click();
   await page.getByRole("button", { name: "أسفل في الدفتر" }).first().click();
   await expect(page.getByText("تغيّر ترتيب الدفتر.")).toBeVisible();
   await expect.poll(() => roster(page)).toEqual([before[1], before[0], ...before.slice(2)]);
@@ -79,7 +80,8 @@ test("طلاب الحلقة: ترتيب الدفتر، وتغيير الحالة
 
   // الحالة: «خاتم» يخرجه من المنتظمين إلى قائمة الخاتمين والمغادرين
   const khatim = before[2]!;
-  await page.locator("ol.students li", { hasText: khatim }).getByRole("button", { name: "إجراء" }).click();
+  await page.locator("ol.students li", { hasText: khatim }).getByRole("button", { name: /^خيارات/ }).click();
+  await page.getByRole("dialog").getByRole("button", { name: "أخرجه من الحلقة" }).click();
   await page.getByRole("dialog").getByRole("radio", { name: "خاتم" }).click();
   await expect(page.getByText(`تغيّرت حالة ${khatim} إلى «خاتم».`)).toBeVisible();
   await expect(page.locator("ol.students").getByText(khatim)).toHaveCount(0);
@@ -88,8 +90,9 @@ test("طلاب الحلقة: ترتيب الدفتر، وتغيير الحالة
 
   // النقل: إلى حلقة 5، ويظهر فيها
   const moved = before[3]!;
-  await page.locator("ol.students li", { hasText: moved }).getByRole("button", { name: "إجراء" }).click();
+  await page.locator("ol.students li", { hasText: moved }).getByRole("button", { name: /^خيارات/ }).click();
   const sheet = page.getByRole("dialog");
+  await sheet.getByRole("button", { name: "انقله إلى حلقة أخرى" }).click();
   const choose = sheet.getByLabel("الحلقة الجديدة");
   await expect(choose.locator("option")).not.toHaveCount(1);
   const target = await choose.locator("option").evaluateAll((os) =>
@@ -153,7 +156,7 @@ test("الإدارة: تغيير كلمة مرور مشرف", async ({ page }) =
   await page.locator("form button[type=submit]").click();
   await expect(page.getByRole("alert").or(page.locator(".notice"))).toContainText(/غير صحيح/);
   await login(page, "sup.dhayah", NEW);
-  await expect(page.locator(".brand-user strong")).toContainText("مشرف ضية");
+  await expect(page.locator(".brand-user strong")).toHaveText("ضية");
 });
 
 test("الشهري: «اعتمديها كلها» تعتمد السليمة دفعة واحدة", async ({ page }) => {

@@ -1,7 +1,7 @@
 // الإدخال الأسبوعي (ق-03، ق-05، ق-06، ق-13): بطاقة لكل طالب كسطر الدفتر، معبأة من آخر تسميع (ADR-0008).
 // «حفظ» يطويها إلى سطر وينتقل إلى التالي، ومن بقي في الأعلى دائماً.
 // كل لمسة تُحفظ على الجهاز فوراً، والرفع يمر بالطابور فيعمل دون اتصال. وما رُفع صار للعرض فقط (R16).
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import {
   canSubmit, compareProgress, currentWeekStart, EDIT_FIELD_LABELS, normalizeArabic, shortNames, validateWeeklyEntry, weekLabel,
   weekRoster, type Bootstrap, type CircleDTO, type Issue, type Range, type StoredRecord, type StudentDTO, type SubmissionDTO,
@@ -14,6 +14,9 @@ import { branchOf, isFinalRejection, nextTask } from "../lib/tasks";
 import { go, href } from "../lib/router";
 import { Notice } from "../components/ui";
 import { Star } from "../components/Star";
+import { Ring } from "../components/Ring";
+import { NavIcon } from "../components/Icon";
+import { rangeText } from "../lib/format";
 import { WeekReport } from "./WeekReport";
 import { Card, summary } from "./week-entry/Card";
 import { Review } from "./week-entry/Review";
@@ -21,7 +24,7 @@ import { Review } from "./week-entry/Review";
 /** البحث يظهر حين يطول الكشف فقط. */
 const SEARCH_FROM = 10;
 
-export function WeekEntry({ circleId, week, reviewing }: { circleId: number; week: string; reviewing: boolean }) {
+export function WeekEntry({ circleId, week, reviewing, focus }: { circleId: number; week: string; reviewing: boolean; focus?: number }) {
   const { data, outbox } = useSync();
   const [sent, setSent] = useState(false);
   const [busy, setBusy] = useState(false);
@@ -44,7 +47,7 @@ export function WeekEntry({ circleId, week, reviewing }: { circleId: number; wee
   if ((queued && (!queued.failed || isFinalRejection(queued))) || submission?.locked) return <WeekReport circleId={circleId} week={week} supervisor />;
   return (
     <EntryForm key={submission?.revision ?? 0} data={data} circle={circle} week={week} submission={submission} failed={queued}
-      reviewing={reviewing} onSend={() => setSent(true)} />
+      reviewing={reviewing} focus={focus} onSend={() => setSent(true)} />
   );
 }
 
@@ -99,8 +102,8 @@ export interface Row {
   fullyAbsent: boolean;
 }
 
-function EntryForm({ data, circle, week, submission, failed, reviewing, onSend }: {
-  data: Bootstrap; circle: CircleDTO; week: string; submission?: SubmissionDTO; failed?: OutboxItem; reviewing: boolean; onSend: () => void;
+function EntryForm({ data, circle, week, submission, failed, reviewing, focus, onSend }: {
+  data: Bootstrap; circle: CircleDTO; week: string; submission?: SubmissionDTO; failed?: OutboxItem; reviewing: boolean; focus?: number; onSend: () => void;
 }) {
   const circleId = circle.id;
   const revision = submission?.revision ?? 0;
@@ -112,7 +115,6 @@ function EntryForm({ data, circle, week, submission, failed, reviewing, onSend }
   const [draft, setDraft] = useState<Draft | null>(null);
   const [tried, setTried] = useState<number | null>(null);
   /** بطاقة محفوظة فُتحت للتصحيح: تبقى في مكانها حتى تُحفظ من جديد */
-  const [reopened, setReopened] = useState<number | null>(null);
   const [text, setText] = useState("");
   const [saveFailed, setSaveFailed] = useState(false);
   const sending = useRef(false);
@@ -176,19 +178,16 @@ function EntryForm({ data, circle, week, submission, failed, reviewing, onSend }
   };
   /** أي تغيير يُحفظ على الجهاز فوراً، والبطاقة تنتظر «حفظ» من جديد */
   const edit = (r: Row, entry: DraftEntry) => change({ id: r.s.id, entry, done: false });
-  /** إلى بطاقة الطالب، بعد أن يأخذ من حُفظ مكانه في الأسفل */
-  const show = (id: number | undefined) => setTimeout(() => {
-    const el = id === undefined ? null : document.getElementById(`st-${id}`);
-    el?.scrollIntoView({ block: "start", behavior: "smooth" });
-    el?.focus({ preventScroll: true });
-  }, 60);
+  const page = `week/${circleId}/${week}`;
   const save = (r: Row) => {
     if (r.missing) return setTried(r.s.id);
-    setTried(null); setReopened(null); setText("");
+    setTried(null);
     change({ id: r.s.id, entry: r.entry, done: true });
-    // التالي بعده في الدفتر، وإلا أول من بقي
+    // التالي بعده في الدفتر، وإلا أول من بقي، وإلا صفحة الحلقة
     const at = rows.indexOf(r);
-    show((rows.slice(at + 1).find((x) => !x.done) ?? left.find((x) => x !== r))?.s.id);
+    const next = rows.slice(at + 1).find((x) => !x.done) ?? left.find((x) => x !== r);
+    window.scrollTo(0, 0);
+    go(next ? `${page}/s/${next.s.id}` : page);
   };
 
   async function send() {
@@ -207,32 +206,30 @@ function EntryForm({ data, circle, week, submission, failed, reviewing, onSend }
     }
   }
 
-  const bar = (
-    <header className="entry-bar">
-      <a href={href(showReview ? `week/${circleId}/${week}` : "circles")}>→ {showReview ? "تعديل" : "رجوع"}</a>
-      <strong>{circle.name}</strong>
-      <span>{weekLabel(week)}</span>
+  const head = (trailing: ReactNode, title: ReactNode = <b>{circle.name}</b>) => (
+    <header className="week-head">
+      <a className="back" href={href(showReview || focus ? page : "circles")} aria-label={showReview ? "تعديل" : "رجوع"}><NavIcon name="back" /></a>
+      {title}
+      {trailing}
     </header>
   );
+  const bar = head(<small>{weekLabel(week)}</small>);
   const saveNotice = saveFailed && <Notice tone="error">تعذّر الحفظ على هذا الجهاز. أفرغ مساحة فيه، ولا تغلق الصفحة قبل الرفع.</Notice>;
 
-  if (showReview) return <>{bar}{saveNotice}<Review rows={rows} female={female} meetingDays={meetingDays} gradeCodes={gradeCodes} onSend={send} /></>;
+  if (showReview) {
+    const title = <span className="week-title"><h1>راجع قبل الرفع</h1><small>{circle.name} · {weekLabel(week)}</small></span>;
+    return <>{head(null, title)}{saveNotice}<Review rows={rows} female={female} meetingDays={meetingDays} gradeCodes={gradeCodes} grades={data.grades} page={page} onSend={send} /></>;
+  }
 
   const asked = submission?.editRequest?.status === "allowed" ? submission.editRequest.fields : null;
-  const current = left[0]?.s.id;
   const searching = rows.length > SEARCH_FROM;
   const key = normalizeArabic(text);
   const shown = rows.filter((r) => !searching || normalizeArabic(r.s.fullName).includes(key));
-  // من بقي في الأعلى، ومن حُفظ سطر في الأسفل
-  const saved = shown.filter((r) => r.done || r.s.id === reopened);
-  const card = (r: Row) => (
-    <Card key={r.s.id} r={r} n={rows.indexOf(r) + 1} female={female} meetingDays={meetingDays} grades={data.grades}
-      current={r.s.id === (reopened ?? current)} problem={tried === r.s.id ? r.missing : null} onEdit={(e) => edit(r, e)} onSave={() => save(r)} />
-  );
-  return (
+  const saved = shown.filter((r) => r.done);
+  const n = (r: Row) => rows.indexOf(r) + 1;
+
+  const status = (
     <>
-      {bar}
-      {saveNotice}
       {failed?.failed && (
         <Notice tone="error">
           لم يُقبل آخر رفع: {failed.failed.message}
@@ -240,40 +237,94 @@ function EntryForm({ data, circle, week, submission, failed, reviewing, onSend }
           <button className="btn btn-quiet btn-sm" onClick={() => dismissFailed(failed.cmd)}>فهمت</button>
         </Notice>
       )}
-      {submission
-        ? <p className="entry-hint"><b>الكشف مفتوح للتعديل.</b> {asked && <>موضع الخطأ: {asked.map((f) => EDIT_FIELD_LABELS[f]).join("، ")}. </>}صحّح الخطأ واضغط «حفظ»، ثم ارفع الكشف من جديد.</p>
-        : null}
+      {submission && <p className="entry-hint"><span className="badge" data-tone="warn">مفتوح للتعديل</span>{asked && <> موضع الخطأ: {asked.map((f) => EDIT_FIELD_LABELS[f]).join("، ")}</>}</p>}
+    </>
+  );
+
+  // طالب واحد في الشاشة (التصميم المعتمد): بطاقته، و«حفظ» ينقل إلى التالي
+  const one = focus === undefined ? undefined : rows.find((r) => r.s.id === focus);
+  if (one) {
+    const before = rows[rows.indexOf(one) - 1];
+    return (
+      <>
+        {head(<strong role="status"><span className="num">{n(one)}</span> <small>من <span className="num">{rows.length}</span></small></strong>)}
+        <div className="week-steps" aria-hidden>
+          {rows.map((r) => <i key={r.s.id} data-state={r === one ? "now" : r.done ? "done" : undefined} />)}
+        </div>
+        {saveNotice}
+        {status}
+        <ol className="one-list">
+          <Card key={one.s.id} r={one} female={female} meetingDays={meetingDays} grades={data.grades}
+            problem={tried === one.s.id ? one.missing : null} last={!left.some((x) => x !== one)}
+            prev={before ? { href: href(`${page}/s/${before.s.id}`), label: w("الطالب السابق", "الطالبة السابقة") } : { href: href(page), label: "رجوع إلى الحلقة" }}
+            onEdit={(e) => edit(one, e)} onSave={() => save(one)} />
+        </ol>
+      </>
+    );
+  }
+
+  const go1 = left[0];
+  return (
+    <>
+      {bar}
+      {saveNotice}
+      {status}
 
       {searching && <input className="input" type="search" autoComplete="off" aria-label={`بحث عن ${w("طالب", "طالبة")}`} placeholder={`بحث عن ${w("طالب", "طالبة")}…`} value={text} onChange={(e) => setText(e.target.value)} />}
 
-      <ol className="ec-cards" aria-label={`من بقي من ${w("طلاب", "طالبات")} الحلقة`}>{shown.filter((r) => !saved.includes(r)).map(card)}</ol>
-      {saved.length > 0 && (
-        <section className="group">
-          <h2 className="home-title">حُفظ {w("لهم", "لهن")} (<span className="num">{saved.length}</span>)</h2>
-          <ol className="ec-cards">
-            {saved.map((r) => (r.s.id === reopened ? card(r) : (
-              <li key={r.s.id} id={`st-${r.s.id}`} className="ec-sum">
-                <button type="button" aria-label={`تعديل ${r.name}`} onClick={() => { setReopened(r.s.id); show(r.s.id); }}>
-                  <span className="ec-n num">{rows.indexOf(r) + 1}</span>
-                  <span><b>{r.name}</b><small>{summary(r, data.grades, female)}</small></span>
-                  <span aria-hidden>✓</span>
-                </button>
+      {rows.length > 0 && (
+        <section className="cw-card">
+          <Ring done={rows.length - left.length} of={rows.length} />
+          <span className="decide-text">
+            <b role="status">{left.length ? `بقي ${left.length} من ${rows.length}` : w("أُدخل الجميع", "أُدخلت الجميع")}</b>
+            <small>{saved.length ? "محفوظ على الجهاز · لم يُرفع" : weekLabel(week)}</small>
+          </span>
+          <a className="icon-btn" href={href(`circle/${circleId}`)} aria-label="دفتر الحلقة"><NavIcon name="person" /></a>
+        </section>
+      )}
+
+      {shown.some((r) => !r.done) && (
+        <section aria-labelledby="cw-left">
+          <h2 id="cw-left" className="home-title">لم {w("يُدخل", "تُدخل")} <span className="num count-soft">({shown.filter((r) => !r.done).length})</span></h2>
+          <ol className="decide-rows">
+            {shown.filter((r) => !r.done).map((r) => (
+              <li key={r.s.id}>
+                <a className="decide-row" href={href(`${page}/s/${r.s.id}`)}>
+                  <span className="decide-icon num" data-tone={r.s.status === "dropout" ? "error" : undefined}>{n(r)}</span>
+                  <span className="decide-text"><b>{r.name}</b>
+                    <small>{r.s.status === "dropout" ? w("منقطع", "منقطعة") : r.before ? `آخر حفظ: ${rangeText(r.before)}` : "لا سجل سابق"}</small></span>
+                  <NavIcon name="chev" />
+                </a>
               </li>
-            )))}
+            ))}
           </ol>
         </section>
+      )}
+      {saved.length > 0 && (
+        <details className="cw-done" open={!left.length}>
+          <summary>{w("أُدخلوا", "أُدخلن")} (<span className="num">{saved.length}</span>)</summary>
+          <ol>
+            {saved.map((r) => (
+              <li key={r.s.id}>
+                <a href={href(`${page}/s/${r.s.id}`)} aria-label={`تعديل ${r.name}`}>
+                  <b>{r.name}</b><small>{summary(r, data.grades, female)}</small>
+                </a>
+              </li>
+            ))}
+          </ol>
+        </details>
       )}
       {rows.length > 0 && !shown.length && <p className="sub">لا أحد بهذا الاسم.</p>}
       {!rows.length && <Notice>لا {w("طلاب", "طالبات")} في هذه الحلقة لهذا الأسبوع. <a href={href(`circle/${circleId}`)}>أضف {w("طالباً", "طالبة")}</a></Notice>}
 
       {rows.length > 0 && (
-        <div className="actionbar">
-          {left.length ? (
-            <button type="button" className="entry-left" onClick={() => show(current)}>
-              <span role="status">بقي <b className="num">{left.length}</b> من <b className="num">{rows.length}</b></span>
-              <span className="bar" aria-hidden><span style={{ inlineSize: `${100 - (left.length / rows.length) * 100}%` }} /></span>
-            </button>
-          ) : <a className="btn btn-primary btn-big" href={href(`week/${circleId}/${week}/review`)}>انتهيت، راجع الكشف</a>}
+        <div className="actionbar cw-bar">
+          {go1 ? (
+            <>
+              <a className="btn btn-primary btn-big" href={href(`${page}/s/${go1.s.id}`)}>{saved.length ? `أكمل من ${w("الطالب", "الطالبة")} ${n(go1)}` : "ابدأ الإدخال"}</a>
+              <button type="button" className="btn btn-quiet btn-big" disabled>ارفع</button>
+            </>
+          ) : <a className="btn btn-primary btn-big" href={href(`${page}/review`)}>راجع الكشف وارفعه</a>}
         </div>
       )}
     </>

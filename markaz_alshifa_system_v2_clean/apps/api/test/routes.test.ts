@@ -135,6 +135,12 @@ describe("التنبيهات واشتراك الإشعارات", () => {
     expect((await call("admin", "/admin/settings", "PUT", { admin_phone: "abc" })).status).toBe(400);
     expect((await call("admin", "/admin/settings", "PUT", { admin_phone: "+967 770 000 000" })).status).toBe(200);
     expect(await help()).toBe("967770000000");
+    // رقم محلي بلا رمز الدولة يفتح محادثة خاطئة؛ و«00» في أوله تُحذف
+    for (const bad of ["770000000", "0770000000"]) {
+      expect((await call("admin", "/admin/settings", "PUT", { admin_phone: bad })).status).toBe(400);
+    }
+    expect((await call("admin", "/admin/settings", "PUT", { admin_phone: "00967770000001" })).status).toBe(200);
+    expect(await help()).toBe("967770000001");
     expect((await call("admin", "/admin/settings", "PUT", { admin_phone: "" })).status).toBe(200);
     expect(await help()).toBeNull();
   });
@@ -146,5 +152,21 @@ describe("التنبيهات واشتراك الإشعارات", () => {
     expect((await call("admin", `/admin/users/${id}`, "PATCH", { ...rest, password: "temp-pass-77", mustChangePassword: true })).status).toBe(200);
     const r = (await (await login("sup.dhayah", "temp-pass-77")).json()) as any;
     expect(r.user.mustChangePassword).toBe(true);
+    // ولو كان التغيير الذاتي معطّلاً، تُغيَّر الكلمة المؤقتة
+    expect((await call("admin", "/admin/settings", "PUT", { password_change_enabled: false })).status).toBe(200);
+    tokens.tmp = ((await (await login("sup.dhayah", "temp-pass-77")).json()) as any).token;
+    expect((await call("tmp", "/auth/change-password", "POST", { password: "own-pass-88" })).status).toBe(200);
+    expect((await call("tmp", "/auth/change-password", "POST", { password: "own-pass-99" })).status).toBe(403);
+    expect((await call("admin", "/admin/settings", "PUT", { password_change_enabled: true })).status).toBe(200);
+  });
+
+  it("كلمة دائمة يضعها المسؤول (المفتاح مطفأ) تزيل إلزام التغيير السابق", async () => {
+    const id = (await db.query<{ id: number }>("select id from users where username = 'sup.dhayah'"))[0]!.id;
+    const u = (await call("admin", "/admin/users")).body.users.find((x: any) => x.id === id);
+    const { overrides: _o, roleLabel: _l, workspace: _w, scope: _s, ...rest } = u;
+    await call("admin", `/admin/users/${id}`, "PATCH", { ...rest, password: "temp-pass-55", mustChangePassword: true });
+    expect((await call("admin", `/admin/users/${id}`, "PATCH", { ...rest, password: "perm-pass-55", mustChangePassword: false })).status).toBe(200);
+    const r = (await (await login("sup.dhayah", "perm-pass-55")).json()) as any;
+    expect(r.user.mustChangePassword).toBe(false);
   });
 });

@@ -78,7 +78,8 @@ export function People({ arg, me }: { arg?: string; me: User }) {
     <div className="admin-page">
       <PageHead title="الأشخاص" actions={<a className="icon-btn" href={href("people/new")} aria-label="شخص جديد"><NavIcon name="user-plus" /></a>} />
       {err && <Notice tone="error">{err}</Notice>}
-      <div aria-live="polite">{msg && <Notice tone="ok">{msg}</Notice>}{note}</div>
+      <div aria-live="polite">{msg && <Notice tone="ok">{msg}</Notice>}{note}
+        {arg?.startsWith("branch-") && !can(me, "access.manage") && <Notice tone="warn">ربط المشرف يحتاج صلاحية إدارة الحسابات.</Notice>}</div>
       <label className="find-box"><NavIcon name="search" />
         <input className="input" type="search" autoComplete="off" aria-label="ابحث بالاسم" placeholder="ابحث بالاسم" value={text} onChange={(e) => setText(e.target.value)} />
       </label>

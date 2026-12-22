@@ -66,7 +66,8 @@ export function App() {
     setSession(next);
     location.hash = href("account");
   };
-  if (user.mustChangePassword && passwordChangeEnabled) {
+  // الكلمة المؤقتة تُغيَّر دائماً، أياً كان إعداد التغيير الذاتي
+  if (user.mustChangePassword) {
     return <ChangePassword required onChanged={passwordChanged} />;
   }
   const pending = sync.outbox.filter((i) => !i.failed).length + sync.dailyOutbox.filter((i) => !i.failed).length;

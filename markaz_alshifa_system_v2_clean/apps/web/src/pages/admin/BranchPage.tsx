@@ -101,7 +101,9 @@ function CircleSheet({ branchId, circle, onClose }: { branchId: number; circle?:
   const teachers = data.teachers.filter((t) => t.branchId === branchId && (t.isActive || t.id === circle?.teacherId));
   const save = async () => {
     const ok = circle
-      ? await run(() => api(`/admin/circles/${circle.id}`, { method: "PATCH", body: { name: f.name, teacherId: f.teacherId, meetingDays: f.meetingDays, status: f.status } }), "حُفظت الحلقة.")
+      ? await run(() => api(`/admin/circles/${circle.id}`, { method: "PATCH", body: { name: f.name, meetingDays: f.meetingDays, status: f.status,
+        // المعلم يُرسل إن تغيّر فقط: الحلقة التي أُوقف معلمها تُعدَّل دون اختيار غيره
+        ...(f.teacherId !== circle.teacherId ? { teacherId: f.teacherId } : {}) } }), "حُفظت الحلقة.")
       : await run(() => api("/admin/circles", { body: { name: f.name, branchId, teacherId: f.teacherId, gender: f.gender, meetingDays: f.meetingDays } }), `أُضيفت ${f.name}.`);
     if (ok) onClose(circle ? "حُفظت الحلقة." : `أُضيفت ${f.name}.`);
   };

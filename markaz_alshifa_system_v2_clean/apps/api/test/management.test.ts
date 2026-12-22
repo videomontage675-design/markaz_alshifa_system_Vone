@@ -355,3 +355,17 @@ describe("تصدير الجدول", () => {
     expect(one.worksheets[0]!.columnCount).toBe(2);
   });
 });
+
+describe("تعديل حلقة أُوقف معلمها", () => {
+  it("تُعدَّل دون إرسال المعلم، ولا يُقبل معلم موقوف إن أُرسل", async () => {
+    const c = b.circles[b.circles.length - 1]!;
+    await db.query("update teachers set is_active = false where id = $1", [c.teacherId]);
+    try {
+      expect((await call("admin", `/admin/circles/${c.id}`, "PATCH", { name: c.name, status: "inactive" })).status).toBe(200);
+      expect((await call("admin", `/admin/circles/${c.id}`, "PATCH", { name: c.name, teacherId: c.teacherId })).status).toBe(400);
+    } finally {
+      await db.query("update teachers set is_active = true where id = $1", [c.teacherId]);
+      await call("admin", `/admin/circles/${c.id}`, "PATCH", { status: "active" });
+    }
+  });
+});

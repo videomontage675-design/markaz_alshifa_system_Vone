@@ -1,80 +1,36 @@
-// الإعداد: الحسابات، وأدوارها، وما مُنح لكل حساب أو سُحب منه زيادة على دوره (ADR-0017).
+// نافذة الحساب (إنشاء أو تعديل) ونافذة أذوناته (ADR-0017). تُفتح من «الأشخاص» ومن صفحة الفرع.
 // الأدوار تأتي من الخادم (جدول roles): دور جديد يظهر هنا دون تعديل هذه الشاشة.
-import { useEffect, useState } from "react";
-import { can, effectivePermissions, PERMISSION_GROUPS, PERMISSION_LIST, PERMISSION_SHORT, type Permission, type PermissionOverride, type RoleDTO, type UserDTO } from "@alshifa/domain";
-import { api, errorText } from "../../lib/api";
+import { useState } from "react";
+import { effectivePermissions, PERMISSION_GROUPS, PERMISSION_LIST, PERMISSION_SHORT, type Permission, type PermissionOverride, type RoleDTO, type UserDTO } from "@alshifa/domain";
+import { api } from "../../lib/api";
 import { useSync } from "../../lib/sync";
-import type { User } from "../../lib/api";
-import { Badge, Field, Notice, Segmented, Sheet } from "../../components/ui";
-import { useAction } from "./parts";
+import { Field, Segmented, Sheet } from "../../components/ui";
+import { SwitchRow, useAction } from "./parts";
 
-type Draft = Partial<UserDTO> & { password?: string; email?: string; mustChangePassword?: boolean };
-type Catalog = { roles: RoleDTO[]; permissions: Record<Permission, string> };
+export type Draft = Partial<UserDTO> & { password?: string; email?: string; mustChangePassword?: boolean };
+export type Catalog = { roles: RoleDTO[]; permissions: Record<Permission, string> };
 
-export function Users({ arg, me }: { arg?: string; me: User }) {
+/** حساب جديد يبدأ بدور «واحد لكل فرع» (المشرف)، ومعه فرعه إن فُتح من فرع بلا مشرف. */
+export const freshDraft = (catalog: Catalog | null, branchId?: number): Draft =>
+  ({ role: catalog?.roles.find((r) => r.onePerBranch)?.code ?? "supervisor", branchIds: branchId ? [branchId] : [], circleIds: [], password: "", mustChangePassword: true });
+
+export function AccountSheet({ draft, users, catalog, onClose }: { draft: Draft; users: UserDTO[]; catalog: Catalog | null; onClose: (msg?: string) => void }) {
   const { data } = useSync();
   const { run, busy, note } = useAction();
-  const [users, setUsers] = useState<UserDTO[] | null>(null);
-  const [catalog, setCatalog] = useState<Catalog | null>(null);
-  const [err, setErr] = useState<string | null>(null);
-  const fresh = (): Draft => ({ role: catalog?.roles.find((r) => r.onePerBranch)?.code ?? "supervisor", branchIds: [], circleIds: [], password: "", mustChangePassword: true });
-  const [edit, setEdit] = useState<Draft | null>(null);
-  const [perms, setPerms] = useState<UserDTO | null>(null);
-  /** تأكيد حفظ الأذونات: النافذة تُغلق عند النجاح، فيظهر هنا */
-  const [savedFor, setSavedFor] = useState<string | null>(null);
-  const load = () => api<{ users: UserDTO[] }>("/admin/users").then((r) => setUsers(r.users)).catch((e) => setErr(errorText(e)));
-  useEffect(() => {
-    void load();
-    if (can(me, "access.manage")) void api<Catalog>("/admin/roles").then(setCatalog).catch((e) => setErr(errorText(e)));
-  }, []);
-  useEffect(() => { if (arg === "new" && catalog) setEdit(fresh()); }, [arg, catalog]);
+  const [edit, setEdit] = useState<Draft>(draft);
   if (!data) return null;
   const roleOf = (code?: string) => catalog?.roles.find((r) => r.code === code);
-  const isNew = edit && !edit.id;
-  const editRole = roleOf(edit?.role);
-  const orphan = arg?.startsWith("branch-") ? data.branches.find((b) => b.id === Number(arg.slice(7))) : undefined;
-  const linked = orphan && users?.some((u) => u.isActive && u.workspace === "supervisor" && u.branchIds.includes(orphan.id));
+  const isNew = !edit.id;
+  const editRole = roleOf(edit.role);
   return (
-    <section className="admin-section">
-      {note}{err && <Notice tone="error">{err}</Notice>}
-      {savedFor && <Notice tone="ok">حُفظت أذونات {savedFor}.</Notice>}
-      {orphan && users && !linked && <Notice>فرع {orphan.name} بلا مشرف.</Notice>}
-      <button className="btn btn-primary btn-sm" disabled={!catalog} onClick={() => setEdit(fresh())}>إضافة حساب</button>
-      {users && (
-        // بطاقة لكل حساب بدل الجدول: الجدول كان يتجاوز عرض الجوال (17 ديسمبر 2026). نمط بطاقات «الأدوار» المعتمد.
-        <ul className="account-cards">{users.map((u) => (
-          <li key={u.id} className="account-card" data-active={u.isActive}>
-            <div className="account-card-top">
-              <strong>{u.displayName}</strong>
-              {!u.isActive && <Badge tone="neutral">موقوف</Badge>}
-            </div>
-            <span className="ltr account-username">{u.username}</span>
-            <ul className="role-chips">
-              {/* الاسم الظاهر قد يكون اسم الدور نفسه: لا يُكرر */}
-              {u.roleLabel !== u.displayName && <li>{u.roleLabel}</li>}
-              {u.scope === "circles"
-                ? (u.circleIds?.length ? u.circleIds.map((id) => <li key={id}>{data.circles.find((c) => c.id === id)?.name ?? `حلقة ${id}`}</li>) : <li>بلا حلقة</li>)
-                : u.scope === "assigned"
-                  ? (u.branchIds.length ? u.branchIds.map((id) => <li key={id}>{data.branches.find((b) => b.id === id)?.name}</li>) : <li>بلا فرع</li>)
-                  : <li>كل الفروع</li>}
-              {u.overrides.length > 0 && <li className="exceptions"><span className="num">{u.overrides.length}</span> استثناء</li>}
-            </ul>
-            <div className="account-actions">
-              <button className="btn btn-quiet btn-sm" onClick={() => setEdit({ ...u, password: "" })}>تعديل</button>
-              {catalog && <button className="btn btn-quiet btn-sm" onClick={() => { setSavedFor(null); setPerms(u); }}>الأذونات</button>}
-            </div>
-          </li>
-        ))}</ul>
-      )}
-      {edit && (
-        <Sheet open title={isNew ? "حساب جديد" : `تعديل ${edit.displayName}`} onClose={() => setEdit(null)}
+    <Sheet open title={isNew ? "حساب جديد" : `تعديل ${edit.displayName}`} onClose={() => onClose()}
           footer={<button className="btn btn-primary" disabled={busy} onClick={async () => {
             const { overrides: _o, roleLabel: _l, workspace: _w, scope: _s, ...rest } = edit;
             const body = { ...rest, password: edit.password || undefined };
-            const ok = await run(() => isNew ? api("/admin/users", { body }) : api(`/admin/users/${edit.id}`, { method: "PATCH", body }),
-              isNew ? `أُنشئ حساب ${edit.username}. سلّم كلمة المرور لصاحبه شخصياً.` : "حُفظ الحساب.");
-            if (ok) { setEdit(null); void load(); }
+            const done = isNew ? `أُنشئ حساب ${edit.username}. سلّم كلمة المرور لصاحبه شخصياً.` : "حُفظ الحساب.";
+            if (await run(() => isNew ? api("/admin/users", { body }) : api(`/admin/users/${edit.id}`, { method: "PATCH", body }), done)) onClose(done);
           }}>حفظ</button>}>
+          {note}
           {isNew && <Field label="اسم المستخدم" hint="حروف لاتينية صغيرة وأرقام، مثل sup.anaqib">
             <input className="input ltr" autoCapitalize="none" value={edit.username ?? ""} onChange={(e) => setEdit({ ...edit, username: e.target.value })} /></Field>}
           <Field label="الاسم الظاهر"><input className="input" value={edit.displayName ?? ""} onChange={(e) => setEdit({ ...edit, displayName: e.target.value })} /></Field>
@@ -87,8 +43,7 @@ export function Users({ arg, me }: { arg?: string; me: User }) {
               <div className="actions-row">
                 <button type="button" className="btn btn-quiet btn-sm" onClick={() => setEdit({ ...edit, password: `M${crypto.randomUUID().replace(/-/g, "").slice(0, 12)}x` })}>توليد كلمة مؤقتة</button>
               </div>
-              <label className="check"><input type="checkbox" checked={edit.mustChangePassword !== false}
-                onChange={(e) => setEdit({ ...edit, mustChangePassword: e.target.checked })} /> تغيير كلمة المرور عند أول دخول</label>
+              <ul className="switch-list"><SwitchRow label="تغيير كلمة المرور عند أول دخول" on={edit.mustChangePassword !== false} onChange={(on) => setEdit({ ...edit, mustChangePassword: on })} /></ul>
               {edit.username && edit.password && (
                 <div className="actions-row">
                   <button type="button" className="btn btn-quiet btn-sm" onClick={() => navigator.clipboard?.writeText(`اسم المستخدم: ${edit.username}\nكلمة المرور: ${edit.password}\nالرابط: ${location.origin}${location.pathname}`)}>نسخ بيانات الدخول</button>
@@ -105,7 +60,7 @@ export function Users({ arg, me }: { arg?: string; me: User }) {
           {(editRole?.scope ?? edit.scope) === "assigned" && (
             <fieldset className="checks"><legend>فروع {editRole?.label ?? edit.roleLabel}</legend>
               {/* دور «واحد للفرع» (المشرف): ما له صاحب آخر من الدور نفسه لا يُختار حتى يُزال من حسابه */}
-              {data.branches.map((b) => ({ b, other: (editRole?.onePerBranch ?? true) ? users?.find((u) => u.id !== edit.id && u.role === edit.role && u.branchIds.includes(b.id)) : undefined }))
+              {data.branches.map((b) => ({ b, other: (editRole?.onePerBranch ?? true) ? users.find((u) => u.id !== edit.id && u.role === edit.role && u.branchIds.includes(b.id)) : undefined }))
                 .sort((x, y) => Number(Boolean(x.other)) - Number(Boolean(y.other))).map(({ b, other }) => (
                   <label key={b.id}><input type="checkbox" disabled={Boolean(other)} checked={edit.branchIds?.includes(b.id) ?? false}
                     onChange={(e) => setEdit({ ...edit, branchIds: e.target.checked ? [...(edit.branchIds ?? []), b.id] : (edit.branchIds ?? []).filter((x) => x !== b.id) })} /> {b.name}{other && ` (مع ${other.displayName})`}</label>
@@ -132,14 +87,11 @@ export function Users({ arg, me }: { arg?: string; me: User }) {
           {!isNew && <Segmented label="الحالة" value={edit.isActive ? "1" : "0"} onChange={(v) => setEdit({ ...edit, isActive: v === "1" })}
             options={[{ value: "1", label: "فعّال" }, { value: "0", label: "موقوف" }]} />}
         </Sheet>
-      )}
-      {perms && catalog && <Overrides user={perms} catalog={catalog} onClose={(saved) => { setSavedFor(saved ? perms.displayName : null); setPerms(null); if (saved) void load(); }} />}
-    </section>
   );
 }
 
 /** سيناريو 2: منح إذن لحساب أو سحبه منه دون تغيير دوره ولا الشيفرة. */
-function Overrides({ user, catalog, onClose }: { user: UserDTO; catalog: Catalog; onClose: (saved: boolean) => void }) {
+export function Overrides({ user, catalog, onClose }: { user: UserDTO; catalog: Catalog; onClose: (saved: boolean) => void }) {
   // التصميم المعتمد (17 ديسمبر 2026): الشكل 3 «مفتاح لكل صلاحية» في docs/design/account-permissions/options.png
   const { run, busy, note } = useAction();
   const fromRole = new Set(catalog.roles.find((r) => r.code === user.role)?.permissions ?? []);
@@ -156,19 +108,12 @@ function Overrides({ user, catalog, onClose }: { user: UserDTO; catalog: Catalog
       }}>حفظ</button>}>
       {note}
       {PERMISSION_GROUPS.map(([label, ps]) => (
-        <div key={label} className="switch-group" role="group" aria-label={label}>
-          <span className="switch-group-name">{label}</span>
-          {ps.map((p) => {
-            const differs = on.has(p) !== fromRole.has(p);
-            return (
-              <label key={p} className="switch-row" title={catalog.permissions[p]}>
-                <span>{PERMISSION_SHORT[p]}</span>
-                {differs && <span className="differs" aria-label="يختلف عن دوره" />}
-                <button type="button" role="switch" className="switch" aria-checked={on.has(p)} aria-label={PERMISSION_SHORT[p]} onClick={() => flip(p)} />
-              </label>
-            );
-          })}
-        </div>
+        <section key={label} aria-label={label}>
+          <h3 className="home-title">{label}</h3>
+          <ul className="switch-list">
+            {ps.map((p) => <SwitchRow key={p} label={PERMISSION_SHORT[p]} on={on.has(p)} differs={on.has(p) !== fromRole.has(p)} onChange={() => flip(p)} />)}
+          </ul>
+        </section>
       ))}
     </Sheet>
   );

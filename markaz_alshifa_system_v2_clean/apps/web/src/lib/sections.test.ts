@@ -11,8 +11,8 @@ describe("أقسام الصفحة الرئيسية", () => {
   it("الرقم لما يحتاج المشرف فعلاً، لا لكشوف الأسبوع التي لم تُرفع بعد", () => {
     const data = { students: [{ status: "dropout" }, { status: "regular" }] } as Bootstrap;
     const tasks = ["todo", "todo", "fix", "reopened"].map((state) => ({ state }) as Task);
-    expect(sectionCounts(data, tasks, 1)).toEqual({ circles: 2, reports: 1, dropouts: 1 });
-    expect(sectionCounts({ students: [] as unknown } as Bootstrap, [], 0)).toEqual({ circles: 0, reports: 0, dropouts: 0 });
+    expect(sectionCounts(data, tasks, 1)).toEqual({ sheets: 2, monthly: 1, dropouts: 1 });
+    expect(sectionCounts({ students: [] as unknown } as Bootstrap, [], 0)).toEqual({ sheets: 0, monthly: 0, dropouts: 0 });
   });
   it("«جديد» حتى يُفتح القسم، ولكل حساب على حدة", () => {
     const s = memory();

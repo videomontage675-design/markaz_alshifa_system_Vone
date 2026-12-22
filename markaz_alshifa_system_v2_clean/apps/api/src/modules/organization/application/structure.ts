@@ -116,6 +116,13 @@ export async function saveSettings(db: Db, user: AuthUser, b: Record<string, unk
     if (typeof b.password_change_enabled !== "boolean") throw badRequest("إعداد تغيير كلمة المرور غير صالح.");
     values.push(["password_change_enabled", b.password_change_enabled]);
   }
+  if (b.admin_phone !== undefined) {
+    // أرقام فقط بصيغة دولية دون «+» (كما يطلبها رابط واتساب)، أو فارغ لإزالته
+    const phone = b.admin_phone === null ? "" : typeof b.admin_phone === "string" ? b.admin_phone.replace(/[\s+\-()]/g, "").replace(/[٠-٩]/g, (d) => String(d.charCodeAt(0) - 0x660)).replace(/^00/, "") : null;
+    // رقم محلي (يبدأ بصفر أو قصير بلا رمز الدولة) يفتح محادثة خاطئة في واتساب
+    if (phone === null || (phone !== "" && !/^[1-9]\d{9,14}$/.test(phone))) throw badRequest("جوال مسؤول النظام غير صحيح: أرقام فقط مع رمز الدولة، مثل 967770000000.");
+    values.push(["admin_phone", phone || null]);
+  }
   if (b.upload_deadline !== undefined) {
     const d = b.upload_deadline as { weekday?: unknown; time?: unknown };
     const time = typeof d?.time === "string" && /^([01]\d|2[0-3]):[0-5]\d$/.test(d.time) ? d.time : null;

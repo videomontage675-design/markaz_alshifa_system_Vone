@@ -82,6 +82,8 @@ export interface Bootstrap {
     upload_deadline: { weekday: number; time: string };
     default_direction: Direction;
     password_change_enabled: boolean;
+    /** جوال مسؤول النظام بصيغة دولية دون «+»، لزر «راسل مسؤول النظام» في شاشة الدخول. null: لم يُضبط */
+    admin_phone: string | null;
   } & TimeSettings;
   /** رفع الأسابيع في النطاق، لآخر 12 أسبوعاً */
   submissions: SubmissionDTO[];

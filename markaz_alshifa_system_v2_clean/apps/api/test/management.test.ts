@@ -355,3 +355,35 @@ describe("تصدير الجدول", () => {
     expect(one.worksheets[0]!.columnCount).toBe(2);
   });
 });
+
+describe("تعديل حلقة أُوقف معلمها", () => {
+  it("تُعدَّل دون إرسال المعلم، ولا يُقبل معلم موقوف إن أُرسل", async () => {
+    const c = b.circles[b.circles.length - 1]!;
+    await db.query("update teachers set is_active = false where id = $1", [c.teacherId]);
+    try {
+      expect((await call("admin", `/admin/circles/${c.id}`, "PATCH", { name: c.name, status: "inactive" })).status).toBe(200);
+      expect((await call("admin", `/admin/circles/${c.id}`, "PATCH", { name: c.name, teacherId: c.teacherId })).status).toBe(400);
+    } finally {
+      await db.query("update teachers set is_active = true where id = $1", [c.teacherId]);
+      await call("admin", `/admin/circles/${c.id}`, "PATCH", { status: "active" });
+    }
+  });
+});
+
+describe("حساب معلم حلقته موقوفة", () => {
+  it("تُغيَّر كلمته ويُوقف حسابه بإرسال التغيير وحده", async () => {
+    const c = b.circles[0]!;
+    const id = (await db.query<{ id: number }>("select id from users where username = 'teacher1'"))[0]!.id;
+    await db.query("update circles set status = 'inactive' where id = $1", [c.id]);
+    try {
+      expect((await call("admin", `/admin/users/${id}`, "PATCH", { password: "new-pass-66", mustChangePassword: false })).status).toBe(200);
+      expect((await call("admin", `/admin/users/${id}`, "PATCH", { isActive: false })).status).toBe(200);
+      expect((await call("admin", `/admin/users/${id}`, "PATCH", { isActive: true })).status).toBe(200);
+      // الحلقات تبقى كما هي حين لا تُرسل
+      const u = (await call("admin", "/admin/users")).body.users.find((x: any) => x.id === id);
+      expect(u.circleIds).toEqual([c.id]);
+    } finally {
+      await db.query("update circles set status = 'active' where id = $1", [c.id]);
+    }
+  });
+});

@@ -11,7 +11,7 @@ test("كلمة مرور خاطئة تُرفض، والصحيحة تُدخل", as
   await page.locator("form button[type=submit]").click();
   await expect(page.getByRole("alert").or(page.locator(".notice"))).toContainText(/غير صحيح/);
   await login(page, "sup.wadi");
-  await expect(page.locator(".brand-user strong")).toContainText("مشرف وبرة والعين والوادي");
+  await expect(page.locator(".brand-user strong")).toContainText("وبرة · العين · الوادي");
 });
 
 test("حلقاتي: تصفية الحلقات بالفرع", async ({ page }) => {
@@ -31,9 +31,10 @@ test("حلقاتي: تصفية الحلقات بالفرع", async ({ page }) =>
 test("إدخال أسبوع كامل ورفعه", async ({ page }) => {
   await login(page, "sup.wadi");
   await open(page, `week/1/${WEEK}`);
-  // بطاقة ناقصة لا تُحفظ: تبقى مفتوحة برسالة
-  const first = page.locator("li.ec[data-current]");
-  await first.getByRole("button", { name: "حفظ", exact: true }).click();
+  // صفحة الحلقة أولاً، ثم بطاقة ناقصة لا تُحفظ: تبقى مفتوحة برسالة
+  await page.getByRole("link", { name: "ابدأ الإدخال" }).click();
+  const first = page.locator("li.one[data-current]");
+  await first.getByRole("button", { name: /^حفظ/ }).click();
   await expect(first.getByRole("alert")).toBeVisible();
   await fillWeek(page);
   await uploadWeek(page);
@@ -96,6 +97,13 @@ test("الطلاب: البحث، وإضافة طالب إلى الحلقة", asy
   await page.getByRole("button", { name: "إضافة", exact: true }).click();
   await expect(page.getByText("أُضيف عمر خالد سعيد الوهمي.")).toBeVisible();
   await expect(page.getByRole("link", { name: "عمر خالد سعيد الوهمي" })).toBeVisible();
+  // «إجراء سريع ← طالب جديد»: اختيار الحلقة، ثم الإضافة، ثم دفترها
+  await open(page, "students/new");
+  await page.getByRole("dialog").getByRole("button", { name: /حلقة/ }).first().click();
+  await page.getByLabel("الاسم رباعياً").fill("سعد عمر خالد الوهمي");
+  await page.getByRole("button", { name: "إضافة", exact: true }).click();
+  await expect(page).toHaveURL(/#\/circle\/\d+$/);
+  await expect(page.getByRole("link", { name: "سعد عمر خالد الوهمي" })).toBeVisible();
 });
 
 test("الخروج يعيد إلى شاشة الدخول", async ({ page }) => {

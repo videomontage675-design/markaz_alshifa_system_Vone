@@ -11,7 +11,7 @@ import { EventBus, runDetached, type BackgroundRunner } from "../shared/events";
 import { ApiError, MAX_UPLOAD_BYTES, tooLarge } from "../shared/http";
 import { accessRoutes } from "../modules/access/index";
 import { authenticate, identityRoutes, publicIdentityRoutes } from "../modules/identity/index";
-import { organizationRoutes } from "../modules/organization/index";
+import { organizationRoutes, publicOrganizationRoutes } from "../modules/organization/index";
 import { studentRoutes } from "../modules/students/index";
 import { dailyRoutes } from "../modules/daily/index";
 import { weeklyRoutes } from "../modules/weekly/index";
@@ -86,6 +86,7 @@ export function createApp(db: Db, config: AppConfig) {
     return c.json({ ok: true });
   });
   app.route("/", publicIdentityRoutes(ctx));
+  app.route("/", publicOrganizationRoutes(ctx));
 
   // كل ما بعد هذا يتطلب جلسة
   const a = new Hono<Env>();

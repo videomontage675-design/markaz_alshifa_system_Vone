@@ -15,12 +15,13 @@ export interface Section {
   total?: number;
 }
 
+// مهام المشرف في الرئيسية (التصميم المعتمد في لوحة المشرف). حلقاتي والطلاب والتقارير في الشريط السفلي.
 export const SUPERVISOR_SECTIONS: Section[] = [
-  { key: "circles", path: "circles", label: "حلقاتي", icon: "book" },
-  { key: "students", path: "students", label: "الطلاب", icon: "person" },
-  { key: "reports", path: "sheets", label: "التقارير", icon: "report" },
+  { key: "sheets", path: "sheets", label: "الكشوف", icon: "report" },
+  { key: "monthly", path: "monthly", label: "تقارير الشهر", icon: "calendar" },
+  { key: "weeks", path: "weeks", label: "أسابيع سابقة", icon: "clock" },
+  { key: "period", path: "period", label: "تقرير فترة", icon: "chart" },
   { key: "dropouts", path: "dropouts", label: "المنقطعون", icon: "away" },
-  { key: "weeks", path: "weeks", label: "أسابيع سابقة", icon: "calendar" },
   { key: "excel", path: "pick/excel", label: "ملفات Excel", icon: "table" },
 ];
 
@@ -48,8 +49,8 @@ export function managerSections(waiting: readonly Waiting[], list: readonly Sign
 /** ما يحتاج المشرف في كل قسم. كشوف الأسبوع التي لم يحن رفعها ليست منها: مكانها بطاقة الأسبوع. */
 export function sectionCounts(data: Bootstrap, tasks: readonly Task[], returned: number): Record<string, number> {
   return {
-    circles: tasks.filter((t) => t.state === "fix" || t.state === "reopened").length,
-    reports: returned,
+    sheets: tasks.filter((t) => t.state === "fix" || t.state === "reopened").length,
+    monthly: returned,
     dropouts: data.students.filter((s) => s.status === "dropout").length,
   };
 }

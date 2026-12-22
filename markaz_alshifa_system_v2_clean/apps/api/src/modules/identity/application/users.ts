@@ -78,6 +78,12 @@ export async function saveUser(db: Db, user: AuthUser, id: number | null, b: Rec
                 password_hash = coalesce($4, password_hash), email = case when $6 then $5 else email end where id = $1`,
         [id, b.displayName === undefined ? null : str(b.displayName, "الاسم الظاهر", 80),
          typeof b.isActive === "boolean" ? b.isActive : null, hash, email ?? null, email !== undefined]);
+      // كلمة يسلّمها المسؤول لمن نسي كلمته: مؤقتة، يغيّرها صاحبها عند دخوله التالي
+      // وإن أُطفئ المفتاح فالكلمة دائمة، ويزول أي إلزام سابق
+      if (hash && typeof b.mustChangePassword === "boolean") {
+        await q.query("update users set must_change_password = $2, temporary_password_expires_at = $3 where id = $1",
+          [id, b.mustChangePassword, b.mustChangePassword ? new Date(Date.now() + 7 * 24 * 60 * 60 * 1000).toISOString() : null]);
+      }
       // تغيير كلمة المرور أو إيقاف الحساب يُنهي جلساته
       if (hash || b.isActive === false) {
         await q.query("update sessions set revoked_at = now() where user_id = $1 and revoked_at is null", [id]);
@@ -91,7 +97,8 @@ export async function saveUser(db: Db, user: AuthUser, id: number | null, b: Rec
 }
 
 export async function changePassword(db: Db, user: AuthUser, b: Record<string, unknown>, currentToken: string): Promise<void> {
-  if (user.passwordChangeEnabled === false) {
+  // الكلمة المؤقتة تُغيَّر دائماً، ولو كان التغيير الذاتي معطّلاً
+  if (user.passwordChangeEnabled === false && !user.mustChangePassword) {
     throw new ApiError(403, "FORBIDDEN", "تغيير كلمة المرور معطّل حالياً من مسؤول النظام.");
   }
   const password = str(b.password, "كلمة المرور الجديدة", 100);

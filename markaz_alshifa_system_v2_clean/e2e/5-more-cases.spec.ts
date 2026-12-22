@@ -7,13 +7,13 @@ import { LAST_MONTH, login, open, PASSWORD, WEEK } from "./helpers";
 test.describe.configure({ mode: "serial" });
 
 /** أسماء طلاب الحلقة المعروضين بترتيب الدفتر. */
-const roster = (page: Page) => page.locator("ol.students li .title").allTextContents();
+const roster = (page: Page) => page.locator("ol.students li .decide-text b").allTextContents();
 
 /** يفتح لوحة Excel لأول حلقة كشفها مفتوح. */
 async function openExcel(page: Page) {
   await open(page, "pick/excel");
   await expect(page.getByRole("heading", { name: "ملفات Excel" })).toBeVisible();
-  await page.locator("ul.plain-list li button").first().click();
+  await page.locator("ul.decide-rows li button.decide-row").first().click();
   await expect(page.getByRole("dialog")).toContainText("العمل بقالب Excel");
 }
 
@@ -70,6 +70,7 @@ test("طلاب الحلقة: ترتيب الدفتر، وتغيير الحالة
   expect(before.length).toBeGreaterThan(3);
 
   // الترتيب: الأول ينزل درجة
+  await page.getByRole("button", { name: "ترتيب", exact: true }).click();
   await page.getByRole("button", { name: "أسفل في الدفتر" }).first().click();
   await expect(page.getByText("تغيّر ترتيب الدفتر.")).toBeVisible();
   await expect.poll(() => roster(page)).toEqual([before[1], before[0], ...before.slice(2)]);
@@ -79,7 +80,8 @@ test("طلاب الحلقة: ترتيب الدفتر، وتغيير الحالة
 
   // الحالة: «خاتم» يخرجه من المنتظمين إلى قائمة الخاتمين والمغادرين
   const khatim = before[2]!;
-  await page.locator("ol.students li", { hasText: khatim }).getByRole("button", { name: "إجراء" }).click();
+  await page.locator("ol.students li", { hasText: khatim }).getByRole("button", { name: /^خيارات/ }).click();
+  await page.getByRole("dialog").getByRole("button", { name: "أخرجه من الحلقة" }).click();
   await page.getByRole("dialog").getByRole("radio", { name: "خاتم" }).click();
   await expect(page.getByText(`تغيّرت حالة ${khatim} إلى «خاتم».`)).toBeVisible();
   await expect(page.locator("ol.students").getByText(khatim)).toHaveCount(0);
@@ -88,8 +90,9 @@ test("طلاب الحلقة: ترتيب الدفتر، وتغيير الحالة
 
   // النقل: إلى حلقة 5، ويظهر فيها
   const moved = before[3]!;
-  await page.locator("ol.students li", { hasText: moved }).getByRole("button", { name: "إجراء" }).click();
+  await page.locator("ol.students li", { hasText: moved }).getByRole("button", { name: /^خيارات/ }).click();
   const sheet = page.getByRole("dialog");
+  await sheet.getByRole("button", { name: "انقله إلى حلقة أخرى" }).click();
   const choose = sheet.getByLabel("الحلقة الجديدة");
   await expect(choose.locator("option")).not.toHaveCount(1);
   const target = await choose.locator("option").evaluateAll((os) =>
@@ -106,40 +109,44 @@ test("طلاب الحلقة: ترتيب الدفتر، وتغيير الحالة
 test("الإدارة: تعديل فرع ومعلم وحلقة", async ({ page }) => {
   await login(page, "admin");
 
-  await open(page, "admin/branches");
-  await page.getByRole("row", { name: /فرع اختبار/ }).getByRole("button", { name: "تعديل" }).click();
+  await open(page, "branches");
+  await page.getByRole("link", { name: /^الاختبار/ }).click();
+  await page.getByRole("button", { name: "تعديل الفرع" }).click();
   let sheet = page.getByRole("dialog");
-  await sheet.getByLabel("اسم الفرع").fill("فرع التجربة");
+  await sheet.getByLabel("اسم الفرع").fill("التجربة");
   await sheet.getByRole("radio", { name: "موقوف" }).click();
   await sheet.getByRole("button", { name: "حفظ" }).click();
   await expect(page.getByText("حُفظ الفرع.")).toBeVisible();
-  const branch = page.getByRole("row", { name: /فرع التجربة/ });
-  await expect(branch).toContainText("موقوف");
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText("فرع التجربة");
+  await expect(page.locator(".page-head p")).toHaveText("موقوف");
 
-  await open(page, "admin/teachers");
-  await page.getByRole("row", { name: /الأستاذ اختبار الوهمي/ }).getByRole("button", { name: "تعديل" }).click();
+  await page.getByRole("navigation", { name: "أقسام الفرع" }).getByRole("link", { name: "الأشخاص" }).click();
+  await page.getByRole("button", { name: "خيارات الأستاذ اختبار الوهمي" }).click();
   sheet = page.getByRole("dialog");
   await sheet.getByLabel("الجوال").fill("771111111");
   await sheet.getByRole("button", { name: "حفظ" }).click();
   await expect(page.getByText("حُفظ.", { exact: true })).toBeVisible();
-  await expect(page.getByRole("row", { name: /الأستاذ اختبار الوهمي/ })).toContainText("771111111");
+  await page.getByRole("button", { name: "خيارات الأستاذ اختبار الوهمي" }).click();
+  await expect(page.getByRole("dialog").getByLabel("الجوال")).toHaveValue("771111111");
+  await page.getByRole("dialog").getByRole("button", { name: "إغلاق" }).click();
 
-  await open(page, "admin/circles");
-  await page.getByRole("row", { name: /حلقة الاختبار/ }).getByRole("button", { name: "تعديل" }).click();
+  await page.getByRole("navigation", { name: "أقسام الفرع" }).getByRole("link", { name: "الحلقات" }).click();
+  await page.getByRole("button", { name: "خيارات حلقة الاختبار" }).click();
   sheet = page.getByRole("dialog");
   await sheet.getByLabel("اسم الحلقة").fill("حلقة التجربة");
   await sheet.getByRole("radiogroup", { name: "أيام الانعقاد" }).getByRole("radio", { name: "5" }).click();
   await sheet.getByRole("button", { name: "حفظ" }).click();
   await expect(page.getByText("حُفظت الحلقة.")).toBeVisible();
-  const circle = page.getByRole("row", { name: /حلقة التجربة/ });
-  await expect(circle.getByRole("cell").nth(3)).toHaveText("5");
+  await expect(page.locator(".ros-row", { hasText: "حلقة التجربة" })).toContainText("5 أيام");
 });
 
 test("الإدارة: تغيير كلمة مرور مشرف", async ({ page }) => {
   const NEW = "new-pass-9";
   await login(page, "admin");
-  await open(page, "admin/users/password");
-  await page.locator(".account-card", { hasText: "sup.dhayah" }).getByRole("button", { name: "تعديل" }).click();
+  await open(page, "people");
+  await page.getByLabel("ابحث بالاسم").fill("sup.dhayah");
+  await page.locator(".ros-row").getByRole("button", { name: /^خيارات/ }).first().click();
+  await page.getByRole("dialog").getByRole("button", { name: "كلمة مرور جديدة" }).click();
   const sheet = page.getByRole("dialog");
   await sheet.getByLabel(/كلمة مرور جديدة/).fill(NEW);
   await sheet.getByRole("button", { name: "حفظ" }).click();
@@ -153,7 +160,11 @@ test("الإدارة: تغيير كلمة مرور مشرف", async ({ page }) =
   await page.locator("form button[type=submit]").click();
   await expect(page.getByRole("alert").or(page.locator(".notice"))).toContainText(/غير صحيح/);
   await login(page, "sup.dhayah", NEW);
-  await expect(page.locator(".brand-user strong")).toContainText("مشرف ضية");
+  // الكلمة التي يضعها المسؤول مؤقتة: يغيّرها المشرف عند دخوله
+  await page.getByLabel("كلمة المرور الجديدة").fill("own-pass-77");
+  await page.getByLabel("تأكيد كلمة المرور").fill("own-pass-77");
+  await page.getByRole("button", { name: "حفظ والدخول" }).click();
+  await expect(page.locator(".brand-user strong")).toHaveText("ضية");
 });
 
 test("الشهري: «اعتمديها كلها» تعتمد السليمة دفعة واحدة", async ({ page }) => {

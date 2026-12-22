@@ -1,6 +1,6 @@
 // «تقارير الشهر» عند المشرف بالتصميم المعتمد: الأرقام، ثم ما أعادته المديرة مع ملاحظتها، ثم بقية الحلقات.
 import { useState } from "react";
-import { currentMonth, isMonthOver, previousMonth, type MonthlyDTO, type MonthlyListItem } from "@alshifa/domain";
+import { can, currentMonth, isMonthOver, previousMonth, type MonthlyDTO, type MonthlyListItem } from "@alshifa/domain";
 import type { User } from "../lib/api";
 import { useFetch } from "../lib/useFetch";
 import { countNoun, dateTime, pct } from "../lib/format";
@@ -30,20 +30,23 @@ export function MonthlyList({ month: m, user }: { month?: string; user: User }) 
   const { data, error, staleAt } = useFetch<{ items: MonthlyListItem[] }>(`/monthly?month=${month}`);
   const [all, setAll] = useState(false);
   const items = data?.items ?? [];
-  const returned = items.filter((i) => i.status === "returned");
+  // «أُعيد إليك» لمن يصحّح الكشوف وحده، والإدارة ترى المُعاد صفاً بين الحلقات
+  const mine = can(user, "week.submit");
+  const back = items.filter((i) => i.status === "returned");
+  const returned = mine ? back : [];
   const approved = items.filter((i) => i.status === "approved");
   const waiting = items.filter((i) => i.status === "draft");
-  const rest = items.filter((i) => i.status !== "returned" && (all || i.status !== "approved"));
+  const rest = items.filter((i) => !returned.includes(i) && (all || i.status !== "approved"));
   const row = (i: MonthlyListItem) => {
-    const ok = i.status === "approved";
+    const ok = i.status === "approved", gone = i.status === "returned";
     const missing = i.missingWeeks ? `لم يُرفع ${countNoun(i.missingWeeks, { one: "أسبوع واحد", two: "أسبوعان", few: "أسابيع", many: "أسبوعاً" })}` : null;
     return (
       <li key={i.circleId}>
         <a className="decide-row" href={href(`month/${i.circleId}/${month}`)}>
-          <span className="decide-icon" data-tone={ok ? "ok" : undefined}><NavIcon name={ok ? "check" : "clock"} /></span>
+          <span className="decide-icon" data-tone={ok ? "ok" : gone ? "error" : undefined}><NavIcon name={ok ? "check" : gone ? "refresh" : "clock"} /></span>
           <span className="decide-text"><b>{i.circleName}</b>
             <small>{[i.branchName, i.attendanceRate !== null && `الحضور \u2066${pct(i.attendanceRate)}\u2069`, missing].filter(Boolean).join(" · ")}</small></span>
-          <span className="badge" data-tone={ok ? "ok" : "warn"}>{ok ? "معتمد" : isMonthOver(month) ? "بانتظار المديرة" : "لم ينتهِ الشهر"}</span>
+          <span className="badge" data-tone={ok ? "ok" : gone ? "error" : "warn"}>{ok ? "معتمد" : gone ? "أُعيد إلى المشرف" : isMonthOver(month) ? "بانتظار المديرة" : "لم ينتهِ الشهر"}</span>
         </a>
       </li>
     );
@@ -58,7 +61,7 @@ export function MonthlyList({ month: m, user }: { month?: string; user: User }) 
         <dl className="month-sum">
           <div><dd className="num">{approved.length}</dd><dt>معتمدة</dt></div>
           <div><dd className="num">{waiting.length}</dd><dt>بانتظار المديرة</dt></div>
-          <div><dd className="num" data-tone={returned.length ? "error" : undefined}>{returned.length}</dd><dt>أُعيد إليك</dt></div>
+          <div><dd className="num" data-tone={back.length ? "error" : undefined}>{back.length}</dd><dt>{mine ? "أُعيد إليك" : "أُعيدت"}</dt></div>
         </dl>
       )}
       {returned.length > 0 && (

@@ -1,13 +1,17 @@
-// الإعداد: الإعدادات العامة (موعد الرفع، ومدة الانقطاع، وحدود الفترات).
+// «الإعدادات» لمسؤول النظام: قائمة أقسام، وكل قسم صفحة بزر حفظ واحد. والأدوار قسم منها.
 import { useEffect, useState } from "react";
-import type { PeriodLimit } from "@alshifa/domain";
-import { api, errorText } from "../../lib/api";
+import { can, type Bootstrap, type PeriodLimit } from "@alshifa/domain";
+import { api, errorText, type User } from "../../lib/api";
 import { useSync } from "../../lib/sync";
-import { Field, Segmented } from "../../components/ui";
-import { useAction } from "./parts";
-import { WEEKDAYS } from "./Circles";
+import { href } from "../../lib/router";
+import { NavIcon, type IconName } from "../../components/Icon";
+import { Field, Notice, PageHead, Segmented } from "../../components/ui";
+import { SaveBar, SwitchRow, useAction } from "./parts";
 
-// ─── الإعدادات وسلّم التقدير ──────────────────────────────────
+type SettingsDTO = Bootstrap["settings"];
+
+export const WEEKDAYS = ["الأحد", "الاثنين", "الثلاثاء", "الأربعاء", "الخميس", "الجمعة", "السبت"];
+
 const MONTH_NAMES = ["يناير", "فبراير", "مارس", "أبريل", "مايو", "يونيو", "يوليو", "أغسطس", "سبتمبر", "أكتوبر", "نوفمبر", "ديسمبر"];
 
 /** حد الفترة: عدد ووحدة، أو بلا حد. */
@@ -40,119 +44,186 @@ function LimitField({ label, value, onChange }: { label: string; value: PeriodLi
   );
 }
 
-export function Settings() {
+type Section = "week" | "upload" | "attendance" | "accounts" | "grades" | "recitation";
+const TITLES: Record<Section, string> = {
+  week: "الأسبوع الدراسي والتقارير", upload: "الانقطاع والرفع", attendance: "حدود الحضور",
+  accounts: "الحسابات", grades: "سلّم التقدير", recitation: "أنواع التسميع",
+};
+const ltr = (t: string) => `\u2066${t}\u2069`;
+
+export function SettingsHome({ user }: { user: User }) {
   const { data } = useSync();
+  if (!data) return null;
+  const s = data.settings;
+  const row = (path: string, icon: IconName, title: string, sub?: string) => (
+    <li key={path}>
+      <a className="decide-row" href={href(path)}>
+        <span className="decide-icon"><NavIcon name={icon} /></span>
+        <span className="decide-text"><b>{title}</b>{sub && <small>{sub}</small>}</span>
+        <NavIcon name="chev" />
+      </a>
+    </li>
+  );
+  return (
+    <div className="admin-page">
+      <PageHead title="الإعدادات" />
+      <section aria-labelledby="set-center">
+        <h2 id="set-center" className="home-title">المركز</h2>
+        <ul className="decide-rows">
+          {row("settings/week", "calendar", TITLES.week, `آخر يوم: ${WEEKDAYS[s.study_last_day]}`)}
+          {row("settings/upload", "clock", TITLES.upload, `الموعد: ${WEEKDAYS[s.upload_deadline.weekday]} ${ltr(s.upload_deadline.time)}`)}
+          {row("settings/attendance", "chart", TITLES.attendance, `أقل من ${ltr(`${s.low_attendance}%`)}`)}
+          {row("settings/grades", "check", TITLES.grades)}
+          {row("settings/recitation", "book", TITLES.recitation)}
+          {can(user, "access.manage") && row("roles", "shield", "الأدوار والصلاحيات")}
+        </ul>
+      </section>
+      <section aria-labelledby="set-acc">
+        <h2 id="set-acc" className="home-title">الحسابات</h2>
+        <ul className="decide-rows">
+          {row("settings/accounts", "key", "تغيير كلمة المرور ذاتياً", s.password_change_enabled !== false ? "مسموح" : "ممنوع")}
+          {row("account", "person", "حسابي")}
+        </ul>
+      </section>
+    </div>
+  );
+}
+
+export function SettingsSection({ section }: { section: string }) {
+  const sec = (Object.keys(TITLES) as Section[]).find((k) => k === section);
+  if (!sec) return <Notice tone="error">القسم غير موجود. <a href={href("settings")}>الإعدادات</a></Notice>;
+  return (
+    <div className="admin-page">
+      <PageHead back={href("settings")} title={TITLES[sec]} />
+      {sec === "grades" ? <GradesForm /> : sec === "recitation" ? <RecitationForm /> : <GeneralForm section={sec} />}
+    </div>
+  );
+}
+
+/** الأقسام التي تُحفظ في الإعدادات العامة: كل قسم يعرض حقوله، والحفظ يرسل الإعدادات كلها. */
+function GeneralForm({ section }: { section: Exclude<Section, "grades" | "recitation"> }) {
+  const { data, online } = useSync();
   const { run, busy, note } = useAction();
-  const [s, setS] = useState(data?.settings);
-  const [grades, setGrades] = useState<{ code?: string; label: string; isActive: boolean }[] | null>(null);
-  const [recitationTypes, setRecitationTypes] = useState<{ code: string; label: string; isActive: boolean }[] | null>(null);
-  const [typeError, setTypeError] = useState<string | null>(null);
-  useEffect(() => {
-    api<{ grades: { code: string; label: string; isActive: boolean }[] }>("/admin/grades")
-      .then((r) => setGrades(r.grades)).catch(() => undefined);
-    api<{ items: { code: string; label: string; isActive: boolean }[] }>("/admin/daily/recitation-types")
-      .then((r) => setRecitationTypes(r.items)).catch((e) => setTypeError(errorText(e)));
-  }, []);
+  const [s, setS] = useState<SettingsDTO | undefined>(data?.settings);
   useEffect(() => { if (data && !s) setS(data.settings); }, [data, s]);
   if (!s) return null;
   return (
-    <section className="admin-section">
-      {note}
-      <form className="form" onSubmit={(e) => { e.preventDefault(); void run(() => api("/admin/settings", { method: "PUT", body: s }), "حُفظت الإعدادات."); }}>
-        <h3 className="group-title">تغيير كلمة المرور</h3>
-        <label className="check"><input type="checkbox" checked={s.password_change_enabled !== false}
-          onChange={(e) => setS({ ...s, password_change_enabled: e.target.checked })} /> السماح بتغيير كلمة المرور ذاتياً</label>
-        <h3 className="group-title">الانقطاع والرفع</h3>
-        <Field label="مدة الانقطاع (أسابيع متتالية من الغياب الكامل دون عذر)">
-          <select className="input" value={s.dropout_weeks} onChange={(e) => setS({ ...s, dropout_weeks: Number(e.target.value) })}>
-            {Array.from({ length: 12 }, (_, i) => i + 1).map((n) => <option key={n} value={n}>{n}</option>)}
-          </select></Field>
-        <div className="form-row">
-          <Field label="موعد الرفع الأسبوعي: اليوم">
-            <select className="input" value={s.upload_deadline.weekday} onChange={(e) => setS({ ...s, upload_deadline: { ...s.upload_deadline, weekday: Number(e.target.value) } })}>
-              {WEEKDAYS.map((d, i) => <option key={i} value={i}>{d}</option>)}
+    <>
+      <div aria-live="polite">{note}</div>
+      {section === "week" && (
+        <>
+          <div className="field"><span>آخر يوم دراسي في الأسبوع</span>
+            <Segmented label="آخر يوم دراسي" value={String(s.study_last_day)} onChange={(v) => setS({ ...s, study_last_day: Number(v) })}
+              options={[0, 1, 2, 3, 4, 5].map((i) => ({ value: String(i), label: WEEKDAYS[i]! }))} /></div>
+          <div className="form-row">
+            <Field label="بداية العام الدراسي: الشهر">
+              <select className="input" value={s.school_year_start?.month ?? ""} onChange={(e) => setS({ ...s, school_year_start: e.target.value ? { month: Number(e.target.value), day: s.school_year_start?.day ?? 1 } : null })}>
+                <option value="">لم تُضبط</option>
+                {MONTH_NAMES.map((m, i) => <option key={i} value={i + 1}>{m}</option>)}
+              </select></Field>
+            <Field label="اليوم">
+              <select className="input" value={s.school_year_start?.day ?? 1} disabled={!s.school_year_start}
+                onChange={(e) => setS({ ...s, school_year_start: { month: s.school_year_start!.month, day: Number(e.target.value) } })}>
+                {Array.from({ length: 31 }, (_, i) => i + 1).map((d) => <option key={d} value={d}>{d}</option>)}
+              </select></Field>
+          </div>
+          <LimitField label="أطول فترة تقرير للمشرف" value={s.report_max.supervisor} onChange={(v) => setS({ ...s, report_max: { ...s.report_max, supervisor: v } })} />
+          <LimitField label="أطول فترة تقرير للمديرة" value={s.report_max.manager} onChange={(v) => setS({ ...s, report_max: { ...s.report_max, manager: v } })} />
+        </>
+      )}
+      {section === "upload" && (
+        <>
+          <div className="form-row">
+            <Field label="موعد الرفع: اليوم">
+              <select className="input" value={s.upload_deadline.weekday} onChange={(e) => setS({ ...s, upload_deadline: { ...s.upload_deadline, weekday: Number(e.target.value) } })}>
+                {WEEKDAYS.map((d, i) => <option key={i} value={i}>{d}</option>)}
+              </select></Field>
+            <Field label="الساعة"><input className="input ltr" type="time" value={s.upload_deadline.time}
+              onChange={(e) => setS({ ...s, upload_deadline: { ...s.upload_deadline, time: e.target.value } })} /></Field>
+          </div>
+          <Field label="مدة الانقطاع (أسابيع غياب كامل دون عذر)">
+            <select className="input" value={s.dropout_weeks} onChange={(e) => setS({ ...s, dropout_weeks: Number(e.target.value) })}>
+              {Array.from({ length: 12 }, (_, i) => i + 1).map((n) => <option key={n} value={n}>{n}</option>)}
             </select></Field>
-          <Field label="الساعة"><input className="input ltr" type="time" value={s.upload_deadline.time}
-            onChange={(e) => setS({ ...s, upload_deadline: { ...s.upload_deadline, time: e.target.value } })} /></Field>
-        </div>
-        <div className="field"><span>اتجاه الحفظ الافتراضي للطالب الجديد</span>
-          <Segmented label="الاتجاه الافتراضي" value={s.default_direction} onChange={(default_direction) => setS({ ...s, default_direction })}
-            options={[{ value: "backward", label: "من الناس" }, { value: "forward", label: "من البقرة" }]} /></div>
-        <h3 className="group-title">الأسبوع الدراسي والتقارير</h3>
-        <Field label="آخر يوم دراسي في الأسبوع">
-          <select className="input" value={s.study_last_day} onChange={(e) => setS({ ...s, study_last_day: Number(e.target.value) })}>
-            {[0, 1, 2, 3, 4, 5].map((i) => <option key={i} value={i}>{WEEKDAYS[i]}</option>)}
-          </select></Field>
-        <div className="form-row">
-          <Field label="بداية العام الدراسي: الشهر">
-            <select className="input" value={s.school_year_start?.month ?? ""} onChange={(e) => setS({ ...s, school_year_start: e.target.value ? { month: Number(e.target.value), day: s.school_year_start?.day ?? 1 } : null })}>
-              <option value="">لم تُضبط</option>
-              {MONTH_NAMES.map((m, i) => <option key={i} value={i + 1}>{m}</option>)}
-            </select></Field>
-          <Field label="اليوم">
-            <select className="input" value={s.school_year_start?.day ?? 1} disabled={!s.school_year_start}
-              onChange={(e) => setS({ ...s, school_year_start: { month: s.school_year_start!.month, day: Number(e.target.value) } })}>
-              {Array.from({ length: 31 }, (_, i) => i + 1).map((d) => <option key={d} value={d}>{d}</option>)}
-            </select></Field>
-        </div>
-        <LimitField label="أطول فترة تقرير للمشرف" value={s.report_max.supervisor} onChange={(v) => setS({ ...s, report_max: { ...s.report_max, supervisor: v } })} />
-        <LimitField label="أطول فترة تقرير للمديرة" value={s.report_max.manager} onChange={(v) => setS({ ...s, report_max: { ...s.report_max, manager: v } })} />
-        <h3 className="group-title">حدود التنبيه على الحضور</h3>
+          <div className="field"><span>اتجاه الحفظ للطالب الجديد</span>
+            <Segmented label="الاتجاه الافتراضي" value={s.default_direction} onChange={(default_direction) => setS({ ...s, default_direction })}
+              options={[{ value: "backward", label: "من الناس" }, { value: "forward", label: "من البقرة" }]} /></div>
+        </>
+      )}
+      {section === "attendance" && (
         <div className="form-row">
           <Field label="الحضور المنخفض: أقل من (%)">
             <NumField value={s.low_attendance} min={1} max={100} onChange={(low_attendance) => setS({ ...s, low_attendance })} /></Field>
           <Field label="هبوط الحضور: بمقدار (نقطة) فأكثر">
             <NumField value={s.drop_alert} min={1} max={100} onChange={(drop_alert) => setS({ ...s, drop_alert })} /></Field>
         </div>
-        <button className="btn btn-primary" disabled={busy}>حفظ الإعدادات</button>
-      </form>
-      {grades && (
-        <form className="form" onSubmit={(e) => { e.preventDefault(); void run(() => api("/admin/grades", { method: "PUT", body: { grades } }), "حُفظ سلّم التقدير."); }}>
-          <h3 className="group-title">سلّم التقدير</h3>
-          {grades.map((g, i) => (
-            <div key={g.code ?? `new-${i}`} className="inline-form">
-              <input className="input" value={g.label} aria-label={`تسمية التقدير ${i + 1}`}
-                onChange={(e) => setGrades(grades.map((x, j) => (j === i ? { ...x, label: e.target.value } : x)))} />
-              <label className="check"><input type="checkbox" checked={g.isActive}
-                onChange={(e) => setGrades(grades.map((x, j) => (j === i ? { ...x, isActive: e.target.checked } : x)))} /> مفعّل</label>
-            </div>
-          ))}
-          <div className="actions-row">
-            <button type="button" className="btn btn-quiet btn-sm" onClick={() => setGrades([...grades, { label: "", isActive: true }])}>إضافة درجة</button>
-            <button className="btn btn-primary" disabled={busy || grades.some((g) => !g.label.trim())}>حفظ السلّم</button>
-          </div>
-        </form>
       )}
-      {typeError && <p className="notice error" role="alert">{typeError}</p>}
-      {recitationTypes && (
-        <form className="form" onSubmit={(e) => {
-          e.preventDefault();
-          void run(() => api("/admin/daily/recitation-types", {
-            method: "PUT", body: { items: recitationTypes },
-          }), "حُفظت أنواع التسميع.");
-        }}>
-          <h3 className="group-title">أنواع التسميع اليومي</h3>
-          {recitationTypes.map((type, i) => (
-            <div className="inline-form" key={type.code}>
-              <input className="input" value={type.label} aria-label={`اسم نوع التسميع ${i + 1}`}
-                onChange={(e) => setRecitationTypes(recitationTypes.map((item, j) =>
-                  j === i ? { ...item, label: e.target.value } : item))} />
-              <label className="check"><input type="checkbox" checked={type.isActive}
-                onChange={(e) => setRecitationTypes(recitationTypes.map((item, j) =>
-                  j === i ? { ...item, isActive: e.target.checked } : item))} /> مفعّل</label>
-            </div>
-          ))}
-          <div className="actions-row">
-            <button type="button" className="btn btn-quiet btn-sm" onClick={() => setRecitationTypes([
-              ...recitationTypes,
-              { code: `custom_${crypto.randomUUID().replace(/-/g, "").slice(0, 20)}`, label: "", isActive: true },
-            ])}>إضافة نوع</button>
-            <button className="btn btn-primary" disabled={busy || recitationTypes.some((type) => !type.label.trim())}>
-              حفظ أنواع التسميع
-            </button>
-          </div>
-        </form>
+      {section === "accounts" && (
+        <ul className="switch-list">
+          <SwitchRow label="تغيير كلمة المرور ذاتياً" on={s.password_change_enabled !== false} onChange={(on) => setS({ ...s, password_change_enabled: on })} />
+        </ul>
       )}
-    </section>
+      <SaveBar busy={busy} disabled={!online} onSave={() => void run(() => api("/admin/settings", { method: "PUT", body: s }), "حُفظت الإعدادات.")} />
+    </>
+  );
+}
+
+type Item = { code?: string; label: string; isActive: boolean };
+
+/** قائمة تسميات بمفتاح تفعيل لكل منها: سلّم التقدير وأنواع التسميع. */
+function LabelList({ items, setItems, name, addLabel }: { items: Item[]; setItems: (x: Item[]) => void; name: string; addLabel: string }) {
+  return (
+    <>
+      <ul className="switch-list">
+        {items.map((g, i) => (
+          <li key={g.code ?? `new-${i}`}>
+            <div className="switch-row">
+              <input className="input" value={g.label} aria-label={`${name} ${i + 1}`} onChange={(e) => setItems(items.map((x, j) => (j === i ? { ...x, label: e.target.value } : x)))} />
+              <button type="button" role="switch" className="switch" aria-checked={g.isActive} aria-label={`تفعيل ${g.label || `${name} ${i + 1}`}`}
+                onClick={() => setItems(items.map((x, j) => (j === i ? { ...x, isActive: !x.isActive } : x)))} />
+            </div>
+          </li>
+        ))}
+      </ul>
+      <button type="button" className="btn btn-quiet" onClick={() => setItems([...items, { label: "", isActive: true }])}><NavIcon name="plus" /> {addLabel}</button>
+    </>
+  );
+}
+
+function GradesForm() {
+  const { online } = useSync();
+  const { run, busy, note } = useAction();
+  const [grades, setGrades] = useState<Item[] | null>(null);
+  const [err, setErr] = useState<string | null>(null);
+  useEffect(() => { api<{ grades: Item[] }>("/admin/grades").then((r) => setGrades(r.grades)).catch((e) => setErr(errorText(e))); }, []);
+  if (err) return <Notice tone="error">{err}</Notice>;
+  if (!grades) return <p className="sub" role="status">جارٍ التحميل…</p>;
+  return (
+    <>
+      <div aria-live="polite">{note}</div>
+      <LabelList items={grades} setItems={setGrades} name="تسمية التقدير" addLabel="درجة" />
+      <SaveBar label="حفظ السلّم" busy={busy} disabled={!online || grades.some((g) => !g.label.trim())}
+        onSave={() => void run(() => api("/admin/grades", { method: "PUT", body: { grades } }), "حُفظ سلّم التقدير.")} />
+    </>
+  );
+}
+
+function RecitationForm() {
+  const { online } = useSync();
+  const { run, busy, note } = useAction();
+  const [items, setItems] = useState<Item[] | null>(null);
+  const [err, setErr] = useState<string | null>(null);
+  useEffect(() => { api<{ items: Item[] }>("/admin/daily/recitation-types").then((r) => setItems(r.items)).catch((e) => setErr(errorText(e))); }, []);
+  if (err) return <Notice tone="error">{err}</Notice>;
+  if (!items) return <p className="sub" role="status">جارٍ التحميل…</p>;
+  // النوع الجديد يحتاج رمزاً ثابتاً قبل حفظه
+  const withCodes = (x: Item[]) => x.map((t) => (t.code ? t : { ...t, code: `custom_${crypto.randomUUID().replace(/-/g, "").slice(0, 20)}` }));
+  return (
+    <>
+      <div aria-live="polite">{note}</div>
+      <LabelList items={items} setItems={(x) => setItems(withCodes(x))} name="اسم نوع التسميع" addLabel="نوع" />
+      <SaveBar label="حفظ أنواع التسميع" busy={busy} disabled={!online || items.some((t) => !t.label.trim())}
+        onSave={() => void run(() => api("/admin/daily/recitation-types", { method: "PUT", body: { items } }), "حُفظت أنواع التسميع.")} />
+    </>
   );
 }

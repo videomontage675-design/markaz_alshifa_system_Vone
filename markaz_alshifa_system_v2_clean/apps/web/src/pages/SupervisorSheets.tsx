@@ -1,5 +1,5 @@
 // «التقارير» عند المشرف بالتصميم المعتمد: كشوف الأسبوع المرفوعة، وما لم يُرفع، ثم أنواع التقارير الأخرى.
-import { addWeeks, attendanceRate, currentWeekStart, weekLabel } from "@alshifa/domain";
+import { addWeeks, currentWeekStart, weekLabel } from "@alshifa/domain";
 import { useSync } from "../lib/sync";
 import { liveCircles } from "../lib/live";
 import { branchOf, sheetState } from "../lib/tasks";
@@ -25,10 +25,6 @@ export function Sheets({ week: w }: { week?: string }) {
     .map((c) => ({ c, state: sheetState(data, outbox, c.id, week), sub: data.submissions.find((s) => s.circleId === c.id && s.weekStart === week) }))
     .filter((r) => r.sub || r.state === "queued");
   const left = liveCircles(data, week).filter((c) => !rows.some((r) => r.c.id === c.id));
-  const rate = (circleId: number, meetingDays: number) => {
-    const ids = new Set(data.students.filter((s) => s.circleId === circleId).map((s) => s.id));
-    return attendanceRate(data.records.filter((r) => r.weekStart === week && ids.has(r.studentId)).map((r) => ({ meetingDays, absenceDays: r.absenceDays, excuseDays: r.excuseDays })));
-  };
   return (
     <div className="narrow">
       <PageHead title="التقارير" />
@@ -39,7 +35,8 @@ export function Sheets({ week: w }: { week?: string }) {
           <ul className="decide-rows">
             {rows.map(({ c, state, sub }) => {
               const queued = state === "queued";
-              const r = queued ? null : rate(c.id, sub?.meetingDays ?? c.meetingDays);
+              // نسبة الكشف المحفوظة: لا تتغيّر إن نُقل طالب بعد ذلك الأسبوع
+              const r = queued ? null : sub?.attendanceRate ?? null;
               return (
                 <li key={c.id}>
                   <a className="decide-row" href={href(`report/week/${c.id}/${week}`)}>

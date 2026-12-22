@@ -1,6 +1,6 @@
 // «أسابيع سابقة» عند المشرف بالتصميم المعتمد: صفوف بحلقة تقدّم لكل أسبوع.
 import { useState } from "react";
-import { addWeeks, attendanceRate, currentWeekStart, type CircleDTO } from "@alshifa/domain";
+import { addWeeks, currentWeekStart, type CircleDTO } from "@alshifa/domain";
 import { useSync } from "../lib/sync";
 import { liveCircles } from "../lib/live";
 import { sheetState } from "../lib/tasks";
@@ -23,9 +23,10 @@ export function PastWeeks() {
   // لا نعرض أسابيع قبل بدء العمل بالنظام، ولا أسبوعاً لم يكن فيه فرع من فروعه قد بدأ (R27)
   const first = data.submissions.reduce((a, s) => (s.weekStart < a ? s.weekStart : a), addWeeks(currentWeekStart(), -4));
   const weeks = Array.from({ length: WEEKS_KNOWN }, (_, i) => addWeeks(currentWeekStart(), -i - 1)).filter((w) => w >= first && liveCircles(data, w).length > 0);
+  // من نسب الكشوف المرفوعة نفسها: لا تتغيّر إن نُقل طالب بعد ذلك الأسبوع
   const rate = (w: string, live: CircleDTO[]) => {
-    const days = new Map(data.students.flatMap((s) => { const c = live.find((x) => x.id === s.circleId); return c ? [[s.id, c.meetingDays] as const] : []; }));
-    return attendanceRate(data.records.filter((r) => r.weekStart === w && days.has(r.studentId)).map((r) => ({ meetingDays: days.get(r.studentId)!, absenceDays: r.absenceDays, excuseDays: r.excuseDays })));
+    const rates = data.submissions.filter((s) => s.weekStart === w && s.attendanceRate !== null && live.some((c) => c.id === s.circleId)).map((s) => s.attendanceRate!);
+    return rates.length ? rates.reduce((a, b) => a + b, 0) / rates.length : null;
   };
   return (
     <div className="narrow">

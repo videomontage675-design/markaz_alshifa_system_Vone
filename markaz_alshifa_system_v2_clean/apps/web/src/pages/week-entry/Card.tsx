@@ -44,6 +44,12 @@ export function Card({ r, female, meetingDays, grades, problem, prev, last, onEd
   const near = nextSurahs(before, d, 2);
   const attend = (days: number, excused: boolean) => onEdit(withMissed(e, days, excused, meetingDays, s, r.history));
   const excusedOnly = e.excuseDays > 0 && !e.absenceDays;
+  /** غياب وعذر معاً: تغيير عدد الأيام يُبقي أيام العذر كما هي */
+  const setDays = (x: number) => {
+    if (!(e.absenceDays > 0 && e.excuseDays > 0)) return attend(x, excusedOnly);
+    const ex = Math.min(e.excuseDays, x);
+    onEdit({ ...withMissed(e, x, false, meetingDays, s, r.history), absenceDays: x - ex, excuseDays: ex });
+  };
   const last1 = r.history[0];
   const previous = [
     before && `الحفظ السابق: ${reachedLabel(before, d)}`,
@@ -68,7 +74,7 @@ export function Card({ r, female, meetingDays, grades, problem, prev, last, onEd
           <div className="chips" role="radiogroup" aria-label="أيام الغياب">
             {Array.from({ length: meetingDays }, (_, i) => i + 1).map((x) => (
               <button key={x} type="button" role="radio" aria-checked={missed === x} className="chip" data-on={missed === x}
-                onClick={() => attend(x, excusedOnly)}>{x === meetingDays ? "الأسبوع كله" : daysPhrase(x)}</button>
+                onClick={() => setDays(x)}>{x === meetingDays ? "الأسبوع كله" : daysPhrase(x)}</button>
             ))}
           </div>
         )}

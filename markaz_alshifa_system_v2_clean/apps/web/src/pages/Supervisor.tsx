@@ -14,33 +14,18 @@ import { daySpan, pct, studentsWord } from "../lib/format";
 import { NavIcon, type IconName } from "../components/Icon";
 import { Ring } from "../components/Ring";
 import { arCount, isPastDeadline } from "../lib/insights";
-import { go, href, replace } from "../lib/router";
+import { href, replace } from "../lib/router";
 import { ScopePicker } from "../components/ScopePicker";
 import { Empty, Notice, PageHead } from "../components/ui";
 import { Tiles } from "../components/Tiles";
-import { ExcelPanel } from "./ExcelPanel";
 import { WEEKDAYS } from "./Home";
 import { RangeReport } from "./ManagerReports";
 import { checkPeriod, PeriodPicker, savedChoice } from "../components/PeriodPicker";
 
-const STATE: Record<SheetState, { text: string; tone?: string }> = {
-  fix: { text: "تحتاج تصحيحاً", tone: "error" },
-  reopened: { text: "مفتوحة للتعديل", tone: "warn" },
-  todo: { text: "لم تُرفع" },
-  queued: { text: "بانتظار الإرسال", tone: "warn" },
-  asked: { text: "طُلب تعديلها", tone: "warn" },
-  done: { text: "✓ رُفعت", tone: "ok" },
-};
 export const isOpen = (s: SheetState) => s === "fix" || s === "reopened" || s === "todo";
 export const sheetHref = (circleId: number, week: string, s: SheetState) => href(isOpen(s) ? `week/${circleId}/${week}` : `report/week/${circleId}/${week}`);
 
 export const CIRCLES = { one: "حلقة واحدة", two: "حلقتان", few: "حلقات", many: "حلقة" };
-
-function Name({ c, extra }: { c: CircleDTO; extra?: string }) {
-  const { data } = useSync();
-  const small = [branchOf(data!, c), extra].filter(Boolean).join("، ");
-  return <b>{c.name}{small && <small>{small}</small>}</b>;
-}
 
 /** كشوف أسبوع: ما بقي، وما يُعمل الآن، وما أعادته المديرة. تشترك فيها الرئيسية و«حلقاتي». */
 function useWeekWork(past?: string) {
@@ -274,35 +259,6 @@ export function Circles({ week: past }: { week?: string }) {
 }
 
 // ═══ أسبوع سابق ══════════════════════════════════════════════════
-
-// ═══ ملفات Excel: اختيار الحلقة ══════════════════════════════════
-
-export function PickExcel() {
-  const { data, outbox, online } = useSync();
-  const [excel, setExcel] = useState<number | null>(null);
-  const week = currentWeekStart();
-  if (!data) return null;
-  return (
-    <div className="narrow">
-      <PageHead back={href("sheets")} title="ملفات Excel" sub={weekLabel(week)} />
-      {!online && <Notice>العمل بملف Excel يحتاج اتصالاً.</Notice>}
-      <ul className="plain-list">
-        {data.circles.filter((c) => c.status === "active").map((c) => {
-          const st = sheetState(data, outbox, c.id, week);
-          return (
-            <li key={c.id}>
-              {isOpen(st) ? <button type="button" onClick={() => setExcel(c.id)}><Name c={c} /><span data-tone={STATE[st].tone}>{STATE[st].text}</span></button>
-                : <a href={sheetHref(c.id, week, st)}><Name c={c} /><span data-tone={STATE[st].tone}>{STATE[st].text}</span></a>}
-            </li>
-          );
-        })}
-      </ul>
-      {excel !== null && <ExcelPanel open onClose={() => setExcel(null)} circleId={excel} week={week}
-        female={data.circles.find((c) => c.id === excel)?.gender === "female"}
-        onDone={() => go(`report/week/${excel}/${week}`)} />}
-    </div>
-  );
-}
 
 // ═══ تقرير فترة (R25): أي فترة في حدود ما يضبطه مسؤول النظام ═══════════
 

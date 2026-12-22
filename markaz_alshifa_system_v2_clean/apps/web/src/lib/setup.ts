@@ -1,6 +1,5 @@
 // جاهزية الإعداد (س-1): ما ينقص ليعمل المشرفون، وكل نقص يفتح الموضع الذي يُصلح فيه. دوال صرفة لتُختبر وحدها.
 import type { Bootstrap, UserDTO } from "@alshifa/domain";
-import type { Section } from "./sections";
 import type { IconName } from "../components/Icon";
 
 export interface Gap { id: string; section: "users" | "circles" | "roster"; title: string; detail: string; path: string; action: string; branchId: number; icon: IconName }
@@ -15,16 +14,16 @@ export function setupGaps(data: Pick<Bootstrap, "branches" | "circles" | "teache
     const sup = users.filter((u) => u.workspace === "supervisor" && u.branchIds.includes(b.id));
     if (sup.some((u) => u.isActive)) continue;
     out.push({
-      id: `sup-${b.id}`, section: "users", title: `فرع ${b.name} بلا مشرف`, path: `admin/users/branch-${b.id}`, action: "اربطه", branchId: b.id, icon: "user-plus",
+      id: `sup-${b.id}`, section: "users", title: `فرع ${b.name} بلا مشرف`, path: `people/branch-${b.id}`, action: "اربطه", branchId: b.id, icon: "user-plus",
       detail: sup[0] ? `${sup[0].displayName} موقوف` : "",
     });
   }
   for (const b of branches.filter((x) => !circles.some((c) => c.branchId === x.id)))
-    out.push({ id: `cir-${b.id}`, section: "circles", title: `فرع ${b.name} بلا حلقات`, detail: "", path: "admin/circles/new", action: "أضف", branchId: b.id, icon: "book" });
+    out.push({ id: `cir-${b.id}`, section: "circles", title: `فرع ${b.name} بلا حلقات`, detail: "", path: `branches/${b.id}/circles`, action: "أضف", branchId: b.id, icon: "book" });
   for (const c of circles.filter((x) => !data.teachers.find((t) => t.id === x.teacherId)?.isActive))
-    out.push({ id: `tch-${c.id}`, section: "circles", title: `معلم ${c.name} موقوف`, detail: inBranch(c.branchId), path: `admin/circles/${c.id}`, action: "اختر", branchId: c.branchId, icon: "away" });
+    out.push({ id: `tch-${c.id}`, section: "circles", title: `معلم ${c.name} موقوف`, detail: inBranch(c.branchId), path: `branches/${c.branchId}/circles`, action: "اختر", branchId: c.branchId, icon: "away" });
   for (const c of circles.filter((x) => !data.students.some((s) => s.circleId === x.id)))
-    out.push({ id: `std-${c.id}`, section: "roster", title: `${c.name} بلا طلاب`, detail: inBranch(c.branchId), path: `admin/roster/${c.id}`, action: "ارفعه", branchId: c.branchId, icon: "sheet-up" });
+    out.push({ id: `std-${c.id}`, section: "roster", title: `${c.name} بلا طلاب`, detail: inBranch(c.branchId), path: `roster/${c.id}`, action: "ارفعه", branchId: c.branchId, icon: "sheet-up" });
   return out;
 }
 
@@ -41,14 +40,14 @@ export function setupRows(data: Pick<Bootstrap, "branches" | "circles" | "teache
   if (roster.length === 1) rows.push({ ...roster[0]!, tone: "warn" });
   else if (roster.length > 1) {
     const where = [...new Set(roster.map((g) => data.branches.find((b) => b.id === g.branchId)?.name ?? ""))];
-    rows.push({ id: "roster", title: `${plural(roster.length, "حلقة", "حلقتان", "حلقات", "حلقة")} بلا كشف أول`, detail: names(where), path: "admin/roster", action: "ارفع", icon: "sheet-up", tone: "warn" });
+    rows.push({ id: "roster", title: `${plural(roster.length, "حلقة", "حلقتان", "حلقات", "حلقة")} بلا كشف أول`, detail: names(where), path: "roster", action: "ارفع", icon: "sheet-up", tone: "warn" });
   }
   // معلم على رأس العمل لا يدرّس حلقة: ليس نقصاً يوقف الفرع، فيأتي آخراً بلون هادئ
   const busy = new Set(data.circles.filter((c) => c.status === "active").map((c) => c.teacherId));
   const idle = data.teachers.filter((t) => t.isActive && !busy.has(t.id));
   if (idle.length) rows.push({
     id: "idle", title: `${plural(idle.length, "معلم", "معلمان", "معلمين", "معلماً")} بلا حلقة`, detail: names(idle.map((t) => t.fullName)),
-    path: "admin/teachers", action: "عيّن", icon: "assign", tone: "neutral",
+    path: "people/idle", action: "عيّن", icon: "assign", tone: "neutral",
   });
   return rows;
 }
@@ -60,19 +59,14 @@ export function branchReadiness(data: Pick<Bootstrap, "branches">, gaps: readonl
   return { ready: active.filter((b) => !short.has(b.id)), total: active.length };
 }
 
-/** أقسام مسؤول النظام: عدد ما في كل قسم بجانب اسمه، وعدد ما ينقص عليه. */
-export function adminSections(data: Pick<Bootstrap, "branches" | "circles" | "teachers">, users: readonly UserDTO[] | null, gaps: readonly Gap[]): { sections: Section[]; counts: Record<string, number> } {
-  const counts: Record<string, number> = {};
-  for (const g of gaps) counts[g.section] = (counts[g.section] ?? 0) + 1;
+export type Dot = "ok" | "warn" | "error";
+/** نقاط حال الفرع الثلاث: الحلقات (ومعلموها)، والمشرف، والكشوف الأولى. */
+export function branchDots(gaps: readonly Gap[], branchId: number): { circles: Dot; supervisor: Dot; roster: Dot } {
+  const mine = gaps.filter((g) => g.branchId === branchId);
+  const has = (p: string) => mine.some((g) => g.id.startsWith(p));
   return {
-    counts,
-    sections: [
-      { key: "branches", path: "admin/branches", label: "الفروع", icon: "building", total: data.branches.length },
-      { key: "circles", path: "admin/circles", label: "الحلقات", icon: "book", total: data.circles.length },
-      { key: "teachers", path: "admin/teachers", label: "المعلمون", icon: "person", total: data.teachers.length },
-      { key: "users", path: "admin/users", label: "الحسابات", icon: "key", total: users?.length },
-      { key: "roster", path: "admin/roster", label: "الكشوف الأولى", icon: "table" },
-      { key: "settings", path: "admin/settings", label: "الإعدادات", icon: "gear" },
-    ],
+    circles: has("cir-") ? "error" : has("tch-") ? "warn" : "ok",
+    supervisor: has("sup-") ? "error" : "ok",
+    roster: has("cir-") ? "error" : has("std-") ? "warn" : "ok",
   };
 }

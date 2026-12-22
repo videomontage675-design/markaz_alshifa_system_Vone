@@ -34,9 +34,9 @@ export function AdminHome({ user }: { user: User }) {
   const circles = data.circles.filter((c) => c.status === "active").length;
   const students = data.students.filter((s) => s.status === "regular" || s.status === "dropout").length;
   const sections: Section[] = [
-    { key: "roster", path: "admin/roster", label: "الكشوف الأولى", icon: "sheet-up" },
+    { key: "roster", path: "roster", label: "الكشوف الأولى", icon: "sheet-up" },
     { key: "monthly", path: "monthly", label: "التقارير", icon: "report" },
-    ...(can(user, "access.manage") ? [{ key: "roles", path: "admin/roles", label: "الأدوار", icon: "shield" } as Section] : []),
+    ...(can(user, "access.manage") ? [{ key: "roles", path: "roles", label: "الأدوار", icon: "shield" } as Section] : []),
   ];
   const accounts = users?.filter((u) => u.isActive).length;
   const counts = { roster: gaps.filter((g) => g.section === "roster").length };
@@ -59,7 +59,7 @@ export function AdminHome({ user }: { user: User }) {
                 <p>{short.length ? short.slice(0, 3).map((b) => b.name).join(" · ") + (short.length > 3 ? " · …" : "") : `${total} من ${total}`}</p>
               </div>
             </div>
-            <a className="glance-foot" href={href("admin/branches")}><span>الفروع</span><b className="num">{data.branches.length}</b></a>
+            <a className="glance-foot" href={href("branches")}><span>الفروع</span><b className="num">{data.branches.length}</b></a>
           </section>
         )}
 

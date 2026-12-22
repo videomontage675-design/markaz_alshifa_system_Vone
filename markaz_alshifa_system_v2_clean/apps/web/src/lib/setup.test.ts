@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import type { Bootstrap, UserDTO } from "@alshifa/domain";
-import { adminSections, branchReadiness, setupGaps, setupRows } from "./setup";
+import { branchDots, branchReadiness, setupGaps, setupRows } from "./setup";
 
 const data = {
   branches: [{ id: 1, name: "عناقب", status: "active" }, { id: 2, name: "ضية", status: "active" }, { id: 3, name: "قديم", status: "suspended" }],
@@ -13,10 +13,10 @@ const sup = (branchIds: number[], isActive = true) => ({ id: 1, role: "superviso
 describe("جاهزية الإعداد", () => {
   it("كل نقص يفتح الموضع الذي يُصلح فيه، والموقوف لا يُحسب", () => {
     expect(setupGaps(data, [sup([1])]).map((g) => [g.title, g.path])).toEqual([
-      ["فرع ضية بلا مشرف", "admin/users/branch-2"],
-      ["فرع ضية بلا حلقات", "admin/circles/new"],
-      ["معلم حلقة الهدى موقوف", "admin/circles/2"],
-      ["حلقة الهدى بلا طلاب", "admin/roster/2"],
+      ["فرع ضية بلا مشرف", "people/branch-2"],
+      ["فرع ضية بلا حلقات", "branches/2/circles"],
+      ["معلم حلقة الهدى موقوف", "branches/1/circles"],
+      ["حلقة الهدى بلا طلاب", "roster/2"],
     ]);
   });
   it("فرع حساب مشرفه موقوف يُعدّ بلا مشرف، ويُقال من هو", () => {
@@ -24,17 +24,16 @@ describe("جاهزية الإعداد", () => {
     expect(g).toHaveLength(2);
     expect(g[0]!.detail).toContain("سالم");
   });
-  it("الرقم على القسم الذي يُصلح فيه النقص", () => {
-    const { sections, counts } = adminSections(data, null, setupGaps(data, [sup([1])]));
-    expect(counts).toEqual({ users: 1, circles: 2, roster: 1 });
-    expect(sections.find((s) => s.key === "branches")!.total).toBe(3);
-    expect(sections.find((s) => s.key === "users")!.total).toBeUndefined();
+  it("نقاط الفرع: الحلقات والمشرف والكشوف", () => {
+    const gaps = setupGaps(data, [sup([1])]);
+    expect(branchDots(gaps, 1)).toEqual({ circles: "warn", supervisor: "ok", roster: "warn" });
+    expect(branchDots(gaps, 2)).toEqual({ circles: "error", supervisor: "error", roster: "error" });
   });
   it("الكشوف الأولى الناقصة صف واحد، والمعلم بلا حلقة آخراً بلون هادئ", () => {
     const d = { ...data, circles: [...data.circles, { id: 4, branchId: 2, teacherId: 1, name: "حلقة الفجر", status: "active" }],
       teachers: [...data.teachers, { id: 3, fullName: "سمية", isActive: true }] } as unknown as Bootstrap;
     const rows = setupRows(d, setupGaps(d, [sup([1])]));
-    expect(rows.find((r) => r.id === "roster")).toMatchObject({ title: "حلقتان بلا كشف أول", detail: "عناقب · ضية", path: "admin/roster" });
+    expect(rows.find((r) => r.id === "roster")).toMatchObject({ title: "حلقتان بلا كشف أول", detail: "عناقب · ضية", path: "roster" });
     expect(rows.at(-1)).toMatchObject({ id: "idle", title: "معلم بلا حلقة", detail: "سمية", tone: "neutral" });
   });
   it("الفرع الجاهز لا نقص عليه، والموقوف لا يُعدّ", () => {

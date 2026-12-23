@@ -341,3 +341,26 @@ export interface RosterRowPreview {
   /** تكرار يحتاج تأكيداً (R2) */
   duplicateOf: number | null;
 }
+
+// ─── المراقبة (monitoring، HLD/07 §13): لمن يملك ops.view ───────────
+export type OpsKind = "error" | "rejected";
+export interface OpsSummary {
+  /** آخر 24 ساعة */
+  errors: number;
+  rejected: number;
+  failedLogins: number;
+  pushFailed: number;
+  /** أسماء مقفلة الآن بحد محاولات الدخول */
+  lockedUsernames: string[];
+  lastErrorAt: string | null;
+}
+export interface OpsEventDTO {
+  id: number; at: string; kind: OpsKind; userName: string | null;
+  method: string; path: string; status: number; code: string; message: string | null;
+  /** المسموح وحده: circleId، weekStart، date، reason، issues */
+  context: { circleId?: number; weekStart?: string; date?: string; reason?: string; issues?: number } | null;
+}
+export interface AuditDTO {
+  id: number; at: string; userName: string | null; action: string; entity: string; entityId: string | null;
+  details: unknown;
+}

@@ -21,6 +21,7 @@ import { People } from "./pages/admin/People";
 import { Roster, RosterList } from "./pages/admin/Roster";
 import { SettingsHome, SettingsSection } from "./pages/admin/Settings";
 import { Roles } from "./pages/admin/Roles";
+import { Health } from "./pages/admin/Health";
 import { BranchPage, DropoutsPage } from "./pages/Branch";
 import { LaunchPage } from "./pages/Launch";
 import { MakeReport, ReportsHub } from "./pages/ManagerReports";
@@ -121,6 +122,7 @@ export function Page({ route, user, passwordChangeEnabled, onPasswordChanged, on
       case "people": return <People key={b ?? ""} arg={b} me={user} />;
       case "settings": return b ? <SettingsSection key={b} section={b} /> : <SettingsHome user={user} />;
       case "roles": return may("access.manage") ? <Roles key={b ?? ""} arg={b} /> : <NotFound />;
+      case "health": return may("ops.view") ? <Health /> : <NotFound />;
     }
   }
   switch (a) {

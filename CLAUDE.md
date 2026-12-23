@@ -12,12 +12,12 @@
 |---|---|
 | `packages/domain/src/` | قواعد المجال المشتركة واختباراتها (`*.test.ts`) |
 | `apps/api/src/main/` | مدخل الخادم وربط الوحدات (`app.ts`) والإعدادات |
-| `apps/api/src/modules/<وحدة>/` | `application/` و`http/routes.ts` و`infrastructure/`. الوحدات: access, daily, identity, insights, monthly, notifications, organization, students, weekly |
+| `apps/api/src/modules/<وحدة>/` | `application/` و`http/routes.ts` و`infrastructure/`. الوحدات: access, daily, identity, insights, monitoring, monthly, notifications, organization, students, weekly |
 | `apps/api/src/shared/` | محوّلات القاعدة (pg, PGlite)، ومشغّل الترحيلات، وأدوات Excel |
 | `apps/api/test/` | اختبارات الخادم |
 | `apps/web/src/pages/` | الشاشات (`admin/`، `announcements/`، `circle/`، `week-entry/`) |
 | `apps/web/src/components/` و`lib/` و`styles/` | المكونات، ومنطق الشاشات مع اختباراته، والرموز البصرية |
-| `db/migrations/` | ترحيلات SQL مرقّمة (آخرها 0017) |
+| `db/migrations/` | ترحيلات SQL مرقّمة (آخرها 0018) |
 | `e2e/` | اختبارات الشاشات لكل دور (Playwright) |
 | `docs/` | `design-system.md`، و`ux/`، و`design/<شاشة>/` (التصميم المختار)، و`user-stories.md`، و`databaseschemas.md` |
 

@@ -4,3 +4,4 @@ export { loadUser } from "./application/sessions";
 export { hashPassword } from "./infrastructure/password";
 export { emailsOf } from "./application/users";
 export { authenticate, identityRoutes, publicIdentityRoutes } from "./http/routes";
+export { SHORT as LOGIN_LOCK } from "./application/login-throttle";

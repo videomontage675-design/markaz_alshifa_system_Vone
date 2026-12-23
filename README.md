@@ -117,7 +117,7 @@ Out of scope, by decision: photos and media, salaries and expenses, sponsorship,
 | Version 2 | Restructure into modules with ports; roles and permissions as data; notification channels; position units; branch go-live; announcements; teacher role with daily attendance and recitation; new admin screens | Done |
 | M5 Readiness | Encrypted daily backup, restore and migration drill, performance tuning, demo script | **Partly.** A manual backup and one restore drill passed on 15 Dec 2026; the automated daily backup is not set up |
 
-379 automated tests pass in 36 files, plus browser tests for every role.
+399 automated tests pass in 38 files, plus browser tests for every role.
 
 Before any real data goes in:
 
@@ -261,7 +261,7 @@ npx web-push generate-vapid-keys
 │   ├── apps/api/src/                   ← application server (Node, Hono, TypeScript)
 │   │   ├── main/                       ← entry point, app wiring, configuration, Vercel adapter
 │   │   ├── modules/<module>/           ← one folder per module: application/, http/, infrastructure/
-│   │   │                                 access, daily, identity, insights, monthly,
+│   │   │                                 access, daily, identity, insights, monitoring, monthly,
 │   │   │                                 notifications, organization, students, weekly
 │   │   ├── shared/                     ← database adapters (pg, PGlite), migration runner, Excel helpers, events
 │   │   ├── seed/  scripts/  ops/       ← fictional data, migrate and seed entry points, pilot reset
@@ -390,6 +390,7 @@ Security-related error codes:
 | Donor report | `GET /reports/supporters` · `POST /reports/supporters` |
 | Notifications | `GET /notifications` · `POST /notifications/read` · `GET /notifications/channels` · `PUT /notifications/channels/:id` · `GET /push/key` · `POST /push/subscribe` · `POST /push/unsubscribe` |
 | Announcements | `GET /announcements/options` · `POST /announcements/preview` · `POST /announcements` · `GET /announcements/sent` · `GET /announcements/:id` |
+| Monitoring | `GET /admin/ops?kind=&before=` (last-24-hour summary and operations events) · `GET /admin/audit?action=&before=` (audit log). Admin only (`ops.view`) |
 | Admin | `GET/POST /admin/users` · `PATCH /admin/users/:id` · `PUT /admin/users/:id/permissions` · `GET /admin/roles` · `PUT /admin/roles/:code` · `POST/PATCH /admin/branches` · `POST/PATCH /admin/teachers` · `POST/PATCH /admin/circles` · `PUT /admin/settings` · `GET/PUT /admin/grades` · `GET/PUT /admin/daily/recitation-types` |
 | Initial rosters | `GET /admin/roster/:circleId/template.xlsx` · `POST /admin/roster/:circleId/preview` · `POST /admin/roster/:circleId/commit` |
 
@@ -423,6 +424,7 @@ Current migrations:
 | 0015 | Admin setting for self-service password change |
 | 0016 | Daily attendance and recitation, separate from the weekly sheet |
 | 0017 | Grading scale (excellent, very good, good, acceptable) and daily recitation types |
+| 0018 | Operations events (server errors and rejected writes, kept 90 days), a time index on the audit log, and the `ops.view` permission for the admin |
 
 ---
 
@@ -431,7 +433,7 @@ Current migrations:
 Run from `markaz_alshifa_system_v2_clean/`:
 
 ```bash
-npm test             # 36 test files, 379 tests
+npm test             # 38 test files, 399 tests
 npm run typecheck
 npm run e2e          # browser tests for every role
 ```

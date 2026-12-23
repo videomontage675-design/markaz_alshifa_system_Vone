@@ -3,7 +3,7 @@ import { Component, useEffect, useState, type ReactNode } from "react";
 import { api, setToken, type User } from "./lib/api";
 import { clearSession, loadSession, requestPersistence, saveSession, type Session } from "./lib/store";
 import { expireInsights, resetInsights } from "./lib/useInsights";
-import { reconnect, renewNow, start, stop, useSync, wentOffline } from "./lib/sync";
+import { reconnect, refresh, renewNow, start, stop, useSync, wentOffline } from "./lib/sync";
 import { checkForUpdate, typingDone, useUpdateWaiting } from "./lib/update";
 import { useRoute, href } from "./lib/router";
 import { shortStamp } from "./lib/format";
@@ -64,6 +64,7 @@ export function App() {
     const next = { ...session, user: { ...user, mustChangePassword: false } };
     await saveSession(next);
     setSession(next);
+    void refresh(); // الخادم رفض بيانات الأجهزة قبل التغيير (PASSWORD_CHANGE_REQUIRED)
     location.hash = href("account");
   };
   // الكلمة المؤقتة تُغيَّر دائماً، أياً كان إعداد التغيير الذاتي

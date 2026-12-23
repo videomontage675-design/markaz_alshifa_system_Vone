@@ -1,7 +1,7 @@
 // نقطة التجميع (Composition Root، ADR-0001 وADR-0016): وحدة نشر واحدة. هنا وحدها تُختار التطبيقات الفعلية للمنافذ
 // (قنوات الإشعار، مشغّل ما بعد الرد)، وتُربط الأحداث بمشتركيها، وتُركَّب مسارات كل وحدة.
 // كان هذا الملف 290 سطراً يحوي كل المسارات وفحوص الأدوار؛ الآن لا قرار أعمال فيه.
-import { Hono } from "hono";
+import { Hono, type Context } from "hono";
 import { cors } from "hono/cors";
 import { bodyLimit } from "hono/body-limit";
 import { HTTPException } from "hono/http-exception";
@@ -17,6 +17,7 @@ import { dailyRoutes } from "../modules/daily/index";
 import { weeklyRoutes } from "../modules/weekly/index";
 import { monthlyRoutes } from "../modules/monthly/index";
 import { insightsRoutes } from "../modules/insights/index";
+import { monitoringRoutes, pickContext, recordOpsEvent } from "../modules/monitoring/index";
 import {
   EmailChannel, WebPushChannel, createNotifier, notificationRoutes, subscribeNotifications,
   type MailTransport, type NotificationChannel, type VapidConfig,
@@ -70,14 +71,28 @@ export function createApp(db: Db, config: AppConfig) {
   // لا جسم طلب أكبر من حد الملفات (يحمي الخادم من الطلبات الضخمة)
   app.use("*", bodyLimit({ maxSize: MAX_UPLOAD_BYTES + 64 * 1024, onError: () => { throw tooLarge(); } }));
 
-  app.onError((err, c) => {
+  // المراقبة (HLD/07 §13): كل رفض لطلب كتابة، وكل عطل، يُسجَّل هنا مرة واحدة لكل الوحدات.
+  // فلا يبقى أثر رفض الكشف على جوال المشرف وحده، ولا أثر العطل في سجل Vercel المؤقت وحده.
+  const where = (c: Context<Env>) => ({ userId: c.get("user")?.id ?? null, method: c.req.method, path: c.req.path });
+  app.onError(async (err, c) => {
     if (err instanceof ApiError) {
+      if (isRejectedWrite(c.req.method, c.req.path, err.status)) {
+        const body = await c.req.json().catch(() => null); // مقروء مسبقاً ومحفوظ؛ يُؤخذ منه المعرّفات والتواريخ وحدها
+        await recordOpsEvent(db, {
+          kind: "rejected", ...where(c), status: err.status, code: err.code, message: err.message,
+          context: pickContext(body, { reason: err.extra?.reason, issues: err.details?.length }),
+        });
+      }
       return c.json({ error: { code: err.code, message: err.message, details: err.details, ...err.extra } }, err.status);
     }
     if (err instanceof HTTPException) {
       return c.json({ error: { code: "BAD_REQUEST", message: "طلب غير صالح." } }, err.status);
     }
     console.error(err);
+    await recordOpsEvent(db, {
+      kind: "error", ...where(c), status: 500, code: "INTERNAL",
+      message: err instanceof Error ? `${err.name}: ${err.message}` : String(err),
+    });
     return c.json({ error: { code: "INTERNAL", message: "حدث خطأ في الخادم. أعد المحاولة بعد قليل." } }, 500);
   });
 
@@ -93,8 +108,14 @@ export function createApp(db: Db, config: AppConfig) {
   a.use("*", authenticate(ctx));
   for (const routes of [
     identityRoutes(ctx), accessRoutes(ctx), organizationRoutes(ctx), studentRoutes(ctx), dailyRoutes(ctx),
-    weeklyRoutes(ctx), monthlyRoutes(ctx), insightsRoutes(ctx), notificationRoutes(ctx, { webPush, all: channels, notifyUsers: notifier.notifyUsers }),
+    weeklyRoutes(ctx), monthlyRoutes(ctx), insightsRoutes(ctx), monitoringRoutes(ctx), notificationRoutes(ctx, { webPush, all: channels, notifyUsers: notifier.notifyUsers }),
   ]) a.route("/", routes);
   app.route("/", a);
   return app;
 }
+
+/** رفض يستحق التسجيل: طلب كتابة رُفض لمحتواه أو حالته (تحقق، تعارض، حجم).
+ *  لا القراءة، ولا 401/403/404 (جلسة أو إذن، تُرى في مواضع أخرى)، ولا الدخول (له سجل الأمان). */
+const REJECTION_STATUSES = new Set([400, 409, 413, 422]);
+export const isRejectedWrite = (method: string, path: string, status: number) =>
+  method !== "GET" && method !== "OPTIONS" && path !== "/auth/login" && REJECTION_STATUSES.has(status);

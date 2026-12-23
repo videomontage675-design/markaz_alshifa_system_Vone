@@ -36,6 +36,8 @@ export const PERMISSIONS = {
   // الإشعارات اليدوية (قرار صاحب المشروع، 17 ديسمبر 2026)
   "announcements.send": "إرسال إشعار يدوي: تعميم أو توجيه أو إنذار",
   "announcements.all": "رؤية كل الإشعارات اليدوية المرسلة في المركز ومن قرأها",
+  // المراقبة (monitoring، HLD/07 §13)
+  "ops.view": "مراقبة النظام: الأخطاء والطلبات المرفوضة وسجل التدقيق",
 } as const;
 
 export type Permission = keyof typeof PERMISSIONS;
@@ -60,6 +62,7 @@ export const PERMISSION_SHORT: Record<Permission, string> = {
   "reports.supporters": "تقرير الداعمين",
   "announcements.send": "إرسال إشعار",
   "announcements.all": "كل المرسَل",
+  "ops.view": "المراقبة",
 };
 export const PERMISSION_LIST = Object.keys(PERMISSIONS) as Permission[];
 
@@ -68,7 +71,7 @@ export const PERMISSION_GROUPS: readonly (readonly [string, readonly Permission[
   ["الأسبوع", ["week.submit", "week.edit.request", "week.edit.decide"]],
   ["الطلاب", ["students.manage", "students.directory", "students.roster"]],
   ["التقارير", ["monthly.decide", "insights.view", "reports.export", "reports.supporters", "followup.remind"]],
-  ["الإعداد", ["branch.launch", "admin.structure", "admin.settings", "admin.users", "access.manage"]],
+  ["الإعداد", ["branch.launch", "admin.structure", "admin.settings", "admin.users", "access.manage", "ops.view"]],
   ["التواصل", ["announcements.send", "announcements.all"]],
 ];
 export const isPermission = (x: unknown): x is Permission => typeof x === "string" && x in PERMISSIONS;

@@ -13,7 +13,7 @@ const MIGRATIONS = join(ROOT, "db", "migrations");
 const DOMAIN = join(ROOT, "packages", "domain", "src");
 const WEB = join(ROOT, "apps", "web", "src");
 
-const MODULES = ["identity", "access", "organization", "students", "weekly", "daily", "monthly", "notifications", "insights"] as const;
+const MODULES = ["identity", "access", "organization", "students", "weekly", "daily", "monthly", "notifications", "insights", "monitoring"] as const;
 type Module = (typeof MODULES)[number];
 
 /** خريطة الملكية: من يكتب في كل جدول. */
@@ -28,6 +28,7 @@ const OWNERS: Record<string, Module | "tooling"> = {
   notifications: "notifications", push_subscriptions: "notifications",
   notification_channel_prefs: "notifications", notification_deliveries: "notifications",
   announcements: "notifications",
+  ops_events: "monitoring",
   // بيانات مرجعية يكتبها الترحيل وحده (وحدات الموضع: سجلها في packages/domain/src/units.ts)
   position_units: "tooling",
   schema_migrations: "tooling",

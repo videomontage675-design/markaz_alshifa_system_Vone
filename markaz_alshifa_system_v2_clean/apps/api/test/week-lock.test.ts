@@ -237,7 +237,7 @@ describe("ترحيل قاعدة فيها بيانات (0003)", () => {
       );
       expect(await migrate(old)).toEqual(["0003_week_lock_edit_requests.sql", "0004_status_since_reminders.sql", "0005_close_public_access.sql", "0006_one_supervisor_per_branch.sql", "0007_ayah_ranges.sql", "0008_branch_launch.sql",
         "0009_roles_permissions.sql", "0010_position_units.sql", "0011_notification_channels.sql", "0012_announcements.sql",
-        "0013_teacher_circle_scope.sql", "0014_teacher_onboarding_paths.sql", "0015_password_change_setting.sql", "0016_daily_attendance.sql", "0017_grades_and_recitation_types.sql"]);
+        "0013_teacher_circle_scope.sql", "0014_teacher_onboarding_paths.sql", "0015_password_change_setting.sql", "0016_daily_attendance.sql", "0017_grades_and_recitation_types.sql", "0018_ops_events.sql"]);
       expect(await old.query(
         `select (select count(*)::int from users) as users, (select count(*)::int from branches) as branches,
                 (select count(*)::int from circles) as circles, (select count(*)::int from students) as students,

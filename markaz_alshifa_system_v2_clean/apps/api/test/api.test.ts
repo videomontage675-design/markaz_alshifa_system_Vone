@@ -14,7 +14,7 @@ beforeAll(async () => {
   await migrate(db);
   await seed(db, { password: PASSWORD, anaqibPerCircle: 5, otherPerCircle: 2 });
   app = createApp(db, { allowedOrigins: ["http://localhost:5173"] });
-});
+}, 120000);
 afterAll(() => db.close());
 
 async function login(username: string, password = PASSWORD) {

@@ -2,7 +2,7 @@
 // ثم «بقي للتجهيز» وكل صف يفتح موضع إصلاحه، ثم الأقسام. متابعة الرفع والإعلانات عمل المديرة فلا تظهر هنا.
 import { Praise } from "../components/Praise";
 import { useState } from "react";
-import { can, type UserDTO } from "@alshifa/domain";
+import { can, type OpsSummary, type UserDTO } from "@alshifa/domain";
 import type { User } from "../lib/api";
 import { useFetch } from "../lib/useFetch";
 import { useSync } from "../lib/sync";
@@ -14,6 +14,7 @@ import { NavIcon } from "../components/Icon";
 import { Ring } from "../components/Ring";
 import { Tiles } from "../components/Tiles";
 import { Notice } from "../components/ui";
+import { healthLine } from "../lib/ops";
 
 /** ما يظهر من «بقي للتجهيز» قبل «الكل». */
 const FIRST = 4;
@@ -24,8 +25,10 @@ const branchesWord = (n: number) => arCount(n, { one: "فرع واحد", two: "�
 export function AdminHome({ user }: { user: User }) {
   const { data } = useSync();
   const { data: res, error, staleAt } = useFetch<{ users: UserDTO[] }>("/admin/users");
+  const { data: ops } = useFetch<{ summary: OpsSummary }>(can(user, "ops.view") ? "/admin/ops" : null);
   const [all, setAll] = useState(false);
   if (!data) return null;
+  const health = ops ? healthLine(ops.summary) : null;
   const users = res?.users ?? null;
   const gaps = users ? setupGaps(data, users) : [];
   const rows = setupRows(data, gaps);
@@ -44,6 +47,18 @@ export function AdminHome({ user }: { user: User }) {
     <div className="home wide-home">
       <Praise />
       <div className="home-main">
+        {health && (
+          // سطر صحة النظام (المراقبة): يفتح «صحة النظام». أحمر للعطل، وتنبيه للرفض والقفل، وهادئ حين السلامة
+          <ul className="decide-rows" aria-label="صحة النظام">
+            <li>
+              <a className="decide-row" href={href("health")}>
+                <span className="decide-icon" data-tone={health.tone}><NavIcon name={health.tone === "ok" ? "check" : "alert"} /></span>
+                <span className="decide-text"><b>{health.title}</b><small>صحة النظام · آخر 24 ساعة</small></span>
+                <NavIcon name="chev" />
+              </a>
+            </li>
+          </ul>
+        )}
         {!users && (error ? <Notice tone="error">تعذّر فحص الجاهزية. {error}</Notice> : <p className="sub" role="status">جارٍ فحص الجاهزية…</p>)}
         {staleAt && <Notice>دون اتصال: آخر بيانات محفوظة.</Notice>}
         {users && (

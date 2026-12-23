@@ -6,7 +6,8 @@ import type { Context } from "hono";
 import type { WeekErrorDetail } from "@alshifa/domain";
 
 export type ErrorCode =
-  | "UNAUTHENTICATED" | "FORBIDDEN" | "BAD_REQUEST" | "NOT_FOUND" | "CONFLICT" | "VALIDATION" | "TOO_LARGE" | "INTERNAL";
+  | "UNAUTHENTICATED" | "FORBIDDEN" | "BAD_REQUEST" | "NOT_FOUND" | "CONFLICT" | "VALIDATION" | "TOO_LARGE" | "INTERNAL"
+  | "TOO_MANY_REQUESTS" | "PASSWORD_CHANGE_REQUIRED";
 
 export class ApiError extends HTTPException {
   constructor(

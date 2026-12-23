@@ -117,7 +117,7 @@ Out of scope, by decision: photos and media, salaries and expenses, sponsorship,
 | Version 2 | Restructure into modules with ports; roles and permissions as data; notification channels; position units; branch go-live; announcements; teacher role with daily attendance and recitation; new admin screens | Done |
 | M5 Readiness | Encrypted daily backup, restore and migration drill, performance tuning, demo script | **Partly.** A manual backup and one restore drill passed on 15 Dec 2026; the automated daily backup is not set up |
 
-367 automated tests pass in 35 files, plus browser tests for every role.
+379 automated tests pass in 36 files, plus browser tests for every role.
 
 Before any real data goes in:
 
@@ -422,7 +422,7 @@ Current migrations:
 Run from `markaz_alshifa_system_v2_clean/`:
 
 ```bash
-npm test             # 35 test files, 367 tests
+npm test             # 36 test files, 379 tests
 npm run typecheck
 npm run e2e          # browser tests for every role
 ```

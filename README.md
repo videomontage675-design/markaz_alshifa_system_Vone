@@ -367,6 +367,15 @@ Authorization: Bearer <token>
 
 Sessions last 30 days; tokens are stored only as SHA-256 hashes. Access to each record is checked on the server against the user's permissions and scope.
 
+Security-related error codes:
+
+| Status | Code | When |
+|---|---|---|
+| 401 | `UNAUTHENTICATED` | No valid session, wrong username or password, or an expired temporary password |
+| 403 | `FORBIDDEN` | The user lacks the permission, or the record is outside their scope |
+| 403 | `PASSWORD_CHANGE_REQUIRED` | The user still has a temporary password; only `GET /me`, `POST /auth/change-password` and `POST /auth/logout` are allowed |
+| 429 | `TOO_MANY_REQUESTS` | Sign-in is locked after too many failed attempts; `retryAfterMinutes` says when to try again |
+
 | Area | Endpoints |
 |---|---|
 | Health and auth | `GET /health` · `POST /auth/login` · `POST /auth/logout` · `GET /auth/help` · `POST /auth/change-password` · `GET /me` |
@@ -465,6 +474,9 @@ Notes:
 - **The browser talks only to the application server.** Only the server holds the database connection.
 - **Authorization is enforced on the server** for every request, by permission and scope. Hiding something in the UI is never the protection.
 - **Passwords** are hashed with Node's built-in scrypt; session tokens are stored as SHA-256 hashes.
+- **Sign-in limits:** 5 failed attempts in 10 minutes lock the username for 15 minutes, 10 in a row lock it for an hour, and 30 from one network address lock that address. Unknown usernames are treated the same, so a response never reveals whether an account exists. Failed attempts are written to the audit log, without the password.
+- **Temporary passwords** expire after 7 days. Until it is changed, the server allows nothing except changing it, reading the account and signing out.
+- **Changing a password or deactivating an account** ends the account's sessions; a user who changes their own password keeps only the current one.
 - **Row-Level Security** is enabled on every table, and the public Supabase role has no privileges.
 - **No secrets in the repository.** Configuration comes from environment variables; `.env` files are ignored by Git. The repository is public, so CI and workflows never print secrets or data.
 - **Fictional data only** until the director approves the system and the daily backup runs.
@@ -473,7 +485,7 @@ Notes:
 
 The open privacy question for the director: whether the dropout list should show the guardian's phone number to her and to the supervisor.
 
-The full strategy covers authentication, authorization, data protection, device security, backup, monitoring and incident response. It is in [Security and protection strategy](architecture/HLD/07-cross-cutting-security.md), in Arabic.
+The full strategy covers authentication, authorization, data protection, device security, backup, monitoring and incident response. It is in [Security and protection strategy](architecture/HLD/07-cross-cutting-security.md), in Arabic. Its section 16.1 tracks which pre-production items are done and which are still open, such as the daily backup, security headers and dependency scanning.
 
 ---
 

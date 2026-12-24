@@ -1,0 +1,164 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Halaqat Tracker Documentation · Al-Shifa Center</title>
+<link rel="stylesheet" href="../../_assets/visual-system/tokens.css">
+<link rel="stylesheet" href="../assets/site.css">
+<link rel="alternate" hreflang="ar" href="../index.html">
+</head>
+<body>
+
+<!-- Lucide icons (ISC). Each icon names the section's function. -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="i-home" viewBox="0 0 24 24"><path d="M15 21v-8a1 1 0 0 0-1-1h-4a1 1 0 0 0-1 1v8"/><path d="M3 10a2 2 0 0 1 .709-1.528l7-5.999a2 2 0 0 1 2.582 0l7 5.999A2 2 0 0 1 21 10v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></symbol>
+  <symbol id="i-compass" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="m16.24 7.76-1.804 5.411a2 2 0 0 1-1.265 1.265L7.76 16.24l1.804-5.411a2 2 0 0 1 1.265-1.265z"/></symbol>
+  <symbol id="i-clipboard" viewBox="0 0 24 24"><rect width="8" height="4" x="8" y="2" rx="1"/><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/><path d="M12 11h4"/><path d="M12 16h4"/><path d="M8 11h.01"/><path d="M8 16h.01"/></symbol>
+  <symbol id="i-drafting" viewBox="0 0 24 24"><path d="m12.99 6.74 1.93 3.44"/><path d="M19.136 12a10 10 0 0 1-14.271 0"/><path d="m21 21-2.16-3.84"/><path d="m3 21 8.02-14.26"/><circle cx="12" cy="5" r="2"/></symbol>
+  <symbol id="i-code" viewBox="0 0 24 24"><path d="m18 16 4-4-4-4"/><path d="m6 8-4 4 4 4"/><path d="m14.5 4-5 16"/></symbol>
+  <symbol id="i-flask" viewBox="0 0 24 24"><path d="M14 2v6a2 2 0 0 0 .245.96l5.51 10.08A2 2 0 0 1 18 22H6a2 2 0 0 1-1.755-2.96l5.51-10.08A2 2 0 0 0 10 8V2"/><path d="M6.453 15h11.094"/><path d="M8.5 2h7"/></symbol>
+  <symbol id="i-server" viewBox="0 0 24 24"><rect width="20" height="8" x="2" y="2" rx="2"/><rect width="20" height="8" x="2" y="14" rx="2"/><path d="M6 6h.01"/><path d="M6 18h.01"/></symbol>
+  <symbol id="i-map" viewBox="0 0 24 24"><path d="M14.106 5.553a2 2 0 0 0 1.788 0l3.659-1.83A1 1 0 0 1 21 4.619v12.764a1 1 0 0 1-.553.894l-4.553 2.277a2 2 0 0 1-1.788 0l-4.212-2.106a2 2 0 0 0-1.788 0l-3.659 1.83A1 1 0 0 1 3 19.381V6.618a1 1 0 0 1 .553-.894l4.553-2.277a2 2 0 0 1 1.788 0z"/><path d="M15 5.764v15"/><path d="M9 3.236v15"/></symbol>
+  <symbol id="i-book" viewBox="0 0 24 24"><path d="M12 7v14"/><path d="M3 18a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h5a4 4 0 0 1 4 4 4 4 0 0 1 4-4h5a1 1 0 0 1 1 1v13a1 1 0 0 1-1 1h-6a3 3 0 0 0-3 3 3 3 0 0 0-3-3z"/></symbol>
+  <symbol id="i-alert" viewBox="0 0 24 24"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3"/><path d="M12 9v4"/><path d="M12 17h.01"/></symbol>
+  <symbol id="i-check" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="m9 12 2 2 4-4"/></symbol>
+  <symbol id="i-info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4"/><path d="M12 8h.01"/></symbol>
+</svg>
+
+<header class="topbar">
+  <a class="brand" href="index.html">
+    <span class="mark"><svg class="icon"><use href="#i-book"/></svg></span>
+    Halaqat Tracker Documentation
+  </a>
+  <span class="meta">Last updated 25 December 2026</span>
+  <a class="lang" href="../index.html" hreflang="ar" lang="ar">العربية</a>
+</header>
+
+<div class="layout">
+  <nav class="sidebar" aria-label="Documentation chapters">
+    <h2>Chapters</h2>
+    <ol>
+      <li><a href="index.html" aria-current="page"><svg class="icon"><use href="#i-home"/></svg> Home</a></li>
+      <li><span class="soon"><span class="num">1</span> Discovery and context</span></li>
+      <li><span class="soon"><span class="num">2</span> Requirements analysis</span></li>
+      <li><span class="soon"><span class="num">3</span> System design</span></li>
+      <li><span class="soon"><span class="num">4</span> Implementation</span></li>
+      <li><span class="soon"><span class="num">5</span> Testing and quality</span></li>
+      <li><span class="soon"><span class="num">6</span> Deployment and operations</span></li>
+      <li><span class="soon"><span class="num">7</span> Status and roadmap</span></li>
+      <li><span class="soon"><span class="num">&mdash;</span> Appendices</span></li>
+    </ol>
+  </nav>
+
+  <main>
+    <div class="wrap">
+
+      <p class="eyebrow">Al-Shifa Center for Teaching the Holy Quran and its Sciences · Jabal Habashi, Taiz</p>
+      <h1>Halaqat Tracker Documentation</h1>
+      <p class="lead">This site brings together every stage of building the Halaqat Tracker for the Al-Shifa Center, from the first questionnaire I sent to the director and the supervisors to the version running today. I keep it as a reference for the day I forget why I made a decision, and as a guide for any developer who carries the work on after me.</p>
+
+      <dl class="facts">
+        <div><dt>Version</dt><dd>2, a restructure of version 1 for growth</dd></div>
+        <div><dt>Status</dt><dd>Running on fictional data, no real users yet</dd></div>
+        <div><dt>Work period</dt><dd>1 to 23 December 2026</dd></div>
+        <div><dt>Roles</dt><dd>System admin, director, supervisor, teacher</dd></div>
+        <div><dt>Size</dt><dd>43 merged pull requests · 18 migrations</dd></div>
+        <div><dt>Stack</dt><dd>TypeScript · React · Hono · PostgreSQL</dd></div>
+      </dl>
+
+      <h2>The problem and the solution</h2>
+      <div class="pair">
+        <section class="panel problem">
+          <h3><svg class="icon"><use href="#i-alert"/></svg> What I found</h3>
+          <p>The center runs six village branches, and the director manages it from outside Yemen. News of the circles reached her from the supervisors once a month over WhatsApp: paper sheets, photos, and each supervisor in their own format. Students had no ID, no two sources agreed on a count, and putting together the monthly report took one to three hours per branch.</p>
+        </section>
+        <section class="panel solution">
+          <h3><svg class="icon"><use href="#i-check"/></svg> What I built</h3>
+          <p>A web app that works on a phone even when the internet drops. Teachers record attendance and recitation every day, and supervisors upload each circle's week, so management can see the numbers whenever it needs them. The monthly report and the donor report come from that same data, with nothing entered twice.</p>
+        </section>
+      </div>
+
+      <h2>Stages</h2>
+      <ol class="timeline">
+        <li><span class="dot">1</span><b>Discovery</b><time>1–4 Dec</time><span>Questionnaires and two verification rounds with the director and supervisors</span></li>
+        <li><span class="dot">2</span><b>Requirements</b><time>4–5 Dec</time><span>The version 1 requirements and their analysis</span></li>
+        <li><span class="dot">3</span><b>Design</b><time>From 5 Dec</time><span>Decisions, diagrams and screen designs</span></li>
+        <li><span class="dot">4</span><b>Implementation</b><time>5–23 Dec</time><span>From the foundation to version 2</span></li>
+        <li><span class="dot">5</span><b>Testing</b><time>Every merge</time><span>Tests for the rules, the server and the screens</span></li>
+        <li><span class="dot">6</span><b>Operations</b><time>From 5 Dec</time><span>GitHub Pages · Vercel · Supabase</span></li>
+      </ol>
+
+      <h2>Chapters</h2>
+      <div class="cards">
+        <div class="card"><span class="ic"><svg class="icon"><use href="#i-compass"/></svg></span><div>
+          <h3><small>1</small>Discovery and context</h3>
+          <p>How the center works today, where information gets lost between a circle and management, and the gaps I came away with.</p>
+          <span class="badge draft">Drafting</span></div></div>
+        <div class="card"><span class="ic"><svg class="icon"><use href="#i-clipboard"/></svg></span><div>
+          <h3><small>2</small>Requirements analysis</h3>
+          <p>What I agreed on with the director: the goals and how to measure them, the scope, the user stories and the business rules.</p>
+          <span class="badge draft">Drafting</span></div></div>
+        <div class="card"><span class="ic"><svg class="icon"><use href="#i-drafting"/></svg></span><div>
+          <h3><small>3</small>System design</h3>
+          <p>The architecture decisions, the data model, the modules and the interface design, and why I chose each one.</p>
+          <span class="badge draft">Drafting</span></div></div>
+        <div class="card"><span class="ic"><svg class="icon"><use href="#i-code"/></svg></span><div>
+          <h3><small>4</small>Implementation</h3>
+          <p>The stages as I built them, one pull request at a time, how the database grew, and the technical debt I left behind.</p>
+          <span class="badge draft">Drafting</span></div></div>
+        <div class="card"><span class="ic"><svg class="icon"><use href="#i-flask"/></svg></span><div>
+          <h3><small>5</small>Testing and quality</h3>
+          <p>How I check that the rules hold on every merge, the verification session with users, and what is still untested.</p>
+          <span class="badge draft">Drafting</span></div></div>
+        <div class="card"><span class="ic"><svg class="icon"><use href="#i-server"/></svg></span><div>
+          <h3><small>6</small>Deployment and operations</h3>
+          <p>Where the system runs, how I migrate and back up the database, and how I monitor it and roll it out to the branches.</p>
+          <span class="badge draft">Drafting</span></div></div>
+        <div class="card"><span class="ic"><svg class="icon"><use href="#i-map"/></svg></span><div>
+          <h3><small>7</small>Status and roadmap</h3>
+          <p>What is done, what is left of the current version, and what could come after it.</p>
+          <span class="badge draft">Drafting</span></div></div>
+        <div class="card"><span class="ic"><svg class="icon"><use href="#i-book"/></svg></span><div>
+          <h3>Appendices</h3>
+          <p>A glossary, indexes of identifiers and diagrams, and references.</p>
+          <span class="badge draft">Drafting</span></div></div>
+      </div>
+
+      <h2>How to read this documentation</h2>
+      <div class="legend">
+        <section>
+          <h3>Where a statement comes from</h3>
+          <ul>
+            <li><span class="tag">[Confirmed]</span> Stated in an approved document or in the code</li>
+            <li><span class="tag">[Inferred]</span> I drew it from two or more sources</li>
+            <li><span class="tag">[Assumption]</span> I work with it until it is shown wrong</li>
+            <li><span class="tag">[Decision needed]</span> Waiting on the person who owns the decision</li>
+          </ul>
+        </section>
+        <section>
+          <h3>Implementation status</h3>
+          <ul>
+            <li><span class="badge done">Implemented</span> Works in the current version</li>
+            <li><span class="badge part">Partial</span> Some of it is built</li>
+            <li><span class="badge vision">Vision</span> Part of the center's full vision, outside the current version</li>
+            <li><span class="badge need">Decision needed</span> Not built until it is settled</li>
+          </ul>
+        </section>
+      </div>
+
+      <div class="note info" style="margin-top:28px">
+        <svg class="icon"><use href="#i-info"/></svg>
+        <p style="margin:0">All data in this documentation and in its screenshots is fictional. Real student and family data never enters the repository.</p>
+      </div>
+
+      <footer class="foot">
+        <span>Sources: <a href="../../README.md">documentation index</a> · <a href="../../00-sources/README.md">source inventory</a> (Arabic)</span>
+        <span>Code: <code>markaz_alshifa_system_v2_clean/</code></span>
+      </footer>
+
+    </div>
+  </main>
+</div>
+</body>
+</html>

@@ -188,7 +188,7 @@ figure.dia figcaption b { color: var(--ink-2); font-weight: 600; margin-inline-e
 
 .flow { display: flex; align-items: stretch; }
 .flow .node { flex: 1 1 0; }
-.flow .arrow { flex: none; display: grid; place-items: center; width: 34px; color: var(--wire); }
+.flow .arrow { flex: none; display: flex; flex-direction: column; align-items: center; justify-content: center; width: 34px; color: var(--wire); }
 .flow .arrow .icon { width: 18px; height: 18px; }
 [dir="rtl"] .flow .arrow .icon { transform: scaleX(-1); }
 
@@ -232,6 +232,25 @@ figure.dia figcaption b { color: var(--ink-2); font-weight: 600; margin-inline-e
 .phase a.more:hover { text-decoration: underline; }
 [dir="rtl"] .phase a.more .icon { transform: scaleX(-1); }
 
+.flow .arrow em { display: block; margin-top: 2px; font-style: normal; font-size: 12px; font-weight: 600; color: var(--muted); direction: ltr; }
+.flow.labeled .arrow { width: 46px; }
+table.data.matrix th:not(:first-child), table.data.matrix td:not(:first-child) { text-align: center; }
+table.data.matrix td:first-child small { font-weight: 400; }
+.yes { color: var(--ok); font-weight: 700; }
+.no { color: var(--line); }
+.story { margin: 0 0 22px; padding: 18px 22px; border: 1px solid var(--line); border-radius: var(--radius); background: var(--canvas); }
+.story .id { display: inline-block; margin-bottom: 6px; color: var(--sys); font-weight: 700; font-size: 14px; }
+.story .as { margin: 0 0 12px; font-size: 17px; }
+.story dl { display: grid; grid-template-columns: auto 1fr; gap: 6px 14px; margin: 0; font-size: 15.5px; }
+.story dt { color: var(--data); font-weight: 600; }
+.story dd { margin: 0; }
+.objs { list-style: none; margin: 0 0 22px; padding: 0; display: grid; grid-template-columns: 1fr 1fr; gap: 8px 16px; counter-reset: o; }
+.objs li { counter-increment: o; display: flex; align-items: center; gap: 10px; padding: 7px 12px; border: 1px solid var(--line); border-radius: 10px; font-size: 15px; line-height: 1.5; background: var(--canvas); }
+.objs li::before { content: counter(o); min-width: 22px; color: var(--muted); font-size: 13px; font-weight: 600; }
+.objs li .badge { margin-inline-start: auto; }
+.chapter code { font-size: 13.5px; }
+table.data code, .nw { white-space: nowrap; }
+
 /* ─── التذييل ─── */
 .foot { margin-top: 56px; padding-top: 18px; border-top: 1px solid var(--line); color: var(--muted); font-size: 14px; display: flex; flex-wrap: wrap; gap: 6px 24px; }
 
@@ -257,7 +276,8 @@ html[lang="en"] .step .what, html[lang="en"] .card p { line-height: 1.6; }
   .phase, .js .phase.open { grid-template-columns: 1fr; margin: 6px 0 10px; position: relative; z-index: 1; background: var(--canvas); }
   .phase aside { padding: 16px 0 0; border-inline-start: 0; border-top: 1px solid var(--line); }
   .flow { flex-direction: column; }
-  .flow .arrow { width: auto; height: 28px; }
+  .flow .arrow, .flow.labeled .arrow { width: auto; height: 30px; flex-direction: row; gap: 8px; }
+  .flow .arrow em { margin-top: 0; }
   .flow .arrow .icon, [dir="rtl"] .flow .arrow .icon { transform: rotate(90deg); }
   .org-split { grid-template-columns: 1fr; padding-top: 0; gap: 10px; }
   .org-split::before, .org-split > div::before { display: none; }
@@ -265,7 +285,8 @@ html[lang="en"] .step .what, html[lang="en"] .card p { line-height: 1.6; }
   .chain li::after, [dir="rtl"] .chain li::after { content: "↓"; display: block; top: auto; bottom: -25px; inset-inline-end: auto; left: 50%; transform: translateX(-50%); }
   .chain li:nth-child(4n)::after { display: block; }
   .chain li:last-child::after { display: none; }
-  .scope, .pager { grid-template-columns: 1fr; }
+  .scope, .pager, .objs { grid-template-columns: 1fr; }
+  .story dl { grid-template-columns: 1fr; }
 }
 
 /* ─── الطباعة ─── */

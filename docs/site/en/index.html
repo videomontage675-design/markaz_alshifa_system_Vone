@@ -27,6 +27,7 @@
   <symbol id="i-info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4"/><path d="M12 8h.01"/></symbol>
   <symbol id="i-inbox" viewBox="0 0 24 24"><polyline points="22 12 16 12 14 15 10 15 8 12 2 12"/><path d="M5.45 5.11 2 12v6a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-6l-3.45-6.89A2 2 0 0 0 16.76 4H7.24a2 2 0 0 0-1.79 1.11z"/></symbol>
   <symbol id="i-package" viewBox="0 0 24 24"><path d="M11 21.73a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73z"/><path d="M12 22V12"/><polyline points="3.29 7 12 12 20.71 7"/><path d="m7.5 4.27 9 5.15"/></symbol>
+  <symbol id="i-arrow" viewBox="0 0 24 24"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></symbol>
   <symbol id="i-pen" viewBox="0 0 24 24"><path d="M12 20h9"/><path d="M16.376 3.622a1 1 0 0 1 3.002 3.002L7.368 18.635a2 2 0 0 1-.855.506l-2.872.838a.5.5 0 0 1-.62-.62l.838-2.872a2 2 0 0 1 .506-.854z"/></symbol>
 </svg>
 
@@ -44,7 +45,7 @@
     <h2>Chapters</h2>
     <ol>
       <li><a href="index.html" aria-current="page"><svg class="icon"><use href="#i-home"/></svg> Home</a></li>
-      <li><span class="soon"><span class="num">1</span> Discovery and context</span></li>
+      <li><a href="01-discovery.html"><span class="num">1</span> Discovery and context</a></li>
       <li><span class="soon"><span class="num">2</span> Requirements analysis</span></li>
       <li><span class="soon"><span class="num">3</span> System design</span></li>
       <li><span class="soon"><span class="num">4</span> Implementation</span></li>
@@ -94,7 +95,7 @@
         <h3>1. Discovery and context</h3>
         <p>I started from one question: how does news from a circle reach the director today? I sent one questionnaire to the director and another to the supervisors, then went through the answers with her in two verification rounds.</p>
         <ul><li>I traced the report's journey from the teacher's notebook to the director's WhatsApp.</li><li>I studied the columns of the paper report and what was wrong with them: no student ID, memorization written as free text in each teacher's own way, and absences with no line between excused and unexcused.</li><li>I wrote the problem statement, and the director approved it.</li></ul>
-        <span class="more"><svg class="icon"><use href="#i-pen"/></svg> Chapter in progress</span>
+        <a class="more" href="01-discovery.html">Read the chapter <svg class="icon"><use href="#i-arrow"/></svg></a>
       </div>
       <aside>
         <h4><svg class="icon"><use href="#i-inbox"/></svg> Inputs</h4>
@@ -203,10 +204,10 @@
 
       <h2>Chapters</h2>
       <div class="cards">
-        <div class="card"><span class="ic"><svg class="icon"><use href="#i-compass"/></svg></span><div>
+        <a class="card" href="01-discovery.html"><span class="ic"><svg class="icon"><use href="#i-compass"/></svg></span><div>
           <h3><small>1</small>Discovery and context</h3>
           <p>How the center works today, where information gets lost between a circle and management, and the gaps I came away with.</p>
-          <span class="badge draft">Drafting</span></div></div>
+          <span class="badge done">Written</span></div></a>
         <div class="card"><span class="ic"><svg class="icon"><use href="#i-clipboard"/></svg></span><div>
           <h3><small>2</small>Requirements analysis</h3>
           <p>What I agreed on with the director: the goals and how to measure them, the scope, the user stories and the business rules.</p>

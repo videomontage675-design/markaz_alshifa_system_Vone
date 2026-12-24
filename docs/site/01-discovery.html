@@ -1,0 +1,174 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>الاستكشاف وفهم السياق · توثيق نظام متابعة الحلقات</title>
+<link rel="stylesheet" href="../_assets/visual-system/tokens.css">
+<link rel="stylesheet" href="assets/site.css">
+<link rel="alternate" hreflang="en" href="en/01-discovery.html">
+</head>
+<body>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="i-home" viewBox="0 0 24 24"><path d="M15 21v-8a1 1 0 0 0-1-1h-4a1 1 0 0 0-1 1v8"/><path d="M3 10a2 2 0 0 1 .709-1.528l7-5.999a2 2 0 0 1 2.582 0l7 5.999A2 2 0 0 1 21 10v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></symbol>
+  <symbol id="i-compass" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="m16.24 7.76-1.804 5.411a2 2 0 0 1-1.265 1.265L7.76 16.24l1.804-5.411a2 2 0 0 1 1.265-1.265z"/></symbol>
+  <symbol id="i-clipboard" viewBox="0 0 24 24"><rect width="8" height="4" x="8" y="2" rx="1"/><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/><path d="M12 11h4"/><path d="M12 16h4"/><path d="M8 11h.01"/><path d="M8 16h.01"/></symbol>
+  <symbol id="i-drafting" viewBox="0 0 24 24"><path d="m12.99 6.74 1.93 3.44"/><path d="M19.136 12a10 10 0 0 1-14.271 0"/><path d="m21 21-2.16-3.84"/><path d="m3 21 8.02-14.26"/><circle cx="12" cy="5" r="2"/></symbol>
+  <symbol id="i-code" viewBox="0 0 24 24"><path d="m18 16 4-4-4-4"/><path d="m6 8-4 4 4 4"/><path d="m14.5 4-5 16"/></symbol>
+  <symbol id="i-flask" viewBox="0 0 24 24"><path d="M14 2v6a2 2 0 0 0 .245.96l5.51 10.08A2 2 0 0 1 18 22H6a2 2 0 0 1-1.755-2.96l5.51-10.08A2 2 0 0 0 10 8V2"/><path d="M6.453 15h11.094"/><path d="M8.5 2h7"/></symbol>
+  <symbol id="i-server" viewBox="0 0 24 24"><rect width="20" height="8" x="2" y="2" rx="2"/><rect width="20" height="8" x="2" y="14" rx="2"/><path d="M6 6h.01"/><path d="M6 18h.01"/></symbol>
+  <symbol id="i-map" viewBox="0 0 24 24"><path d="M14.106 5.553a2 2 0 0 0 1.788 0l3.659-1.83A1 1 0 0 1 21 4.619v12.764a1 1 0 0 1-.553.894l-4.553 2.277a2 2 0 0 1-1.788 0l-4.212-2.106a2 2 0 0 0-1.788 0l-3.659 1.83A1 1 0 0 1 3 19.381V6.618a1 1 0 0 1 .553-.894l4.553-2.277a2 2 0 0 1 1.788 0z"/><path d="M15 5.764v15"/><path d="M9 3.236v15"/></symbol>
+  <symbol id="i-book" viewBox="0 0 24 24"><path d="M12 7v14"/><path d="M3 18a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h5a4 4 0 0 1 4 4 4 4 0 0 1 4-4h5a1 1 0 0 1 1 1v13a1 1 0 0 1-1 1h-6a3 3 0 0 0-3 3 3 3 0 0 0-3-3z"/></symbol>
+  <symbol id="i-alert" viewBox="0 0 24 24"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3"/><path d="M12 9v4"/><path d="M12 17h.01"/></symbol>
+  <symbol id="i-check" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="m9 12 2 2 4-4"/></symbol>
+  <symbol id="i-info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4"/><path d="M12 8h.01"/></symbol>
+  <symbol id="i-inbox" viewBox="0 0 24 24"><polyline points="22 12 16 12 14 15 10 15 8 12 2 12"/><path d="M5.45 5.11 2 12v6a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-6l-3.45-6.89A2 2 0 0 0 16.76 4H7.24a2 2 0 0 0-1.79 1.11z"/></symbol>
+  <symbol id="i-package" viewBox="0 0 24 24"><path d="M11 21.73a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73z"/><path d="M12 22V12"/><polyline points="3.29 7 12 12 20.71 7"/><path d="m7.5 4.27 9 5.15"/></symbol>
+  <symbol id="i-pen" viewBox="0 0 24 24"><path d="M12 20h9"/><path d="M16.376 3.622a1 1 0 0 1 3.002 3.002L7.368 18.635a2 2 0 0 1-.855.506l-2.872.838a.5.5 0 0 1-.62-.62l.838-2.872a2 2 0 0 1 .506-.854z"/></symbol>
+  <symbol id="i-arrow" viewBox="0 0 24 24"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></symbol>
+</svg>
+
+<header class="topbar">
+  <a class="brand" href="index.html">
+    <span class="mark"><svg class="icon"><use href="#i-book"/></svg></span>
+    توثيق نظام متابعة الحلقات
+  </a>
+  <span class="meta">آخر تحديث 25 ديسمبر 2026</span>
+  <a class="lang" href="en/01-discovery.html" hreflang="en" lang="en">English</a>
+</header>
+
+<div class="layout">
+  <nav class="sidebar" aria-label="فصول التوثيق">
+    <h2>الفصول</h2>
+    <ol>
+      <li><a href="index.html"><svg class="icon"><use href="#i-home"/></svg> الرئيسية</a></li>
+      <li><a href="01-discovery.html" aria-current="page"><span class="num">1</span> الاستكشاف وفهم السياق</a><ol class="toc"><li><a href="#s1"><span class="n">1.1</span>المركز</a></li><li><a href="#s2"><span class="n">1.2</span>الهيكل التنظيمي</a></li><li><a href="#s3"><span class="n">1.3</span>كيف استكشفت</a></li><li><a href="#s4"><span class="n">1.4</span>الوضع الحالي</a></li><li><a href="#s5"><span class="n">1.5</span>المشكلة</a></li><li><a href="#s6"><span class="n">1.6</span>تحليل الفجوات</a></li><li><a href="#s7"><span class="n">1.7</span>أصحاب المصلحة والقيود</a></li><li><a href="#s8"><span class="n">1.8</span>الوضع المستهدف ونطاق الإصدار الأول</a></li><li><a href="#s9"><span class="n">1.9</span>ما انتقل إلى المتطلبات</a></li></ol></li>
+      <li><span class="soon"><span class="num">2</span> تحليل المتطلبات</span></li>
+      <li><span class="soon"><span class="num">3</span> التصميم المعماري</span></li>
+      <li><span class="soon"><span class="num">4</span> التنفيذ</span></li>
+      <li><span class="soon"><span class="num">5</span> الاختبار والجودة</span></li>
+      <li><span class="soon"><span class="num">6</span> النشر والتشغيل</span></li>
+      <li><span class="soon"><span class="num">7</span> الحالة وخارطة الطريق</span></li>
+      <li><span class="soon"><span class="num">—</span> الملاحق</span></li>
+    </ol>
+  </nav>
+
+  <main>
+    <article class="wrap chapter">
+
+<p class="eyebrow">الفصل 1 · من 1 إلى 4 ديسمبر 2026</p>
+<h1>الاستكشاف وفهم السياق</h1>
+<p class="lead">قبل أن أكتب سطراً من الشيفرة أردت أن أفهم كيف يعمل المركز فعلاً: من يكتب المعلومة، وأين تذهب، ومتى تصل إلى المديرة، وأين تضيع في الطريق. في هذا الفصل ما خرجت به من الأيام الأربعة الأولى.</p>
+<dl class="facts">
+  <div><dt>المدة</dt><dd>1 – 4 ديسمبر 2026</dd></div>
+  <div><dt>المصادر</dt><dd>استبيانان، واستمارة، وتقرير ورقي، وجولتا تحقق</dd></div>
+  <div><dt>المخرج</dt><dd>بيان المشكلة، واعتمدته المديرة</dd></div>
+</dl>
+
+<h2 id="s1"><span class="n">1.1</span>المركز</h2>
+<div class="prose">
+<p>مركز الشفاء لتعليم القرآن الكريم وعلومه مؤسسة تعليمية وخيرية في عزلة بني جعفر، بمديرية جبل حبشي في محافظة تعز. بدأ عام 2018 بحلقة واحدة، ثم كبر سنة بعد سنة حتى صار ستة فروع في قرى المنطقة، فيها نحو خمسين حلقة يدرّس فيها نحو 53 معلماً ومعلمة.</p>
+<p>تعليم القرآن هو العمل الأساسي: حفظ ومراجعة لكل الأعمار، من الأطفال إلى الكبار، ومن الطالبات الصغيرات إلى الأمهات. ومع الأمهات برنامج لمحو الأمية أيضاً. وحول الحلقات أنشطة أخرى:</p>
+<ul>
+  <li>دورات لتأهيل المعلمين والمعلمات، ودورات للأطفال في الهجاء ومبادئ التجويد.</li>
+  <li>مسابقات واختبارات بين الفروع، وحفل سنوي لتكريم من ختموا القرآن.</li>
+  <li>مساعدات للأسر المحتاجة، ومساعدة شهرية للأيتام، وكسوة العيد.</li>
+  <li>ترميم المساجد وتشغيلها.</li>
+</ul>
+<p>كتبت هذا كله في وصف لطبيعة المركز التعريفية والتشغيلية حتى أرى الصورة كاملة. ثم اخترت منها جزءاً واحداً للإصدار الأول هو متابعة الحلقات، وبقي الباقي في الرؤية (<a href="#s8">1.8</a>).</p>
+</div>
+
+<h2 id="s2"><span class="n">1.2</span>الهيكل التنظيمي</h2>
+<div class="prose">
+<p>وجدت الإدارة موزعة على ثلاثة أماكن:</p>
+<ul>
+  <li><strong>المديرة</strong> خارج اليمن، وتدير المركز كله عن بُعد: تتابع المشرفين والمسؤول المالي، وتصدر التوجيهات والتكليفات.</li>
+  <li><strong>المسؤول المالي</strong> في مدينة تعز: يستلم المبالغ من المديرة أو من الداعمين مباشرة، ويصرف الرواتب والمساعدات، ويشتري الاحتياجات، ويسجّل النفقات.</li>
+  <li><strong>مشرفو الفروع</strong> في القرية: يتابع كل مشرف حلقات فرعه ومعلميها وطلابها، ويرفع التقارير إلى المديرة.</li>
+</ul>
+<p>والقناة بين الأماكن الثلاثة واحدة هي واتساب. فيه تصل التقارير والصور والتعليمات، وفيه تُطلب المبالغ وتُرسل التكليفات.</p>
+</div><figure class="dia"><div class="org">
+  <div class="node sys"><b>المديرة</b><span>خارج اليمن · تدير المركز عن بُعد</span></div>
+  <div class="down"></div><span class="via">واتساب</span><div class="down"></div>
+  <div class="org-split">
+    <div><div class="node ext"><b>المسؤول المالي</b><span>مدينة تعز · الرواتب والمساعدات والمشتريات</span></div></div>
+    <div>
+      <div class="node data"><b>مشرفو الفروع</b><span>في القرية · المشرف قد يتولى أكثر من فرع</span></div><div class="down"></div>
+      <div class="node"><b>6 فروع</b></div><div class="down"></div>
+      <div class="node"><b>نحو 50 حلقة</b><span>لكل حلقة معلم أو معلمة</span></div><div class="down"></div>
+      <div class="node"><b>الطلاب والطالبات</b><span>أطفال وكبار وأمهات</span></div>
+    </div>
+    <div><div class="node out"><b>إشراف تأهيل الحافظين</b><span>الطلاب المتقدمون في الحفظ</span></div></div>
+  </div>
+</div><figcaption><b>مخطط <bdi dir="ltr">1-1</bdi></b>الهيكل التنظيمي كما وجدته. الإطار المتقطع دور خارج الإصدار الأول.</figcaption></figure>
+<div class="note warn"><svg class="icon"><use href="#i-alert"/></svg><p style="margin:0">وثيقة متطلبات الإصدار الأول تذكر ثمانية فروع بخمسة مشرفين. صححت العدد إلى ستة في 24 ديسمبر 2026. والبيانات الوهمية في النظام ما زالت ثمانية فروع، ولا أثر لذلك في الشيفرة لأن الفرع يُضاف من الإعدادات.</p></div>
+
+<h2 id="s3"><span class="n">1.3</span>كيف استكشفت</h2>
+<div class="prose">
+<p>المديرة خارج اليمن، والمشرفون في قرى إنترنتها ضعيف، فلم يكن جمعهم في اجتماع واحد ممكناً. لذلك كتبت أسئلة يجيب عنها كل واحد في وقته، ثم راجعت ما فهمته مع المديرة في جولتين قصيرتين.</p>
+</div><div class="table-wrap"><table class="data"><thead><tr><th>التاريخ</th><th>المصدر</th><th>من أجاب</th><th>ما أخذته منه</th></tr></thead><tbody><tr><td>1 ديسمبر</td><td>استبيان إدارة المركز</td><td>المديرة</td><td>ما تريد أن تعرفه دون أن تسأل أحداً، وأولوياتها، وقراراتها في النطاق</td></tr><tr><td>1 – 2 ديسمبر</td><td>استبيان مشرفي الفروع</td><td>ثلاثة من المشرفين</td><td>كيف يُعدّ التقرير اليوم، وكم يأخذ من الوقت، والأجهزة، والإنترنت</td></tr><tr><td>1 ديسمبر</td><td>استمارة استكمال بيانات المركز</td><td>أحد المشرفين</td><td>الفروع والحلقات ومن يشرف على كل فرع</td></tr><tr><td>28 سبتمبر</td><td>التقرير الشهري الورقي لإحدى الحلقات</td><td>—</td><td>أعمدة التقرير ومشكلاته، وعليه بنيت الحقول لاحقاً</td></tr><tr><td>4 ديسمبر</td><td>جولتا التحقق والمتابعة</td><td>المديرة</td><td>حسم ما بقي: التعريفات، والإعدادات، وحدود النطاق</td></tr></tbody></table></div><div class="prose">
+<p>وفي اليوم نفسه، 4 ديسمبر 2026، كتبت <a href="../00-sources/1.3-وثيقة-متطلبات-الإصدار-الأول.docx">وثيقة متطلبات الإصدار الأول</a> واعتمدتها المديرة.</p>
+</div>
+<div class="note info"><svg class="icon"><use href="#i-info"/></svg><p style="margin:0">الإجابات الأصلية والكشوف وصورها فيها أسماء حقيقية، فهي محفوظة عندي خارج المستودع ولا تدخله. ما في هذا الفصل وصف لها، لا نسخة منها.</p></div>
+
+<h2 id="s4"><span class="n">1.4</span>الوضع الحالي</h2>
+<h3>رحلة التقرير</h3>
+<div class="prose"><p>تتبعت المعلومة من الحلقة حتى تصل إلى المديرة، فوجدتها تمر بأربع محطات:</p></div>
+<figure class="dia"><div class="flow"><div class="node "><b>دفتر المعلم</b><span>يكتب فيه الحضور والحفظ</span></div><span class="arrow" aria-hidden="true"><svg class="icon"><use href="#i-arrow"/></svg></span><div class="node "><b>كشف المشرف</b><span>بخط اليد أو كشف منظم، لكل حلقة</span></div><span class="arrow" aria-hidden="true"><svg class="icon"><use href="#i-arrow"/></svg></span><div class="node ext"><b>واتساب</b><span>صورة الكشف أو ملفه، مرة في الشهر</span></div><span class="arrow" aria-hidden="true"><svg class="icon"><use href="#i-arrow"/></svg></span><div class="node risk"><b>المديرة</b><span>تجمع الأرقام بيدها: ساعة إلى 3 ساعات لكل فرع</span></div></div><figcaption><b>مخطط <bdi dir="ltr">1-2</bdi></b>رحلة التقرير اليدوي. تصل المعلومة مرة في الشهر، وكل محطة تعيد كتابتها بطريقتها.</figcaption></figure>
+<div class="prose"><p>وإذا سأل داعم عن أرقام فترة ما، احتاج الجواب يوماً كاملاً.</p></div>
+<h3>التقرير الورقي</h3>
+<div class="prose"><p>أخذت تقريراً شهرياً ورقياً لإحدى الحلقات وقرأته عموداً عموداً:</p></div>
+<div class="table-wrap"><table class="data"><thead><tr><th>العمود</th><th>ما يُكتب فيه</th><th>ما وجدته</th></tr></thead><tbody><tr><td>الحلقة والمعلم</td><td>اسم الحلقة ومعلمها</td><td>—</td></tr><tr><td>التاريخ</td><td>شهر التقرير</td><td>التقرير شهري، فلا يظهر ما جرى في كل أسبوع</td></tr><tr><td>أسماء الطلاب</td><td>الاسم</td><td>لا رقم للطالب، فلا أعرف إن كان الاسم في كشفين طالباً واحداً</td></tr><tr><td>الحفظ</td><td>السورة التي وصل إليها</td><td>نص حر يكتبه كل معلم بطريقته</td></tr><tr><td>المراجعة</td><td>السورة التي وصل إليها في المراجعة</td><td>نص حر كذلك</td></tr><tr><td>الغياب</td><td>عدد أيام الغياب</td><td>لا يفرّق بين الغياب بعذر والغياب دونه</td></tr><tr><td>العمر</td><td>—</td><td>عمود فارغ</td></tr><tr><td>التقدير</td><td>تقدير الطالب</td><td>—</td></tr></tbody></table></div><div class="prose"><p>والنتيجة أن الأعداد لم تتطابق بين مصدرين، ولم يكن عند المركز رقم واحد يثق به لعدد طلابه.</p></div>
+<h3>الدورة المالية والإدارية</h3>
+<div class="prose"><p>وثّقتها لأفهم السياق، وهي خارج الإصدار الأول. تحدد المديرة الرواتب وزياداتها وحدها. ويرسل المسؤول المالي مبالغ الرواتب إلى المشرفين، فيوزعها كل مشرف على معلمي فرعه. أما النفقات فيسجلها المسؤول المالي، ويرسل تقريرها حين تطلبه المديرة أو بعد عملية شراء. ولا سجل مركزياً يبيّن ما خُصص لكل موظف وما صُرف له.</p></div>
+<figure class="dia"><div class="flow"><div class="node sys"><b>المديرة أو الداعم</b><span>يرسل المبلغ</span></div><span class="arrow" aria-hidden="true"><svg class="icon"><use href="#i-arrow"/></svg></span><div class="node ext"><b>المسؤول المالي</b><span>يصرف ويشتري ويسجّل</span></div><span class="arrow" aria-hidden="true"><svg class="icon"><use href="#i-arrow"/></svg></span><div class="node "><b>المشرفون</b><span>يستلمون مبالغ الرواتب</span></div><span class="arrow" aria-hidden="true"><svg class="icon"><use href="#i-arrow"/></svg></span><div class="node "><b>المعلمون</b><span>يوزّع كل مشرف على معلمي فرعه</span></div></div><figcaption><b>مخطط <bdi dir="ltr">1-3</bdi></b>مسار المال كما وجدته. لا يدخل الإصدار الأول، ووثّقته لأنه يفسّر دور المشرف.</figcaption></figure>
+
+<h2 id="s5"><span class="n">1.5</span>المشكلة</h2>
+<div class="prose"><p>صغت بيان المشكلة مما سبق، وراجعته مع المديرة حتى اعتمدته:</p></div>
+<blockquote class="quote"><p>تتابع إدارة مركز الشفاء ثمانية فروع ونحو خمسين حلقة عن بُعد، لكن معلومات الطلاب وحضورهم وحفظهم تُكتب في دفاتر ورقية ومجموعات واتساب، وتصل الإدارة مرة في الشهر بصيغ مختلفة عبر المشرفين، دون سجل موحد أو تعريفات مشتركة. يؤثر ذلك على قدرة الإدارة على معرفة أرقامها الصحيحة ومتابعة الحضور والحفظ، ويجعل تقارير الداعمين عملاً يستغرق ساعات. والحل الناجح يجعل الأرقام الأساسية متاحة للإدارة في أي وقت من مصدر واحد، دون أن يزيد عمل المشرفين والمعلمين، ومع ضعف الإنترنت والكهرباء.</p>
+<footer>بيان المشكلة كما اعتمدته المديرة في 4 ديسمبر 2026. والفروع اليوم ستة.</footer></blockquote>
+<div class="prose"><p>جوهر المشكلة ليس غياب البيانات. المعلم يكتب، والمشرف يرسل كل شهر. المشكلة أن ما يُكتب لا يتحول إلى رقم تثق به الإدارة.</p>
+<p>ولما رتبت الأسباب وجدت كل واحد منها ينتج الذي بعده:</p></div>
+<figure class="dia"><ol class="chain"><li><div class="node"><b>بيانات موزعة بين الورق والصور والمحادثات</b></div></li><li><div class="node"><b>إدخال ومتابعة باليد</b></div></li><li><div class="node"><b>بيانات غير مترابطة</b></div></li><li><div class="node"><b>تجميع وتحليل صعبان</b></div></li><li><div class="node"><b>تقارير متأخرة</b></div></li><li><div class="node"><b>رؤية ضعيفة عند الإدارة</b></div></li><li><div class="node"><b>متابعة ومقارنة صعبتان</b></div></li><li><div class="node"><b>قرارات لا تستند إلى بيانات</b></div></li></ol><figcaption><b>مخطط <bdi dir="ltr">1-4</bdi></b>سلسلة السبب والأثر. أبدأ الحل من الحلقة الأولى: مصدر واحد للبيانات.</figcaption></figure>
+
+<h2 id="s6"><span class="n">1.6</span>تحليل الفجوات</h2>
+<div class="prose"><p>قارنت ما يجري اليوم بما تحتاجه الإدارة، مجالاً مجالاً، ثم رتبت الفجوات بالأولوية. العمود الأخير يبيّن هل دخلت الفجوة الإصدار الأول.</p></div>
+<div class="table-wrap"><table class="data"><thead><tr><th>المجال</th><th>اليوم</th><th>المطلوب</th><th>الأولوية</th><th>الإصدار الأول</th></tr></thead><tbody><tr><td>البيانات</td><td>ورق وصور ومحادثات</td><td>مصدر واحد</td><td>حرجة</td><td><span class="badge done">داخل</span></td></tr><tr><td>الطلاب</td><td>أسماء في كشوف ورقية</td><td>سجل لكل طالب برقم فريد</td><td>حرجة</td><td><span class="badge done">داخل</span></td></tr><tr><td>انتقال الطالب</td><td>ينتقل الاسم ويضيع ما قبله</td><td>سجل يتبع الطالب أينما انتقل</td><td>حرجة</td><td><span class="badge done">داخل</span></td></tr><tr><td>الحضور</td><td>عدد الغياب آخر الشهر</td><td>سجل يفرّق العذر ويمكن تحليله</td><td>حرجة</td><td><span class="badge done">داخل</span></td></tr><tr><td>الحفظ والمراجعة</td><td>نص حر</td><td>صيغة واحدة: الوحدة، ومن، وإلى</td><td>حرجة</td><td><span class="badge done">داخل</span></td></tr><tr><td>التقارير</td><td>تُجمع باليد كل شهر</td><td>تُستخرج من البيانات</td><td>حرجة</td><td><span class="badge done">داخل</span></td></tr><tr><td>الصلاحيات</td><td>لا ضابط لمن يرى ماذا</td><td>كل مستخدم يرى نطاقه</td><td>حرجة</td><td><span class="badge done">داخل</span></td></tr><tr><td>انقطاع الاتصال</td><td>يضيع ما أُدخل</td><td>لا يضيع شيء</td><td>حرجة</td><td><span class="badge done">داخل</span></td></tr><tr><td>الختم</td><td>متابعة خاصة خارج أي سجل</td><td>دورة ختم موثقة</td><td>حرجة</td><td><span class="badge part">جزئي</span><small>حالة «خاتم» فقط</small></td></tr><tr><td>التقييم</td><td>تقدير في الكشف الشهري</td><td>سجل تقييمات عبر الزمن</td><td>مهمة</td><td><span class="badge part">جزئي</span><small>تقدير أسبوعي</small></td></tr><tr><td>الإشعارات</td><td>رسائل باليد</td><td>تنبيه بالأحداث المهمة</td><td>مهمة</td><td><span class="badge done">داخل</span></td></tr><tr><td>أداء المشرفين</td><td>انطباع شخصي</td><td>مؤشرات محسوبة</td><td>مهمة</td><td><span class="badge part">جزئي</span><small>من رفع ومن لم يرفع</small></td></tr><tr><td>الوثائق</td><td>صور في واتساب</td><td>أرشيف منظم</td><td>مهمة</td><td><span class="badge vision">رؤية</span></td></tr><tr><td>الرواتب</td><td>مبلغ يوزَّع دون سجل</td><td>سجل مالي واضح</td><td>مهمة</td><td><span class="badge vision">رؤية</span></td></tr></tbody></table></div><div class="prose"><p>وأظهر التحليل أن هذه الفجوات ليست مستقلة. تجمعها خمسة أسباب جذرية: لا مصدر مركزياً للبيانات، والبيانات غير مترابطة، والعمل اليدوي كثير، ولا شيء يُقاس، والتقارير تُجمع بعد العمل بدل أن تخرج منه.</p></div>
+
+<h2 id="s7"><span class="n">1.7</span>أصحاب المصلحة والقيود</h2>
+<div class="table-wrap"><table class="data"><thead><tr><th>صاحب المصلحة</th><th>علاقته بالنظام</th><th>يستعمل الإصدار الأول</th><th>ما يحتاجه</th></tr></thead><tbody><tr><td>المديرة</td><td>صاحبة القرار والاعتماد</td><td><span class="badge done">نعم</span></td><td>أرقام المركز في أي وقت دون أن تسأل، واعتماد تقرير الشهر</td></tr><tr><td>مسؤول النظام</td><td>الإعداد والتشغيل، وهو أنا</td><td><span class="badge done">نعم</span></td><td>إعداد الفروع والحسابات والكشوف الأولى، ونظام يديره شخص واحد</td></tr><tr><td>مشرفو الفروع</td><td>ينقلون عمل الحلقات إلى الإدارة</td><td><span class="badge done">نعم</span></td><td>إدخال سريع لا يزيد عملهم، ويعمل مع ضعف الإنترنت</td></tr><tr><td>المعلمون</td><td>يكتبون الحضور والحفظ</td><td><span class="badge part">لا</span><small>صاروا مستخدمين في الإصدار الثاني</small></td><td>ألا يتغير عملهم في البداية</td></tr><tr><td>المسؤول المالي</td><td>الرواتب والنفقات</td><td><span class="badge vision">لا</span></td><td>خارج الإصدار الأول</td></tr><tr><td>إشراف تأهيل الحافظين</td><td>الطلاب المتقدمون</td><td><span class="badge vision">لا</span></td><td>خارج الإصدار الأول</td></tr><tr><td>الطلاب وأسرهم</td><td>أصحاب البيانات</td><td><span class="badge vision">لا</span></td><td>حماية بياناتهم، وبيانات الطالبات والأمهات خاصة</td></tr><tr><td>الداعمون</td><td>يتلقون تقريراً خارج النظام</td><td><span class="badge vision">لا</span></td><td>أرقام مجمّعة، دون أسماء أسر ولا صور وجوه</td></tr></tbody></table></div><h3>القيود</h3>
+<div class="prose"><p>هذه القيود حكمت كل قرار جاء بعدها، أكثر من حجم البيانات نفسه:</p></div>
+<div class="table-wrap"><table class="data"><thead><tr><th>القيد</th><th>ما وجدته</th><th>ما ألزمني به</th></tr></thead><tbody><tr><td>الإنترنت والكهرباء</td><td>الإنترنت ضعيف جداً في الإدارة ومعظم الفروع، والكهرباء تنقطع</td><td>يعمل الإدخال دون اتصال حتى 7 أيام، ويُرسل دون تكرار</td></tr><tr><td>كلفة البيانات</td><td>باقات الإنترنت من مخاوف المشرفين</td><td>رفع أسبوع الحلقة لا يتجاوز بضع مئات من الكيلوبايت</td></tr><tr><td>الأجهزة</td><td>المشرفون يستعملون جوالات أندرويد شخصية</td><td>تطبيق ويب يعمل على الجوال، ومتصفح للإدارة</td></tr><tr><td>المهارات</td><td>لا أحد يُحسن الحاسوب اليوم</td><td>يتعلم المشرف في جلسة لا تتجاوز ساعتين، والإدخال اختيار لا كتابة</td></tr><tr><td>الوقت</td><td>وقت المشرف أقل من ساعة إلى ساعتين في الأسبوع</td><td>حلقة من 20 طالباً في 3 دقائق أو أقل</td></tr><tr><td>الكلفة</td><td>ميزانية المركز محدودة</td><td>التجهيز أقل من 500 دولار، والتشغيل 20 – 50 دولاراً في الشهر</td></tr><tr><td>التشغيل</td><td>مسؤول تقني واحد، وهو أنا</td><td>أقل عدد ممكن من الأجزاء المتحركة</td></tr></tbody></table></div>
+
+<h2 id="s8"><span class="n">1.8</span>الوضع المستهدف ونطاق الإصدار الأول</h2>
+<div class="prose">
+<p>رسمت أولاً الصورة الكاملة التي يمكن أن يصل إليها المركز: كل فرع وحلقة ومعلم وطالب في مكان واحد، ومعها الحضور والحفظ والتقييم والختم والدورات والتقارير والوثائق والرواتب ومؤشرات الأداء، والمديرة تتابع ذلك كله عن بُعد. وكتبتها في وثيقة الرؤية الكاملة للمركز.</p>
+<p>ثم سألت نفسي: ما أصغر جزء منها يحل مشكلة المديرة الأولى؟ فكان الجواب: الحضور والحفظ والمراجعة، من الحلقة إلى الإدارة، في تقرير أسبوعي يُستخرج منه الشهري.</p>
+</div>
+<figure class="dia"><div class="scope"><div class="in"><h4><svg class="icon"><use href="#i-check"/></svg>داخل الإصدار الأول</h4><ul><li>سجل الفروع والحلقات والمعلمين والطلاب، برقم فريد لكل طالب</li><li>رفع كشوف الطلاب الحالية</li><li>تقرير أسبوعي لكل حلقة: من الواجهة أو Excel</li><li>العمل مع ضعف الإنترنت</li><li>إشعار للإدارة بكل رفع</li><li>لوحة أرقام لكل فرع</li><li>تنبيه المنقطع، ونقل الطالب مع سجله</li><li>تقرير الشهر مستنبط من الأسابيع، مع اعتماده</li><li>تقرير الداعمين عند الطلب</li></ul></div><div class="out"><h4><svg class="icon"><use href="#i-map"/></svg>في الرؤية، خارج الإصدار الأول</h4><ul><li><span>حسابات المعلمين</span><span class="badge part">دخل في الإصدار الثاني</span></li><li><span>الرواتب والمصروفات والعهد</span></li><li><span>المساعدات وكفالة الأيتام</span></li><li><span>برامج الأمهات والتدريب والكسوة والمساجد</span></li><li><span>دورة الختم وإشراف الحافظين</span></li><li><span>الوثائق ومكتبة الصور والمقاطع</span></li><li><span>حسابات أولياء الأمور وبيانات الأسر</span></li><li><span>التعليم عن بُعد وتحديث موقع المركز</span></li></ul></div></div><figcaption><b>مخطط <bdi dir="ltr">1-5</bdi></b>الرؤية الكاملة مقابل ما اقتطعته منها للإصدار الأول، كما حددته المديرة في 4 ديسمبر 2026.</figcaption></figure>
+<div class="prose">
+<p>وخرجت من هذه المرحلة بقرارين آخرين:</p>
+<ul>
+  <li><strong>لا يتغير عمل المعلمين في الإصدار الأول.</strong> يبقى دفترهم كما هو، والمشرف ينقل منه.</li>
+  <li><strong>أبدأ بفرع عناقب وحده.</strong> وشرط التعميم أن يرفع مشرفه أسابيعه الأربعة في موعدها، وأن يُعتمد تقرير الشهر دون تجميع يدوي، وأن يطابق عدد الطلاب في النظام العدّ في الفرع. ثم صار موعد إطلاق كل فرع قراراً للمديرة تحدده وتغيّره متى شاءت، وأشرح ذلك في الفصل الثاني.</li>
+</ul>
+</div>
+
+<h2 id="s9"><span class="n">1.9</span>ما انتقل إلى المتطلبات</h2>
+<div class="prose"><p>خرجت من الأيام الأربعة بخمسة أشياء، ودخلت كلها في وثيقة متطلبات الإصدار الأول:</p></div>
+<div class="table-wrap"><table class="data"><thead><tr><th>ما خرجت به</th><th>أين ذهب</th></tr></thead><tbody><tr><td>بيان المشكلة المعتمد</td><td>القسم الأول من وثيقة الإصدار الأول</td></tr><tr><td>أربعة أهداف لكل منها مقياس (هـ-1 إلى هـ-4)</td><td>الفصل الثاني: الأهداف ومقاييس النجاح</td></tr><tr><td>القيود</td><td>المتطلبات غير الوظيفية، ثم المتطلبات المعمارية المهمة</td></tr><tr><td>أعمدة التقرير الورقي ومشكلاته</td><td>حقول السجل الأسبوعي، وصيغة واحدة للحفظ والمراجعة</td></tr><tr><td>حدود النطاق وخطة التجربة</td><td>نطاق الإصدار الأول وخطة التجربة في الوثيقة</td></tr></tbody></table></div><div class="prose"><p>وبقيت أسئلة حسمتها مع المديرة في جولة الاستيضاح يوم 5 ديسمبر، منها بداية الأسبوع واتجاه الحفظ وقفل الأسبوع بعد رفعه. وهي أول ما يأتي في الفصل الثاني.</p></div>
+
+<nav class="pager" aria-label="التنقل بين الفصول">
+  <a href="index.html"><small>السابق</small><b>الرئيسية</b></a>
+  <span class="next"><small>التالي · يُكتب</small><b>2 · تحليل المتطلبات</b></span>
+</nav>
+<footer class="foot">
+  <span>المصادر: <a href="../00-sources/1.3-وثيقة-متطلبات-الإصدار-الأول.docx">وثيقة متطلبات الإصدار الأول</a> · <a href="../00-sources/README.md">جرد المصادر</a> · <a href="../02-requirements/requirements-analysis.md">تحليل المتطلبات</a></span>
+</footer>
+
+    </article>
+  </main>
+</div>
+</body>
+</html>

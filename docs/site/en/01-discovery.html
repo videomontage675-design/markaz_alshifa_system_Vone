@@ -1,0 +1,174 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Discovery and context · Halaqat Tracker Documentation</title>
+<link rel="stylesheet" href="../../_assets/visual-system/tokens.css">
+<link rel="stylesheet" href="../assets/site.css">
+<link rel="alternate" hreflang="ar" href="../01-discovery.html">
+</head>
+<body>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="i-home" viewBox="0 0 24 24"><path d="M15 21v-8a1 1 0 0 0-1-1h-4a1 1 0 0 0-1 1v8"/><path d="M3 10a2 2 0 0 1 .709-1.528l7-5.999a2 2 0 0 1 2.582 0l7 5.999A2 2 0 0 1 21 10v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></symbol>
+  <symbol id="i-compass" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="m16.24 7.76-1.804 5.411a2 2 0 0 1-1.265 1.265L7.76 16.24l1.804-5.411a2 2 0 0 1 1.265-1.265z"/></symbol>
+  <symbol id="i-clipboard" viewBox="0 0 24 24"><rect width="8" height="4" x="8" y="2" rx="1"/><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/><path d="M12 11h4"/><path d="M12 16h4"/><path d="M8 11h.01"/><path d="M8 16h.01"/></symbol>
+  <symbol id="i-drafting" viewBox="0 0 24 24"><path d="m12.99 6.74 1.93 3.44"/><path d="M19.136 12a10 10 0 0 1-14.271 0"/><path d="m21 21-2.16-3.84"/><path d="m3 21 8.02-14.26"/><circle cx="12" cy="5" r="2"/></symbol>
+  <symbol id="i-code" viewBox="0 0 24 24"><path d="m18 16 4-4-4-4"/><path d="m6 8-4 4 4 4"/><path d="m14.5 4-5 16"/></symbol>
+  <symbol id="i-flask" viewBox="0 0 24 24"><path d="M14 2v6a2 2 0 0 0 .245.96l5.51 10.08A2 2 0 0 1 18 22H6a2 2 0 0 1-1.755-2.96l5.51-10.08A2 2 0 0 0 10 8V2"/><path d="M6.453 15h11.094"/><path d="M8.5 2h7"/></symbol>
+  <symbol id="i-server" viewBox="0 0 24 24"><rect width="20" height="8" x="2" y="2" rx="2"/><rect width="20" height="8" x="2" y="14" rx="2"/><path d="M6 6h.01"/><path d="M6 18h.01"/></symbol>
+  <symbol id="i-map" viewBox="0 0 24 24"><path d="M14.106 5.553a2 2 0 0 0 1.788 0l3.659-1.83A1 1 0 0 1 21 4.619v12.764a1 1 0 0 1-.553.894l-4.553 2.277a2 2 0 0 1-1.788 0l-4.212-2.106a2 2 0 0 0-1.788 0l-3.659 1.83A1 1 0 0 1 3 19.381V6.618a1 1 0 0 1 .553-.894l4.553-2.277a2 2 0 0 1 1.788 0z"/><path d="M15 5.764v15"/><path d="M9 3.236v15"/></symbol>
+  <symbol id="i-book" viewBox="0 0 24 24"><path d="M12 7v14"/><path d="M3 18a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h5a4 4 0 0 1 4 4 4 4 0 0 1 4-4h5a1 1 0 0 1 1 1v13a1 1 0 0 1-1 1h-6a3 3 0 0 0-3 3 3 3 0 0 0-3-3z"/></symbol>
+  <symbol id="i-alert" viewBox="0 0 24 24"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3"/><path d="M12 9v4"/><path d="M12 17h.01"/></symbol>
+  <symbol id="i-check" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="m9 12 2 2 4-4"/></symbol>
+  <symbol id="i-info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4"/><path d="M12 8h.01"/></symbol>
+  <symbol id="i-inbox" viewBox="0 0 24 24"><polyline points="22 12 16 12 14 15 10 15 8 12 2 12"/><path d="M5.45 5.11 2 12v6a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-6l-3.45-6.89A2 2 0 0 0 16.76 4H7.24a2 2 0 0 0-1.79 1.11z"/></symbol>
+  <symbol id="i-package" viewBox="0 0 24 24"><path d="M11 21.73a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73z"/><path d="M12 22V12"/><polyline points="3.29 7 12 12 20.71 7"/><path d="m7.5 4.27 9 5.15"/></symbol>
+  <symbol id="i-pen" viewBox="0 0 24 24"><path d="M12 20h9"/><path d="M16.376 3.622a1 1 0 0 1 3.002 3.002L7.368 18.635a2 2 0 0 1-.855.506l-2.872.838a.5.5 0 0 1-.62-.62l.838-2.872a2 2 0 0 1 .506-.854z"/></symbol>
+  <symbol id="i-arrow" viewBox="0 0 24 24"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></symbol>
+</svg>
+
+<header class="topbar">
+  <a class="brand" href="index.html">
+    <span class="mark"><svg class="icon"><use href="#i-book"/></svg></span>
+    Halaqat Tracker Documentation
+  </a>
+  <span class="meta">Last updated 25 Dec 2026</span>
+  <a class="lang" href="../01-discovery.html" hreflang="ar" lang="ar">العربية</a>
+</header>
+
+<div class="layout">
+  <nav class="sidebar" aria-label="Documentation chapters">
+    <h2>Chapters</h2>
+    <ol>
+      <li><a href="index.html"><svg class="icon"><use href="#i-home"/></svg> Home</a></li>
+      <li><a href="01-discovery.html" aria-current="page"><span class="num">1</span> Discovery and context</a><ol class="toc"><li><a href="#s1"><span class="n">1.1</span>The center</a></li><li><a href="#s2"><span class="n">1.2</span>Organization</a></li><li><a href="#s3"><span class="n">1.3</span>How I ran discovery</a></li><li><a href="#s4"><span class="n">1.4</span>How things work today</a></li><li><a href="#s5"><span class="n">1.5</span>The problem</a></li><li><a href="#s6"><span class="n">1.6</span>Gap analysis</a></li><li><a href="#s7"><span class="n">1.7</span>Stakeholders and constraints</a></li><li><a href="#s8"><span class="n">1.8</span>Target state and version 1 scope</a></li><li><a href="#s9"><span class="n">1.9</span>What moved into requirements</a></li></ol></li>
+      <li><span class="soon"><span class="num">2</span> Requirements analysis</span></li>
+      <li><span class="soon"><span class="num">3</span> System design</span></li>
+      <li><span class="soon"><span class="num">4</span> Implementation</span></li>
+      <li><span class="soon"><span class="num">5</span> Testing and quality</span></li>
+      <li><span class="soon"><span class="num">6</span> Deployment and operations</span></li>
+      <li><span class="soon"><span class="num">7</span> Status and roadmap</span></li>
+      <li><span class="soon"><span class="num">—</span> Appendices</span></li>
+    </ol>
+  </nav>
+
+  <main>
+    <article class="wrap chapter">
+
+<p class="eyebrow">Chapter 1 · 1 to 4 December 2026</p>
+<h1>Discovery and context</h1>
+<p class="lead">Before writing a line of code I wanted to understand how the center really works: who writes the information down, where it goes, when it reaches the director, and where it gets lost on the way. This chapter is what I came away with from those first four days.</p>
+<dl class="facts">
+  <div><dt>Duration</dt><dd>1–4 December 2026</dd></div>
+  <div><dt>Sources</dt><dd>Two questionnaires, a form, a paper report, two review rounds</dd></div>
+  <div><dt>Output</dt><dd>The problem statement, approved by the director</dd></div>
+</dl>
+
+<h2 id="s1"><span class="n">1.1</span>The center</h2>
+<div class="prose">
+<p>Al-Shifa Center for Quran Teaching is an educational and charitable organization in Bani Ja'far, in the Jabal Habashi district of Taiz, Yemen. It started in 2018 with a single circle and grew year after year. Today it has six branches across the area's villages, with about fifty circles and about 53 teachers, men and women.</p>
+<p>Teaching the Quran is the core work: memorization and review for every age, from young children to adults, and from young girls to mothers. The mothers' program also includes literacy classes. Around the circles there is more:</p>
+<ul>
+  <li>Training courses for teachers, and courses for children in reading and the basics of tajweed.</li>
+  <li>Competitions and tests between branches, and a yearly ceremony for students who completed the Quran.</li>
+  <li>Aid for families in need, a monthly allowance for orphans, and Eid clothing.</li>
+  <li>Restoring and running mosques.</li>
+</ul>
+<p>I wrote all of this down in a description of the center and how it operates, so I could see the full picture. Then I picked one part of it for version 1, tracking the circles, and left the rest in the long-term vision (<a href="#s8">1.8</a>).</p>
+</div>
+
+<h2 id="s2"><span class="n">1.2</span>Organization</h2>
+<div class="prose">
+<p>I found the management spread across three places:</p>
+<ul>
+  <li><strong>The director</strong> lives outside Yemen and runs the whole center remotely. She follows up with the supervisors and the finance officer and sends out instructions.</li>
+  <li><strong>The finance officer</strong> works in Taiz city: receiving money from the director or straight from donors, paying salaries and aid, buying what the center needs, and recording the expenses.</li>
+  <li><strong>The branch supervisors</strong> live in the villages. Each one follows the circles, teachers and students of a branch and reports to the director.</li>
+</ul>
+<p>All three places talk over one channel, WhatsApp. Reports, photos and instructions arrive there, and money requests and assignments go out there.</p>
+</div><figure class="dia"><div class="org">
+  <div class="node sys"><b>Director</b><span>Outside Yemen · runs the center remotely</span></div>
+  <div class="down"></div><span class="via">WhatsApp</span><div class="down"></div>
+  <div class="org-split">
+    <div><div class="node ext"><b>Finance officer</b><span>Taiz city · salaries, aid, purchases</span></div></div>
+    <div>
+      <div class="node data"><b>Branch supervisors</b><span>In the villages · one may cover several branches</span></div><div class="down"></div>
+      <div class="node"><b>6 branches</b></div><div class="down"></div>
+      <div class="node"><b>About 50 circles</b><span>One teacher per circle</span></div><div class="down"></div>
+      <div class="node"><b>Students</b><span>Children, adults, mothers</span></div>
+    </div>
+    <div><div class="node out"><b>Advanced memorizers supervision</b><span>Students close to completing the Quran</span></div></div>
+  </div>
+</div><figcaption><b>Figure <bdi dir="ltr">1-1</bdi></b>The organization as I found it. The dashed box is a role outside version 1.</figcaption></figure>
+<div class="note warn"><svg class="icon"><use href="#i-alert"/></svg><p style="margin:0">The version 1 requirements document mentions eight branches and five supervisors. I corrected the number to six on 24 December 2026. The demo data in the system still has eight branches. The code is not affected, because branches are added from the settings.</p></div>
+
+<h2 id="s3"><span class="n">1.3</span>How I ran discovery</h2>
+<div class="prose">
+<p>The director is outside Yemen and the supervisors live in villages with weak internet, so getting everyone into one meeting was not possible. I wrote questions that each person could answer in their own time, then went over what I had understood with the director in two short rounds.</p>
+</div><div class="table-wrap"><table class="data"><thead><tr><th>Date</th><th>Source</th><th>Answered by</th><th>What I took from it</th></tr></thead><tbody><tr><td>1 Dec</td><td>Center management questionnaire</td><td>The director</td><td>What she wants to know without asking anyone, her priorities, her scope decisions</td></tr><tr><td>1–2 Dec</td><td>Branch supervisors questionnaire</td><td>Three supervisors</td><td>How the report is prepared today, how long it takes, devices, internet</td></tr><tr><td>1 Dec</td><td>Center data form</td><td>One supervisor</td><td>Branches, circles, and who supervises each branch</td></tr><tr><td>28 Sep</td><td>A circle's paper monthly report</td><td>—</td><td>The report's columns and their problems; I later built the data fields on it</td></tr><tr><td>4 Dec</td><td>Two review and follow-up rounds</td><td>The director</td><td>Settling what was left: definitions, settings, scope boundaries</td></tr></tbody></table></div><div class="prose">
+<p>On the same day, 4 December 2026, I wrote the <a href="../../00-sources/1.3-وثيقة-متطلبات-الإصدار-الأول.docx">version 1 requirements document</a> (Arabic) and the director approved it.</p>
+</div>
+<div class="note info"><svg class="icon"><use href="#i-info"/></svg><p style="margin:0">The original answers, the paper sheets and their photos contain real names. I keep them outside the repository and they never enter it. This chapter describes them; it does not copy them.</p></div>
+
+<h2 id="s4"><span class="n">1.4</span>How things work today</h2>
+<h3>The report's journey</h3>
+<div class="prose"><p>I followed the information from the circle to the director and found it passes through four stops:</p></div>
+<figure class="dia"><div class="flow"><div class="node "><b>Teacher's notebook</b><span>Attendance and memorization</span></div><span class="arrow" aria-hidden="true"><svg class="icon"><use href="#i-arrow"/></svg></span><div class="node "><b>Supervisor's sheet</b><span>Handwritten or a printed table, per circle</span></div><span class="arrow" aria-hidden="true"><svg class="icon"><use href="#i-arrow"/></svg></span><div class="node ext"><b>WhatsApp</b><span>A photo or file of the sheet, once a month</span></div><span class="arrow" aria-hidden="true"><svg class="icon"><use href="#i-arrow"/></svg></span><div class="node risk"><b>Director</b><span>Adds up the numbers by hand: 1 to 3 hours per branch</span></div></div><figcaption><b>Figure <bdi dir="ltr">1-2</bdi></b>The manual report's journey. The information arrives once a month, and each stop rewrites it in its own way.</figcaption></figure>
+<div class="prose"><p>When a donor asked for the numbers of a given period, the answer took a full day.</p></div>
+<h3>The paper report</h3>
+<div class="prose"><p>I took one circle's paper monthly report and read it column by column:</p></div>
+<div class="table-wrap"><table class="data"><thead><tr><th>Column</th><th>What goes in it</th><th>What I found</th></tr></thead><tbody><tr><td>Circle and teacher</td><td>Circle name and its teacher</td><td>—</td></tr><tr><td>Date</td><td>The report's month</td><td>The report is monthly, so what happened in each week is invisible</td></tr><tr><td>Student names</td><td>The name</td><td>No student ID, so I can't tell whether a name on two sheets is the same student</td></tr><tr><td>Memorization</td><td>The surah the student reached</td><td>Free text, each teacher writes it their own way</td></tr><tr><td>Review</td><td>The surah reached in review</td><td>Free text as well</td></tr><tr><td>Absence</td><td>Number of days absent</td><td>No difference between excused and unexcused absence</td></tr><tr><td>Age</td><td>—</td><td>Always empty</td></tr><tr><td>Grade</td><td>The student's grade</td><td>—</td></tr></tbody></table></div><div class="prose"><p>The result: counts didn't match between two sources, and the center had no single number it could trust for how many students it has.</p></div>
+<h3>The financial and administrative cycle</h3>
+<div class="prose"><p>I documented it to understand the context; it is outside version 1. The director alone sets salaries and raises. The finance officer sends the salary money to the supervisors, and each supervisor pays the teachers of their branches. The finance officer records expenses and sends a report when the director asks, or after a purchase. There is no central record of what was allocated to each employee and what was actually paid.</p></div>
+<figure class="dia"><div class="flow"><div class="node sys"><b>Director or donor</b><span>Sends the money</span></div><span class="arrow" aria-hidden="true"><svg class="icon"><use href="#i-arrow"/></svg></span><div class="node ext"><b>Finance officer</b><span>Pays, buys, records</span></div><span class="arrow" aria-hidden="true"><svg class="icon"><use href="#i-arrow"/></svg></span><div class="node "><b>Supervisors</b><span>Receive the salary money</span></div><span class="arrow" aria-hidden="true"><svg class="icon"><use href="#i-arrow"/></svg></span><div class="node "><b>Teachers</b><span>Each supervisor pays the branch's teachers</span></div></div><figcaption><b>Figure <bdi dir="ltr">1-3</bdi></b>How money flows today. Not part of version 1; I documented it because it explains the supervisor's role.</figcaption></figure>
+
+<h2 id="s5"><span class="n">1.5</span>The problem</h2>
+<div class="prose"><p>I wrote the problem statement from everything above and went over it with the director until she approved it:</p></div>
+<blockquote class="quote"><p>The management of Al-Shifa Center follows eight branches and about fifty circles remotely, but information about students, their attendance and memorization is written in paper notebooks and WhatsApp groups, and reaches management once a month in different formats through the supervisors, with no unified record or shared definitions. This affects management's ability to know its correct numbers and follow attendance and memorization, and turns donor reports into hours of work. A successful solution makes the key numbers available to management at any time from a single source, without adding to the supervisors' and teachers' work, and despite weak internet and power.</p>
+<footer>The problem statement as the director approved it on 4 December 2026 (translated from Arabic). The center has six branches today.</footer></blockquote>
+<div class="prose"><p>The core of the problem is not missing data. Teachers write things down, and supervisors send them every month. The problem is that what gets written never becomes a number management can trust.</p>
+<p>When I lined up the causes, each one led to the next:</p></div>
+<figure class="dia"><ol class="chain"><li><div class="node"><b>Data scattered across paper, photos and chats</b></div></li><li><div class="node"><b>Manual entry and follow-up</b></div></li><li><div class="node"><b>Data that doesn't connect</b></div></li><li><div class="node"><b>Hard to compile and analyze</b></div></li><li><div class="node"><b>Late reports</b></div></li><li><div class="node"><b>Weak view for management</b></div></li><li><div class="node"><b>Hard to follow up and compare</b></div></li><li><div class="node"><b>Decisions not based on data</b></div></li></ol><figcaption><b>Figure <bdi dir="ltr">1-4</bdi></b>The cause-and-effect chain. I start the solution at the first link: one source for the data.</figcaption></figure>
+
+<h2 id="s6"><span class="n">1.6</span>Gap analysis</h2>
+<div class="prose"><p>I compared what happens today with what management needs, area by area, then ranked the gaps by priority. The last column shows whether the gap made it into version 1.</p></div>
+<div class="table-wrap"><table class="data"><thead><tr><th>Area</th><th>Today</th><th>Needed</th><th>Priority</th><th>Version 1</th></tr></thead><tbody><tr><td>Data</td><td>Paper, photos and chats</td><td>One source</td><td>Critical</td><td><span class="badge done">In</span></td></tr><tr><td>Students</td><td>Names on paper sheets</td><td>A record per student with a unique ID</td><td>Critical</td><td><span class="badge done">In</span></td></tr><tr><td>Student transfer</td><td>The name moves, the history is lost</td><td>A record that follows the student</td><td>Critical</td><td><span class="badge done">In</span></td></tr><tr><td>Attendance</td><td>An absence count at month end</td><td>A record that separates excused absence and can be analyzed</td><td>Critical</td><td><span class="badge done">In</span></td></tr><tr><td>Memorization and review</td><td>Free text</td><td>One format: unit, from, to</td><td>Critical</td><td><span class="badge done">In</span></td></tr><tr><td>Reports</td><td>Compiled by hand every month</td><td>Generated from the data</td><td>Critical</td><td><span class="badge done">In</span></td></tr><tr><td>Permissions</td><td>No control over who sees what</td><td>Each user sees their own scope</td><td>Critical</td><td><span class="badge done">In</span></td></tr><tr><td>Lost connection</td><td>What was entered is lost</td><td>Nothing is lost</td><td>Critical</td><td><span class="badge done">In</span></td></tr><tr><td>Completing the Quran</td><td>Tracked separately, outside any record</td><td>A documented completion cycle</td><td>Critical</td><td><span class="badge part">Partial</span><small>“Completed” status only</small></td></tr><tr><td>Assessment</td><td>A grade on the monthly sheet</td><td>Assessment history over time</td><td>Important</td><td><span class="badge part">Partial</span><small>Weekly grade</small></td></tr><tr><td>Notifications</td><td>Messages sent by hand</td><td>Alerts for important events</td><td>Important</td><td><span class="badge done">In</span></td></tr><tr><td>Supervisor performance</td><td>Personal impressions</td><td>Computed indicators</td><td>Important</td><td><span class="badge part">Partial</span><small>Who uploaded and who didn't</small></td></tr><tr><td>Documents</td><td>Photos on WhatsApp</td><td>An organized archive</td><td>Important</td><td><span class="badge vision">Vision</span></td></tr><tr><td>Salaries</td><td>A lump sum handed out with no record</td><td>A clear financial record</td><td>Important</td><td><span class="badge vision">Vision</span></td></tr></tbody></table></div><div class="prose"><p>The analysis showed these gaps are not independent. Five root causes tie them together: no central source of data, data that doesn't connect, a lot of manual work, nothing being measured, and reports compiled after the work instead of coming out of it.</p></div>
+
+<h2 id="s7"><span class="n">1.7</span>Stakeholders and constraints</h2>
+<div class="table-wrap"><table class="data"><thead><tr><th>Stakeholder</th><th>Relation to the system</th><th>Uses version 1</th><th>What they need</th></tr></thead><tbody><tr><td>Director</td><td>Decides and approves</td><td><span class="badge done">Yes</span></td><td>The center's numbers at any time without asking, and approving the monthly report</td></tr><tr><td>System admin</td><td>Setup and operations; that's me</td><td><span class="badge done">Yes</span></td><td>Setting up branches, accounts and the first rosters, with a system one person can run</td></tr><tr><td>Branch supervisors</td><td>Carry the circles' work to management</td><td><span class="badge done">Yes</span></td><td>Fast entry that doesn't add to their work and works on weak internet</td></tr><tr><td>Teachers</td><td>Write attendance and memorization</td><td><span class="badge part">No</span><small>Became users in version 2</small></td><td>Their work stays the same at the start</td></tr><tr><td>Finance officer</td><td>Salaries and expenses</td><td><span class="badge vision">No</span></td><td>Outside version 1</td></tr><tr><td>Advanced memorizers supervision</td><td>Students close to completion</td><td><span class="badge vision">No</span></td><td>Outside version 1</td></tr><tr><td>Students and families</td><td>Owners of the data</td><td><span class="badge vision">No</span></td><td>Their data protected, especially girls' and mothers' data</td></tr><tr><td>Donors</td><td>Receive a report outside the system</td><td><span class="badge vision">No</span></td><td>Aggregated numbers, no family names and no faces</td></tr></tbody></table></div><h3>Constraints</h3>
+<div class="prose"><p>These constraints drove every decision that came after, more than the data volume did:</p></div>
+<div class="table-wrap"><table class="data"><thead><tr><th>Constraint</th><th>What I found</th><th>What it required</th></tr></thead><tbody><tr><td>Internet and power</td><td>Internet is very weak at the management and most branches, and power cuts out</td><td>Entry works offline for up to 7 days and syncs without duplicates</td></tr><tr><td>Data cost</td><td>Mobile data bundles worry the supervisors</td><td>Uploading a circle's week stays within a few hundred kilobytes</td></tr><tr><td>Devices</td><td>Supervisors use their own Android phones</td><td>A web app that works on the phone, and a browser for management</td></tr><tr><td>Skills</td><td>Nobody is comfortable with a computer today</td><td>A supervisor learns it in one session of at most two hours; entry is picking, not typing</td></tr><tr><td>Time</td><td>A supervisor has less than one to two hours a week</td><td>A circle of 20 students in 3 minutes or less</td></tr><tr><td>Cost</td><td>The center's budget is small</td><td>Setup under $500, running costs $20–50 a month</td></tr><tr><td>Operations</td><td>One technical person, me</td><td>As few moving parts as possible</td></tr></tbody></table></div>
+
+<h2 id="s8"><span class="n">1.8</span>Target state and version 1 scope</h2>
+<div class="prose">
+<p>First I drew the full picture the center could reach: every branch, circle, teacher and student in one place, together with attendance, memorization, assessment, completion, courses, reports, documents, salaries and performance indicators, with the director following all of it remotely. I wrote it up in the center's full vision document.</p>
+<p>Then I asked myself: what is the smallest part of this that solves the director's first problem? The answer was attendance, memorization and review, from the circle to management, in a weekly report that the monthly report is derived from.</p>
+</div>
+<figure class="dia"><div class="scope"><div class="in"><h4><svg class="icon"><use href="#i-check"/></svg>In version 1</h4><ul><li>Branches, circles, teachers and students, with a unique ID per student</li><li>Uploading the current student rosters</li><li>A weekly report per circle, from the app or Excel</li><li>Working on weak internet</li><li>A notification to management on every upload</li><li>A dashboard of numbers per branch</li><li>Dropout alerts, and moving a student with their record</li><li>The monthly report derived from the weeks, with approval</li><li>A donor report on request</li></ul></div><div class="out"><h4><svg class="icon"><use href="#i-map"/></svg>In the vision, outside version 1</h4><ul><li><span>Teacher accounts</span><span class="badge part">Added in version 2</span></li><li><span>Salaries, expenses and custody</span></li><li><span>Aid and orphan sponsorship</span></li><li><span>Mothers' programs, training, clothing, mosques</span></li><li><span>Completion cycle and advanced memorizers</span></li><li><span>Documents and a photo and video library</span></li><li><span>Parent accounts and family data</span></li><li><span>Distance learning and updating the center's website</span></li></ul></div></div><figcaption><b>Figure <bdi dir="ltr">1-5</bdi></b>The full vision versus what I cut out of it for version 1, as the director set it on 4 December 2026.</figcaption></figure>
+<div class="prose">
+<p>Two more decisions came out of this phase:</p>
+<ul>
+  <li><strong>Teachers' work doesn't change in version 1.</strong> Their notebook stays as it is, and the supervisor copies from it.</li>
+  <li><strong>I start with the Anaqib branch alone.</strong> To roll out further, its supervisor must upload four weeks on time, the monthly report must be approved with no manual compiling, and the student count in the system must match the count in the branch. Later, each branch's go-live became the director's call, set and changed whenever she wants; I explain that in chapter 2.</li>
+</ul>
+</div>
+
+<h2 id="s9"><span class="n">1.9</span>What moved into requirements</h2>
+<div class="prose"><p>I came out of those four days with five things, and all of them went into the version 1 requirements document:</p></div>
+<div class="table-wrap"><table class="data"><thead><tr><th>What I came out with</th><th>Where it went</th></tr></thead><tbody><tr><td>The approved problem statement</td><td>Section 1 of the version 1 document</td></tr><tr><td>Four goals, each with a measure (G-1 to G-4)</td><td>Chapter 2: goals and success measures</td></tr><tr><td>The constraints</td><td>Non-functional requirements, then the architecturally significant requirements</td></tr><tr><td>The paper report's columns and their problems</td><td>The weekly record's fields, and one format for memorization and review</td></tr><tr><td>Scope boundaries and the pilot plan</td><td>Scope and pilot plan in the document</td></tr></tbody></table></div><div class="prose"><p>A few questions were left, and I settled them with the director in a clarification round on 5 December, among them when the week starts, the direction of memorization, and locking a week once it is uploaded. They open chapter 2.</p></div>
+
+<nav class="pager" aria-label="Chapter navigation">
+  <a href="index.html"><small>Previous</small><b>Home</b></a>
+  <span class="next"><small>Next · drafting</small><b>2 · Requirements analysis</b></span>
+</nav>
+<footer class="foot">
+  <span>Sources (Arabic): <a href="../../00-sources/1.3-وثيقة-متطلبات-الإصدار-الأول.docx">version 1 requirements</a> · <a href="../../00-sources/README.md">source inventory</a> · <a href="../../02-requirements/requirements-analysis.md">requirements analysis</a></span>
+</footer>
+
+    </article>
+  </main>
+</div>
+</body>
+</html>

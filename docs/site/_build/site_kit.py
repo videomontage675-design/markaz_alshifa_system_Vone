@@ -4,7 +4,7 @@ import re, io, os
 # مجلد الموقع: docs/site/ (أب هذا المجلد).
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__))).replace("\\", "/") + "/"
 # الفصول المكتوبة: رقم الفصل ← اسم الملف. يُحدَّث مع كل فصل جديد.
-WRITTEN = {1: "01-discovery.html", 2: "02-requirements.html", 3: "03-design.html"}
+WRITTEN = {1: "01-discovery.html", 2: "02-requirements.html", 3: "03-design.html", 4: "04-implementation.html"}
 
 ICONS = {
  "i-arrow": '<path d="M5 12h14"/><path d="m12 5 7 7-7 7"/>',
@@ -37,7 +37,8 @@ def flow(nodes, labels=None):
 def table(head, rows, cls=""):
     h = "".join(f"<th>{x}</th>" for x in head)
     # نطاق تاريخ مثل «13 – 14 ديسمبر» لا يُكسر سطره، وإلا انقلب ترتيب الرقمين في العربية.
-    nw = lambda c: re.sub(r"(\d+\s?–\s?\d+(?: [^\s<]+)?)", r'<span class="nw">\1</span>', c) if isinstance(c, str) and "<" not in c else c
+    # وكذلك خلية فيها يوم وشهر فقط مثل «15 December».
+    nw = lambda c: f'<span class="nw">{c}</span>' if isinstance(c, str) and re.fullmatch(r"\d{1,2} [^\s<]+", c) else re.sub(r"(\d+\s?–\s?\d+(?: [^\s<]+)?)", r'<span class="nw">\1</span>', c) if isinstance(c, str) and "<" not in c else c
     # معرّف قصير مثل ASR-14 أو ق-03 يبقى في سطر واحد.
     idc = lambda c: f'<span class="nw">{c}</span>' if isinstance(c, str) and "<" not in c and len(c) <= 8 and re.fullmatch(r"[^\s]{1,4} ?[^\s]{0,2}-\w{1,3}", c) else nw(c)
     b = "".join("<tr>" + "".join(f"<td>{idc(c)}</td>" for c in r) + "</tr>" for r in rows)

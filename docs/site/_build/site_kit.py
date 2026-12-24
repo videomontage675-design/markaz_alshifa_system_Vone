@@ -4,11 +4,13 @@ import re, io, os
 # مجلد الموقع: docs/site/ (أب هذا المجلد).
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__))).replace("\\", "/") + "/"
 # الفصول المكتوبة: رقم الفصل ← اسم الملف. يُحدَّث مع كل فصل جديد.
-WRITTEN = {1: "01-discovery.html", 2: "02-requirements.html"}
+WRITTEN = {1: "01-discovery.html", 2: "02-requirements.html", 3: "03-design.html"}
 
 ICONS = {
  "i-arrow": '<path d="M5 12h14"/><path d="m12 5 7 7-7 7"/>',
  "i-lock": '<rect width="18" height="11" x="3" y="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/>',
+ "i-phone": '<rect width="14" height="20" x="5" y="2" rx="2" ry="2"/><path d="M12 18h.01"/>',
+ "i-database": '<ellipse cx="12" cy="5" rx="9" ry="3"/><path d="M3 5V19A9 3 0 0 0 21 19V5"/><path d="M3 12A9 3 0 0 0 21 12"/>',
  "i-users": '<path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/>',
 }
 

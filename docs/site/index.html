@@ -47,7 +47,7 @@
       <li><a href="index.html" aria-current="page"><svg class="icon"><use href="#i-home"/></svg> الرئيسية</a></li>
       <li><a href="01-discovery.html"><span class="num">1</span> الاستكشاف وفهم السياق</a></li>
       <li><a href="02-requirements.html"><span class="num">2</span> تحليل المتطلبات</a></li>
-      <li><span class="soon"><span class="num">3</span> التصميم المعماري</span></li>
+      <li><a href="03-design.html"><span class="num">3</span> التصميم المعماري</a></li>
       <li><span class="soon"><span class="num">4</span> التنفيذ</span></li>
       <li><span class="soon"><span class="num">5</span> الاختبار والجودة</span></li>
       <li><span class="soon"><span class="num">6</span> النشر والتشغيل</span></li>
@@ -133,7 +133,7 @@
         <h3>3. التصميم المعماري</h3>
         <p>كتبتُ القرارات المعمارية قبل أي سطر شيفرة، كل قرار بسياقه والبدائل التي قيّمتها. ثم صممتُ البيانات والواجهات، واخترتُ تصميم كل شاشة أعدتُ بناءها من بين أربعة أشكال.</p>
         <ul><li>تطبيق متكامل معياري (Modular Monolith)، وتطبيق ويب تقدمي (PWA) واحد لكل الأدوار.</li><li>PostgreSQL على Supabase، والمتصفح لا يتصل إلا بالخادم.</li><li>العمل دون اتصال بطابور إرسال ومفتاح يمنع التكرار.</li><li>حدود الوحدات وملكية الجداول (ADR-0016)، ثم نقاط التوسع (ADR-0017).</li></ul>
-        <span class="more"><svg class="icon"><use href="#i-pen"/></svg> الفصل يُكتب</span>
+        <a class="more" href="03-design.html">اقرأ الفصل <svg class="icon"><use href="#i-arrow"/></svg></a>
       </div>
       <aside>
         <h4><svg class="icon"><use href="#i-inbox"/></svg> المدخلات</h4>
@@ -212,10 +212,10 @@
           <h3><small>2</small>تحليل المتطلبات</h3>
           <p>ما اتفقت عليه مع المديرة: الأهداف ومقاييسها، والنطاق، وقصص المستخدمين، وقواعد العمل.</p>
           <span class="badge done">مكتوب</span></div></a>
-        <div class="card"><span class="ic"><svg class="icon"><use href="#i-drafting"/></svg></span><div>
+        <a class="card" href="03-design.html"><span class="ic"><svg class="icon"><use href="#i-drafting"/></svg></span><div>
           <h3><small>3</small>التصميم المعماري</h3>
           <p>القرارات المعمارية، ونموذج البيانات، والوحدات، وتصميم الواجهات، وسبب كل اختيار.</p>
-          <span class="badge draft">يُكتب</span></div></div>
+          <span class="badge done">مكتوب</span></div></a>
         <div class="card"><span class="ic"><svg class="icon"><use href="#i-code"/></svg></span><div>
           <h3><small>4</small>التنفيذ</h3>
           <p>المراحل كما بنيتها طلباً بعد طلب، وتطور قاعدة البيانات، وما تركته ديناً تقنياً.</p>

@@ -47,7 +47,7 @@
       <li><a href="index.html" aria-current="page"><svg class="icon"><use href="#i-home"/></svg> Home</a></li>
       <li><a href="01-discovery.html"><span class="num">1</span> Discovery and context</a></li>
       <li><a href="02-requirements.html"><span class="num">2</span> Requirements analysis</a></li>
-      <li><span class="soon"><span class="num">3</span> System design</span></li>
+      <li><a href="03-design.html"><span class="num">3</span> System design</a></li>
       <li><span class="soon"><span class="num">4</span> Implementation</span></li>
       <li><span class="soon"><span class="num">5</span> Testing and quality</span></li>
       <li><span class="soon"><span class="num">6</span> Deployment and operations</span></li>
@@ -133,7 +133,7 @@
         <h3>3. System design</h3>
         <p>I wrote the architecture decisions before any code, each with its context and the alternatives I weighed. Then I designed the data and the interface, and for every screen I rebuilt I picked the design from four layouts.</p>
         <ul><li>A modular monolith, and one progressive web app (PWA) for every role.</li><li>PostgreSQL on Supabase, and the browser talks to the server only.</li><li>Offline work through an outbox and a key that prevents duplicates.</li><li>Module boundaries and table ownership (ADR-0016), then extension points (ADR-0017).</li></ul>
-        <span class="more"><svg class="icon"><use href="#i-pen"/></svg> Chapter in progress</span>
+        <a class="more" href="03-design.html">Read the chapter <svg class="icon"><use href="#i-arrow"/></svg></a>
       </div>
       <aside>
         <h4><svg class="icon"><use href="#i-inbox"/></svg> Inputs</h4>
@@ -212,10 +212,10 @@
           <h3><small>2</small>Requirements analysis</h3>
           <p>What I agreed on with the director: the goals and how to measure them, the scope, the user stories and the business rules.</p>
           <span class="badge done">Written</span></div></a>
-        <div class="card"><span class="ic"><svg class="icon"><use href="#i-drafting"/></svg></span><div>
+        <a class="card" href="03-design.html"><span class="ic"><svg class="icon"><use href="#i-drafting"/></svg></span><div>
           <h3><small>3</small>System design</h3>
           <p>The architecture decisions, the data model, the modules and the interface design, and why I chose each one.</p>
-          <span class="badge draft">Drafting</span></div></div>
+          <span class="badge done">Written</span></div></a>
         <div class="card"><span class="ic"><svg class="icon"><use href="#i-code"/></svg></span><div>
           <h3><small>4</small>Implementation</h3>
           <p>The stages as I built them, one pull request at a time, how the database grew, and the technical debt I left behind.</p>

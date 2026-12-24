@@ -8,6 +8,7 @@
 | `build_phases.py` | الخط الزمني ولوحات المراحل في `index.html` و`en/index.html`، ولا يمس بقية الرئيسية |
 | `build_ch1.py` | الفصل الأول: `01-discovery.html` بالعربية والإنجليزية |
 | `build_ch2.py` | الفصل الثاني: `02-requirements.html` بالعربية والإنجليزية |
+| `build_ch3.py` | الفصل الثالث: `03-design.html` بالعربية والإنجليزية |
 
 ## التشغيل
 
@@ -15,6 +16,7 @@
 python docs/site/_build/build_phases.py
 python docs/site/_build/build_ch1.py
 python docs/site/_build/build_ch2.py
+python docs/site/_build/build_ch3.py
 ```
 
 على Windows أضف `PYTHONIOENCODING=utf-8` إن ظهر خطأ ترميز في الطرفية.

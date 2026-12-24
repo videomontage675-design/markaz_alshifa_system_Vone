@@ -39,7 +39,7 @@ Teachers record each day's attendance and recitation. Branch supervisors enter o
 
 ## Why this project exists
 
-The center runs **8 branches** and about **50 study circles**, with **5 supervisors**, about **53 teachers** and at least **1,500 students**. Before this system, student attendance and progress were written in paper notebooks and WhatsApp groups. Supervisors sent them to management once a month, each in their own format. There was no student ID, counts disagreed between sources, compiling the monthly report took one to three hours per branch, and answering a donor's question could take a day.
+The center runs **6 branches** and about **50 study circles**, with **5 supervisors**, about **53 teachers** and at least **1,500 students**. Before this system, student attendance and progress were written in paper notebooks and WhatsApp groups. Supervisors sent them to management once a month, each in their own format. There was no student ID, counts disagreed between sources, compiling the monthly report took one to three hours per branch, and answering a donor's question could take a day.
 
 The approved requirements set four goals:
 

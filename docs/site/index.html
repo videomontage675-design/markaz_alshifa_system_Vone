@@ -1,0 +1,160 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>توثيق نظام متابعة الحلقات · مركز الشفاء</title>
+<link rel="stylesheet" href="../_assets/visual-system/tokens.css">
+<link rel="stylesheet" href="assets/site.css">
+</head>
+<body>
+
+<!-- أيقونات Lucide (ISC). كل أيقونة تدل على وظيفة القسم. -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="i-home" viewBox="0 0 24 24"><path d="M15 21v-8a1 1 0 0 0-1-1h-4a1 1 0 0 0-1 1v8"/><path d="M3 10a2 2 0 0 1 .709-1.528l7-5.999a2 2 0 0 1 2.582 0l7 5.999A2 2 0 0 1 21 10v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></symbol>
+  <symbol id="i-compass" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="m16.24 7.76-1.804 5.411a2 2 0 0 1-1.265 1.265L7.76 16.24l1.804-5.411a2 2 0 0 1 1.265-1.265z"/></symbol>
+  <symbol id="i-clipboard" viewBox="0 0 24 24"><rect width="8" height="4" x="8" y="2" rx="1"/><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/><path d="M12 11h4"/><path d="M12 16h4"/><path d="M8 11h.01"/><path d="M8 16h.01"/></symbol>
+  <symbol id="i-drafting" viewBox="0 0 24 24"><path d="m12.99 6.74 1.93 3.44"/><path d="M19.136 12a10 10 0 0 1-14.271 0"/><path d="m21 21-2.16-3.84"/><path d="m3 21 8.02-14.26"/><circle cx="12" cy="5" r="2"/></symbol>
+  <symbol id="i-code" viewBox="0 0 24 24"><path d="m18 16 4-4-4-4"/><path d="m6 8-4 4 4 4"/><path d="m14.5 4-5 16"/></symbol>
+  <symbol id="i-flask" viewBox="0 0 24 24"><path d="M14 2v6a2 2 0 0 0 .245.96l5.51 10.08A2 2 0 0 1 18 22H6a2 2 0 0 1-1.755-2.96l5.51-10.08A2 2 0 0 0 10 8V2"/><path d="M6.453 15h11.094"/><path d="M8.5 2h7"/></symbol>
+  <symbol id="i-server" viewBox="0 0 24 24"><rect width="20" height="8" x="2" y="2" rx="2"/><rect width="20" height="8" x="2" y="14" rx="2"/><path d="M6 6h.01"/><path d="M6 18h.01"/></symbol>
+  <symbol id="i-map" viewBox="0 0 24 24"><path d="M14.106 5.553a2 2 0 0 0 1.788 0l3.659-1.83A1 1 0 0 1 21 4.619v12.764a1 1 0 0 1-.553.894l-4.553 2.277a2 2 0 0 1-1.788 0l-4.212-2.106a2 2 0 0 0-1.788 0l-3.659 1.83A1 1 0 0 1 3 19.381V6.618a1 1 0 0 1 .553-.894l4.553-2.277a2 2 0 0 1 1.788 0z"/><path d="M15 5.764v15"/><path d="M9 3.236v15"/></symbol>
+  <symbol id="i-book" viewBox="0 0 24 24"><path d="M12 7v14"/><path d="M3 18a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h5a4 4 0 0 1 4 4 4 4 0 0 1 4-4h5a1 1 0 0 1 1 1v13a1 1 0 0 1-1 1h-6a3 3 0 0 0-3 3 3 3 0 0 0-3-3z"/></symbol>
+  <symbol id="i-alert" viewBox="0 0 24 24"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3"/><path d="M12 9v4"/><path d="M12 17h.01"/></symbol>
+  <symbol id="i-check" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="m9 12 2 2 4-4"/></symbol>
+  <symbol id="i-info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4"/><path d="M12 8h.01"/></symbol>
+</svg>
+
+<header class="topbar">
+  <a class="brand" href="index.html">
+    <span class="mark"><svg class="icon"><use href="#i-book"/></svg></span>
+    توثيق نظام متابعة الحلقات
+  </a>
+  <span class="meta">الإصدار الثاني · آخر تحديث 25 ديسمبر 2026</span>
+</header>
+
+<div class="layout">
+  <nav class="sidebar" aria-label="فصول التوثيق">
+    <h2>الفصول</h2>
+    <ol>
+      <li><a href="index.html" aria-current="page"><svg class="icon"><use href="#i-home"/></svg> الرئيسية</a></li>
+      <li><span class="soon"><span class="num">1</span> الاستكشاف وفهم السياق</span></li>
+      <li><span class="soon"><span class="num">2</span> تحليل المتطلبات</span></li>
+      <li><span class="soon"><span class="num">3</span> التصميم المعماري</span></li>
+      <li><span class="soon"><span class="num">4</span> التنفيذ</span></li>
+      <li><span class="soon"><span class="num">5</span> الاختبار والجودة</span></li>
+      <li><span class="soon"><span class="num">6</span> النشر والتشغيل</span></li>
+      <li><span class="soon"><span class="num">7</span> الحالة وخارطة الطريق</span></li>
+      <li><span class="soon"><span class="num">—</span> الملاحق</span></li>
+    </ol>
+  </nav>
+
+  <main>
+    <div class="wrap">
+
+      <p class="eyebrow">مركز الشفاء لتعليم القرآن الكريم وعلومه · جبل حبشي، تعز</p>
+      <h1>توثيق نظام متابعة الحلقات</h1>
+      <p class="lead">جمعتُ في هذا الموقع مراحل بناء نظام متابعة الحلقات لمركز الشفاء، من أول استبيان أرسلته إلى المديرة والمشرفين حتى النسخة التي تعمل اليوم. أكتبه مرجعاً أعود إليه حين أنسى لماذا اتخذت قراراً، ودليلاً لأي مطوّر يكمل العمل بعدي.</p>
+
+      <dl class="facts">
+        <div><dt>مدة العمل</dt><dd>1 إلى 23 ديسمبر 2026</dd></div>
+        <div><dt>الأدوار</dt><dd>مسؤول النظام، والمديرة، والمشرف، والمعلم</dd></div>
+        <div><dt>حجم التنفيذ</dt><dd>43 طلب دمج · 18 ترحيلاً</dd></div>
+        <div><dt>التقنيات</dt><dd dir="ltr" style="text-align:right">TypeScript · React<br>Hono · PostgreSQL</dd></div>
+      </dl>
+
+      <h2>المشكلة والحل</h2>
+      <div class="pair">
+        <section class="panel problem">
+          <h3><svg class="icon"><use href="#i-alert"/></svg> ما وجدته</h3>
+          <p>يعمل المركز في ستة فروع قرى، وتديره المديرة من خارج اليمن. كانت أخبار الحلقات تصلها من المشرفين مرة في الشهر عبر واتساب: كشوف ورقية، وصور، وكل مشرف بصيغته. لم يكن للطالب رقم، ولم يتطابق العدد بين مصدرين، وكان تجميع تقرير الشهر يأخذ ساعة إلى ثلاث ساعات لكل فرع.</p>
+        </section>
+        <section class="panel solution">
+          <h3><svg class="icon"><use href="#i-check"/></svg> ما بنيته</h3>
+          <p>تطبيق ويب يعمل على الجوال حتى مع انقطاع الإنترنت. يسجّل المعلم الحضور والتسميع كل يوم، ويرفع المشرف كشف الأسبوع لكل حلقة، فتصل الأرقام إلى الإدارة متى شاءت. ويُستخرج تقرير الشهر وتقرير الداعمين من البيانات نفسها دون إدخال ثانٍ.</p>
+        </section>
+      </div>
+
+      <h2>المراحل</h2>
+      <ol class="timeline">
+        <li><span class="dot">1</span><b>الاستكشاف</b><time>1 – 4 ديسمبر</time><span>استبيانات وجولتا تحقق مع المديرة والمشرفين</span></li>
+        <li><span class="dot">2</span><b>المتطلبات</b><time>4 – 5 ديسمبر</time><span>وثيقة الإصدار الأول وتحليلها</span></li>
+        <li><span class="dot">3</span><b>التصميم</b><time>من 5 ديسمبر</time><span>القرارات، والمخططات، وتصاميم الشاشات</span></li>
+        <li><span class="dot">4</span><b>التنفيذ</b><time>5 – 23 ديسمبر</time><span>من الأساس إلى الإصدار الثاني</span></li>
+        <li><span class="dot">5</span><b>الاختبار</b><time>مع كل دمج</time><span>اختبارات القواعد والخادم والشاشات</span></li>
+        <li><span class="dot">6</span><b>التشغيل</b><time>من 5 ديسمبر</time><span><bdi>GitHub Pages</bdi> · <bdi>Vercel</bdi> · <bdi>Supabase</bdi></span></li>
+      </ol>
+
+      <h2>الفصول</h2>
+      <div class="cards">
+        <div class="card"><span class="ic"><svg class="icon"><use href="#i-compass"/></svg></span><div>
+          <h3><small>1</small>الاستكشاف وفهم السياق</h3>
+          <p>كيف يعمل المركز اليوم، وأين تضيع المعلومة بين الحلقة والإدارة، وما الفجوات التي خرجت بها.</p>
+          <span class="badge draft">يُكتب</span></div></div>
+        <div class="card"><span class="ic"><svg class="icon"><use href="#i-clipboard"/></svg></span><div>
+          <h3><small>2</small>تحليل المتطلبات</h3>
+          <p>ما اتفقت عليه مع المديرة: الأهداف ومقاييسها، والنطاق، وقصص المستخدمين، وقواعد العمل.</p>
+          <span class="badge draft">يُكتب</span></div></div>
+        <div class="card"><span class="ic"><svg class="icon"><use href="#i-drafting"/></svg></span><div>
+          <h3><small>3</small>التصميم المعماري</h3>
+          <p>القرارات المعمارية، ونموذج البيانات، والوحدات، وتصميم الواجهات، وسبب كل اختيار.</p>
+          <span class="badge draft">يُكتب</span></div></div>
+        <div class="card"><span class="ic"><svg class="icon"><use href="#i-code"/></svg></span><div>
+          <h3><small>4</small>التنفيذ</h3>
+          <p>المراحل كما بنيتها طلباً بعد طلب، وتطور قاعدة البيانات، وما تركته ديناً تقنياً.</p>
+          <span class="badge draft">يُكتب</span></div></div>
+        <div class="card"><span class="ic"><svg class="icon"><use href="#i-flask"/></svg></span><div>
+          <h3><small>5</small>الاختبار والجودة</h3>
+          <p>كيف أتأكد أن القواعد تعمل في كل دمج، وجلسة التحقق مع المستخدمين، وما بقي دون اختبار.</p>
+          <span class="badge draft">يُكتب</span></div></div>
+        <div class="card"><span class="ic"><svg class="icon"><use href="#i-server"/></svg></span><div>
+          <h3><small>6</small>النشر والتشغيل</h3>
+          <p>أين يعمل النظام، وكيف أرحّل القاعدة وأحفظ نسخها، وكيف أراقبه وأطلقه في الفروع.</p>
+          <span class="badge draft">يُكتب</span></div></div>
+        <div class="card"><span class="ic"><svg class="icon"><use href="#i-map"/></svg></span><div>
+          <h3><small>7</small>الحالة وخارطة الطريق</h3>
+          <p>ما اكتمل، وما بقي من الإصدار الحالي، وما يمكن أن يأتي بعده.</p>
+          <span class="badge draft">يُكتب</span></div></div>
+        <div class="card"><span class="ic"><svg class="icon"><use href="#i-book"/></svg></span><div>
+          <h3>الملاحق</h3>
+          <p>مسرد المصطلحات، وفهرس المعرّفات والمخططات، والمراجع.</p>
+          <span class="badge draft">يُكتب</span></div></div>
+      </div>
+
+      <h2>كيف تقرأ هذا التوثيق</h2>
+      <div class="legend">
+        <section>
+          <h3>مصدر المعلومة</h3>
+          <ul>
+            <li><span class="tag">[مؤكد]</span> ورد في وثيقة معتمدة أو في الشيفرة</li>
+            <li><span class="tag">[مستنتج]</span> استنتجته من مصدرين أو أكثر</li>
+            <li><span class="tag">[افتراض]</span> أعمل به حتى يثبت غيره</li>
+            <li><span class="tag">[قرار مطلوب]</span> ينتظر قرار صاحب الشأن</li>
+          </ul>
+        </section>
+        <section>
+          <h3>حالة التنفيذ</h3>
+          <ul>
+            <li><span class="badge done">منفّذ</span> يعمل في النسخة الحالية</li>
+            <li><span class="badge part">جزئي</span> نُفّذ بعضه</li>
+            <li><span class="badge vision">رؤية</span> في الرؤية الكاملة للمركز، خارج الإصدار الحالي</li>
+            <li><span class="badge need">قرار مطلوب</span> لا يُبنى قبل حسمه</li>
+          </ul>
+        </section>
+      </div>
+
+      <div class="note info" style="margin-top:28px">
+        <svg class="icon"><use href="#i-info"/></svg>
+        <p style="margin:0">كل البيانات في هذا التوثيق وفي لقطات الشاشات وهمية. بيانات الطلاب والأسر الحقيقية لا تدخل المستودع.</p>
+      </div>
+
+      <footer class="foot">
+        <span>المصادر: <a href="../README.md">فهرس الوثائق</a> · <a href="../00-sources/README.md">جرد المصادر</a></span>
+        <span>الشيفرة: <code>markaz_alshifa_system_v2_clean/</code></span>
+      </footer>
+
+    </div>
+  </main>
+</div>
+</body>
+</html>

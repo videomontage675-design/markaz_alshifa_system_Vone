@@ -1,0 +1,144 @@
+/* تنسيق موقع التوثيق. الألوان والخطوط من هوية المخططات:
+   ../../_assets/visual-system/tokens.css (يُحمَّل قبل هذا الملف). لا لون خارج الرموز. */
+
+:root {
+  --font: "Plex Arabic", "Segoe UI", Tahoma, sans-serif;
+  --mono: "IBM Plex Mono", Consolas, "Courier New", monospace;
+  --surface-2: #F8FAFC;
+  --line: #E2E8F0;
+  --ok: #2F6B4F;      --ok-soft: #E4EFE8;
+  --radius: 14px;
+  --content: 760px;
+  --sidebar: 270px;
+}
+
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; }
+body {
+  margin: 0; background: var(--canvas); color: var(--ink);
+  font: 400 17px/1.8 var(--font);
+  -webkit-font-smoothing: antialiased;
+}
+a { color: var(--sys); text-underline-offset: 3px; }
+a:focus-visible, button:focus-visible { outline: 3px solid var(--sys); outline-offset: 2px; border-radius: 6px; }
+code { font: 14.5px var(--mono); background: var(--grid); padding: 1px 6px; border-radius: 6px; direction: ltr; unicode-bidi: isolate; }
+.icon { width: 20px; height: 20px; flex: none; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+
+/* ─── الإطار ─── */
+.topbar {
+  position: sticky; top: 0; z-index: 10; height: 60px;
+  display: flex; align-items: center; gap: 14px; padding: 0 28px;
+  background: var(--sys); color: #fff;
+}
+.topbar .brand { display: flex; align-items: center; gap: 10px; font-weight: 700; font-size: 17px; color: #fff; text-decoration: none; }
+.topbar .brand .mark { display: grid; place-items: center; width: 34px; height: 34px; border-radius: 10px; background: rgba(255,255,255,.12); }
+.topbar .meta { margin-inline-start: auto; color: var(--sys-on); font-size: 14px; }
+.layout { display: grid; grid-template-columns: var(--sidebar) minmax(0, 1fr); }
+
+.sidebar {
+  position: sticky; top: 60px; height: calc(100vh - 60px); overflow-y: auto;
+  padding: 24px 16px; border-inline-end: 1px solid var(--line); background: var(--surface-2);
+}
+.sidebar h2 { margin: 0 12px 10px; font-size: 13px; font-weight: 600; color: var(--muted); }
+.sidebar ol { list-style: none; margin: 0; padding: 0; }
+.sidebar a, .sidebar .soon {
+  display: flex; align-items: center; gap: 10px; padding: 8px 12px; border-radius: 10px;
+  color: var(--ink-2); text-decoration: none; font-size: 15.5px; line-height: 1.5;
+}
+.sidebar a:hover { background: var(--sys-soft); color: var(--sys); }
+.sidebar a[aria-current="page"] { background: var(--sys-soft); color: var(--sys); font-weight: 600; }
+.sidebar .num { min-width: 20px; color: var(--muted); font-size: 13px; }
+.sidebar .soon { color: var(--muted); }
+.sidebar .soon::after { content: "يُكتب"; margin-inline-start: auto; font-size: 11.5px; padding: 0 8px; border-radius: 99px; background: var(--grid); }
+
+main { padding: 40px 48px 64px; min-width: 0; }
+.wrap { max-width: 1040px; }
+.prose { max-width: var(--content); }
+
+/* ─── العناوين والنص ─── */
+h1 { margin: 0 0 14px; font-size: 34px; line-height: 1.4; font-weight: 700; }
+h2 { margin: 52px 0 18px; padding-bottom: 10px; border-bottom: 1px solid var(--line); font-size: 26px; line-height: 1.4; font-weight: 700; }
+h3 { margin: 28px 0 10px; font-size: 20px; font-weight: 600; color: var(--sys); }
+p { margin: 0 0 16px; }
+.eyebrow { margin: 0 0 8px; color: var(--muted); font-size: 15px; }
+.lead { font-size: 19px; line-height: 1.85; color: var(--ink-2); max-width: var(--content); }
+.caption { color: var(--muted); font-size: 14px; }
+
+/* ─── حقائق المشروع ─── */
+.facts { display: grid; grid-template-columns: repeat(4, 1fr); gap: 1px; margin: 28px 0 0; background: var(--line); border: 1px solid var(--line); border-radius: var(--radius); overflow: hidden; }
+.facts div { background: var(--canvas); padding: 14px 18px; }
+.facts dt { color: var(--muted); font-size: 13.5px; }
+.facts dd { margin: 2px 0 0; font-weight: 600; font-size: 16px; }
+
+/* ─── المشكلة والحل ─── */
+.pair { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+.panel { padding: 20px 22px; border: 1px solid var(--line); border-radius: var(--radius); background: var(--canvas); }
+.panel h3 { display: flex; align-items: center; gap: 8px; margin-top: 0; }
+.panel p:last-child { margin-bottom: 0; }
+.panel.problem h3 { color: var(--bound); }
+.panel.solution h3 { color: var(--data); }
+
+/* ─── الخط الزمني ─── */
+.timeline { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(6, 1fr); position: relative; }
+.timeline::before { content: ""; position: absolute; top: 15px; inset-inline: 8%; height: 2px; background: var(--line); }
+.timeline li { position: relative; text-align: center; padding: 0 6px; }
+.timeline .dot { position: relative; display: grid; place-items: center; width: 32px; height: 32px; margin: 0 auto 10px; border-radius: 50%; background: var(--sys); color: #fff; font-size: 14px; font-weight: 700; box-shadow: 0 0 0 5px var(--canvas); }
+.timeline b { display: block; font-size: 16px; }
+.timeline time { display: block; color: var(--sys); font-size: 14px; font-weight: 600; }
+.timeline span { display: block; color: var(--muted); font-size: 13.5px; line-height: 1.6; }
+
+/* ─── بطاقات الفصول ─── */
+.cards { display: grid; grid-template-columns: repeat(2, 1fr); gap: 16px; }
+.card {
+  display: flex; gap: 16px; padding: 20px; border: 1px solid var(--line); border-radius: var(--radius);
+  background: var(--canvas); color: inherit; text-decoration: none; box-shadow: 0 1px 2px rgba(15,23,42,.04);
+}
+a.card:hover { border-color: var(--sys); }
+.card .ic { display: grid; place-items: center; width: 44px; height: 44px; flex: none; border-radius: 12px; background: var(--sys-soft); color: var(--sys); }
+.card h3 { margin: 0 0 4px; font-size: 18px; color: var(--ink); }
+.card h3 small { color: var(--muted); font-weight: 400; font-size: 14px; margin-inline-end: 6px; }
+.card p { margin: 0; color: var(--ink-2); font-size: 15.5px; line-height: 1.7; }
+.card .badge { margin-top: 10px; }
+
+/* ─── الشارات والوسوم ─── */
+.badge { display: inline-flex; align-items: center; gap: 4px; padding: 1px 10px; border-radius: 99px; font-size: 13px; font-weight: 500; line-height: 1.8; }
+.badge.done   { background: var(--ok-soft); color: var(--ok); }
+.badge.part   { background: var(--bound-soft); color: var(--bound); }
+.badge.vision { background: var(--sys-soft); color: var(--sys); }
+.badge.need   { background: var(--risk-soft); color: var(--risk); }
+.badge.draft  { background: var(--grid); color: var(--muted); }
+.tag { font-size: 13px; font-weight: 600; padding: 0 6px; border-radius: 6px; background: var(--grid); color: var(--ink-2); white-space: nowrap; }
+.legend { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+.legend ul { list-style: none; margin: 0; padding: 0; }
+.legend li { display: flex; align-items: baseline; gap: 10px; padding: 6px 0; border-bottom: 1px solid var(--grid); font-size: 15.5px; }
+
+/* ─── التنبيهات ─── */
+.note { display: flex; gap: 12px; padding: 14px 18px; border-radius: 12px; border-inline-start: 4px solid; font-size: 15.5px; }
+.note.info  { background: var(--sys-soft); border-color: var(--sys); }
+.note.warn  { background: var(--bound-soft); border-color: var(--bound); }
+.note.risk  { background: var(--risk-soft); border-color: var(--risk); }
+
+/* ─── التذييل ─── */
+.foot { margin-top: 56px; padding-top: 18px; border-top: 1px solid var(--line); color: var(--muted); font-size: 14px; display: flex; flex-wrap: wrap; gap: 6px 24px; }
+
+/* ─── الجوال ─── */
+@media (max-width: 960px) {
+  .layout { grid-template-columns: 1fr; }
+  .sidebar { position: static; height: auto; border-inline-end: 0; border-bottom: 1px solid var(--line); }
+  main { padding: 28px 20px 48px; }
+  .facts { grid-template-columns: 1fr 1fr; }
+  .pair, .cards, .legend { grid-template-columns: 1fr; }
+  .timeline { grid-template-columns: 1fr; gap: 14px; text-align: start; }
+  .timeline::before { top: 0; bottom: 0; inset-inline-start: 15px; inset-inline-end: auto; width: 2px; height: auto; }
+  .timeline li { display: grid; grid-template-columns: 32px 1fr; column-gap: 14px; text-align: start; }
+  .timeline .dot { grid-row: span 3; margin: 0; }
+}
+
+/* ─── الطباعة ─── */
+@media print {
+  .topbar, .sidebar { display: none; }
+  .layout { display: block; }
+  main { padding: 0; }
+  a { color: inherit; text-decoration: none; }
+  .card, .panel { break-inside: avoid; }
+}

@@ -7,6 +7,7 @@
 <link rel="stylesheet" href="../../_assets/visual-system/tokens.css">
 <link rel="stylesheet" href="../assets/site.css">
 <link rel="alternate" hreflang="ar" href="../index.html">
+<script>document.documentElement.classList.add('js');</script>
 </head>
 <body>
 
@@ -24,6 +25,9 @@
   <symbol id="i-alert" viewBox="0 0 24 24"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3"/><path d="M12 9v4"/><path d="M12 17h.01"/></symbol>
   <symbol id="i-check" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="m9 12 2 2 4-4"/></symbol>
   <symbol id="i-info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4"/><path d="M12 8h.01"/></symbol>
+  <symbol id="i-inbox" viewBox="0 0 24 24"><polyline points="22 12 16 12 14 15 10 15 8 12 2 12"/><path d="M5.45 5.11 2 12v6a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-6l-3.45-6.89A2 2 0 0 0 16.76 4H7.24a2 2 0 0 0-1.79 1.11z"/></symbol>
+  <symbol id="i-package" viewBox="0 0 24 24"><path d="M11 21.73a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73z"/><path d="M12 22V12"/><polyline points="3.29 7 12 12 20.71 7"/><path d="m7.5 4.27 9 5.15"/></symbol>
+  <symbol id="i-pen" viewBox="0 0 24 24"><path d="M12 20h9"/><path d="M16.376 3.622a1 1 0 0 1 3.002 3.002L7.368 18.635a2 2 0 0 1-.855.506l-2.872.838a.5.5 0 0 1-.62-.62l.838-2.872a2 2 0 0 1 .506-.854z"/></symbol>
 </svg>
 
 <header class="topbar">
@@ -80,14 +84,122 @@
       </div>
 
       <h2>Stages</h2>
-      <ol class="timeline">
-        <li><span class="dot">1</span><b>Discovery</b><time>1–4 Dec</time><span>Questionnaires and two verification rounds with the director and supervisors</span></li>
-        <li><span class="dot">2</span><b>Requirements</b><time>4–5 Dec</time><span>The version 1 requirements and their analysis</span></li>
-        <li><span class="dot">3</span><b>Design</b><time>From 5 Dec</time><span>Decisions, diagrams and screen designs</span></li>
-        <li><span class="dot">4</span><b>Implementation</b><time>5–23 Dec</time><span>From the foundation to version 2</span></li>
-        <li><span class="dot">5</span><b>Testing</b><time>Every merge</time><span>Tests for the rules, the server and the screens</span></li>
-        <li><span class="dot">6</span><b>Operations</b><time>From 5 Dec</time><span>GitHub Pages · Vercel · Supabase</span></li>
-      </ol>
+      <div class="timeline" role="tablist" aria-label="Project stages">
+  <div class="stage">
+    <button class="step" type="button" role="tab" id="t1" aria-controls="p1" aria-selected="true">
+      <span class="dot">1</span><b>Discovery</b><time>1–4 Dec</time><span class="what">Questionnaires and two verification rounds with the director and supervisors</span>
+    </button>
+    <section class="phase open" id="p1" role="tabpanel" aria-labelledby="t1">
+      <div>
+        <h3>1. Discovery and context</h3>
+        <p>I started from one question: how does news from a circle reach the director today? I sent one questionnaire to the director and another to the supervisors, then went through the answers with her in two verification rounds.</p>
+        <ul><li>I traced the report's journey from the teacher's notebook to the director's WhatsApp.</li><li>I studied the columns of the paper report and what was wrong with them: no student ID, memorization written as free text in each teacher's own way, and absences with no line between excused and unexcused.</li><li>I wrote the problem statement, and the director approved it.</li></ul>
+        <span class="more"><svg class="icon"><use href="#i-pen"/></svg> Chapter in progress</span>
+      </div>
+      <aside>
+        <h4><svg class="icon"><use href="#i-inbox"/></svg> Inputs</h4>
+        <ul><li>The director's questionnaire (1 Dec)</li><li>Questionnaires from three branch supervisors (1–2 Dec)</li><li>A center data form from one supervisor (1 Dec)</li><li>A circle's paper monthly report</li></ul>
+        <h4><svg class="icon"><use href="#i-package"/></svg> Outputs</h4>
+        <ul><li>The approved problem statement</li><li>How things work today, and what breaks</li><li>Constraints: weak internet and power, cost, one technical person</li><li><a href="../../00-sources/README.md">Source inventory (Arabic)</a></li></ul>
+      </aside>
+    </section>
+  </div>
+  <div class="stage">
+    <button class="step" type="button" role="tab" id="t2" aria-controls="p2" aria-selected="false" tabindex="-1">
+      <span class="dot">2</span><b>Requirements</b><time>4–5 Dec</time><span class="what">The version 1 requirements and their analysis</span>
+    </button>
+    <section class="phase" id="p2" role="tabpanel" aria-labelledby="t2">
+      <div>
+        <h3>2. Requirements analysis</h3>
+        <p>I turned the director's and supervisors' answers into the version 1 requirements document. It went through a 0.2 draft, the director approved version 1.0 on 4 December, and the next day I analysed it to pull out what shapes the architecture.</p>
+        <ul><li>Four goals, each with a measure of success.</li><li>13 user stories, each with acceptance criteria.</li><li>12 decisions by the director, among them that the circle report becomes weekly and the monthly one is derived from it.</li><li>The architecturally significant requirements (ASRs) and the questions still open.</li></ul>
+        <span class="more"><svg class="icon"><use href="#i-pen"/></svg> Chapter in progress</span>
+      </div>
+      <aside>
+        <h4><svg class="icon"><use href="#i-inbox"/></svg> Inputs</h4>
+        <ul><li>What discovery produced</li><li>The director's answers in the verification rounds</li></ul>
+        <h4><svg class="icon"><use href="#i-package"/></svg> Outputs</h4>
+        <ul><li><a href="../../00-sources/1.3-وثيقة-متطلبات-الإصدار-الأول.docx">Version 1 requirements (Word, Arabic)</a></li><li><a href="../../02-requirements/requirements-analysis.md">Requirements analysis (Arabic)</a></li><li><a href="../../02-requirements/user-stories.md">User stories (Arabic)</a></li><li><a href="../../02-requirements/role-story-scenarios.md">Scenarios per role (Arabic)</a></li></ul>
+      </aside>
+    </section>
+  </div>
+  <div class="stage">
+    <button class="step" type="button" role="tab" id="t3" aria-controls="p3" aria-selected="false" tabindex="-1">
+      <span class="dot">3</span><b>Design</b><time>From 5 Dec</time><span class="what">Decisions, diagrams and screen designs</span>
+    </button>
+    <section class="phase" id="p3" role="tabpanel" aria-labelledby="t3">
+      <div>
+        <h3>3. System design</h3>
+        <p>I wrote the architecture decisions before any code, each with its context and the alternatives I weighed. Then I designed the data and the interface, and for every screen I rebuilt I picked the design from four layouts.</p>
+        <ul><li>A modular monolith, and one progressive web app (PWA) for every role.</li><li>PostgreSQL on Supabase, and the browser talks to the server only.</li><li>Offline work through an outbox and a key that prevents duplicates.</li><li>Module boundaries and table ownership (ADR-0016), then extension points (ADR-0017).</li></ul>
+        <span class="more"><svg class="icon"><use href="#i-pen"/></svg> Chapter in progress</span>
+      </div>
+      <aside>
+        <h4><svg class="icon"><use href="#i-inbox"/></svg> Inputs</h4>
+        <ul><li>The requirements and the ASRs</li><li>Limits on cost, connectivity and devices</li></ul>
+        <h4><svg class="icon"><use href="#i-package"/></svg> Outputs</h4>
+        <ul><li><a href="../../03-design/ADR/README.md">Decision records: 13 ADRs (Arabic)</a></li><li><a href="../../03-design/HLD/">HLD diagrams</a></li><li><a href="../../03-design/LLD/02-data-model.md">Data model and ERDs (Arabic)</a></li><li><a href="../../03-design/ux/design-system.md">Design system (Arabic)</a></li><li><a href="../../03-design/screens/">Screen designs</a></li></ul>
+      </aside>
+    </section>
+  </div>
+  <div class="stage">
+    <button class="step" type="button" role="tab" id="t4" aria-controls="p4" aria-selected="false" tabindex="-1">
+      <span class="dot">4</span><b>Implementation</b><time>5–23 Dec</time><span class="what">From the foundation to version 2</span>
+    </button>
+    <section class="phase" id="p4" role="tabpanel" aria-labelledby="t4">
+      <div>
+        <h3>4. Implementation</h3>
+        <p>I built the system in small steps, each step on its own branch and pull request. I laid the foundation on 5 December, reached version 1 on 13 December, then restructured it into version 2 on 17 December so it could take what the center is expected to need.</p>
+        <ul><li>The foundation: shared rules, the data model, the server and the app shell.</li><li>Weeks and reports, then locking a week once uploaded, with edit requests.</li><li>Version 2: permission-based authorization, and roles as data that change without code.</li><li>The daily teacher role, the system admin screens, and hardened sign-in.</li></ul>
+        <span class="more"><svg class="icon"><use href="#i-pen"/></svg> Chapter in progress</span>
+      </div>
+      <aside>
+        <h4><svg class="icon"><use href="#i-inbox"/></svg> Inputs</h4>
+        <ul><li>The architecture decisions</li><li>The chosen screen designs</li></ul>
+        <h4><svg class="icon"><use href="#i-package"/></svg> Outputs</h4>
+        <ul><li><a href="../../../markaz_alshifa_system_v2_clean/README.md">Code: markaz_alshifa_system_v2_clean</a></li><li><a href="../../../markaz_alshifa_system_v2_clean/db/migrations/">Migrations: 18 of them</a></li><li><a href="../../04-implementation/02-restructure-report.md">Restructure report (Arabic)</a></li><li><a href="../../04-implementation/03-teacher-role-handoff.md">Teacher role handoff (Arabic)</a></li></ul>
+      </aside>
+    </section>
+  </div>
+  <div class="stage">
+    <button class="step" type="button" role="tab" id="t5" aria-controls="p5" aria-selected="false" tabindex="-1">
+      <span class="dot">5</span><b>Testing</b><time>Every merge</time><span class="what">Tests for the rules, the server and the screens</span>
+    </button>
+    <section class="phase" id="p5" role="tabpanel" aria-labelledby="t5">
+      <div>
+        <h3>5. Testing and quality</h3>
+        <p>I merge nothing until it passes CI: type checking, the rule and server tests, the build, and screen tests in a real browser.</p>
+        <ul><li>Tests for the rules, the server and the screen logic (Vitest).</li><li>Screen tests for every role (Playwright).</li><li>Tests that stop a module crossing its boundary and stop the database opening to the public.</li><li>A verification session with a supervisor and the director: I wrote its questions and measures, and it has not taken place yet.</li></ul>
+        <span class="more"><svg class="icon"><use href="#i-pen"/></svg> Chapter in progress</span>
+      </div>
+      <aside>
+        <h4><svg class="icon"><use href="#i-inbox"/></svg> Inputs</h4>
+        <ul><li>The domain rules</li><li>The stories' acceptance criteria</li></ul>
+        <h4><svg class="icon"><use href="#i-package"/></svg> Outputs</h4>
+        <ul><li><a href="../../../markaz_alshifa_system_v2_clean/apps/api/test/">Server tests</a></li><li><a href="../../../markaz_alshifa_system_v2_clean/e2e/">Screen tests</a></li><li><a href="../../../.github/workflows/ci.yml">CI workflow</a></li><li><a href="../../05-testing/user-verification-session.md">Verification session plan (Arabic)</a></li></ul>
+      </aside>
+    </section>
+  </div>
+  <div class="stage">
+    <button class="step" type="button" role="tab" id="t6" aria-controls="p6" aria-selected="false" tabindex="-1">
+      <span class="dot">6</span><b>Operations</b><time>From 5 Dec</time><span class="what">GitHub Pages · Vercel · Supabase</span>
+    </button>
+    <section class="phase" id="p6" role="tabpanel" aria-labelledby="t6">
+      <div>
+        <h3>6. Deployment and operations</h3>
+        <p>I deployed the system from the first days on free plans: the web app on GitHub Pages, the server on Vercel and the database on Supabase. Every pull request with a migration goes through a backup and a restore test before I migrate.</p>
+        <ul><li>I closed public access to the database and locked that in with a test.</li><li>I switched production to version 2 with a written, step-by-step runbook.</li><li>I wrote the security and protection strategy, and I track the status of each control in it.</li><li>System health and an audit log for the system admin, on a branch not merged yet.</li></ul>
+        <span class="more"><svg class="icon"><use href="#i-pen"/></svg> Chapter in progress</span>
+      </div>
+      <aside>
+        <h4><svg class="icon"><use href="#i-inbox"/></svg> Inputs</h4>
+        <ul><li>Code that passed its tests</li><li>The hosting decision (ADR-0015)</li></ul>
+        <h4><svg class="icon"><use href="#i-package"/></svg> Outputs</h4>
+        <ul><li><a href="../../06-operations/database-switch/README.md">Switch-to-version-2 runbook (Arabic)</a></li><li><a href="../../03-design/HLD/07-cross-cutting-security.md">Security and protection strategy (Arabic)</a></li></ul>
+      </aside>
+    </section>
+  </div>
+</div>
 
       <h2>Chapters</h2>
       <div class="cards">
@@ -160,5 +272,31 @@
     </div>
   </main>
 </div>
+<script>
+/* المراحل تبويبات: الضغط أو الأسهم يختار المرحلة ويعرض لوحتها. */
+(function () {
+  var tabs = Array.prototype.slice.call(document.querySelectorAll('.step'));
+  function select(tab, focus) {
+    tabs.forEach(function (t) {
+      var on = t === tab;
+      t.setAttribute('aria-selected', on ? 'true' : 'false');
+      t.tabIndex = on ? 0 : -1;
+      document.getElementById(t.getAttribute('aria-controls')).classList.toggle('open', on);
+    });
+    if (focus) tab.focus();
+  }
+  tabs.forEach(function (t, i) {
+    t.addEventListener('click', function () { select(t); });
+    t.addEventListener('keydown', function (e) {
+      var rtl = document.documentElement.dir === 'rtl', n = tabs.length, next = null;
+      if (e.key === 'ArrowRight') next = (i + (rtl ? -1 : 1) + n) % n;
+      if (e.key === 'ArrowLeft') next = (i + (rtl ? 1 : -1) + n) % n;
+      if (e.key === 'Home') next = 0;
+      if (e.key === 'End') next = n - 1;
+      if (next !== null) { e.preventDefault(); select(tabs[next], true); }
+    });
+  });
+})();
+</script>
 </body>
 </html>

@@ -7,6 +7,7 @@
 <link rel="stylesheet" href="../_assets/visual-system/tokens.css">
 <link rel="stylesheet" href="assets/site.css">
 <link rel="alternate" hreflang="en" href="en/index.html">
+<script>document.documentElement.classList.add('js');</script>
 </head>
 <body>
 
@@ -24,6 +25,9 @@
   <symbol id="i-alert" viewBox="0 0 24 24"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3"/><path d="M12 9v4"/><path d="M12 17h.01"/></symbol>
   <symbol id="i-check" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="m9 12 2 2 4-4"/></symbol>
   <symbol id="i-info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4"/><path d="M12 8h.01"/></symbol>
+  <symbol id="i-inbox" viewBox="0 0 24 24"><polyline points="22 12 16 12 14 15 10 15 8 12 2 12"/><path d="M5.45 5.11 2 12v6a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-6l-3.45-6.89A2 2 0 0 0 16.76 4H7.24a2 2 0 0 0-1.79 1.11z"/></symbol>
+  <symbol id="i-package" viewBox="0 0 24 24"><path d="M11 21.73a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73z"/><path d="M12 22V12"/><polyline points="3.29 7 12 12 20.71 7"/><path d="m7.5 4.27 9 5.15"/></symbol>
+  <symbol id="i-pen" viewBox="0 0 24 24"><path d="M12 20h9"/><path d="M16.376 3.622a1 1 0 0 1 3.002 3.002L7.368 18.635a2 2 0 0 1-.855.506l-2.872.838a.5.5 0 0 1-.62-.62l.838-2.872a2 2 0 0 1 .506-.854z"/></symbol>
 </svg>
 
 <header class="topbar">
@@ -80,14 +84,122 @@
       </div>
 
       <h2>المراحل</h2>
-      <ol class="timeline">
-        <li><span class="dot">1</span><b>الاستكشاف</b><time>1 – 4 ديسمبر</time><span>استبيانات وجولتا تحقق مع المديرة والمشرفين</span></li>
-        <li><span class="dot">2</span><b>المتطلبات</b><time>4 – 5 ديسمبر</time><span>وثيقة الإصدار الأول وتحليلها</span></li>
-        <li><span class="dot">3</span><b>التصميم</b><time>من 5 ديسمبر</time><span>القرارات، والمخططات، وتصاميم الشاشات</span></li>
-        <li><span class="dot">4</span><b>التنفيذ</b><time>5 – 23 ديسمبر</time><span>من الأساس إلى الإصدار الثاني</span></li>
-        <li><span class="dot">5</span><b>الاختبار</b><time>مع كل دمج</time><span>اختبارات القواعد والخادم والشاشات</span></li>
-        <li><span class="dot">6</span><b>التشغيل</b><time>من 5 ديسمبر</time><span><bdi>GitHub Pages</bdi> · <bdi>Vercel</bdi> · <bdi>Supabase</bdi></span></li>
-      </ol>
+      <div class="timeline" role="tablist" aria-label="مراحل المشروع">
+  <div class="stage">
+    <button class="step" type="button" role="tab" id="t1" aria-controls="p1" aria-selected="true">
+      <span class="dot">1</span><b>الاستكشاف</b><time>1 – 4 ديسمبر</time><span class="what">استبيانات وجولتا تحقق مع المديرة والمشرفين</span>
+    </button>
+    <section class="phase open" id="p1" role="tabpanel" aria-labelledby="t1">
+      <div>
+        <h3>1. الاستكشاف وفهم السياق</h3>
+        <p>بدأتُ من سؤال واحد: كيف تصل معلومة الحلقة إلى المديرة اليوم؟ أرسلتُ استبياناً للمديرة وآخر للمشرفين، ثم راجعتُ الإجابات معها في جولتي تحقق.</p>
+        <ul><li>تتبعتُ رحلة التقرير من دفتر المعلم إلى واتساب المديرة.</li><li>حللتُ أعمدة التقرير الورقي ومشكلاته: لا رقم للطالب، والحفظ نص حر يكتبه كل معلم بطريقته، والغياب لا يفرّق العذر.</li><li>صغتُ بيان المشكلة، واعتمدته المديرة.</li></ul>
+        <span class="more"><svg class="icon"><use href="#i-pen"/></svg> الفصل يُكتب</span>
+      </div>
+      <aside>
+        <h4><svg class="icon"><use href="#i-inbox"/></svg> المدخلات</h4>
+        <ul><li>استبيان المديرة (1 ديسمبر)</li><li>استبيانات ثلاثة من مشرفي الفروع (1 – 2 ديسمبر)</li><li>استمارة بيانات المركز من أحد المشرفين (1 ديسمبر)</li><li>التقرير الشهري الورقي لإحدى الحلقات</li></ul>
+        <h4><svg class="icon"><use href="#i-package"/></svg> المخرجات</h4>
+        <ul><li>بيان المشكلة المعتمد</li><li>وصف الوضع الحالي ومشكلاته</li><li>القيود: ضعف الإنترنت والكهرباء، والكلفة، ومسؤول تقني واحد</li><li><a href="../00-sources/README.md">جرد المصادر</a></li></ul>
+      </aside>
+    </section>
+  </div>
+  <div class="stage">
+    <button class="step" type="button" role="tab" id="t2" aria-controls="p2" aria-selected="false" tabindex="-1">
+      <span class="dot">2</span><b>المتطلبات</b><time>4 – 5 ديسمبر</time><span class="what">وثيقة الإصدار الأول وتحليلها</span>
+    </button>
+    <section class="phase" id="p2" role="tabpanel" aria-labelledby="t2">
+      <div>
+        <h3>2. تحليل المتطلبات</h3>
+        <p>حوّلتُ ردود المديرة والمشرفين إلى وثيقة متطلبات الإصدار الأول. مرّت بمسودة 0.2، ثم اعتمدتها المديرة بالإصدار 1.0 في 4 ديسمبر، وحللتُها في اليوم التالي لأستخرج ما يؤثر في المعمارية.</p>
+        <ul><li>أربعة أهداف، لكل منها مقياس نجاح.</li><li>13 قصة مستخدم، لكل منها معايير قبول.</li><li>12 قراراً من المديرة، منها أن يصبح تقرير الحلقة أسبوعياً ويُستنبط الشهري منه.</li><li>المتطلبات المعمارية المهمة (ASR) والأسئلة التي بقيت مفتوحة.</li></ul>
+        <span class="more"><svg class="icon"><use href="#i-pen"/></svg> الفصل يُكتب</span>
+      </div>
+      <aside>
+        <h4><svg class="icon"><use href="#i-inbox"/></svg> المدخلات</h4>
+        <ul><li>مخرجات الاستكشاف</li><li>ردود المديرة في جولتي التحقق</li></ul>
+        <h4><svg class="icon"><use href="#i-package"/></svg> المخرجات</h4>
+        <ul><li><a href="../00-sources/1.3-وثيقة-متطلبات-الإصدار-الأول.docx">وثيقة متطلبات الإصدار الأول</a></li><li><a href="../02-requirements/requirements-analysis.md">تحليل المتطلبات</a></li><li><a href="../02-requirements/user-stories.md">قصص المستخدمين</a></li><li><a href="../02-requirements/role-story-scenarios.md">سيناريوهات كل دور</a></li></ul>
+      </aside>
+    </section>
+  </div>
+  <div class="stage">
+    <button class="step" type="button" role="tab" id="t3" aria-controls="p3" aria-selected="false" tabindex="-1">
+      <span class="dot">3</span><b>التصميم</b><time>من 5 ديسمبر</time><span class="what">القرارات، والمخططات، وتصاميم الشاشات</span>
+    </button>
+    <section class="phase" id="p3" role="tabpanel" aria-labelledby="t3">
+      <div>
+        <h3>3. التصميم المعماري</h3>
+        <p>كتبتُ القرارات المعمارية قبل أي سطر شيفرة، كل قرار بسياقه والبدائل التي قيّمتها. ثم صممتُ البيانات والواجهات، واخترتُ تصميم كل شاشة أعدتُ بناءها من بين أربعة أشكال.</p>
+        <ul><li>تطبيق متكامل معياري (Modular Monolith)، وتطبيق ويب تقدمي (PWA) واحد لكل الأدوار.</li><li>PostgreSQL على Supabase، والمتصفح لا يتصل إلا بالخادم.</li><li>العمل دون اتصال بطابور إرسال ومفتاح يمنع التكرار.</li><li>حدود الوحدات وملكية الجداول (ADR-0016)، ثم نقاط التوسع (ADR-0017).</li></ul>
+        <span class="more"><svg class="icon"><use href="#i-pen"/></svg> الفصل يُكتب</span>
+      </div>
+      <aside>
+        <h4><svg class="icon"><use href="#i-inbox"/></svg> المدخلات</h4>
+        <ul><li>المتطلبات والمتطلبات المعمارية المهمة</li><li>قيود الكلفة والاتصال والأجهزة</li></ul>
+        <h4><svg class="icon"><use href="#i-package"/></svg> المخرجات</h4>
+        <ul><li><a href="../03-design/ADR/README.md">سجل القرارات: 13 قراراً</a></li><li><a href="../03-design/HLD/">مخططات HLD</a></li><li><a href="../03-design/LLD/02-data-model.md">نموذج البيانات ومخططاته</a></li><li><a href="../03-design/ux/design-system.md">نظام التصميم</a></li><li><a href="../03-design/screens/">تصاميم الشاشات</a></li></ul>
+      </aside>
+    </section>
+  </div>
+  <div class="stage">
+    <button class="step" type="button" role="tab" id="t4" aria-controls="p4" aria-selected="false" tabindex="-1">
+      <span class="dot">4</span><b>التنفيذ</b><time>5 – 23 ديسمبر</time><span class="what">من الأساس إلى الإصدار الثاني</span>
+    </button>
+    <section class="phase" id="p4" role="tabpanel" aria-labelledby="t4">
+      <div>
+        <h3>4. التنفيذ</h3>
+        <p>بنيتُ النظام على مراحل صغيرة، كل مرحلة في فرع وطلب دمج. بدأتُ بالأساس في 5 ديسمبر، ووصلتُ إلى الإصدار الأول في 13 ديسمبر، ثم أعدتُ هيكلته إلى الإصدار الثاني في 17 ديسمبر ليتسع لما ينتظره المركز.</p>
+        <ul><li>الأساس: القواعد المشتركة، ونموذج البيانات، والخادم، وهيكل التطبيق.</li><li>الأسبوع والتقارير، ثم قفل الأسبوع بعد رفعه وطلب التعديل.</li><li>الإصدار الثاني: التفويض بالإذن، والأدوار بيانات تُضبط دون تعديل الشيفرة.</li><li>دور المعلم اليومي، وشاشات مسؤول النظام، وتقوية الدخول.</li></ul>
+        <span class="more"><svg class="icon"><use href="#i-pen"/></svg> الفصل يُكتب</span>
+      </div>
+      <aside>
+        <h4><svg class="icon"><use href="#i-inbox"/></svg> المدخلات</h4>
+        <ul><li>القرارات المعمارية</li><li>تصاميم الشاشات المختارة</li></ul>
+        <h4><svg class="icon"><use href="#i-package"/></svg> المخرجات</h4>
+        <ul><li><a href="../../markaz_alshifa_system_v2_clean/README.md">الشيفرة: markaz_alshifa_system_v2_clean</a></li><li><a href="../../markaz_alshifa_system_v2_clean/db/migrations/">الترحيلات: 18 ترحيلاً</a></li><li><a href="../04-implementation/02-restructure-report.md">تقرير إعادة الهيكلة</a></li><li><a href="../04-implementation/03-teacher-role-handoff.md">تسليم دور المعلم</a></li></ul>
+      </aside>
+    </section>
+  </div>
+  <div class="stage">
+    <button class="step" type="button" role="tab" id="t5" aria-controls="p5" aria-selected="false" tabindex="-1">
+      <span class="dot">5</span><b>الاختبار</b><time>مع كل دمج</time><span class="what">اختبارات القواعد والخادم والشاشات</span>
+    </button>
+    <section class="phase" id="p5" role="tabpanel" aria-labelledby="t5">
+      <div>
+        <h3>5. الاختبار والجودة</h3>
+        <p>لا أدمج طلباً قبل أن يمر في CI: فحص الأنواع، واختبارات القواعد والخادم، والبناء، واختبارات الشاشات في متصفح حقيقي.</p>
+        <ul><li>اختبارات القواعد والخادم ومنطق الشاشات (Vitest).</li><li>اختبارات الشاشات لكل دور (Playwright).</li><li>اختبارات تمنع تجاوز حدود الوحدات، وتمنع فتح القاعدة للعامة.</li><li>جلسة تحقق مع مشرفة والمديرة: كتبتُ أسئلتها ومقاييسها، ولم تُعقد بعد.</li></ul>
+        <span class="more"><svg class="icon"><use href="#i-pen"/></svg> الفصل يُكتب</span>
+      </div>
+      <aside>
+        <h4><svg class="icon"><use href="#i-inbox"/></svg> المدخلات</h4>
+        <ul><li>قواعد المجال</li><li>معايير القبول في القصص</li></ul>
+        <h4><svg class="icon"><use href="#i-package"/></svg> المخرجات</h4>
+        <ul><li><a href="../../markaz_alshifa_system_v2_clean/apps/api/test/">اختبارات الخادم</a></li><li><a href="../../markaz_alshifa_system_v2_clean/e2e/">اختبارات الشاشات</a></li><li><a href="../../.github/workflows/ci.yml">سير عمل CI</a></li><li><a href="../05-testing/user-verification-session.md">خطة جلسة التحقق</a></li></ul>
+      </aside>
+    </section>
+  </div>
+  <div class="stage">
+    <button class="step" type="button" role="tab" id="t6" aria-controls="p6" aria-selected="false" tabindex="-1">
+      <span class="dot">6</span><b>التشغيل</b><time>من 5 ديسمبر</time><span class="what">الواجهة والخادم والقاعدة على خطط مجانية</span>
+    </button>
+    <section class="phase" id="p6" role="tabpanel" aria-labelledby="t6">
+      <div>
+        <h3>6. النشر والتشغيل</h3>
+        <p>نشرتُ النظام منذ الأيام الأولى على خطط مجانية: الواجهة على GitHub Pages، والخادم على Vercel، والقاعدة على Supabase. وكل طلب دمج فيه ترحيل يمر بنسخة احتياطية وتجربة استرجاع قبل أن أرحّل.</p>
+        <ul><li>أغلقتُ وصول العامة إلى القاعدة، وثبّتُ ذلك باختبار.</li><li>بدّلتُ النشر إلى الإصدار الثاني بدليل مكتوب خطوة بخطوة.</li><li>كتبتُ استراتيجية الأمن والحماية، وأتابع حالة تنفيذ كل ضابط فيها.</li><li>صحة النظام وسجل التدقيق لمسؤول النظام، في فرع لم يُدمج بعد.</li></ul>
+        <span class="more"><svg class="icon"><use href="#i-pen"/></svg> الفصل يُكتب</span>
+      </div>
+      <aside>
+        <h4><svg class="icon"><use href="#i-inbox"/></svg> المدخلات</h4>
+        <ul><li>الشيفرة بعد اجتياز الاختبارات</li><li>قرار الاستضافة (ADR-0015)</li></ul>
+        <h4><svg class="icon"><use href="#i-package"/></svg> المخرجات</h4>
+        <ul><li><a href="../06-operations/database-switch/README.md">دليل التبديل إلى الإصدار الثاني</a></li><li><a href="../03-design/HLD/07-cross-cutting-security.md">استراتيجية الأمن والحماية</a></li></ul>
+      </aside>
+    </section>
+  </div>
+</div>
 
       <h2>الفصول</h2>
       <div class="cards">
@@ -160,5 +272,31 @@
     </div>
   </main>
 </div>
+<script>
+/* المراحل تبويبات: الضغط أو الأسهم يختار المرحلة ويعرض لوحتها. */
+(function () {
+  var tabs = Array.prototype.slice.call(document.querySelectorAll('.step'));
+  function select(tab, focus) {
+    tabs.forEach(function (t) {
+      var on = t === tab;
+      t.setAttribute('aria-selected', on ? 'true' : 'false');
+      t.tabIndex = on ? 0 : -1;
+      document.getElementById(t.getAttribute('aria-controls')).classList.toggle('open', on);
+    });
+    if (focus) tab.focus();
+  }
+  tabs.forEach(function (t, i) {
+    t.addEventListener('click', function () { select(t); });
+    t.addEventListener('keydown', function (e) {
+      var rtl = document.documentElement.dir === 'rtl', n = tabs.length, next = null;
+      if (e.key === 'ArrowRight') next = (i + (rtl ? -1 : 1) + n) % n;
+      if (e.key === 'ArrowLeft') next = (i + (rtl ? 1 : -1) + n) % n;
+      if (e.key === 'Home') next = 0;
+      if (e.key === 'End') next = n - 1;
+      if (next !== null) { e.preventDefault(); select(tabs[next], true); }
+    });
+  });
+})();
+</script>
 </body>
 </html>

@@ -1,4 +1,4 @@
-// المرسَل (الشكل 4 في docs/design/announcements/options.png): لكل إشعار يدوي من قرأه، وزر «+ إشعار».
+// المرسَل (الشكل 4 في docs/03-design/screens/announcements/options.png): لكل إشعار يدوي من قرأه، وزر «+ إشعار».
 // المرسِل يرى ما أرسله، والمديرة (announcements.all) ترى كل المرسَل في المركز.
 import { useState } from "react";
 import { ANNOUNCEMENT_LABELS, can, type AnnouncementReads, type SentAnnouncement } from "@alshifa/domain";

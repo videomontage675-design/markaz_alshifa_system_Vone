@@ -29,7 +29,7 @@ const KIND: Record<NotificationDTO["kind"], string> = {
 
 /**
  * route: [notifications] الوارد، [notifications, sent] المرسَل، [notifications, sent, id] من قرأ، [notifications, new] إشعار جديد.
- * التبويبان (الشكل 4 في docs/design/announcements) لمن يرسل الإشعارات اليدوية أو يرى كل المرسَل.
+ * التبويبان (الشكل 4 في docs/03-design/screens/announcements) لمن يرسل الإشعارات اليدوية أو يرى كل المرسَل.
  */
 export function Notifications({ route, user }: { route: string[]; user: User }) {
   const [, tab, id] = route;

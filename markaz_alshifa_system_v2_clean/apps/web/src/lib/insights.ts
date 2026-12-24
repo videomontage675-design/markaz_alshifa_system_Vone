@@ -1,4 +1,4 @@
-// دعم القرار (docs/ux/ux-research-and-ia.md §3): ما يحتاج تدخلاً، والتغيّر عن الأسبوع السابق، وترتيب العرض بحسب الحاجة.
+// دعم القرار (docs/03-design/ux/ux-research-and-ia.md §3): ما يحتاج تدخلاً، والتغيّر عن الأسبوع السابق، وترتيب العرض بحسب الحاجة.
 // دوال صرفة بلا واجهة، لتُختبر وحدها. كل عتبة هنا افتراض يُؤكَّد مع المديرة في التجربة.
 import { DROP_ALERT, deadlineOf, nowAtCenter, type DashboardBranch, type SubmissionDTO } from "@alshifa/domain";
 

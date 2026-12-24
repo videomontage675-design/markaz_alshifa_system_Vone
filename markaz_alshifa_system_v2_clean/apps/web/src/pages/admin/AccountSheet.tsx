@@ -92,7 +92,7 @@ export function AccountSheet({ draft, users, catalog, onClose }: { draft: Draft;
 
 /** سيناريو 2: منح إذن لحساب أو سحبه منه دون تغيير دوره ولا الشيفرة. */
 export function Overrides({ user, catalog, onClose }: { user: UserDTO; catalog: Catalog; onClose: (saved: boolean) => void }) {
-  // التصميم المعتمد (17 ديسمبر 2026): الشكل 3 «مفتاح لكل صلاحية» في docs/design/account-permissions/options.png
+  // التصميم المعتمد (17 ديسمبر 2026): الشكل 3 «مفتاح لكل صلاحية» في docs/03-design/screens/account-permissions/options.png
   const { run, busy, note } = useAction();
   const fromRole = new Set(catalog.roles.find((r) => r.code === user.role)?.permissions ?? []);
   // حال كل مفتاح: ما يملكه فعلاً (دوره مع الاستثناءات)

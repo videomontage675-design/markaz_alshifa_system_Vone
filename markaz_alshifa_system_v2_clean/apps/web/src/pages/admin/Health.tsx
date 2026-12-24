@@ -1,6 +1,6 @@
 // صحة النظام (المراقبة، HLD/07 §13)، لمن يملك ops.view: بطاقة حالة آخر 24 ساعة، ثم ثلاثة أرقام،
 // ثم «يحتاج نظرك» (الحسابات المقفلة والأحداث)، ثم سجل التدقيق. بنمط رئيسية المديرة، ولا مكوّن جديد.
-// التصميم المختار: docs/design/ops-monitoring/options.png (الخيار 1، ويُفتح من سطر الحالة في الرئيسية).
+// التصميم المختار: docs/03-design/screens/ops-monitoring/options.png (الخيار 1، ويُفتح من سطر الحالة في الرئيسية).
 import { useState } from "react";
 import type { AuditDTO, OpsEventDTO, OpsSummary } from "@alshifa/domain";
 import { api, errorText } from "../../lib/api";

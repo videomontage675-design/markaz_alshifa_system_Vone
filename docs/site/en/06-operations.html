@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Deployment and operations · Halaqat Tracker Documentation</title>
+<link rel="stylesheet" href="../../_assets/visual-system/tokens.css">
+<link rel="stylesheet" href="../assets/site.css">
+<link rel="alternate" hreflang="ar" href="../06-operations.html">
+</head>
+<body>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="i-home" viewBox="0 0 24 24"><path d="M15 21v-8a1 1 0 0 0-1-1h-4a1 1 0 0 0-1 1v8"/><path d="M3 10a2 2 0 0 1 .709-1.528l7-5.999a2 2 0 0 1 2.582 0l7 5.999A2 2 0 0 1 21 10v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></symbol>
+  <symbol id="i-compass" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="m16.24 7.76-1.804 5.411a2 2 0 0 1-1.265 1.265L7.76 16.24l1.804-5.411a2 2 0 0 1 1.265-1.265z"/></symbol>
+  <symbol id="i-clipboard" viewBox="0 0 24 24"><rect width="8" height="4" x="8" y="2" rx="1"/><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/><path d="M12 11h4"/><path d="M12 16h4"/><path d="M8 11h.01"/><path d="M8 16h.01"/></symbol>
+  <symbol id="i-drafting" viewBox="0 0 24 24"><path d="m12.99 6.74 1.93 3.44"/><path d="M19.136 12a10 10 0 0 1-14.271 0"/><path d="m21 21-2.16-3.84"/><path d="m3 21 8.02-14.26"/><circle cx="12" cy="5" r="2"/></symbol>
+  <symbol id="i-code" viewBox="0 0 24 24"><path d="m18 16 4-4-4-4"/><path d="m6 8-4 4 4 4"/><path d="m14.5 4-5 16"/></symbol>
+  <symbol id="i-flask" viewBox="0 0 24 24"><path d="M14 2v6a2 2 0 0 0 .245.96l5.51 10.08A2 2 0 0 1 18 22H6a2 2 0 0 1-1.755-2.96l5.51-10.08A2 2 0 0 0 10 8V2"/><path d="M6.453 15h11.094"/><path d="M8.5 2h7"/></symbol>
+  <symbol id="i-server" viewBox="0 0 24 24"><rect width="20" height="8" x="2" y="2" rx="2"/><rect width="20" height="8" x="2" y="14" rx="2"/><path d="M6 6h.01"/><path d="M6 18h.01"/></symbol>
+  <symbol id="i-map" viewBox="0 0 24 24"><path d="M14.106 5.553a2 2 0 0 0 1.788 0l3.659-1.83A1 1 0 0 1 21 4.619v12.764a1 1 0 0 1-.553.894l-4.553 2.277a2 2 0 0 1-1.788 0l-4.212-2.106a2 2 0 0 0-1.788 0l-3.659 1.83A1 1 0 0 1 3 19.381V6.618a1 1 0 0 1 .553-.894l4.553-2.277a2 2 0 0 1 1.788 0z"/><path d="M15 5.764v15"/><path d="M9 3.236v15"/></symbol>
+  <symbol id="i-book" viewBox="0 0 24 24"><path d="M12 7v14"/><path d="M3 18a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h5a4 4 0 0 1 4 4 4 4 0 0 1 4-4h5a1 1 0 0 1 1 1v13a1 1 0 0 1-1 1h-6a3 3 0 0 0-3 3 3 3 0 0 0-3-3z"/></symbol>
+  <symbol id="i-alert" viewBox="0 0 24 24"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3"/><path d="M12 9v4"/><path d="M12 17h.01"/></symbol>
+  <symbol id="i-check" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="m9 12 2 2 4-4"/></symbol>
+  <symbol id="i-info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4"/><path d="M12 8h.01"/></symbol>
+  <symbol id="i-inbox" viewBox="0 0 24 24"><polyline points="22 12 16 12 14 15 10 15 8 12 2 12"/><path d="M5.45 5.11 2 12v6a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-6l-3.45-6.89A2 2 0 0 0 16.76 4H7.24a2 2 0 0 0-1.79 1.11z"/></symbol>
+  <symbol id="i-package" viewBox="0 0 24 24"><path d="M11 21.73a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73z"/><path d="M12 22V12"/><polyline points="3.29 7 12 12 20.71 7"/><path d="m7.5 4.27 9 5.15"/></symbol>
+  <symbol id="i-arrow" viewBox="0 0 24 24"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></symbol>
+  <symbol id="i-pen" viewBox="0 0 24 24"><path d="M12 20h9"/><path d="M16.376 3.622a1 1 0 0 1 3.002 3.002L7.368 18.635a2 2 0 0 1-.855.506l-2.872.838a.5.5 0 0 1-.62-.62l.838-2.872a2 2 0 0 1 .506-.854z"/></symbol>
+  <symbol id="i-lock" viewBox="0 0 24 24"><rect width="18" height="11" x="3" y="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></symbol>
+  <symbol id="i-phone" viewBox="0 0 24 24"><rect width="14" height="20" x="5" y="2" rx="2" ry="2"/><path d="M12 18h.01"/></symbol>
+  <symbol id="i-database" viewBox="0 0 24 24"><ellipse cx="12" cy="5" rx="9" ry="3"/><path d="M3 5V19A9 3 0 0 0 21 19V5"/><path d="M3 12A9 3 0 0 0 21 12"/></symbol>
+  <symbol id="i-users" viewBox="0 0 24 24"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></symbol>
+</svg>
+
+<header class="topbar">
+  <a class="brand" href="index.html">
+    <span class="mark"><svg class="icon"><use href="#i-book"/></svg></span>
+    Halaqat Tracker Documentation
+  </a>
+  <span class="meta">Last updated 25 Dec 2026</span>
+  <a class="lang" href="../06-operations.html" hreflang="ar" lang="ar">العربية</a>
+</header>
+
+<div class="layout">
+  <nav class="sidebar" aria-label="Documentation chapters">
+    <h2>Chapters</h2>
+    <ol>
+      <li><a href="index.html"><svg class="icon"><use href="#i-home"/></svg> Home</a></li>
+      <li><a href="01-discovery.html"><span class="num">1</span> Discovery and context</a></li>
+      <li><a href="02-requirements.html"><span class="num">2</span> Requirements analysis</a></li>
+      <li><a href="03-design.html"><span class="num">3</span> System design</a></li>
+      <li><a href="04-implementation.html"><span class="num">4</span> Implementation</a></li>
+      <li><a href="05-testing.html"><span class="num">5</span> Testing and quality</a></li>
+      <li><a href="06-operations.html" aria-current="page"><span class="num">6</span> Deployment and operations</a><ol class="toc"><li><a href="#s1"><span class="n">6.1</span>Environments</a></li><li><a href="#s2"><span class="n">6.2</span>Deployment</a></li><li><a href="#s3"><span class="n">6.3</span>Configuration and environment variables</a></li><li><a href="#s4"><span class="n">6.4</span>Migrate before merge</a></li><li><a href="#s5"><span class="n">6.5</span>Monitoring and the audit log</a></li><li><a href="#s6"><span class="n">6.6</span>Incident response</a></li><li><a href="#s7"><span class="n">6.7</span>Rolling out to the branches</a></li><li><a href="#s8"><span class="n">6.8</span>The switch-to-version-2 runbook</a></li></ol></li>
+      <li><span class="soon"><span class="num">7</span> Status and roadmap</span></li>
+      <li><span class="soon"><span class="num">—</span> Appendices</span></li>
+    </ol>
+  </nav>
+
+  <main>
+    <article class="wrap chapter">
+
+<p class="eyebrow">Chapter 6 · As of 25 December 2026</p>
+<h1>Deployment and operations</h1>
+<p class="lead">This chapter covers where the system runs, how a change gets from my machine to the people using it, how I migrate the database without breaking the live copy, how I know the system is healthy, and how each branch comes on board. In every section I separate what works today from what's still needed before real data.</p>
+<dl class="facts">
+  <div><dt>Hosting</dt><dd>GitHub Pages · Vercel · Supabase</dd></div>
+  <div><dt>Data</dt><dd>Made up, so far</dd></div>
+  <div><dt>Backups</dt><dd>Manual before each migration; no daily backup yet</dd></div>
+</dl>
+
+<h2 id="s1"><span class="n">6.1</span>Environments</h2>
+<div class="prose"><p>The system has three environments, and they differ only in the database. The code is the same, and a single variable, <code>DATABASE_URL</code>, picks the database:</p></div>
+<div class="table-wrap"><table class="data"><thead><tr><th>Environment</th><th>Database</th><th>How it starts</th><th>Why</th></tr></thead><tbody><tr><td>Local</td><td>PGlite in <code>.data/pglite</code></td><td><code>npm run dev:api</code> on 8787 and <code>npm run dev:web</code> on 5173</td><td>Everyday development, no account or network needed</td></tr><tr><td>Test</td><td>In-memory PGlite per file, and <code>e2e/.data</code> for the screen tests</td><td><code>npm test</code> and <code>npm run e2e</code>, the latter on 8792 and 5198</td><td>A fresh database every run that touches nothing else</td></tr><tr><td>Production</td><td>PostgreSQL on Supabase, in Ireland</td><td>Deploys by itself after a merge into <code>main</code></td><td>What users open</td></tr></tbody></table></div><div class="prose"><p>I don't have a separate staging environment online. Its job is done by backing up the live database and restoring it into PGlite on my machine before every migration (<a href="#s4">section 6.4</a>).</p>
+<p>I put one guard between the environments: if the server finds no <code>DATABASE_URL</code> on Vercel, it stops instead of starting. The disk there is temporary, and a local database on it would lose its data the next time the function starts fresh.</p></div>
+
+<h2 id="s2"><span class="n">6.2</span>Deployment</h2>
+<div class="prose"><p>Three platforms on free plans, each with one job. The browser talks only to the server and never learns the database address:</p></div>
+<figure class="dia"><div class="tiers" style="gap:12px"><div class="tier"><h4>Every user request</h4><div class="flow labeled"><div class="node sys"><b>The user's phone</b><span>PWA</span></div><span class="arrow" aria-hidden="true"><svg class="icon"><use href="#i-arrow"/></svg><em>HTTPS</em></span><div class="node sys"><b>Vercel server</b><span>One function · Node 22 · Dublin</span></div><span class="arrow" aria-hidden="true"><svg class="icon"><use href="#i-arrow"/></svg><em>SQL</em></span><div class="node data"><b>Supabase</b><span>PostgreSQL · Ireland</span></div></div></div><div class="tier"><h4>Every merge into <code>main</code></h4><div class="flow labeled"><div class="node ext"><b><code>main</code></b><span>on GitHub</span></div><span class="arrow" aria-hidden="true"><svg class="icon"><use href="#i-arrow"/></svg></span><div class="node sys"><b>Deploy job</b><span>builds the front end</span></div><span class="arrow" aria-hidden="true"><svg class="icon"><use href="#i-arrow"/></svg></span><div class="node sys"><b>GitHub Pages</b><span>static files</span></div></div></div><div class="tier"><h4>At the same time</h4><div class="flow labeled"><div class="node ext"><b><code>main</code></b><span>on GitHub</span></div><span class="arrow" aria-hidden="true"><svg class="icon"><use href="#i-arrow"/></svg></span><div class="node sys"><b>Vercel</b><span>builds the server</span></div><span class="arrow" aria-hidden="true"><svg class="icon"><use href="#i-arrow"/></svg></span><div class="node sys"><b>The new function</b><span>replaces the old one</span></div></div></div></div><figcaption><b>Figure <bdi dir="ltr">6-1</bdi></b>Where each part runs, and how a change reaches it. The server reaches the database on port 6543. Migrations are on neither path: I apply them before the merge.</figcaption></figure>
+<div class="prose"><ul>
+  <li><strong>The front end on GitHub Pages.</strong> The <code>pages.yml</code> job builds it whenever something in the front end or the packages changes, and takes the server address from the repository variable <code>API_URL</code>. That address isn't a secret; every browser sees it. If the variable isn't set, the build stops with a message.</li>
+  <li><strong>The server on Vercel.</strong> <code>vercel.json</code> at the repository root builds it with the Build Output API as a single bundled function that receives every request, with a 30-second limit, in the Dublin region next to the database. Work that happens after the response, like a phone notification, is finished with <code>waitUntil</code>, because the function stops once it has replied.</li>
+  <li><strong>The database on Supabase.</strong> The server connects through the Transaction pooler on port 6543, because port 5432 didn't answer from the center's network on 5 December. The public key is closed on every table (<a href="05-testing.html#s4">section 5.4</a>).</li>
+</ul>
+<p>The server started on Render, then I moved it to Vercel on 5 December. Only a small entry point changed in the code, because Hono runs on any platform (ADR-0015).</p></div>
+
+<h2 id="s3"><span class="n">6.3</span>Configuration and environment variables</h2>
+<div class="prose"><p>Every setting comes from environment variables, and there are no secret values in the code. The full list is documented in <code>.env.example</code>:</p></div>
+<div class="table-wrap"><table class="data"><thead><tr><th>Variable</th><th>Where it's set</th><th>What it does</th><th>Secret?</th></tr></thead><tbody><tr><td><code>DATABASE_URL</code></td><td>Vercel, and my machine when migrating</td><td>The database connection. Empty means local PGlite</td><td>Yes</td></tr><tr><td><code>ALLOWED_ORIGINS</code></td><td>Vercel</td><td>Front-end origins allowed to call the server</td><td>No</td></tr><tr><td><code>VAPID_PUBLIC_KEY</code>, <code>VAPID_PRIVATE_KEY</code> and <code>VAPID_SUBJECT</code></td><td>Vercel</td><td>Phone notifications. Empty means the in-app inbox only</td><td>The private key, yes</td></tr><tr><td><code>APP_URL</code></td><td>Vercel</td><td>The front-end address for links in the email channel, which is switched off</td><td>No</td></tr><tr><td><code>SEED_PASSWORD</code></td><td>My machine, only when seeding an external database</td><td>The password for the made-up accounts, at least 10 characters</td><td>Yes</td></tr><tr><td><code>PORT</code> and <code>LOCAL_DATA_DIR</code></td><td>My machine and the screen tests</td><td>The server port and the PGlite folder</td><td>No</td></tr><tr><td><code>SKIP_ENV_FILE</code></td><td>My machine</td><td>1 means ignore <code>apps/api/.env</code></td><td>No</td></tr><tr><td><code>VITE_API_URL</code> and <code>VITE_BASE</code></td><td>The front-end build</td><td>The server address, and the path on Pages</td><td>No</td></tr></tbody></table></div><div class="note warn"><svg class="icon"><use href="#i-alert"/></svg><p style="margin:0">If <code>apps/api/.env</code> on my machine holds the live database URL, the local server and the seed script connect to it. So I work locally with <code>SKIP_ENV_FILE=1</code>, and when migrating I put the URL in the PowerShell session only, so it's gone when I close it. The <code>.env</code> file is never committed.</p></div>
+
+<h2 id="s4"><span class="n">6.4</span>Migrate before merge</h2>
+<div class="prose"><p>Vercel deploys <code>main</code> as soon as I merge, and it doesn't migrate the database. If I merge a pull request with a migration before applying it, the new server runs against an old database. That happened to me on 15 December: I merged #20, with migration 0008, without migrating, and for about an hour the live server kept asking for a column that didn't exist, until I applied the migration. Since that day I've followed this order:</p></div>
+<figure class="dia"><div class="flow labeled"><div class="node sys"><b>Backup</b><span>read-only</span></div><span class="arrow" aria-hidden="true"><svg class="icon"><use href="#i-arrow"/></svg><em>then</em></span><div class="node data"><b>Restore test</b><span>in PGlite, with the new migration</span></div><span class="arrow" aria-hidden="true"><svg class="icon"><use href="#i-arrow"/></svg><em>then</em></span><div class="node sys"><b>Migrate</b><span>with my approval, from my machine</span></div><span class="arrow" aria-hidden="true"><svg class="icon"><use href="#i-arrow"/></svg><em>then</em></span><div class="node ext"><b>Merge</b><span>Vercel and Pages deploy</span></div></div><figcaption><b>Figure <bdi dir="ltr">6-2</bdi></b>The path of every pull request that carries a migration. No step is skipped.</figcaption></figure>
+<div class="prose"><ol>
+  <li><strong>Backup:</strong> there's no <code>pg_dump</code> on my machine, so I back up with a Node script over <code>pg</code>, inside a read-only transaction at <code>repeatable read</code> isolation, so every table comes from the same moment. Each table is saved as JSON with an md5 checksum.</li>
+  <li><strong>Restore test:</strong> I restore the backup into PGlite with triggers disabled (<code>session_replication_role = replica</code>), then apply the new migration and check the result. The first drill, on 15 December, restored 13 MB in 3 seconds.</li>
+  <li><strong>Migrate:</strong> after my approval I run <code>npm run db:migrate</code> from my machine against the live database. Each migration is applied whole or not at all, and is recorded in <code>schema_migrations</code> so it never runs twice.</li>
+  <li><strong>Merge:</strong> right after, so Vercel deploys a server that finds its database ready.</li>
+</ol></div>
+<div class="note risk"><svg class="icon"><use href="#i-alert"/></svg><p style="margin:0">Backups today are manual and happen only before migrations. There's no automatic, encrypted daily backup outside Supabase, and no separate database account for migrations and backups apart from the one the server runs with. The backup script itself isn't in the repository yet. These are among the security controls that haven't started (<a href="03-design.html#s8">section 3.8</a>), and no real data goes in before them.</p></div>
+
+<h2 id="s5"><span class="n">6.5</span>Monitoring and the audit log</h2>
+<div class="prose"><p>I wanted the admin to answer one question at a glance: is the system healthy? So I built the first stage of monitoring in #44:</p>
+<ul>
+  <li><strong>Health check:</strong> <code>GET /health</code> runs <code>select 1</code> against the database, so it fails when the database is down, not just the server.</li>
+  <li><strong>Operational events:</strong> the <code>ops_events</code> table (migration 0018) records server failures with the route, the user and the internal message, and rejected writes with the circle, the week and the reason. It keeps no sheet contents and no student data. Events are kept for 90 days, and older ones are deleted with each new one.</li>
+  <li><strong>One place records them:</strong> the error handler in <code>app.ts</code>, so I didn't change a single use case. Reads, permission rejections and sign-ins aren't recorded here; sign-ins have the security log.</li>
+  <li><strong>What the admin sees:</strong> a summary of the last 24 hours (failures, rejections, failed sign-ins, notifications that didn't arrive, locked usernames), then the events, then the audit log newest first, filterable by operation. The permission is <code>ops.view</code>, given to the admin by default.</li>
+</ul>
+<p>The audit log, <code>audit_log</code>, is older than monitoring: every module appends to it, and no module edits it.</p></div>
+<div class="shots"><figure><a href="../../03-design/screens/ops-monitoring/screens/1-admin-home.png"><img src="../../03-design/screens/ops-monitoring/screens/1-admin-home.png" alt="The admin's home screen" loading="lazy" width="400" height="860"></a><figcaption><b>Admin home</b>The system-health line at the top</figcaption></figure><figure><a href="../../03-design/screens/ops-monitoring/screens/2-health.png"><img src="../../03-design/screens/ops-monitoring/screens/2-health.png" alt="The system health page" loading="lazy" width="400" height="860"></a><figcaption><b>System health</b>A status card, then the last 24 hours</figcaption></figure></div><div class="note warn"><svg class="icon"><use href="#i-alert"/></svg><p style="margin:0">The admin only learns of a failure by opening the page. The alerts themselves, a liveness check from outside the system, and a timer for missing sheets are stages 2 and 3, and haven't been built.</p></div>
+
+<h2 id="s6"><span class="n">6.6</span>Incident response</h2>
+<div class="prose"><p>In the security strategy I wrote a ten-step plan for any incident. Here it is grouped into four stages:</p></div>
+<div class="table-wrap"><table class="data"><thead><tr><th>Stage</th><th>What I do</th><th>What I have today</th></tr></thead><tbody><tr><td>Detect</td><td>Record the time and impact, and list the affected accounts and sessions</td><td>The system health page, the audit log and the security log</td></tr><tr><td>Contain</td><td>Revoke sessions and rotate any exposed secret, block the account or source, and close sensitive routes for a while</td><td>When the admin changes a password or deactivates an account, all its sessions are revoked</td></tr><tr><td>Recover</td><td>Keep the audit log and the first backup, then restore if fixing isn't possible</td><td>Manual backups and the restore drill (<a href="#s4">section 6.4</a>)</td></tr><tr><td>Close</td><td>Tell the director and those authorized, write down the cause and the lesson, and test that it can't happen again</td><td>A new test in CI for each cause</td></tr></tbody></table></div><div class="prose"><p>The closest I've come to an incident was that hour on 15 December in <a href="#s4">section 6.4</a>, with made-up data. I didn't catch it through monitoring, because there wasn't any yet. And the fix was a standing rule, not a one-off repair.</p></div>
+<div class="note info"><svg class="icon"><use href="#i-info"/></svg><p style="margin:0">The plan is written, but no one has been named to own it. Today I'm the only operator, and a second name is needed before real data, so that nothing stops if I'm away.</p></div>
+
+<h2 id="s7"><span class="n">6.7</span>Rolling out to the branches</h2>
+<div class="prose"><p>The branches don't all start on the day the system goes live. I decided on a rollout in two stages:</p>
+<ol>
+  <li><strong>A pilot at the Anaqib branch:</strong> its teachers, supervisors and management all enter data. It has no fixed length; it ends when it succeeds.</li>
+  <li><strong>A common start:</strong> once the pilot succeeds, management sets one date on which every branch starts with real data. The pilot's weekly data is wiped before that date, so Anaqib starts from zero with the others, while accounts, circles and students stay.</li>
+</ol>
+<p>The wipe is the command <code>npm run pilot:reset -w @alshifa/api</code>, with the branch name after <code>--branch</code>. It first shows what it would wipe without wiping anything, and only wipes when you add <code>--apply</code> and confirm the branch name a second time. I run it only after a fresh backup and a successful restore test.</p></div>
+<h3>The director sets the go-live week</h3>
+<div class="prose"><p>Each branch has a start: a Saturday the director picks, and can change, postpone or clear whenever she likes (R27). There are no fixed dates or durations anywhere. The one limit is that the start can't fall after a submitted week: moving it earlier is always allowed, and moving it later only up to the first submitted week.</p>
+<p>Before its start, a branch is left out of the dashboard, reminders, the monthly report and the donor report; nothing can be submitted for it, and its supervisor practises on the demo account. After it, the branch moves through three states:</p></div>
+<figure class="dia"><div class="flow labeled"><div class="node ext"><b>Not started</b><span>Left out of every figure</span></div><span class="arrow" aria-hidden="true"><svg class="icon"><use href="#i-arrow"/></svg><em>start</em></span><div class="node sys"><b>Comparison running</b><span>The system and the WhatsApp report side by side</span></div><span class="arrow" aria-hidden="true"><svg class="icon"><use href="#i-arrow"/></svg><em>her call</em></span><div class="node data"><b>Official</b><span>The system's report alone</span></div></div><figcaption><b>Figure <bdi dir="ltr">6-3</bdi></b>A branch's states. Editing is available in every state.</figcaption></figure>
+<div class="prose"><p>The old monthly WhatsApp report keeps running alongside the system until the director decides to stop it for that branch, with one tap on “the system's report is now official”, which notifies the branch's supervisor. No rule like “one month” decides for her. All of this sits on one screen, “branches in the system”, which I picked from four layouts (layout 3):</p></div>
+<figure class="dia"><img class="wide" src="../../03-design/screens/branch-status/options.png" alt="Four numbered layouts for the branch status screen" loading="lazy"><figcaption><b>Figure <bdi dir="ltr">6-4</bdi></b>The four layouts for the “branches in the system” screen; the third was chosen: branches grouped by state, each with its action beside it.</figcaption></figure>
+
+<h2 id="s8"><span class="n">6.8</span>The switch-to-version-2 runbook</h2>
+<div class="prose"><p>On 17 December I switched the live system from version 1 in <code>prototype/</code> to version 2 in <code>markaz_alshifa_system_v2_clean/</code>, by merging #31. Beforehand I wrote a page to follow step by step. It took about twenty minutes, and it required that the data was made up and that no one but me had used the system. I keep it as a model for any future switch:</p></div>
+<div class="table-wrap"><table class="data"><thead><tr><th>Step</th><th>What it covers</th></tr></thead><tbody><tr><td>Before starting</td><td>All checks green, ADR-0017 accepted, and the Transaction pooler URL ready. The URL contains the database password, so it never goes into a file or a chat</td></tr><tr><td>1. The database</td><td>Two paths: migrate the existing data with migrations 0009 to 0012, which I recommended; or wipe the database and seed it again</td></tr><tr><td>2. The merge</td><td>Straight after step 1, because the live version 1 stops working once its database changes. Vercel and Pages then build by themselves in two or three minutes</td></tr><tr><td>3. The checks</td><td>Seven checks after deployment: <code>/health</code>, then the version 2 mark in the top bar, then one screen per role, then a notice that's sent and read</td></tr></tbody></table></div><div class="note info"><svg class="icon"><use href="#i-info"/></svg><p style="margin:0">The page's rollback section has been out of date since 23 December, when I deleted <code>prototype/</code> from the repository. Going back now would first mean restoring that folder from git history.</p></div>
+<div class="prose"><p>I learned two things from it. First, the rollback was tested end to end on PGlite, not on Supabase itself, and the page says so plainly. Second, I now write down the expected output of every command, so I know at once if something else comes out. The full page is in <a href="../../06-operations/database-switch/README.md">the switch runbook</a> (Arabic).</p></div>
+
+<nav class="pager" aria-label="Chapter navigation">
+  <a href="05-testing.html"><small>Previous</small><b>5 · Testing and quality</b></a>
+  <span class="next"><small>Next · drafting</small><b>7 · Status and roadmap</b></span>
+</nav>
+<footer class="foot">
+  <span>Sources (Arabic): <a href="../../03-design/HLD/07-cross-cutting-security.md">security and protection strategy</a> · <a href="../../06-operations/database-switch/README.md">switch runbook</a> · <code>vercel.json</code> · <code>pages.yml</code> · <code>.env.example</code></span>
+</footer>
+
+    </article>
+  </main>
+</div>
+</body>
+</html>

@@ -50,7 +50,7 @@
       <li><a href="03-design.html"><span class="num">3</span> System design</a></li>
       <li><a href="04-implementation.html"><span class="num">4</span> Implementation</a></li>
       <li><a href="05-testing.html"><span class="num">5</span> Testing and quality</a></li>
-      <li><span class="soon"><span class="num">6</span> Deployment and operations</span></li>
+      <li><a href="06-operations.html"><span class="num">6</span> Deployment and operations</a></li>
       <li><span class="soon"><span class="num">7</span> Status and roadmap</span></li>
       <li><span class="soon"><span class="num">&mdash;</span> Appendices</span></li>
     </ol>
@@ -190,7 +190,7 @@
         <h3>6. Deployment and operations</h3>
         <p>I deployed the system from the first days on free plans: the web app on GitHub Pages, the server on Vercel and the database on Supabase. Every pull request with a migration goes through a backup and a restore test before I migrate.</p>
         <ul><li>I closed public access to the database and locked that in with a test.</li><li>I switched production to version 2 with a written, step-by-step runbook.</li><li>I wrote the security and protection strategy, and I track the status of each control in it.</li><li>I built system health and an audit log for the system admin.</li></ul>
-        <span class="more"><svg class="icon"><use href="#i-pen"/></svg> Chapter in progress</span>
+        <a class="more" href="06-operations.html">Read the chapter <svg class="icon"><use href="#i-arrow"/></svg></a>
       </div>
       <aside>
         <h4><svg class="icon"><use href="#i-inbox"/></svg> Inputs</h4>
@@ -224,10 +224,10 @@
           <h3><small>5</small>Testing and quality</h3>
           <p>How I check that the rules hold on every merge, the validation session with users, and what is still untested.</p>
           <span class="badge done">Written</span></div></a>
-        <div class="card"><span class="ic"><svg class="icon"><use href="#i-server"/></svg></span><div>
+        <a class="card" href="06-operations.html"><span class="ic"><svg class="icon"><use href="#i-server"/></svg></span><div>
           <h3><small>6</small>Deployment and operations</h3>
           <p>Where the system runs, how I migrate and back up the database, and how I monitor it and roll it out to the branches.</p>
-          <span class="badge draft">Drafting</span></div></div>
+          <span class="badge done">Written</span></div></a>
         <div class="card"><span class="ic"><svg class="icon"><use href="#i-map"/></svg></span><div>
           <h3><small>7</small>Status and roadmap</h3>
           <p>What is done, what is left of the current version, and what could come after it.</p>

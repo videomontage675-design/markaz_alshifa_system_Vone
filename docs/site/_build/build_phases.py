@@ -183,7 +183,7 @@ SCRIPT = '''<script>
 def build(lang, prefix):
     u = UI[lang]
     out = [f'<div class="timeline" role="tablist" aria-label="{u["tablist"]}">']
-    CHAPTERS = {1: "01-discovery.html", 2: "02-requirements.html", 3: "03-design.html", 4: "04-implementation.html", 5: "05-testing.html"}  # الفصول المكتوبة: رقم المرحلة ← الصفحة
+    CHAPTERS = {1: "01-discovery.html", 2: "02-requirements.html", 3: "03-design.html", 4: "04-implementation.html", 5: "05-testing.html", 6: "06-operations.html"}  # الفصول المكتوبة: رقم المرحلة ← الصفحة
     for k, p in enumerate(PH, 1):
         d = p[lang]; first = k == 1
         li = lambda xs: "".join(f"<li>{x}</li>" for x in xs)

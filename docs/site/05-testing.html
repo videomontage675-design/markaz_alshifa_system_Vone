@@ -1,0 +1,160 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>الاختبار والجودة · توثيق نظام متابعة الحلقات</title>
+<link rel="stylesheet" href="../_assets/visual-system/tokens.css">
+<link rel="stylesheet" href="assets/site.css">
+<link rel="alternate" hreflang="en" href="en/05-testing.html">
+</head>
+<body>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="i-home" viewBox="0 0 24 24"><path d="M15 21v-8a1 1 0 0 0-1-1h-4a1 1 0 0 0-1 1v8"/><path d="M3 10a2 2 0 0 1 .709-1.528l7-5.999a2 2 0 0 1 2.582 0l7 5.999A2 2 0 0 1 21 10v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></symbol>
+  <symbol id="i-compass" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="m16.24 7.76-1.804 5.411a2 2 0 0 1-1.265 1.265L7.76 16.24l1.804-5.411a2 2 0 0 1 1.265-1.265z"/></symbol>
+  <symbol id="i-clipboard" viewBox="0 0 24 24"><rect width="8" height="4" x="8" y="2" rx="1"/><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/><path d="M12 11h4"/><path d="M12 16h4"/><path d="M8 11h.01"/><path d="M8 16h.01"/></symbol>
+  <symbol id="i-drafting" viewBox="0 0 24 24"><path d="m12.99 6.74 1.93 3.44"/><path d="M19.136 12a10 10 0 0 1-14.271 0"/><path d="m21 21-2.16-3.84"/><path d="m3 21 8.02-14.26"/><circle cx="12" cy="5" r="2"/></symbol>
+  <symbol id="i-code" viewBox="0 0 24 24"><path d="m18 16 4-4-4-4"/><path d="m6 8-4 4 4 4"/><path d="m14.5 4-5 16"/></symbol>
+  <symbol id="i-flask" viewBox="0 0 24 24"><path d="M14 2v6a2 2 0 0 0 .245.96l5.51 10.08A2 2 0 0 1 18 22H6a2 2 0 0 1-1.755-2.96l5.51-10.08A2 2 0 0 0 10 8V2"/><path d="M6.453 15h11.094"/><path d="M8.5 2h7"/></symbol>
+  <symbol id="i-server" viewBox="0 0 24 24"><rect width="20" height="8" x="2" y="2" rx="2"/><rect width="20" height="8" x="2" y="14" rx="2"/><path d="M6 6h.01"/><path d="M6 18h.01"/></symbol>
+  <symbol id="i-map" viewBox="0 0 24 24"><path d="M14.106 5.553a2 2 0 0 0 1.788 0l3.659-1.83A1 1 0 0 1 21 4.619v12.764a1 1 0 0 1-.553.894l-4.553 2.277a2 2 0 0 1-1.788 0l-4.212-2.106a2 2 0 0 0-1.788 0l-3.659 1.83A1 1 0 0 1 3 19.381V6.618a1 1 0 0 1 .553-.894l4.553-2.277a2 2 0 0 1 1.788 0z"/><path d="M15 5.764v15"/><path d="M9 3.236v15"/></symbol>
+  <symbol id="i-book" viewBox="0 0 24 24"><path d="M12 7v14"/><path d="M3 18a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h5a4 4 0 0 1 4 4 4 4 0 0 1 4-4h5a1 1 0 0 1 1 1v13a1 1 0 0 1-1 1h-6a3 3 0 0 0-3 3 3 3 0 0 0-3-3z"/></symbol>
+  <symbol id="i-alert" viewBox="0 0 24 24"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3"/><path d="M12 9v4"/><path d="M12 17h.01"/></symbol>
+  <symbol id="i-check" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="m9 12 2 2 4-4"/></symbol>
+  <symbol id="i-info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4"/><path d="M12 8h.01"/></symbol>
+  <symbol id="i-inbox" viewBox="0 0 24 24"><polyline points="22 12 16 12 14 15 10 15 8 12 2 12"/><path d="M5.45 5.11 2 12v6a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-6l-3.45-6.89A2 2 0 0 0 16.76 4H7.24a2 2 0 0 0-1.79 1.11z"/></symbol>
+  <symbol id="i-package" viewBox="0 0 24 24"><path d="M11 21.73a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73z"/><path d="M12 22V12"/><polyline points="3.29 7 12 12 20.71 7"/><path d="m7.5 4.27 9 5.15"/></symbol>
+  <symbol id="i-arrow" viewBox="0 0 24 24"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></symbol>
+  <symbol id="i-pen" viewBox="0 0 24 24"><path d="M12 20h9"/><path d="M16.376 3.622a1 1 0 0 1 3.002 3.002L7.368 18.635a2 2 0 0 1-.855.506l-2.872.838a.5.5 0 0 1-.62-.62l.838-2.872a2 2 0 0 1 .506-.854z"/></symbol>
+  <symbol id="i-lock" viewBox="0 0 24 24"><rect width="18" height="11" x="3" y="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></symbol>
+  <symbol id="i-phone" viewBox="0 0 24 24"><rect width="14" height="20" x="5" y="2" rx="2" ry="2"/><path d="M12 18h.01"/></symbol>
+  <symbol id="i-database" viewBox="0 0 24 24"><ellipse cx="12" cy="5" rx="9" ry="3"/><path d="M3 5V19A9 3 0 0 0 21 19V5"/><path d="M3 12A9 3 0 0 0 21 12"/></symbol>
+  <symbol id="i-users" viewBox="0 0 24 24"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></symbol>
+</svg>
+
+<header class="topbar">
+  <a class="brand" href="index.html">
+    <span class="mark"><svg class="icon"><use href="#i-book"/></svg></span>
+    توثيق نظام متابعة الحلقات
+  </a>
+  <span class="meta">آخر تحديث 25 ديسمبر 2026</span>
+  <a class="lang" href="en/05-testing.html" hreflang="en" lang="en">English</a>
+</header>
+
+<div class="layout">
+  <nav class="sidebar" aria-label="فصول التوثيق">
+    <h2>الفصول</h2>
+    <ol>
+      <li><a href="index.html"><svg class="icon"><use href="#i-home"/></svg> الرئيسية</a></li>
+      <li><a href="01-discovery.html"><span class="num">1</span> الاستكشاف وفهم السياق</a></li>
+      <li><a href="02-requirements.html"><span class="num">2</span> تحليل المتطلبات</a></li>
+      <li><a href="03-design.html"><span class="num">3</span> التصميم المعماري</a></li>
+      <li><a href="04-implementation.html"><span class="num">4</span> التنفيذ</a></li>
+      <li><a href="05-testing.html" aria-current="page"><span class="num">5</span> الاختبار والجودة</a><ol class="toc"><li><a href="#s1"><span class="n">5.1</span>استراتيجية الاختبار</a></li><li><a href="#s2"><span class="n">5.2</span>اختبارات Vitest</a></li><li><a href="#s3"><span class="n">5.3</span>اختبارات الشاشات</a></li><li><a href="#s4"><span class="n">5.4</span>اختبارات المعمارية والأمن</a></li><li><a href="#s5"><span class="n">5.5</span>الفحص الآلي</a></li><li><a href="#s6"><span class="n">5.6</span>التحقق مع المستخدمين</a></li><li><a href="#s7"><span class="n">5.7</span>حالة الجودة والفجوات</a></li></ol></li>
+      <li><a href="06-operations.html"><span class="num">6</span> النشر والتشغيل</a></li>
+      <li><a href="07-status.html"><span class="num">7</span> الحالة وخارطة الطريق</a></li>
+      <li><a href="08-appendices.html"><span class="num">—</span> الملاحق</a></li>
+    </ol>
+  </nav>
+
+  <main>
+    <article class="wrap chapter">
+
+<p class="eyebrow">الفصل 5 · حالة 25 ديسمبر 2026</p>
+<h1>الاختبار والجودة</h1>
+<p class="lead">أكتب في هذا الفصل كيف أتأكد أن النظام يعمل: ما الذي أختبره وأين، وكيف يفحص الفحص الآلي كل طلب دمج، وما الذي لم أتحقق منه بعد. وأفصل بين ما تثبته الاختبارات وما لا يثبته إلا مستخدم حقيقي.</p>
+<dl class="facts">
+  <div><dt>الاختبارات</dt><dd>399 للقواعد والخادم · 36 للشاشات</dd></div>
+  <div><dt>الفحص الآلي</dt><dd>101 تشغيل منذ 5 ديسمبر، كلها ناجحة</dd></div>
+  <div><dt>التحقق مع المستخدمين</dt><dd>جلسة مصممة، لم تُجرَ بعد</dd></div>
+</dl>
+
+<h2 id="s1"><span class="n">5.1</span>استراتيجية الاختبار</h2>
+<div class="prose"><p>أختبر كل قاعدة في المكان الذي كُتبت فيه. قواعد الحفظ والحضور والأسابيع في حزمة القواعد، فتُختبر هناك دون قاعدة بيانات ولا متصفح. وما يمر بالقاعدة، كالإقفال عند الرفع واعتماد الشهر، أختبره في الخادم على PGlite في الذاكرة، أي PostgreSQL حقيقية بالترحيلات نفسها. وما يراه المستخدم أختبره في متصفح حقيقي يضغط الأزرار.</p></div>
+<figure class="dia"><div class="pyr"><div class="lv ext" style="--w:52%"><b>الشاشات</b><span class="ct">36</span><small>Playwright · متصفح بحجم جوال على نسخة تُبذر من جديد كل مرة</small></div><div class="lv sys" style="--w:76%"><b>الخادم مع القاعدة</b><span class="ct">212</span><small>Vitest · المسارات وSQL على PGlite، ومعها فحوص المعمارية</small></div><div class="lv data" style="--w:100%"><b>القواعد ومنطق الشاشات</b><span class="ct">187</span><small>Vitest · دوال خالصة بلا قاعدة ولا متصفح: 96 للقواعد و91 لمنطق الشاشات</small></div></div><figcaption><b>مخطط <bdi dir="ltr">5-1</bdi></b>طبقات الاختبار وعدد اختبارات كل طبقة على <code>main</code>.</figcaption></figure>
+<div class="prose"><p>طبقة الخادم عندي أكبر من قاعدة الهرم المعتاد، ولهذا سبب: أغلب ما يخطئ فيه النظام يقع حيث تلتقي القاعدة بالبيانات، كملف Excel ملتبس أو كشف مقفل أو مشرف يطلب فرعاً غير فرعه. فوضعت الاختبارات حيث يقع الخطأ.</p>
+<p>وثلاث عادات تجمع الاختبارات كلها:</p>
+<ul>
+  <li><strong>اسم الاختبار جملة عربية تصف السلوك</strong>، ويذكر رقم القاعدة التي يحميها، مثل «الكشف المرفوع مقفل، وطلب التعديل يصل إلى المديرة».</li>
+  <li><strong>الوقت ثابت.</strong> الاختبارات التي تعتمد على التاريخ تثبّته، مثل السبت 5 ديسمبر 2026، فلا تنجح اليوم وتفشل غداً.</li>
+  <li><strong>البيانات وهمية دائماً</strong>، وكل تشغيل يبدأ من قاعدة جديدة.</li>
+</ul></div>
+
+<h2 id="s2"><span class="n">5.2</span>اختبارات Vitest</h2>
+<div class="prose"><p>399 اختباراً في 38 ملفاً، تعمل كلها بالأمر <code>npm test</code> في نحو 40 ثانية على جهازي. وأشغلها من PowerShell، لأن Git Bash يكتب حرف القرص كبيراً فيفشل كل ملف.</p></div>
+<h3>حزمة القواعد: 96 اختباراً في 6 ملفات</h3>
+<div class="table-wrap"><table class="data"><thead><tr><th>الملف</th><th>ما يتحقق منه</th><th>العدد</th></tr></thead><tbody><tr><td><code>flow.test.ts</code></td><td>التعبئة المسبقة و«لا تغيير»، والأسبوع المتوقع، والاستثناءات قبل الرفع، والشهر المستنبط، والأجزاء المكتملة، وموعد الرفع</td><td>39</td></tr><tr><td><code>domain.test.ts</code></td><td>بيانات المصحف، وتطبيع الأسماء وكشف التكرار، وتقويم الأسابيع، وصيغة الحفظ، والتحقق من السجل، والحضور والانقطاع، وأرقام الآيات</td><td>31</td></tr><tr><td><code>period.test.ts</code></td><td>فترات التقارير (R25) وعرض الأسبوع (R26)</td><td>9</td></tr><tr><td><code>extension.test.ts</code></td><td>الإذن الفعلي، وسجل وحدات الموضع (ADR-0017)</td><td>7</td></tr><tr><td><code>insights.test.ts</code></td><td>نسب الإحصاء، وما يحتاج نظر المديرة في الشهري</td><td>7</td></tr><tr><td><code>report-doc.test.ts</code></td><td>وثيقة التقرير</td><td>3</td></tr></tbody></table></div>
+<h3>الخادم: 212 اختباراً في 17 ملفاً</h3>
+<div class="prose"><p>كل ملف يبني الخادم كاملاً على قاعدة PGlite جديدة، يرحّلها ويبذرها، ثم يرسل طلبات HTTP كما يرسلها الجوال:</p></div>
+<div class="table-wrap"><table class="data"><thead><tr><th>الملف</th><th>ما يتحقق منه</th><th>العدد</th></tr></thead><tbody><tr><td><code>excel-import.test.ts</code></td><td>كل حالات قبول ملف الأسبوع ورفضه (ق-04): لا يُقبل ملف ملتبس، ولا يُحفظ شيء قبل التأكيد</td><td>33</td></tr><tr><td><code>workflow.test.ts</code></td><td>المسارات الكاملة من الإدخال إلى التقرير، من م1 إلى م4</td><td>27</td></tr><tr><td><code>management.test.ts</code></td><td>أرقام الإدارة، واعتماد الشهر دفعة واحدة، والتذكير، وسجل الطالب</td><td>23</td></tr><tr><td><code>boundaries.test.ts</code></td><td>حدود الوحدات ونقاط التوسع (<a href="#s4">القسم 5.4</a>)</td><td>20</td></tr><tr><td><code>week-lock.test.ts</code></td><td>الإقفال عند الرفع (R16)، وطلب التعديل (R20)، والشهري بلا اعتماد المشرف (R21)</td><td>13</td></tr><tr><td><code>api.test.ts</code></td><td>الترحيلات، والدخول والجلسات</td><td>12</td></tr><tr><td><code>auth-hardening.test.ts</code></td><td>حد محاولات الدخول والكلمة المؤقتة (<a href="#s4">القسم 5.4</a>)</td><td>12</td></tr><tr><td><code>extension-points.test.ts</code></td><td>سيناريوهات التوسع الأربعة (<a href="#s4">القسم 5.4</a>)</td><td>11</td></tr><tr><td><code>routes.test.ts</code></td><td>الدخول، والفرع، وكشف الأسبوع، والتنبيهات، واشتراك الإشعارات</td><td>10</td></tr><tr><td><code>monitoring.test.ts</code></td><td>تسجيل الأعطال والرفض، وما يراه مسؤول النظام وحده</td><td>10</td></tr><tr><td><code>launch.test.ts</code></td><td>بداية كل فرع (R27): لا يُحسب الفرع ولا يُرفع له قبلها</td><td>9</td></tr><tr><td><code>announcements.test.ts</code></td><td>الإشعارات اليدوية: من يرسل، وإلى من، ومن يرى من قرأ</td><td>8</td></tr><tr><td><code>ayah.test.ts</code></td><td>أرقام الآيات من الرفع إلى الإحصاء، وقبول تطبيق لم يتحدّث</td><td>5</td></tr><tr><td><code>daily.test.ts</code></td><td>الحضور والتسميع اليومي للمعلم</td><td>5</td></tr><tr><td><code>db-access.test.ts</code></td><td>إغلاق الوصول العام إلى القاعدة (<a href="#s4">القسم 5.4</a>)</td><td>5</td></tr><tr><td><code>enrollment-and-roster.test.ts</code></td><td>تاريخ الالتحاق، والكشف الأول من ملف ليس قالب النظام</td><td>5</td></tr><tr><td><code>pilot-reset.test.ts</code></td><td>مسح بيانات التجربة دون مس غيرها</td><td>4</td></tr></tbody></table></div>
+<h3>منطق الشاشات: 91 اختباراً في 15 ملفاً</h3>
+<div class="prose"><p>لا أختبر مكونات React نفسها. أخرج كل قرار من الشاشة إلى دالة في <code>apps/web/src/lib/</code> وأختبرها وحدها: أي فترة تُعرض، وما ينتظر المشرف، ومتى يُطبَّق التحديث. أكبرها:</p></div>
+<div class="table-wrap"><table class="data"><thead><tr><th>الملف</th><th>ما يتحقق منه</th><th>العدد</th></tr></thead><tbody><tr><td><code>entry.test.ts</code></td><td>اختيار السورة وبطاقة الإدخال</td><td>16</td></tr><tr><td><code>stats.test.ts</code></td><td>فترات الإحصاء وعناوينها في الورقة</td><td>15</td></tr><tr><td><code>ops.test.ts</code></td><td>سطر صحة النظام، وأسماء العمليات في سجل التدقيق</td><td>10</td></tr><tr><td><code>insights.test.ts</code></td><td>نسبة المركز، والفرق عن الفترة السابقة</td><td>9</td></tr><tr><td><code>update.test.ts</code></td><td>متى يُطبَّق تحديث التطبيق دون أن يضيع إدخال</td><td>6</td></tr></tbody></table></div><div class="prose"><p>والعشرة الباقية أصغر: جاهزية الإعداد، وحال الكشف، وأقسام الرئيسية، وصفحتا الطلاب والحلقات، والمزامنة، والتخزين اليومي على الجهاز، وبداية التسميع المقترحة، والكشف بعد رفعه، وعبارة اليوم.</p></div>
+
+<h2 id="s3"><span class="n">5.3</span>اختبارات الشاشات لكل دور</h2>
+<div class="prose"><p>بـ Playwright أشغّل الواجهة والخادم معاً، ثم يدخل متصفح Chromium بحجم جوال Pixel 7، بلغة عربية وتوقيت عدن، ويضغط الأزرار كما يضغطها المستخدم. الخادم هنا على منفذ منفصل وقاعدة PGlite تُحذف وتُبذر من جديد قبل كل تشغيل، فلا يمس أي قاعدة أخرى. والاختبارات تعمل واحداً بعد الآخر، لأن كل اختبار يبني على ما غيّره الذي قبله.</p></div>
+<div class="table-wrap"><table class="data"><thead><tr><th>الملف</th><th>الدور</th><th>العدد</th><th>ما يغطيه</th></tr></thead><tbody><tr><td><code>0-every-screen</code></td><td>المشرف والمديرة والمسؤول</td><td>3</td><td>يمشي على كل رابط من الرئيسية ويفتح كل نوع شاشة مرة، ويفشل عند خطأ في الشيفرة أو «صفحة غير موجودة»</td></tr><tr><td><code>1-supervisor</code></td><td>المشرف</td><td>9</td><td>الدخول، وتصفية الحلقات، وإدخال أسبوع ورفعه، والقفل وطلب التعديل، والرفع دون اتصال، والمنع من الإدارة ومن فروع غيره، والتقارير، والطلاب، والخروج</td></tr><tr><td><code>2-manager</code></td><td>المديرة</td><td>8</td><td>التذكير، والإحصاء والتصدير، والطلاب، ومتابعة الرفع، واعتماد الشهري وإعادته، والتقارير، وبداية الفروع، والمنع من الإعداد</td></tr><tr><td><code>3-admin</code></td><td>المسؤول</td><td>8</td><td>إضافة فرع ومعلم وحلقة ومشرف ثم دخوله، والإعدادات وسلّم التقدير، والكشوف الأولى، والمنع من الإحصاء</td></tr><tr><td><code>4-edit-flow</code></td><td>المشرف والمديرة</td><td>1</td><td>رحلة طلب التعديل كاملة في جلستين معاً: رفع، ثم طلب، ثم سماح، ثم تعديل، ثم رفع</td></tr><tr><td><code>5-more-cases</code></td><td>المشرف والمديرة والمسؤول</td><td>6</td><td>ملف Excel ليس القالب، وملف معدّل يقفل الكشف، وترتيب الدفتر والنقل، وتعديلات الإدارة، وكلمة مرور مشرف، و«اعتمديها كلها»</td></tr><tr><td><code>6-teacher-daily</code></td><td>المعلم</td><td>1</td><td>يحفظ الحضور والتسميع دون اتصال، ثم يزامنهما عند عودته</td></tr></tbody></table></div><div class="prose"><p>وحالة الانقطاع لا أحاكيها بدالة، بل أقطع الشبكة عن المتصفح فعلاً ثم أعيدها، وأتحقق أن ما حُفظ على الجهاز وصل إلى الخادم. وعند فشل أي اختبار تُحفظ صورة للشاشة وتتبّع لكل خطوة.</p></div>
+
+<h2 id="s4"><span class="n">5.4</span>اختبارات المعمارية والأمن</h2>
+<div class="prose"><p>بعض القرارات لا يحميها إلا اختبار. قرار مثل «لا تكتب وحدة في جدول لا تملكه» ينكسر بسطر واحد دون أن يلاحظ أحد، فكتبت له فحص لياقة يقرأ الشيفرة نصاً ويفشل عند أول مخالفة.</p></div>
+<h3>حدود الوحدات: <code>boundaries.test.ts</code></h3>
+<div class="table-wrap"><table class="data"><thead><tr><th>المجموعة</th><th>ما تمنعه</th><th>العدد</th></tr></thead><tbody><tr><td>ملكية الجداول</td><td>جدول بلا مالك أو بمالكين، ووحدة تكتب في جدول غيرها، ووحدة القراءة تكتب</td><td>5</td></tr><tr><td>اتجاه الاستيراد</td><td>استيراد من داخل وحدة أخرى إلا عبر <code>index.ts</code>، وطبقة التطبيق تعرف HTTP، وحزمة القواعد تعتمد على غيرها، والشاشات تستورد من الخادم</td><td>7</td></tr><tr><td>نقاط التوسع</td><td>السؤال عن الدور بالاسم بدل الإذن، ووحدة أعمال تستدعي الإشعارات مباشرة، وأعمدة الموضع خارج محوّلها</td><td>6</td></tr><tr><td>المسؤولية الواحدة</td><td>نقطة التجميع تستعلم غير فحص الصحة، وملف يتجاوز 400 سطر</td><td>2</td></tr></tbody></table></div><div class="prose"><p>ومن بين هذه الاختبارات اختبار يتحقق أن الفحص نفسه يرى الكتابات في الجداول، حتى لا ينجح لأنه أعمى.</p></div>
+<h3>نقاط التوسع: <code>extension-points.test.ts</code></h3>
+<div class="prose"><p>ينفّذ سيناريوهات ADR-0017 الأربعة دون فتح ملف في وحدات الأسبوع أو الشهر أو الطلاب: قناة إشعار جديدة، ومنح إذن أو سحبه بالبيانات، ودور جديد مثل «مشرف اختبارات»، ووحدات الموضع. فإن احتاج سيناريو منها تعديل وحدة أعمال، فقد انكسر الوعد الذي بنيت عليه الإصدار الثاني.</p></div>
+<h3>الوصول العام إلى القاعدة: <code>db-access.test.ts</code></h3>
+<div class="prose"><p>يحاكي مشروع Supabase جديداً داخل PGlite: ينشئ الدورين <code>anon</code> و<code>authenticated</code> بالصلاحيات التي يمنحها Supabase لكل جدول جديد، ثم يشغّل الترحيلات. وبعدها يتحقق أن كل جدول محمي على مستوى الصفوف، وأن الجدول الذي يُضاف لاحقاً لا يُفتح للدورين تلقائياً، وأن الخادم يعمل كما كان.</p></div>
+<h3>الدخول: <code>auth-hardening.test.ts</code> و<code>routes.test.ts</code></h3>
+<div class="prose"><ul>
+  <li>بعد خمس محاولات فاشلة يُرفض الدخول ولو بالكلمة الصحيحة، وينتهي القفل بعد ربع ساعة. وعشر محاولات متتالية متباعدة تقفل ساعة.</li>
+  <li>الاسم غير الموجود يُعامل كالموجود: الرسالة نفسها والقفل نفسه، فلا يعرف المهاجم أي الأسماء حقيقية.</li>
+  <li>ثلاثون محاولة من عنوان واحد على أسماء مختلفة تقفل العنوان.</li>
+  <li>المحاولات تُسجَّل في سجل الأمان بلا كلمة المرور.</li>
+  <li>صاحب الكلمة المؤقتة لا يصل إلى شيء إلا معرفة حسابه وتغييرها والخروج، والمنتهية صلاحيتها تُرفض برسالة واضحة.</li>
+</ul></div>
+<div class="note warn"><svg class="icon"><use href="#i-alert"/></svg><p style="margin:0">القاعدة أن كل مسار جديد يأتي مع اختبار للمسموح واختبار للممنوع. لكن لا شيء يفرضها آلياً بعد: مسار جديد قد يُدمج دون اختبار 403 إن فاتني في المراجعة.</p></div>
+
+<h2 id="s5"><span class="n">5.5</span>الفحص الآلي</h2>
+<div class="prose"><p>مع كل طلب دمج ومع كل دفع إلى <code>main</code> يشغّل GitHub Actions عملين متوازيين على Node 22. لا يُدمج طلب إلا إذا نجح العملان:</p></div>
+<figure class="dia"><div class="tiers" style="gap:12px"><div class="tier"><h4>العمل الأول: <code>check</code> · نحو دقيقة</h4><div class="flow"><div class="node ext"><b>تثبيت الحزم</b><span>npm ci</span></div><span class="arrow" aria-hidden="true"><svg class="icon"><use href="#i-arrow"/></svg></span><div class="node sys"><b>فحص الأنواع</b><span>الحزم الثلاث واختبارات الشاشات</span></div><span class="arrow" aria-hidden="true"><svg class="icon"><use href="#i-arrow"/></svg></span><div class="node data"><b>Vitest</b><span>399 اختباراً</span></div><span class="arrow" aria-hidden="true"><svg class="icon"><use href="#i-arrow"/></svg></span><div class="node sys"><b>البناء</b><span>الخادم والواجهة</span></div></div></div><div class="tier"><h4>العمل الثاني: <code>e2e</code> · نحو ثلاث دقائق</h4><div class="flow"><div class="node ext"><b>تثبيت الحزم</b><span>npm ci</span></div><span class="arrow" aria-hidden="true"><svg class="icon"><use href="#i-arrow"/></svg></span><div class="node sys"><b>تثبيت Chromium</b></div><span class="arrow" aria-hidden="true"><svg class="icon"><use href="#i-arrow"/></svg></span><div class="node data"><b>Playwright</b><span>36 اختباراً</span></div><span class="arrow" aria-hidden="true"><svg class="icon"><use href="#i-arrow"/></svg></span><div class="node out"><b>عند الفشل فقط</b><span>الصور والتتبّع، 7 أيام</span></div></div></div></div><figcaption><b>مخطط <bdi dir="ltr">5-2</bdi></b>عملا الفحص الآلي في <code>.github/workflows/ci.yml</code>. الأوقات من آخر تشغيل على <code>main</code>، 23 ديسمبر.</figcaption></figure>
+<div class="prose"><p>بدأ الفحص بالعمل الأول وحده، وأضفت عمل الشاشات في <bdi dir="ltr">#29</bdi> يوم 15 ديسمبر. المستودع عام، فلا يطبع الفحص أي سر، وصلاحيته قراءة المحتوى فقط. وسجّل GitHub منذ 5 ديسمبر 101 تشغيل، منها 59 لطلبات دمج و42 لدفع إلى <code>main</code>، وكلها انتهت بالنجاح دون إعادة.</p>
+<p>وحين يُدمج طلب في <code>main</code> يبني عمل آخر الواجهة وينشرها على GitHub Pages. أشرح النشر في الفصل السادس.</p></div>
+
+<h2 id="s6"><span class="n">5.6</span>التحقق مع المستخدمين</h2>
+<div class="prose"><p>الاختبارات تثبت أن النظام يفعل ما قررته. لكنها لا تثبت أن ما قررته صحيح: أن المشرفة تجد حلقتها دون مساعدة، أو أن المديرة تعرف في عشر ثوانٍ إن كان المركز يحتاج تدخلها. لهذا صممت جلسة تحقق مع مستخدمتين حقيقيتين.</p></div>
+<div class="table-wrap"><table class="data"><thead><tr><th>البند</th><th>التصميم</th></tr></thead><tbody><tr><td>المشاركات</td><td>مشرفة واحدة، والمديرة</td></tr><tr><td>البيئة</td><td>نسخة اختبار محلية، بحساب منفصل لكل دور، وبيانات وهمية فقط</td></tr><tr><td>المهام</td><td>ست للمشرفة، من فتح الحلقة إلى الرفع والانقطاع، وسبع للمديرة، من المتابعة إلى الاعتماد والخصوصية</td></tr><tr><td>طرق الإجابة</td><td>إجابة مفتوحة، واختيار من بدائل، وتقدير احتمالي من 0 إلى 100، ومشاهدة مباشرة لأداء المهمة</td></tr></tbody></table></div><div class="prose"><p>أطرح السؤال بصيغة طلب عمل، وأسجّل الإجابة قبل أن أشرح أي شيء. والتقدير الاحتمالي أجمعه لأعرف ثقة المستخدمة، لا لأعامله رقماً مقيساً.</p></div>
+<h3>مقاييس الجلسة</h3>
+<div class="table-wrap"><table class="data"><thead><tr><th>المهمة</th><th>ما أقيسه</th></tr></thead><tbody><tr><td>مشرفة تجد حلقة وتدخل 20 طالباً</td><td>الثواني، والأخطاء، والنجاح</td></tr><tr><td>مشرفة تجد خطأ وتصححه ثم ترفع</td><td>الثواني، والأخطاء، والنجاح</td></tr><tr><td>مشرفة تفهم حالة الاتصال والحفظ والرفع</td><td>إجابة صحيحة قبل الشرح وبعده</td></tr><tr><td>مديرة تكتشف حاجتها للتدخل</td><td>خلال 10 ثوانٍ، ودقة الإجابة</td></tr><tr><td>مديرة تصل إلى الفرع والحلقة المتأخرة</td><td>النقرات، والثواني، والنجاح</td></tr><tr><td>مديرة تعتمد تقريراً وهمياً أو ترجعه</td><td>الثواني، والأخطاء، وفاعلية التنبيه</td></tr></tbody></table></div>
+<h3>متى أوقف الجلسة</h3>
+<div class="prose"><p>أوقف الجلسة ولا أعدّل الواجهة في أثنائها إن عجزت المشرفة عن إكمال حلقة في خمس دقائق، أو اتخذت المديرة قراراً خاطئاً بسبب غموض نص، أو خشيت إحداهما أن بياناتها ضاعت، أو لم تعرف أين ترجع، أو بنت المديرة قراراً على رقم لا يظهر أساسه. وتكتمل الجلسة بقرار واضح: اعتماد، أو تعديل نص، أو تعديل ترتيب، أو تعديل مكوّن، أو جلسة أخرى.</p></div>
+<div class="note warn"><svg class="icon"><use href="#i-alert"/></svg><p style="margin:0">لم أُجرِ هذه الجلسة بعد. كتبتها في 6 ديسمبر على شاشات الإصدار الأول، وبعض ما تسأل عنه تغيّر منذ ذلك، مثل زر «لا تغيير للكل» ومنفذ النسخة المحلية. فأحدّث أسئلتها على الشاشات الحالية قبل إجرائها.</p></div>
+<div class="prose"><p>نص الجلسة كاملاً في <a href="../05-testing/user-verification-session.md">جلسة التحقق</a>.</p></div>
+
+<h2 id="s7"><span class="n">5.7</span>حالة الجودة والفجوات</h2>
+<h3>ما أثق به</h3>
+<div class="prose"><ul>
+  <li>قواعد الحفظ والحضور والأسابيع مختبرة في المكان الذي كُتبت فيه.</li>
+  <li>كل حالة قبول أو رفض لملف Excel لها اختبار، فلا يُقفل كشف بملف ملتبس.</li>
+  <li>حدود الوحدات لا تتآكل بصمت، ونقاط التوسع الأربع تعمل دون فتح وحدات الأعمال.</li>
+  <li>الوصول العام إلى القاعدة مغلق، ومثبت باختبار يحاكي Supabase.</li>
+  <li>الحفظ دون اتصال ثم المزامنة مجرّبان في متصفح حقيقي للمشرف والمعلم.</li>
+  <li>لم يفشل الفحص الآلي على <code>main</code> مرة.</li>
+</ul></div>
+<h3>الفجوات</h3>
+<div class="prose"><p>رتبتها بأثرها على تشغيل النظام مع مستخدمين حقيقيين:</p></div>
+<div class="table-wrap"><table class="data"><thead><tr><th>الفجوة</th><th>أثرها</th><th>ما يلزم</th></tr></thead><tbody><tr><td>جلسة التحقق لم تُجرَ</td><td>قرارات الواجهة من تقديري ومن أبحاث الواجهات، لا من مستخدم</td><td>تحديث الأسئلة على الشاشات الحالية، ثم إجراؤها</td></tr><tr><td>دور المعلم باختبار شاشة واحد، وخارج جولة «كل الشاشات»</td><td>شاشة معلم مكسورة قد تمر دون أن يفشل شيء</td><td>إضافة حساب المعلم إلى الجولة، واختبارات لصفحاته</td></tr><tr><td>لا فحص يضمن اختبار الممنوع لكل مسار</td><td>مسار جديد قد يُدمج دون اختبار 403</td><td>فحص لياقة يقارن المسارات بالاختبارات</td></tr><tr><td>الشاشات تُختبر في Chromium بمحاكاة جوال فقط</td><td>لا يُختبر Safari على iPhone، ولا جوال ضعيف حقيقي</td><td>التجربة على جوالات المشرفين في فرع التجربة</td></tr><tr><td>لا اختبار أداء ولا حمل</td><td>حد الدالة على Vercel 30 ثانية، ولم يُجرَّب بملف Excel كبير</td><td>قياس رفع كشف كبير على النسخة المنشورة</td></tr><tr><td>لا قياس للتغطية</td><td>لا أعرف أي أجزاء الشيفرة لم يمر بها اختبار</td><td>تفعيل التغطية في Vitest، دون فرض نسبة</td></tr><tr><td>لا فحص آلي لإمكانية الوصول</td><td>تباين الألوان وأحجام اللمس تُراجع بالعين</td><td>فحص axe داخل اختبارات الشاشات</td></tr><tr><td>لا <code>npm audit</code> ولا فحص أسرار في الفحص الآلي</td><td>ثغرة في مكتبة أو سر مكتوب بالخطأ قد يمر</td><td>خطوتان في العمل الأول (<a href="03-design.html#s8">القسم 3.8</a>)</td></tr></tbody></table></div>
+
+<nav class="pager" aria-label="التنقل بين الفصول">
+  <a href="04-implementation.html"><small>السابق</small><b>4 · التنفيذ</b></a>
+  <a class="next" href="06-operations.html"><small>التالي</small><b>6 · النشر والتشغيل</b></a>
+</nav>
+<footer class="foot">
+  <span>المصادر: <a href="../05-testing/user-verification-session.md">جلسة التحقق</a> · <code>.github/workflows/ci.yml</code> · <code>playwright.config.ts</code> · سجل GitHub Actions</span>
+  <span>الأرقام من تشغيل Vitest كاملاً على <code>main</code>، 25 ديسمبر 2026</span>
+</footer>
+
+    </article>
+  </main>
+</div>
+</body>
+</html>

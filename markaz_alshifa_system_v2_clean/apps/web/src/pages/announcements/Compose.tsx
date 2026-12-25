@@ -1,4 +1,4 @@
-// إشعار جديد (قرار صاحب المشروع، 17 ديسمبر 2026): الشكل 1 «ثلاث خطوات» في docs/design/announcements/options.png.
+// إشعار جديد (قرار صاحب المشروع، 17 ديسمبر 2026): الشكل 1 «ثلاث خطوات» في docs/03-design/screens/announcements/options.png.
 // النوع، ثم إلى من، ثم النص. وعدد المستلمين ظاهر قبل الإرسال. الخادم يقيّد المستلمين بنطاق المرسِل.
 import { useEffect, useState } from "react";
 import {

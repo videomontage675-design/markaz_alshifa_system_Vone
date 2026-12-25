@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>التنفيذ · توثيق نظام متابعة الحلقات</title>
+<link rel="stylesheet" href="../_assets/visual-system/tokens.css">
+<link rel="stylesheet" href="assets/site.css">
+<link rel="alternate" hreflang="en" href="en/04-implementation.html">
+</head>
+<body>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="i-home" viewBox="0 0 24 24"><path d="M15 21v-8a1 1 0 0 0-1-1h-4a1 1 0 0 0-1 1v8"/><path d="M3 10a2 2 0 0 1 .709-1.528l7-5.999a2 2 0 0 1 2.582 0l7 5.999A2 2 0 0 1 21 10v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></symbol>
+  <symbol id="i-compass" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="m16.24 7.76-1.804 5.411a2 2 0 0 1-1.265 1.265L7.76 16.24l1.804-5.411a2 2 0 0 1 1.265-1.265z"/></symbol>
+  <symbol id="i-clipboard" viewBox="0 0 24 24"><rect width="8" height="4" x="8" y="2" rx="1"/><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/><path d="M12 11h4"/><path d="M12 16h4"/><path d="M8 11h.01"/><path d="M8 16h.01"/></symbol>
+  <symbol id="i-drafting" viewBox="0 0 24 24"><path d="m12.99 6.74 1.93 3.44"/><path d="M19.136 12a10 10 0 0 1-14.271 0"/><path d="m21 21-2.16-3.84"/><path d="m3 21 8.02-14.26"/><circle cx="12" cy="5" r="2"/></symbol>
+  <symbol id="i-code" viewBox="0 0 24 24"><path d="m18 16 4-4-4-4"/><path d="m6 8-4 4 4 4"/><path d="m14.5 4-5 16"/></symbol>
+  <symbol id="i-flask" viewBox="0 0 24 24"><path d="M14 2v6a2 2 0 0 0 .245.96l5.51 10.08A2 2 0 0 1 18 22H6a2 2 0 0 1-1.755-2.96l5.51-10.08A2 2 0 0 0 10 8V2"/><path d="M6.453 15h11.094"/><path d="M8.5 2h7"/></symbol>
+  <symbol id="i-server" viewBox="0 0 24 24"><rect width="20" height="8" x="2" y="2" rx="2"/><rect width="20" height="8" x="2" y="14" rx="2"/><path d="M6 6h.01"/><path d="M6 18h.01"/></symbol>
+  <symbol id="i-map" viewBox="0 0 24 24"><path d="M14.106 5.553a2 2 0 0 0 1.788 0l3.659-1.83A1 1 0 0 1 21 4.619v12.764a1 1 0 0 1-.553.894l-4.553 2.277a2 2 0 0 1-1.788 0l-4.212-2.106a2 2 0 0 0-1.788 0l-3.659 1.83A1 1 0 0 1 3 19.381V6.618a1 1 0 0 1 .553-.894l4.553-2.277a2 2 0 0 1 1.788 0z"/><path d="M15 5.764v15"/><path d="M9 3.236v15"/></symbol>
+  <symbol id="i-book" viewBox="0 0 24 24"><path d="M12 7v14"/><path d="M3 18a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h5a4 4 0 0 1 4 4 4 4 0 0 1 4-4h5a1 1 0 0 1 1 1v13a1 1 0 0 1-1 1h-6a3 3 0 0 0-3 3 3 3 0 0 0-3-3z"/></symbol>
+  <symbol id="i-alert" viewBox="0 0 24 24"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3"/><path d="M12 9v4"/><path d="M12 17h.01"/></symbol>
+  <symbol id="i-check" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="m9 12 2 2 4-4"/></symbol>
+  <symbol id="i-info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4"/><path d="M12 8h.01"/></symbol>
+  <symbol id="i-inbox" viewBox="0 0 24 24"><polyline points="22 12 16 12 14 15 10 15 8 12 2 12"/><path d="M5.45 5.11 2 12v6a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-6l-3.45-6.89A2 2 0 0 0 16.76 4H7.24a2 2 0 0 0-1.79 1.11z"/></symbol>
+  <symbol id="i-package" viewBox="0 0 24 24"><path d="M11 21.73a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73z"/><path d="M12 22V12"/><polyline points="3.29 7 12 12 20.71 7"/><path d="m7.5 4.27 9 5.15"/></symbol>
+  <symbol id="i-arrow" viewBox="0 0 24 24"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></symbol>
+  <symbol id="i-pen" viewBox="0 0 24 24"><path d="M12 20h9"/><path d="M16.376 3.622a1 1 0 0 1 3.002 3.002L7.368 18.635a2 2 0 0 1-.855.506l-2.872.838a.5.5 0 0 1-.62-.62l.838-2.872a2 2 0 0 1 .506-.854z"/></symbol>
+  <symbol id="i-lock" viewBox="0 0 24 24"><rect width="18" height="11" x="3" y="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></symbol>
+  <symbol id="i-phone" viewBox="0 0 24 24"><rect width="14" height="20" x="5" y="2" rx="2" ry="2"/><path d="M12 18h.01"/></symbol>
+  <symbol id="i-database" viewBox="0 0 24 24"><ellipse cx="12" cy="5" rx="9" ry="3"/><path d="M3 5V19A9 3 0 0 0 21 19V5"/><path d="M3 12A9 3 0 0 0 21 12"/></symbol>
+  <symbol id="i-users" viewBox="0 0 24 24"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></symbol>
+</svg>
+
+<header class="topbar">
+  <a class="brand" href="index.html">
+    <span class="mark"><svg class="icon"><use href="#i-book"/></svg></span>
+    توثيق نظام متابعة الحلقات
+  </a>
+  <span class="meta">آخر تحديث 25 ديسمبر 2026</span>
+  <a class="lang" href="en/04-implementation.html" hreflang="en" lang="en">English</a>
+</header>
+
+<div class="layout">
+  <nav class="sidebar" aria-label="فصول التوثيق">
+    <h2>الفصول</h2>
+    <ol>
+      <li><a href="index.html"><svg class="icon"><use href="#i-home"/></svg> الرئيسية</a></li>
+      <li><a href="01-discovery.html"><span class="num">1</span> الاستكشاف وفهم السياق</a></li>
+      <li><a href="02-requirements.html"><span class="num">2</span> تحليل المتطلبات</a></li>
+      <li><a href="03-design.html"><span class="num">3</span> التصميم المعماري</a></li>
+      <li><a href="04-implementation.html" aria-current="page"><span class="num">4</span> التنفيذ</a><ol class="toc"><li><a href="#s1"><span class="n">4.1</span>التقنيات وبيئة التطوير</a></li><li><a href="#s2"><span class="n">4.2</span>هيكل الشيفرة</a></li><li><a href="#s3"><span class="n">4.3</span>المراحل بالترتيب الزمني</a></li><li><a href="#s4"><span class="n">4.4</span>تطور قاعدة البيانات</a></li><li><a href="#s5"><span class="n">4.5</span>ممارسات التطوير</a></li><li><a href="#s6"><span class="n">4.6</span>الديون التقنية والقضايا المعروفة</a></li></ol></li>
+      <li><a href="05-testing.html"><span class="num">5</span> الاختبار والجودة</a></li>
+      <li><a href="06-operations.html"><span class="num">6</span> النشر والتشغيل</a></li>
+      <li><a href="07-status.html"><span class="num">7</span> الحالة وخارطة الطريق</a></li>
+      <li><a href="08-appendices.html"><span class="num">—</span> الملاحق</a></li>
+    </ol>
+  </nav>
+
+  <main>
+    <article class="wrap chapter">
+
+<p class="eyebrow">الفصل 4 · من 5 إلى 23 ديسمبر 2026</p>
+<h1>التنفيذ</h1>
+<p class="lead">في هذا الفصل أروي كيف بنيت النظام طلب دمج بعد طلب: بأي أدوات، وكيف رتبت الشيفرة، وما الذي بنيته في كل مرحلة ولماذا، وكيف نمت قاعدة البيانات. وأختم بما تركته دون حل، حتى يعرفه من يكمل بعدي.</p>
+<dl class="facts">
+  <div><dt>المدة</dt><dd>19 يوماً، من 5 إلى 23 ديسمبر</dd></div>
+  <div><dt>طلبات الدمج</dt><dd>44 طلباً مدموجاً · 106 commits</dd></div>
+  <div><dt>قاعدة البيانات</dt><dd>18 ترحيلاً، آخرها المراقبة</dd></div>
+</dl>
+
+<h2 id="s1"><span class="n">4.1</span>التقنيات وبيئة التطوير</h2>
+<div class="prose"><p>اخترت لغة واحدة للطرفين، TypeScript، حتى تُكتب القاعدة مرة واحدة وتعمل في الجوال والخادم (ADR-0013). وفي كل طبقة أخذت أخف أداة تكفي:</p></div>
+<div class="table-wrap"><table class="data"><thead><tr><th>الطبقة</th><th>الأداة</th><th>لماذا هي</th></tr></thead><tbody><tr><td>اللغة</td><td>TypeScript 7</td><td>لغة واحدة في الواجهة والخادم وحزمة القواعد</td></tr><tr><td>المستودع</td><td>npm workspaces</td><td>ثلاث حزم في مستودع واحد دون أداة إضافية: <code>@alshifa/domain</code> والخادم والواجهة</td></tr><tr><td>الخادم</td><td>Hono 4 على Node</td><td>إطار صغير يعمل على أي منصة، فلم يتغير حين انتقلت من Render إلى Vercel</td></tr><tr><td>الواجهة</td><td>React 19 وVite 8، مع vite-plugin-pwa</td><td>تطبيق ويب تقدمي يُثبَّت ويعمل دون اتصال</td></tr><tr><td>التخزين المحلي</td><td>IndexedDB عبر idb-keyval</td><td>المسودات والطابور وآخر البيانات على الجهاز</td></tr><tr><td>القاعدة</td><td>PostgreSQL عبر pg، وPGlite محلياً</td><td>PGlite قاعدة PostgreSQL حقيقية داخل العملية، فلا أحتاج خادم قاعدة على جهازي ولا في الاختبارات</td></tr><tr><td>Excel</td><td>exceljs</td><td>قالب الأسبوع والكشوف الأولى، بخانات مقفلة وقوائم</td></tr><tr><td>الإشعار</td><td>web-push</td><td>البروتوكول القياسي للمتصفح، دون مزوّد مدفوع</td></tr><tr><td>الاختبار</td><td>Vitest 5 وPlaywright 1.66</td><td>اختبارات القواعد والخادم ومنطق الشاشات، ثم الشاشات نفسها لكل دور</td></tr><tr><td>البناء</td><td>tsup للخادم، وVite للواجهة</td><td>حزمة واحدة للخادم تُنشر دالة على Vercel</td></tr></tbody></table></div><h3>الأوامر اليومية</h3>
+<div class="prose"><p>كلها من داخل <code>markaz_alshifa_system_v2_clean/</code>:</p></div>
+<div class="table-wrap"><table class="data"><thead><tr><th>الأمر</th><th>ما يفعله</th></tr></thead><tbody><tr><td><code>npm run dev:api</code></td><td>الخادم على المنفذ 8787، على PGlite محلية إن كان <code>DATABASE_URL</code> فارغاً</td></tr><tr><td><code>npm run dev:web</code></td><td>الواجهة على المنفذ 5173</td></tr><tr><td><code>npm test</code></td><td>اختبارات Vitest كلها</td></tr><tr><td><code>npm run typecheck</code></td><td>فحص الأنواع في الحزم الثلاث واختبارات الشاشات</td></tr><tr><td><code>npm run build</code></td><td>بناء الخادم والواجهة</td></tr><tr><td><code>npm run e2e</code></td><td>اختبارات الشاشات بـ Playwright</td></tr><tr><td><code>npm run db:migrate</code></td><td>تطبيق الترحيلات على القاعدة المضبوطة</td></tr><tr><td><code>npm run db:seed</code></td><td>بيانات وهمية للتجربة</td></tr></tbody></table></div><div class="note warn"><svg class="icon"><use href="#i-alert"/></svg><p style="margin:0">على Windows أشغّل Vitest من PowerShell بمسار يبدأ بـ <code>d:\</code>. من Git Bash يصير حرف القرص <code>D:</code> كبيراً فتفشل كل الاختبارات. وإن وُجد <code>DATABASE_URL</code> في <code>apps/api/.env</code> اتصل الخادم بتلك القاعدة، وللعمل محلياً أضبط <code>SKIP_ENV_FILE=1</code>.</p></div>
+
+<h2 id="s2"><span class="n">4.2</span>هيكل الشيفرة</h2>
+<div class="prose"><p>الشيفرة كلها في مجلد واحد، <code>markaz_alshifa_system_v2_clean/</code>. أما النسخة الأولى في <code>prototype/</code> فحذفتها في 23 ديسمبر، وبقيت في سجل git:</p></div>
+<figure class="dia"><pre class="tree"><code>markaz_alshifa_system_v2_clean/
+├── packages/domain/src/      <span class="c" dir="auto">القواعد المشتركة واختباراتها</span>
+├── apps/api/
+│   ├── src/main/             <span class="c" dir="auto">المدخل، وربط الوحدات، والإعدادات</span>
+│   ├── src/modules/&lt;m&gt;/      <span class="c" dir="auto">وحدة لكل مجال، عشر وحدات</span>
+│   │   ├── index.ts
+│   │   ├── application/
+│   │   ├── infrastructure/
+│   │   └── http/routes.ts
+│   ├── src/shared/           <span class="c" dir="auto">محوّلات القاعدة، والترحيل، وExcel، والأحداث</span>
+│   ├── src/contracts/        <span class="c" dir="auto">الأحداث المنشورة بين الوحدات</span>
+│   └── test/                 <span class="c" dir="auto">اختبارات الخادم والحدود</span>
+├── apps/web/src/
+│   ├── pages/                <span class="c" dir="auto">الشاشات</span>
+│   ├── components/           <span class="c" dir="auto">المكونات</span>
+│   ├── lib/                  <span class="c" dir="auto">منطق الشاشات واختباراته، والمزامنة</span>
+│   └── styles/               <span class="c" dir="auto">رموز التصميم</span>
+├── db/migrations/            <span class="c" dir="auto">ترحيلات SQL مرقّمة</span>
+└── e2e/                      <span class="c" dir="auto">اختبارات الشاشات لكل دور</span></code></pre><figcaption><b>مخطط <bdi dir="ltr">4-1</bdi></b>شجرة المستودع. داخل كل وحدة الطبقات الثلاث التي في <a href="03-design.html#s4">القسم 3.4</a>.</figcaption></figure><div class="prose"><p>والواجهة لا تستورد شيئاً من الخادم ولا الخادم من الواجهة. يلتقيان في حزمة القواعد وحدها، وفي العقود المعرّفة فيها. وهذا حجم كل جزء اليوم:</p></div>
+<div class="table-wrap"><table class="data"><thead><tr><th>المجلد</th><th>الملفات</th><th>الأسطر</th></tr></thead><tbody><tr><td><code>packages/domain/src</code></td><td>28</td><td>2,498</td></tr><tr><td><code>apps/api/src</code></td><td>76</td><td>5,484</td></tr><tr><td><code>apps/api/test</code></td><td>17</td><td>3,228</td></tr><tr><td><code>apps/web/src</code></td><td>105</td><td>11,944</td></tr><tr><td><code>e2e</code></td><td>8</td><td>697</td></tr><tr><td><code>db/migrations</code></td><td>18</td><td>836</td></tr></tbody></table></div><div class="prose"><p>عددت ملفات <code>ts</code> و<code>tsx</code> و<code>sql</code> و<code>css</code> على فرع التوثيق في 25 ديسمبر، وشيفرته هي شيفرة <code>main</code> نفسها.</p></div>
+
+<h2 id="s3"><span class="n">4.3</span>المراحل بالترتيب الزمني</h2>
+<div class="prose"><p>بنيت النظام في تسع مراحل. كل مرحلة طلب دمج أو أكثر، ولكل طلب فرع خاص به. دخل <code>main</code> منها 42 طلباً، ودُمج اثنان في فرع ميزة قبل ذلك:</p></div>
+<div class="table-wrap"><table class="data"><thead><tr><th>المرحلة</th><th>التاريخ</th><th>طلبات الدمج</th><th>الترحيلات</th></tr></thead><tbody><tr><td>1. الأساس</td><td><span class="nw">5 ديسمبر</span></td><td><bdi>#1</bdi></td><td>0001</td></tr><tr><td>2. الأسبوع والتقارير والنشر</td><td><span class="nw">5 ديسمبر</span></td><td><bdi>#2</bdi>، <bdi>#3</bdi></td><td>0002</td></tr><tr><td>3. تحسين الواجهات</td><td><span class="nw">5 – 9 ديسمبر</span></td><td><bdi>#4</bdi> إلى <bdi>#15</bdi></td><td><span class="nw">0003 – 0007</span></td></tr><tr><td>4. الإصدار الأول</td><td><span class="nw">13 – 15 ديسمبر</span></td><td><bdi>#16</bdi> إلى <bdi>#21</bdi></td><td>0008</td></tr><tr><td>5. تقسيم الوحدات</td><td><span class="nw">15 ديسمبر</span></td><td><bdi>#22</bdi> إلى <bdi>#30</bdi></td><td>—</td></tr><tr><td>6. الإصدار الثاني</td><td><span class="nw">16 – 17 ديسمبر</span></td><td><bdi>#31</bdi></td><td><span class="nw">0009 – 0012</span></td></tr><tr><td>7. دور المعلم</td><td><span class="nw">19 – 20 ديسمبر</span></td><td><bdi>#32</bdi> إلى <bdi>#35</bdi></td><td><span class="nw">0013 – 0017</span></td></tr><tr><td>8. واجهات الأدوار بالتصميم المعتمد</td><td><span class="nw">22 – 23 ديسمبر</span></td><td><bdi>#36</bdi> إلى <bdi>#41</bdi></td><td>—</td></tr><tr><td>9. تقوية الأمن والمراقبة</td><td><span class="nw">23 ديسمبر</span></td><td><bdi>#42</bdi> إلى <bdi>#44</bdi></td><td>0018</td></tr></tbody></table></div><div class="phases"><div class="ph"><h4>1. الأساس<time>5 ديسمبر</time></h4><p>بعد قبول قرارات المستوى العالي بدأت مباشرة: نموذج البيانات في الترحيل الأول، وحزمة القواعد R1 إلى R19 برسائلها العربية، وخادم بمسار الدخول، وواجهة فارغة. بدأت قبل اكتمال وثائق التصميم التفصيلي، لأن الشيفرة كانت أسرع طريق للتحقق من النموذج.</p><small><bdi>#1</bdi> الأساس: القرارات، ونموذج البيانات، والقواعد، والخادم، والواجهة</small></div><div class="ph"><h4>2. الأسبوع والتقارير والنشر<time>5 ديسمبر</time></h4><p>في اليوم نفسه بنيت قلب النظام: إدخال الأسبوع مع العمل دون اتصال، وقالب Excel، والتقرير الشهري المستنبط، والإشعارات، وشاشات الإعداد. ثم نشرت الواجهة على GitHub Pages والخادم على Vercel.</p><small><bdi>#2</bdi> م1–م4: الإدخال الأسبوعي وExcel والتقارير والإشعارات والإعداد · <bdi>#3</bdi> النشر</small></div><div class="ph"><h4>3. تحسين الواجهات<time>5 – 9 ديسمبر</time></h4><p>راجعت التصميم شاشة شاشة، وجاءت معها قرارات المديرة في 7 ديسمبر: الرفع يقفل الكشف، والتعديل بطلب، والشهري تعتمده هي. وأغلقت الوصول العام إلى القاعدة، وجعلت لكل فرع مشرفاً واحداً. ثم أعدت تصميم الرئيسية لكل دور على مبدأ واحد: شاشة هادئة، بطاقة حالة، ثم أقسام ثابتة. وأضفت أرقام الآيات وبطاقة إدخال أسرع.</p><small><bdi>#4</bdi> و<bdi>#5</bdi> وضوح الواجهة · <bdi>#6</bdi> القفل وطلب التعديل · <bdi>#7</bdi> إغلاق الوصول العام · <bdi>#8</bdi> مشرف واحد ومخططات ERD · <bdi>#9</bdi> إلى <bdi>#12</bdi> رئيسية المشرف وحلقاتي والمديرة والمسؤول · <bdi>#13</bdi> الآيات · <bdi>#14</bdi> الكشف المرفوع والطلاب · <bdi>#15</bdi> مراجعة السورة الواحدة والتحديث التلقائي وتصميم موحد للتقرير</small></div><div class="ph"><h4>4. الإصدار الأول<time>13 – 15 ديسمبر</time></h4><p>وثّقت الإصدار الأول وكتبت استراتيجية الأمن. ثم ما طلبته التجربة: تقارير لأي فترة بحد يضبطه المسؤول، ونظرة على كل الفروع في رئيسية المديرة، وعتبات تنبيه الحضور في الإعدادات، وبداية كل فرع بقرار المديرة. وأداة لمرة واحدة تمسح بيانات أسابيع فرع التجربة.</p><small><bdi>#16</bdi> توثيق الإصدار الأول واستراتيجية الأمن · <bdi>#17</bdi> فترات التقارير · <bdi>#18</bdi> الفروع بنظرة · <bdi>#19</bdi> عتبات التنبيه · <bdi>#20</bdi> بداية الفرع (R27) · <bdi>#21</bdi> مسح بيانات التجربة</small></div><div class="ph"><h4>5. تقسيم الوحدات<time>15 ديسمبر</time></h4><p>بعد مراجعة 14 ديسمبر نفذت ADR-0016 في ليلة واحدة بخطوات صغيرة، طلب دمج لكل خطوة: فحوص الحدود أولاً حتى تحرسني، ثم توزيع <code>common.ts</code> و<code>reports.ts</code> و<code>excel.ts</code> على مالكيها، ثم شاشة لكل ملف في الواجهة. وختمت باختبارات Playwright لكل دور، وكشفت أول جولة منها خلل عرض على الجوال: خيار الدور في نافذة «حساب جديد» كان ينطوي إلى خط رفيع.</p><small><bdi>#22</bdi> فحوص الحدود · <bdi>#23</bdi> إلى <bdi>#26</bdi> تقسيم الملفات الكبيرة على مالكيها · <bdi>#27</bdi> و<bdi>#28</bdi> مسؤولية واحدة في الواجهة · <bdi>#29</bdi> و<bdi>#30</bdi> اختبارات الشاشات</small></div><div class="ph"><h4>6. الإصدار الثاني<time>16 – 17 ديسمبر</time></h4><p>قيّمت جاهزية الهيكل لأربعة تغييرات قادمة، فوجدت خمس نقاط اختناق، أخطرها فحوص الدور المبعثرة في 24 ملفاً. فأعدت الهيكلة في مجلد جديد دون أن أمس الأول، بنقاط التوسع الأربع في ADR-0017، ونجحت فيه الاختبارات الـ325 كلها. ومعه الإشعارات اليدوية، ودليل تشغيل ليوم التحويل.</p><small><bdi>#31</bdi> إعادة الهيكلة في <code>markaz_alshifa_system_v2_clean</code>، والإشعارات اليدوية، ودليل يوم التحويل</small></div><div class="ph"><h4>7. دور المعلم<time>19 – 20 ديسمبر</time></h4><p>دخل المعلم دوراً يومياً عبر نقاط التوسع نفسها: نطاقه حلقاته، ويسجّل الحضور والتسميع في يومه بطابور مستقل يعمل دون اتصال. ومعه سلّم التقدير الجديد، وعبارة تقدير يومية واسم المستخدم في الشريط لكل الأدوار.</p><small><bdi>#32</bdi> و<bdi>#34</bdi> الحضور اليومي للمعلم · <bdi>#33</bdi> تقرير الطلاب · <bdi>#35</bdi> عبارة التقدير والاسم في الشريط</small></div><div class="ph"><h4>8. واجهات الأدوار بالتصميم المعتمد<time>22 – 23 ديسمبر</time></h4><p>بنيت هيكلاً مشتركاً للشاشات، شريطاً علوياً ثابتاً ورجوعاً بأيقونة، ثم أعدت واجهات المديرة كلها على التصميم الذي اخترته. وبنيت شاشات المشرف الثلاث عشرة في <bdi>#37</bdi>، وشاشات مسؤول النظام في <bdi>#38</bdi>، ودمجتهما في فرع مشترك بعد جولات مراجعة، ثم دخلا <code>main</code> معاً في <bdi>#39</bdi> مع شاشة الدخول. ثم نظفت المستودع: الإصدار الثاني وحده، وحذف <code>prototype/</code>.</p><small><bdi>#36</bdi> واجهات المديرة والهيكل المشترك · <bdi>#37</bdi> و<bdi>#38</bdi> شاشات المشرف والمسؤول · <bdi>#39</bdi> دمجها في <code>main</code> مع الدخول · <bdi>#40</bdi> الإصدار الثاني وحده · <bdi>#41</bdi> ترقية actions الفحص الآلي إلى Node 24</small></div><div class="ph"><h4>9. تقوية الأمن والمراقبة<time>23 ديسمبر</time></h4><p>راجعت استراتيجية الأمن مقابل الشيفرة بنداً بنداً، وبدأت بأقربها خطراً: حد محاولات الدخول، وفرض تغيير الكلمة المؤقتة. ثم بنيت مراقبة النظام لمسؤول النظام: صحة النظام وسجل التدقيق.</p><small><bdi>#42</bdi> حد المحاولات والكلمة المؤقتة · <bdi>#43</bdi> حالة تنفيذ الأمن · <bdi>#44</bdi> صحة النظام وسجل التدقيق</small></div></div>
+
+<h2 id="s4"><span class="n">4.4</span>تطور قاعدة البيانات</h2>
+<div class="prose"><p>في <a href="03-design.html#s5">القسم 3.5</a> ما أضافه كل ترحيل. وهنا لماذا كتبته، ومتى، وفي أي طلب دمج:</p></div>
+<div class="table-wrap"><table class="data"><thead><tr><th>الترحيل</th><th>التاريخ</th><th>الطلب</th><th>لماذا</th></tr></thead><tbody><tr><td>0001</td><td><span class="nw">5 ديسمبر</span></td><td><bdi>#1</bdi></td><td>النواة من نموذج البيانات المعتمد</td></tr><tr><td>0002</td><td><span class="nw">5 ديسمبر</span></td><td><bdi>#2</bdi></td><td>التقرير الشهري والإشعارات، وجدول الأوامر المعالجة حتى لا يتكرر رفع (ADR-0003)</td></tr><tr><td>0003</td><td><span class="nw">7 ديسمبر</span></td><td><bdi>#6</bdi></td><td>قرار المديرة: الرفع يقفل الكشف (R16)، والتعديل بطلب (R20)، والشهري تعتمده هي (R21)</td></tr><tr><td>0004</td><td><span class="nw">7 ديسمبر</span></td><td><bdi>#6</bdi></td><td>أرقام إدارة صحيحة: متى تغيّرت حالة الطالب (R24)، وتذكير المشرف</td></tr><tr><td>0005</td><td><span class="nw">7 ديسمبر</span></td><td><bdi>#7</bdi></td><td>Supabase يمنح المفتاح العام كل الصلاحيات على كل جدول جديد، وتطبيقي لا يستعمله</td></tr><tr><td>0006</td><td><span class="nw">8 ديسمبر</span></td><td><bdi>#8</bdi></td><td>قرار 7 ديسمبر: للفرع مشرف واحد، والمشرف قد يتولى أكثر من فرع</td></tr><tr><td>0007</td><td><span class="nw">8 ديسمبر</span></td><td><bdi>#13</bdi></td><td>المعلمون يكتبون أرقام الآيات في دفاترهم (ADR-0008)</td></tr><tr><td>0008</td><td><span class="nw">15 ديسمبر</span></td><td><bdi>#20</bdi></td><td>المديرة تحدد بداية كل فرع ومتى يصير تقريره رسمياً (R27)</td></tr><tr><td>0009</td><td><span class="nw">16 ديسمبر</span></td><td><bdi>#31</bdi></td><td>الأدوار بيانات، والتفويض بالإذن (ADR-0017)</td></tr><tr><td>0010</td><td><span class="nw">16 ديسمبر</span></td><td><bdi>#31</bdi></td><td>وحدات الموضع سجل لا قيود ثابتة (ADR-0017)</td></tr><tr><td>0011</td><td><span class="nw">16 ديسمبر</span></td><td><bdi>#31</bdi></td><td>قنوات الإشعار، والبريد جاهز ومعطّل (ADR-0017)</td></tr><tr><td>0012</td><td><span class="nw">17 ديسمبر</span></td><td><bdi>#31</bdi></td><td>الإشعارات اليدوية من المديرة والمشرفين، مع إثبات القراءة</td></tr><tr><td>0013</td><td><span class="nw">19 ديسمبر</span></td><td><bdi>#32</bdi></td><td>المعلم دور نطاقه حلقاته لا فروعه</td></tr><tr><td>0014</td><td><span class="nw">19 ديسمبر</span></td><td><bdi>#32</bdi></td><td>حساب المعلم أول مرة، ومسارات حفظ قابلة للتتبع، ووحدة الصفحة</td></tr><tr><td>0015</td><td><span class="nw">19 ديسمبر</span></td><td><bdi>#32</bdi></td><td>يتحكم مسؤول النظام في السماح بتغيير كلمة المرور ذاتياً</td></tr><tr><td>0016</td><td><span class="nw">19 ديسمبر</span></td><td><bdi>#32</bdi></td><td>الحضور والتسميع اليومي، بطابوره وعدم تكراره</td></tr><tr><td>0017</td><td><span class="nw">20 ديسمبر</span></td><td><bdi>#34</bdi></td><td>سلّم تقدير بأربع درجات، وأنواع التسميع اليومي</td></tr><tr><td>0018</td><td><span class="nw">23 ديسمبر</span></td><td><bdi>#44</bdi></td><td>أحداث التشغيل منفصلة عن سجل التدقيق: «ما الذي تعطّل» لا «من فعل ماذا»</td></tr></tbody></table></div><div class="prose"><p>لم أعدّل ترحيلاً بعد تطبيقه قط. وكل ترحيل يبدأ بتعليق يذكر سببه والقرار الذي جاء منه، ومعظمها يصرّح بأنه لا يحذف أي سجل.</p></div>
+
+<h2 id="s5"><span class="n">4.5</span>ممارسات التطوير</h2>
+<h3>الفروع وطلبات الدمج</h3>
+<div class="prose"><p>لا أعمل على <code>main</code> مباشرة. لكل تغيير فرع باسم يدل على نوعه، ثم طلب دمج لا يُدمج إلا بعد نجاح الفحص الآلي:</p></div>
+<div class="table-wrap"><table class="data"><thead><tr><th>البادئة</th><th>لماذا</th><th>مثال</th></tr></thead><tbody><tr><td><code>feature/</code></td><td>ميزة جديدة</td><td><code>feature/teacher-daily-attendance</code></td></tr><tr><td><code>fix/</code></td><td>إصلاح</td><td><code>fix/auth-hardening</code></td></tr><tr><td><code>chore/</code></td><td>صيانة المستودع والأدوات</td><td><code>chore/actions-node24</code></td></tr><tr><td><code>docs/</code></td><td>توثيق</td><td><code>docs/security-status</code></td></tr></tbody></table></div><div class="prose"><p>وقبل 19 ديسمبر كانت أسماء الفروع وصفاً مباشراً بلا بادئة، مثل <code>branch-launch</code> و<code>split-excel</code>.</p></div>
+<figure class="dia"><div class="flow labeled"><div class="node sys"><b>فرع</b><span>تغيير واحد</span></div><span class="arrow" aria-hidden="true"><svg class="icon"><use href="#i-arrow"/></svg><em>يُفتح</em></span><div class="node sys"><b>طلب دمج</b><span>وصف بالعربية</span></div><span class="arrow" aria-hidden="true"><svg class="icon"><use href="#i-arrow"/></svg><em>يشغّل</em></span><div class="node data"><b>الفحص الآلي</b><span>الأنواع، والاختبارات، والبناء، والشاشات</span></div><span class="arrow" aria-hidden="true"><svg class="icon"><use href="#i-arrow"/></svg><em>ينجح</em></span><div class="node ext"><b>الدمج</b><span>بإذني فقط</span></div></div><figcaption><b>مخطط <bdi dir="ltr">4-2</bdi></b>طريق التغيير إلى <code>main</code>. وطلب فيه ترحيل يمر قبل الدمج بالنسخ والاسترجاع والترحيل.</figcaption></figure>
+<h3>عناوين الـ commits</h3>
+<div class="prose"><p>العنوان «الجزء: ما تغيّر» في حدود 50 حرفاً، والتفاصيل نقاطاً تحته، مثل «الدخول: حد المحاولات وفرض الكلمة المؤقتة». كانت أغلب العناوين في الأيام الأولى بالإنجليزية، ثم ثبّتت هذه الصيغة بالعربية. ولا أعيد كتابة commit رُفع.</p></div>
+<h3>قواعد ملزمة</h3>
+<div class="prose"><ul>
+  <li>المتصفح يتصل بالخادم فقط، ولا يتصل بـ Supabase أبداً.</li>
+  <li>كل تغيير في الجداول بترحيل جديد، ولا يُعدَّل ترحيل طُبّق، وكل جدول جديد يفعّل RLS.</li>
+  <li>طلب الدمج الذي فيه ترحيل: نسخة احتياطية، ثم تجربة الاسترجاع، ثم الترحيل بموافقتي، ثم الدمج.</li>
+  <li>القواعد تُكتب مرة واحدة في <code>packages/domain</code>، ولكل جدول وحدة مالكة واحدة.</li>
+  <li>كل مسار جديد يفحص الإذن والنطاق في الخادم، ومعه اختبار للمسموح والممنوع.</li>
+  <li>لا أسرار ولا بيانات حقيقية في المستودع. البيانات كلها وهمية.</li>
+  <li>لا دفع إلى <code>main</code> ولا دمج دون إذني.</li>
+</ul></div>
+<h3>عادات في الواجهة</h3>
+<div class="prose"><ul>
+  <li>قبل بناء أي شاشة جديدة صورة واحدة فيها أربعة أشكال مرقمة، أختار منها (<a href="03-design.html#s10">القسم 3.10</a>).</li>
+  <li>بعد البناء لقطة للشاشة المنفذة أراجعها قبل النشر.</li>
+  <li>لا مكوّن جديد إن وُجد نمط معتمد يؤدي الغرض، ولا لون أو مكوّن خارج نظام التصميم.</li>
+</ul></div>
+
+<h2 id="s6"><span class="n">4.6</span>الديون التقنية والقضايا المعروفة</h2>
+<div class="prose"><p>هذا ما أعرف أنه ناقص أو مؤجل. رتبته بأثره على تشغيل النظام ببيانات حقيقية:</p></div>
+<div class="table-wrap"><table class="data"><thead><tr><th>القضية</th><th>أثرها</th><th>ما يلزم</th></tr></thead><tbody><tr><td>خمسة ضوابط أمن لم تبدأ، أولها النسخ الاحتياطي اليومي</td><td>لا تدخل بيانات حقيقية قبلها</td><td>التفصيل في <a href="03-design.html#s8">القسم 3.8</a></td></tr><tr><td>قراءة Excel بـ exceljs مباشرة، دون منفذ</td><td>المكتبة مصدر ثغرات متوسطة في تبعياتها، واستبدالها يمس عدة وحدات</td><td>تنفيذ منفذ القراءة (الخطوة 6 في ADR-0016)</td></tr><tr><td>السحب يحمّل كل البيانات في كل مرة</td><td>استهلاك أكبر للبيانات مع نمو المركز</td><td>تحميل ما تغيّر منذ آخر مزامنة فقط</td></tr><tr><td>حزمة الواجهة فوق 500 كيلوبايت بعد التصغير</td><td>تحميل أول أبطأ على جوال ضعيف</td><td>تقسيم الحزمة بحسب الدور</td></tr><tr><td>الشهري يُبنى من الكشوف الأسبوعية لا من السجل اليومي</td><td>ما يسجّله المعلم يومياً لا يصل إلى تقرير الشهر</td><td>قرار في علاقة اليومي بالأسبوعي</td></tr><tr><td>المراقبة بلا تنبيهات</td><td>لا يعرف مسؤول النظام بالعطل إلا حين يفتح صفحة الصحة</td><td>المرحلتان 2 و3: التنبيهات، وفحص حياة من خارج النظام، ومؤقت الكشوف الناقصة</td></tr><tr><td>خطة المعلم من المرحلة 7 إلى 12 لم تُنفذ</td><td>لا تعديل لسجل قديم، ولا تقويم للحلقة، ولا طلبات طلابية</td><td>عشرة قرارات تنتظرني في <a href="../04-implementation/03-teacher-role-handoff.md">حزمة التسليم</a></td></tr><tr><td>شاشة تفضيل القنوات غير مبنية، وما فشل تسليمه لا يُعاد</td><td>المستخدم لا يختار قنواته، والإشعار الفاشل يبقى فاشلاً</td><td>شاشة فوق المسار الموجود، ومهمة إعادة إرسال</td></tr><tr><td>الصفحة وحدةً للحفظ بلا بيانات</td><td>لا يمكن تسجيل الحفظ بالصفحة بعد</td><td>جدول صفحات المصحف، واختيار طبعته</td></tr><tr><td>ما لم يُقس في الميدان</td><td>التخزين الدائم وWeb Push على جوالات المشرفين، وأداء Excel على Vercel</td><td>قياسها في تجربة فرع عناقب</td></tr><tr><td>لا فحص يضمن اختبار الممنوع لكل مسار جديد</td><td>مسار جديد قد يُدمج دون اختبار 403</td><td>فحص لياقة يقارن المسارات بالاختبارات</td></tr></tbody></table></div><div class="note info"><svg class="icon"><use href="#i-info"/></svg><p style="margin:0">ما في هذا الجدول ليس أخطاء مخفية، بل قرارات تأجيل أعرفها. وكل بند منها مسجّل في مصدره: استراتيجية الأمن، أو ADR-0016، أو تقرير إعادة الهيكلة، أو حزمة تسليم دور المعلم.</p></div>
+
+<nav class="pager" aria-label="التنقل بين الفصول">
+  <a href="03-design.html"><small>السابق</small><b>3 · التصميم المعماري</b></a>
+  <a class="next" href="05-testing.html"><small>التالي</small><b>5 · الاختبار والجودة</b></a>
+</nav>
+<footer class="foot">
+  <span>المصادر: <a href="../04-implementation/01-readiness-assessment.md">تقييم الجاهزية</a> · <a href="../04-implementation/02-restructure-report.md">تقرير إعادة الهيكلة</a> · <a href="../04-implementation/03-teacher-role-handoff.md">حزمة تسليم دور المعلم</a> · سجل git</span>
+  <span>الترحيلات: <code>db/migrations/</code></span>
+</footer>
+
+    </article>
+  </main>
+</div>
+</body>
+</html>

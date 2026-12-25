@@ -1,0 +1,280 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<title>بطاقة حالة الفرع: أربعة أشكال</title>
+<!-- رموز الهوية والخطوط الحقيقية للتطبيق -->
+<link rel="stylesheet" href="../../../../markaz_alshifa_system_v2_clean/apps/web/src/styles/tokens.css">
+<style>
+  * { box-sizing: border-box; }
+  body { margin: 0; background: #E9E1D2; font-family: var(--font-body); color: var(--ink); }
+  .canvas { width: 1780px; padding: 36px 40px 40px; }
+  .canvas-head { display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 26px; }
+  .canvas-head h1 { margin: 0; font: 800 30px var(--font-display); color: var(--brown-900); }
+  .canvas-head p { margin: 0; color: var(--muted); font-size: 16px; }
+  .row4 { display: grid; grid-template-columns: repeat(4, 400px); gap: 40px; justify-content: space-between; }
+  .opt-name { display: flex; align-items: center; gap: 10px; margin: 0 4px 12px; font: 800 21px var(--font-display); color: var(--brown-900); }
+  .opt-name b { display: inline-grid; place-items: center; width: 34px; height: 34px; border-radius: 50%; background: var(--brown-900); color: var(--gold-2); font-size: 18px; }
+  .opt-q { margin: -6px 4px 12px; color: var(--muted); font-size: 14px; line-height: 1.55; height: 44px; overflow: hidden; }
+
+  /* الهاتف */
+  .phone { width: 400px; height: 820px; border-radius: 44px; background: #1b1410; padding: 12px; box-shadow: 0 18px 40px -18px rgba(28,20,13,.55); }
+  .screen { position: relative; width: 100%; height: 100%; border-radius: 34px; overflow: hidden; background: var(--paper); display: flex; flex-direction: column; }
+  .ribbon { background: var(--warn-soft); color: var(--warn); font-size: 11px; font-weight: 700; text-align: center; padding: 3px 0; }
+  .statusbar { display: flex; align-items: center; gap: 10px; padding: 8px 14px; color: var(--cream); border-bottom: 2px solid var(--gold);
+    background-color: var(--brown-700);
+    background-image: radial-gradient(circle at 18px 18px, var(--pattern-dot) 2px, transparent 2px),
+      linear-gradient(45deg, var(--pattern-line) 25%, transparent 25%, transparent 75%, var(--pattern-line) 75%),
+      linear-gradient(-45deg, var(--pattern-line) 25%, transparent 25%, transparent 75%, var(--pattern-line) 75%);
+    background-size: 36px 36px; }
+  .statusbar img { width: 36px; height: 36px; padding: 2px; border: 1.5px solid var(--gold); border-radius: 50%; background: #fff; }
+  .statusbar strong { color: var(--gold-2); font: 700 15px var(--font-display); }
+  .statusbar .sync { margin-inline-start: auto; font-size: 12px; display: flex; align-items: center; gap: 4px; }
+  .statusbar .sync i { width: 7px; height: 7px; border-radius: 50%; background: var(--ok-soft); display: inline-block; }
+  .ico { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
+  .content { flex: 1; overflow: hidden; padding: 16px 16px 0; display: grid; gap: 14px; align-content: start; }
+  .back { color: var(--gold-deep); font-size: 13px; font-weight: 600; }
+  h2.title { margin: 0; font: 800 24px/1.3 var(--font-display); }
+  .sub { color: var(--muted); font-size: 13px; }
+  .nav { display: grid; grid-template-columns: repeat(4, 1fr); background: var(--cream); border-top: 1px solid var(--line); padding: 4px 6px 10px; }
+  .nav a { position: relative; display: grid; justify-items: center; gap: 2px; padding: 6px 0; color: var(--muted); font-size: 12px; font-weight: 600; }
+  .nav a .ico { color: var(--gold-deep); }
+  .nav a.on { color: var(--ink); }
+  .nav a.on .ico { color: var(--brown-900); }
+  .nav a.on::after { content: ""; position: absolute; top: -4px; width: 28px; height: 3px; border-radius: 0 0 3px 3px; background: var(--gold); }
+
+  /* عناصر التطبيق */
+  .card { background: var(--surface); border: 1px solid var(--line); border-radius: var(--r-lg); padding: 16px; display: grid; gap: 12px; }
+  .card h3 { margin: 0; font: 700 17px var(--font-display); color: var(--brown-700); }
+  .btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 46px; padding: 0 18px; border-radius: 999px;
+    font: 700 15px var(--font-body); border: 1.5px solid transparent; }
+  .btn-primary { background: var(--brown-900); color: var(--cream); }
+  .btn-quiet { background: transparent; color: var(--ink); border-color: var(--border-strong, #CDBB98); }
+  .btn-sm { min-height: 36px; padding: 0 14px; font-size: 13px; }
+  .link { color: var(--gold-deep); font-weight: 600; font-size: 14px; text-decoration: underline; }
+  .star { width: 20px; height: 20px; flex: none; }
+  .star { fill: none; stroke: var(--gold); stroke-width: 1.6; }
+  .star.on { fill: var(--gold); }
+  .kpis { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; opacity: .55; }
+  .kpi { background: var(--surface); border: 1px solid var(--line); border-radius: 12px; padding: 10px; }
+  .kpi small { display: block; color: var(--muted); font-size: 11px; }
+  .kpi strong { font: 800 20px var(--font-display); }
+  .ghost { opacity: .5; }
+  .tag { display: inline-flex; align-items: center; gap: 6px; padding: 3px 10px; border-radius: 999px; font-size: 12px; font-weight: 700; }
+  .tag.ok { background: var(--ok-soft); color: var(--ok); }
+  .tag.warn { background: var(--warn-soft); color: var(--warn); }
+  .tag.none { background: var(--cream-2); color: var(--muted); }
+  .note { background: var(--warn-soft); color: var(--warn); border-radius: 10px; padding: 10px 12px; font-size: 13px; line-height: 1.6; }
+
+  /* ١: المراحل */
+  .steps { display: grid; grid-template-columns: 1fr 1fr 1fr; position: relative; margin-top: 2px; }
+  .steps::before { content: ""; position: absolute; top: 15px; inset-inline: 16% 16%; height: 3px; background: linear-gradient(to left, var(--gold) 50%, var(--line) 50%); }
+  .step { position: relative; display: grid; justify-items: center; gap: 6px; text-align: center; font-size: 12.5px; color: var(--muted); }
+  .dot { width: 32px; height: 32px; border-radius: 50%; display: grid; place-items: center; background: var(--surface); border: 2px solid var(--line); color: var(--muted); font-weight: 800; z-index: 1; }
+  .step.done .dot { background: var(--gold); border-color: var(--gold); color: var(--brown-900); }
+  .step.now .dot { border-color: var(--brown-900); background: var(--brown-900); color: var(--gold-2); }
+  .step.now { color: var(--ink); font-weight: 700; }
+  .facts { display: grid; gap: 6px; font-size: 14px; }
+  .facts div { display: flex; justify-content: space-between; gap: 8px; }
+  .facts dt { color: var(--muted); }
+  .facts dd { margin: 0; font-weight: 700; }
+  .actions { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
+
+  /* ٢: سطر وقائمة */
+  .statusline { display: flex; align-items: center; gap: 10px; background: var(--surface); border: 1px solid var(--line); border-radius: 999px; padding: 8px 14px; font-size: 14px; }
+  .statusline span { flex: 1; }
+  .statusline .chev { color: var(--gold-deep); font-weight: 700; font-size: 13px; }
+  .scrim { position: absolute; inset: 0; background: rgba(28,20,13,.45); }
+  .sheet { position: absolute; inset-inline: 0; bottom: 0; background: var(--paper); border-radius: 24px 24px 0 0; padding: 10px 18px 22px; display: grid; gap: 14px; box-shadow: var(--shadow-float); }
+  .grab { width: 44px; height: 5px; border-radius: 3px; background: var(--line); justify-self: center; }
+  .sheet h3 { margin: 0; font: 800 19px var(--font-display); }
+  .opt { display: grid; grid-template-columns: auto 1fr; gap: 4px 12px; align-items: start; padding: 12px 0; border-top: 1px solid var(--line); }
+  .opt .ico { color: var(--gold-deep); margin-top: 2px; }
+  .opt b { font-size: 15px; }
+  .opt p { margin: 0; grid-column: 2; color: var(--muted); font-size: 13px; }
+  .opt .go { grid-column: 2; justify-self: start; margin-top: 6px; }
+
+  /* ٣: كل الفروع */
+  .meter { height: 10px; border-radius: 6px; background: var(--cream-2); overflow: hidden; }
+  .meter i { display: block; height: 100%; width: 25%; background: var(--gold); }
+  .grp { display: grid; gap: 0; }
+  .grp h4 { margin: 0 0 4px; font: 700 14px var(--font-display); color: var(--brown-700); display: flex; gap: 6px; align-items: center; }
+  .grp h4 small { color: var(--muted); font-weight: 600; }
+  .br { display: grid; grid-template-columns: auto 1fr auto; align-items: center; gap: 10px; padding: 10px 2px; border-bottom: 1px solid var(--line); }
+  .br b { font-size: 15px; }
+  .br small { display: block; color: var(--muted); font-size: 12px; }
+
+  /* ٤: الخط الزمني */
+  .tl { list-style: none; margin: 0; padding: 0; display: grid; }
+  .tl li { position: relative; display: grid; grid-template-columns: 28px 1fr; gap: 10px; padding-bottom: 16px; }
+  .tl li::before { content: ""; position: absolute; top: 24px; bottom: 0; inset-inline-start: 13px; width: 2px; background: var(--gold); }
+  .tl li.future::before, .tl li:last-child::before { background: var(--line); }
+  .tl li:last-child::before { display: none; }
+  .tl .mk { width: 28px; height: 28px; border-radius: 50%; display: grid; place-items: center; background: var(--gold); color: var(--brown-900); font-size: 14px; font-weight: 900; z-index: 1; }
+  .tl li.now .mk { background: var(--brown-900); color: var(--gold-2); }
+  .tl li.future .mk { background: var(--surface); border: 2px dashed var(--line); color: var(--muted); }
+  .tl b { font-size: 14.5px; display: block; }
+  .tl small { color: var(--muted); font-size: 12.5px; }
+  .tl li.now .box { background: var(--cream); border: 1px solid var(--gold-2); border-radius: 12px; padding: 10px 12px; display: grid; gap: 8px; }
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute">
+  <symbol id="home" viewBox="0 0 24 24"><path d="M4 11 12 4l8 7v8a1 1 0 0 1-1 1h-4v-6H9v6H5a1 1 0 0 1-1-1z"/></symbol>
+  <symbol id="chart" viewBox="0 0 24 24"><path d="M5 20V10m7 10V4m7 16v-7M3 20h18"/></symbol>
+  <symbol id="person" viewBox="0 0 24 24"><path d="M12 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM4 21c0-4.4 3.6-7 8-7s8 2.6 8 7"/></symbol>
+  <symbol id="report" viewBox="0 0 24 24"><path d="M7 3h7l5 5v12a1 1 0 0 1-1 1H7a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1zm7 0v5h5M9 13h6M9 17h6"/></symbol>
+  <symbol id="calendar" viewBox="0 0 24 24"><path d="M5 5h14a1 1 0 0 1 1 1v14a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1zM8 3v4m8-4v4M4 10h16"/></symbol>
+  <symbol id="check" viewBox="0 0 24 24"><path d="M5 4h14a1 1 0 0 1 1 1v14a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V5a1 1 0 0 1 1-1zM8 12.5l3 3 5-6"/></symbol>
+  <symbol id="clock" viewBox="0 0 24 24"><path d="M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18zM12 7v5l3 2"/></symbol>
+  <symbol id="building" viewBox="0 0 24 24"><path d="M3 21h18M5 21V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v16M10 21v-4h4v4M9 8h.01M15 8h.01M9 12h.01M15 12h.01"/></symbol>
+  <symbol id="star" viewBox="0 0 24 24"><path d="M12 2.5l2.8 2.7h3.9v3.9l2.8 2.9-2.8 2.8v3.9h-3.9L12 21.5l-2.8-2.8H5.3v-3.9L2.5 12l2.8-2.9V5.2h3.9z"/></symbol>
+</svg>
+
+<div class="canvas">
+  <div class="canvas-head">
+    <h1>بطاقة «حالة الفرع» عند المديرة: أربعة أشكال</h1>
+    <p>بيانات وهمية · المثال: فرع عناقب في مرحلة المقارنة</p>
+  </div>
+
+  <div class="row4">
+
+    <!-- ═══ ١ ═══ -->
+    <div>
+      <div class="opt-name"><b>1</b>المراحل الثلاث</div>
+      <p class="opt-q">بطاقة في صفحة الفرع: أين وصل، وزر واحد للخطوة التالية.</p>
+      <div class="phone"><div class="screen">
+        <div class="ribbon">نسخة تجريبية · بيانات وهمية</div>
+        <div class="statusbar"><img src="../../../../markaz_alshifa_system_v2_clean/apps/web/public/logo-96.webp" alt=""><strong>متابعة الحلقات</strong><span class="sync"><i></i>محدّث</span></div>
+        <div class="content">
+          <span class="back">→ الرئيسية</span>
+          <div><h2 class="title">فرع عناقب</h2><p class="sub">4 حلقات · 80 طالباً</p></div>
+          <div class="card">
+            <h3>حالة الفرع في النظام</h3>
+            <div class="steps">
+              <div class="step done"><span class="dot">✓</span>حُدد الموعد</div>
+              <div class="step now"><span class="dot"><svg class="star on" style="width:16px;height:16px"><use href="#star"/></svg></span>المقارنة</div>
+              <div class="step"><span class="dot">3</span>رسمي</div>
+            </div>
+            <dl class="facts" style="margin:0">
+              <div><dt>بدأ في النظام</dt><dd>السبت 05/12/2026</dd></div>
+              <div><dt>الكشوف المرفوعة منذ البداية</dt><dd>8 من 8</dd></div>
+            </dl>
+            <p class="note">المشرف يرسل التقرير القديم بجانب النظام. حين تتطابق الأعداد أعلني أن تقرير النظام هو الرسمي.</p>
+            <span class="btn btn-primary">تقرير النظام هو الرسمي الآن</span>
+            <div class="actions"><span class="link">تعديل موعد البداية</span><span class="sub">يصل المشرف إشعار</span></div>
+          </div>
+          <div class="kpis">
+            <div class="kpi"><small>حضور الفرع</small><strong>86%</strong></div>
+            <div class="kpi"><small>رفعت</small><strong>4/4</strong></div>
+            <div class="kpi"><small>المنقطعون</small><strong>2</strong></div>
+          </div>
+        </div>
+        <nav class="nav"><a class="on"><svg class="ico"><use href="#home"/></svg>الرئيسية</a><a><svg class="ico"><use href="#chart"/></svg>الإحصاء</a><a><svg class="ico"><use href="#person"/></svg>الطلاب</a><a><svg class="ico"><use href="#report"/></svg>التقارير</a></nav>
+      </div></div>
+    </div>
+
+    <!-- ═══ ٢ ═══ -->
+    <div>
+      <div class="opt-name"><b>2</b>سطر صغير وقائمة منبثقة</div>
+      <p class="opt-q">سطر هادئ تحت اسم الفرع، ولمسة تفتح كل الإجراءات من الأسفل.</p>
+      <div class="phone"><div class="screen">
+        <div class="ribbon">نسخة تجريبية · بيانات وهمية</div>
+        <div class="statusbar"><img src="../../../../markaz_alshifa_system_v2_clean/apps/web/public/logo-96.webp" alt=""><strong>متابعة الحلقات</strong><span class="sync"><i></i>محدّث</span></div>
+        <div class="content">
+          <span class="back">→ الرئيسية</span>
+          <div><h2 class="title">فرع عناقب</h2><p class="sub">4 حلقات · 80 طالباً</p></div>
+          <div class="statusline"><svg class="star"><use href="#star"/></svg><span><b>المقارنة جارية</b> · منذ السبت 05/12</span><span class="chev">تغيير ‹</span></div>
+          <div class="kpis" style="opacity:.9">
+            <div class="kpi"><small>حضور الفرع</small><strong>86%</strong></div>
+            <div class="kpi"><small>رفعت</small><strong>4/4</strong></div>
+            <div class="kpi"><small>المنقطعون</small><strong>2</strong></div>
+          </div>
+        </div>
+        <div class="scrim"></div>
+        <div class="sheet">
+          <span class="grab"></span>
+          <h3>حالة فرع عناقب في النظام</h3>
+          <div class="opt">
+            <svg class="ico"><use href="#calendar"/></svg><b>موعد البداية: السبت 05/12/2026</b>
+            <p>يمكن تقديمه دائماً، وتأخيره حتى أول أسبوع مرفوع.</p>
+            <span class="btn btn-quiet btn-sm go">تعديل الموعد</span>
+          </div>
+          <div class="opt">
+            <svg class="ico"><use href="#check"/></svg><b>التقرير الرسمي: القديم والنظام معاً</b>
+            <p>حين تتطابق الأعداد يتوقف تقرير واتساب، ويصل المشرف إشعار.</p>
+            <span class="btn btn-primary btn-sm go">تقرير النظام هو الرسمي الآن</span>
+          </div>
+          <div class="opt">
+            <svg class="ico"><use href="#clock"/></svg><b>آخر تغيير</b>
+            <p>حددتِ موعد البداية يوم 01/12/2026</p>
+          </div>
+        </div>
+      </div></div>
+    </div>
+
+    <!-- ═══ ٣ ═══ -->
+    <div>
+      <div class="opt-name"><b>3</b>كل الفروع في قائمة واحدة</div>
+      <p class="opt-q">قسم «الفروع في النظام»: كل فرع في مرحلته، وإجراؤه بجانبه.</p>
+      <div class="phone"><div class="screen">
+        <div class="ribbon">نسخة تجريبية · بيانات وهمية</div>
+        <div class="statusbar"><img src="../../../../markaz_alshifa_system_v2_clean/apps/web/public/logo-96.webp" alt=""><strong>متابعة الحلقات</strong><span class="sync"><i></i>محدّث</span></div>
+        <div class="content" style="gap:12px">
+          <span class="back">→ الرئيسية</span>
+          <div><h2 class="title">الفروع في النظام</h2><p class="sub">بدأ فرعان من 8 · الموعد ومتى يصبح التقرير رسمياً بيدك</p></div>
+          <div class="meter"><i></i></div>
+          <div class="grp">
+            <h4><svg class="star on"><use href="#star"/></svg>في المقارنة <small>· 1</small></h4>
+            <div class="br"><span class="tag warn">مقارنة</span><div><b>عناقب</b><small>منذ السبت 05/12/2026</small></div><span class="btn btn-primary btn-sm">رسمي الآن</span></div>
+          </div>
+          <div class="grp">
+            <h4><svg class="star"><use href="#star"/></svg>تقريرها رسمي <small>· 1</small></h4>
+            <div class="br"><span class="tag ok">رسمي</span><div><b>ضية</b><small>منذ السبت 07/11/2026</small></div><span class="link">تعديل</span></div>
+          </div>
+          <div class="grp">
+            <h4><svg class="ico" style="width:18px;height:18px;color:var(--gold-deep)"><use href="#calendar"/></svg>موعدها محدد <small>· 1</small></h4>
+            <div class="br"><span class="tag none">قادم</span><div><b>الشرقي</b><small>يبدأ السبت 02/01/2027</small></div><span class="link">تعديل</span></div>
+          </div>
+          <div class="grp">
+            <h4><svg class="ico" style="width:18px;height:18px;color:var(--muted)"><use href="#building"/></svg>لم تبدأ <small>· 5</small></h4>
+            <div class="br"><span class="tag none">لم يبدأ</span><div><b>وبرة</b></div><span class="btn btn-quiet btn-sm">حدّدي البداية</span></div>
+            <div class="br"><span class="tag none">لم يبدأ</span><div><b>العين</b></div><span class="btn btn-quiet btn-sm">حدّدي البداية</span></div>
+            <div class="br ghost"><span class="tag none">لم يبدأ</span><div><b>الوادي</b></div><span class="btn btn-quiet btn-sm">حدّدي البداية</span></div>
+          </div>
+        </div>
+        <nav class="nav"><a class="on"><svg class="ico"><use href="#home"/></svg>الرئيسية</a><a><svg class="ico"><use href="#chart"/></svg>الإحصاء</a><a><svg class="ico"><use href="#person"/></svg>الطلاب</a><a><svg class="ico"><use href="#report"/></svg>التقارير</a></nav>
+      </div></div>
+    </div>
+
+    <!-- ═══ ٤ ═══ -->
+    <div>
+      <div class="opt-name"><b>4</b>الخط الزمني</div>
+      <p class="opt-q">في صفحة الفرع: ما حدث بتواريخه، والخطوة الحالية بارزة في مكانها.</p>
+      <div class="phone"><div class="screen">
+        <div class="ribbon">نسخة تجريبية · بيانات وهمية</div>
+        <div class="statusbar"><img src="../../../../markaz_alshifa_system_v2_clean/apps/web/public/logo-96.webp" alt=""><strong>متابعة الحلقات</strong><span class="sync"><i></i>محدّث</span></div>
+        <div class="content">
+          <span class="back">→ الرئيسية</span>
+          <div><h2 class="title">فرع عناقب</h2><p class="sub">4 حلقات · 80 طالباً</p></div>
+          <div class="card">
+            <h3>رحلة الفرع في النظام</h3>
+            <ol class="tl">
+              <li><span class="mk">✓</span><div><b>حددتِ موعد البداية</b><small>الثلاثاء 01/12/2026</small></div></li>
+              <li><span class="mk">✓</span><div><b>بدأ الفرع في النظام</b><small>السبت 05/12/2026 · رُفعت 8 كشوف من 8</small></div></li>
+              <li class="now"><span class="mk"><svg class="star on" style="width:15px;height:15px"><use href="#star"/></svg></span>
+                <div class="box"><b>المقارنة جارية</b><small>المشرف يرسل التقرير القديم بجانب النظام. قارني الأعداد، ومتى اطمأننتِ:</small>
+                  <span class="btn btn-primary btn-sm">تقرير النظام هو الرسمي الآن</span></div></li>
+              <li class="future"><span class="mk">4</span><div><b>تقرير النظام رسمي</b><small>يتوقف تقرير واتساب، ويصل المشرف إشعار</small></div></li>
+            </ol>
+            <span class="link">تعديل موعد البداية</span>
+          </div>
+        </div>
+        <nav class="nav"><a class="on"><svg class="ico"><use href="#home"/></svg>الرئيسية</a><a><svg class="ico"><use href="#chart"/></svg>الإحصاء</a><a><svg class="ico"><use href="#person"/></svg>الطلاب</a><a><svg class="ico"><use href="#report"/></svg>التقارير</a></nav>
+      </div></div>
+    </div>
+
+  </div>
+</div>
+</body>
+</html>

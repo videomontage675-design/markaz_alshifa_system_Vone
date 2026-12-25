@@ -1,0 +1,238 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<title>الصفحة الرئيسية لموقع التوثيق: أربعة أشكال</title>
+<link rel="stylesheet" href="../../_assets/visual-system/tokens.css">
+<style>
+  * { box-sizing: border-box; }
+  body { margin: 0; background: #EEF2F6; font-family: "Plex Arabic", sans-serif; color: var(--ink); }
+  .canvas { width: 1780px; padding: 36px 40px 34px; }
+  .head { display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 26px; }
+  .head h1 { margin: 0; font-size: 30px; font-weight: 700; }
+  .head p { margin: 0; color: var(--muted); font-size: 16px; }
+  .grid { display: grid; grid-template-columns: repeat(2, 830px); gap: 36px 40px; justify-content: space-between; }
+  .name { display: flex; align-items: center; gap: 10px; margin: 0 4px 6px; font-size: 21px; font-weight: 700; }
+  .name b { display: inline-grid; place-items: center; width: 34px; height: 34px; border-radius: 50%; background: var(--sys); color: #fff; font-size: 17px; }
+  .q { margin: 0 4px 12px; color: var(--muted); font-size: 14.5px; }
+  .verdict { margin: 12px 4px 0; font-size: 14px; line-height: 1.7; }
+  .verdict .score { font-weight: 700; color: var(--sys); }
+  .verdict ul { margin: 2px 0 0; padding-inline-start: 18px; }
+  .verdict li.p::marker { content: "+  "; color: #2F6B4F; font-weight: 700; }
+  .verdict li.m::marker { content: "−  "; color: var(--bound); font-weight: 700; }
+  .pick .browser { outline: 3px solid var(--sys); outline-offset: 6px; }
+
+  /* نافذة المتصفح */
+  .browser { height: 560px; border-radius: 14px; overflow: hidden; background: #fff; box-shadow: 0 14px 34px -18px rgba(15,23,42,.45); display: flex; flex-direction: column; }
+  .chrome { height: 26px; background: #E2E8F0; display: flex; align-items: center; gap: 6px; padding: 0 12px; direction: ltr; }
+  .chrome i { width: 9px; height: 9px; border-radius: 50%; background: #CBD5E1; }
+  .top { height: 34px; background: var(--sys); color: #fff; display: flex; align-items: center; padding: 0 14px; font-size: 12.5px; font-weight: 600; gap: 8px; }
+  .top .m { width: 18px; height: 18px; border-radius: 5px; background: rgba(255,255,255,.15); }
+  .top span:last-child { margin-inline-start: auto; color: var(--sys-on); font-weight: 400; font-size: 10.5px; }
+  .body { flex: 1; display: flex; min-height: 0; }
+  .side { width: 150px; background: #F8FAFC; border-inline-end: 1px solid #E2E8F0; padding: 12px 8px; font-size: 10.5px; color: var(--ink-2); }
+  .side div { padding: 4px 8px; border-radius: 6px; }
+  .side div.on { background: var(--sys-soft); color: var(--sys); font-weight: 600; }
+  .main { flex: 1; padding: 16px 20px; overflow: hidden; font-size: 10.5px; line-height: 1.6; }
+  .eb { color: var(--muted); font-size: 9.5px; }
+  .h { font-size: 19px; font-weight: 700; margin: 2px 0 6px; }
+  .lead { color: var(--ink-2); font-size: 10.5px; margin: 0 0 10px; }
+  .h2 { font-size: 13px; font-weight: 700; margin: 12px 0 7px; padding-bottom: 4px; border-bottom: 1px solid #E2E8F0; }
+  .box { border: 1px solid #E2E8F0; border-radius: 8px; padding: 7px 9px; background: #fff; }
+  .ic { width: 20px; height: 20px; border-radius: 6px; background: var(--sys-soft); flex: none; }
+  .muted { color: var(--muted); }
+  .chip { display: inline-block; padding: 0 6px; border-radius: 99px; background: var(--grid); color: var(--muted); font-size: 8.5px; }
+
+  /* 1 */
+  .facts { display: grid; grid-template-columns: repeat(4,1fr); border: 1px solid #E2E8F0; border-radius: 8px; overflow: hidden; }
+  .facts div { padding: 5px 8px; border-inline-start: 1px solid #E2E8F0; font-size: 9.5px; font-weight: 600; }
+  .facts div:first-child { border: 0; } .facts small { display: block; color: var(--muted); font-weight: 400; font-size: 8.5px; }
+  .tl { display: grid; grid-template-columns: repeat(6,1fr); text-align: center; position: relative; }
+  .tl::before { content: ""; position: absolute; top: 9px; inset-inline: 8%; height: 2px; background: #E2E8F0; }
+  .tl div { position: relative; font-size: 9.5px; font-weight: 600; }
+  .tl b { display: grid; place-items: center; width: 18px; height: 18px; margin: 0 auto 3px; border-radius: 50%; background: var(--sys); color: #fff; font-size: 9px; box-shadow: 0 0 0 3px #fff; }
+  .tl small { display: block; color: var(--sys); font-weight: 400; font-size: 8.5px; }
+  .cards { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+  .cards .box { display: flex; gap: 7px; font-size: 9.5px; } .cards .box strong { display: block; font-size: 10.5px; }
+
+  /* 2 */
+  .flow { display: flex; align-items: center; justify-content: space-between; margin: 10px 0 14px; }
+  .node { width: 82px; text-align: center; padding: 8px 4px; border: 1.5px solid var(--sys); border-radius: 10px; background: var(--sys-soft); color: var(--sys); font-weight: 700; font-size: 10px; }
+  .node small { display: block; color: var(--ink-2); font-weight: 400; font-size: 8.5px; }
+  .node.on { background: var(--sys); color: #fff; } .node.on small { color: var(--sys-on); }
+  .arrow { flex: 1; height: 2px; background: var(--wire); position: relative; margin: 0 3px; }
+  .arrow::after { content: ""; position: absolute; left: -1px; top: -4px; border: 5px solid transparent; border-right: 7px solid var(--wire); border-left: 0; }
+  .detail { display: grid; grid-template-columns: 1.3fr 1fr; gap: 10px; }
+  .detail ul { margin: 4px 0 0; padding-inline-start: 14px; }
+
+  /* 3 */
+  .kpis { display: grid; grid-template-columns: repeat(4,1fr); gap: 7px; margin-bottom: 10px; }
+  .kpis .box b { display: block; font-size: 18px; color: var(--sys); line-height: 1.3; }
+  .tbl { width: 100%; border-collapse: collapse; font-size: 9.5px; }
+  .tbl th { text-align: start; background: #F8FAFC; color: var(--muted); font-weight: 600; padding: 4px 6px; }
+  .tbl td { padding: 4px 6px; border-top: 1px solid #F1F5F9; }
+  .bar { height: 6px; border-radius: 3px; background: var(--grid); overflow: hidden; } .bar i { display: block; height: 100%; background: var(--sys); }
+  .ok { background: #E4EFE8; color: #2F6B4F; } .part { background: var(--bound-soft); color: var(--bound); }
+
+  /* 4 */
+  .book { columns: 2; column-gap: 22px; }
+  .ch { break-inside: avoid; margin-bottom: 9px; }
+  .ch strong { display: flex; gap: 6px; font-size: 11px; color: var(--ink); }
+  .ch strong span { color: var(--sys); }
+  .ch ol { margin: 2px 0 0; padding: 0; list-style: none; color: var(--ink-2); font-size: 9.5px; }
+  .ch li { padding-inline-start: 18px; }
+</style>
+</head>
+<body>
+<div class="canvas">
+  <div class="head">
+    <h1>الصفحة الرئيسية لموقع التوثيق: أربعة أشكال</h1>
+    <p>هوية المخططات · نصوص الصفحة الفعلية · حاسوب</p>
+  </div>
+
+  <div class="grid">
+
+    <!-- 1 -->
+    <section class="pick">
+      <div class="name"><b>1</b> الخط الزمني ثم الفصول</div>
+      <p class="q">ما المشروع، وبأي ترتيب مرّ، وأين أقرأ كل مرحلة؟</p>
+      <div class="browser"><div class="chrome"><i></i><i></i><i></i></div>
+        <div class="top"><span class="m"></span>توثيق نظام متابعة الحلقات<span>الإصدار الثاني · 25 ديسمبر 2026</span></div>
+        <div class="body">
+          <div class="side"><div class="on">الرئيسية</div><div>1 الاستكشاف</div><div>2 المتطلبات</div><div>3 التصميم</div><div>4 التنفيذ</div><div>5 الاختبار</div><div>6 التشغيل</div><div>7 الخارطة</div><div>الملاحق</div></div>
+          <div class="main">
+            <div class="eb">مركز الشفاء لتعليم القرآن الكريم · جبل حبشي، تعز</div>
+            <div class="h">توثيق نظام متابعة الحلقات</div>
+            <p class="lead">جمعتُ في هذا الموقع مراحل بناء النظام، من أول استبيان أرسلته إلى المديرة والمشرفين حتى النسخة التي تعمل اليوم.</p>
+            <div class="facts"><div><small>مدة العمل</small>1 – 23 ديسمبر</div><div><small>الأدوار</small>4 أدوار</div><div><small>التنفيذ</small>43 طلب دمج</div><div><small>التقنيات</small>TypeScript · React</div></div>
+            <div class="h2">المشكلة والحل</div>
+            <div class="cards"><div class="box"><div><strong style="color:var(--bound)">ما وجدته</strong>تقارير شهرية عبر واتساب، ولا رقم للطالب.</div></div><div class="box"><div><strong style="color:var(--data)">ما بنيته</strong>تطبيق يعمل دون اتصال، والتقارير من البيانات.</div></div></div>
+            <div class="h2">المراحل</div>
+            <div class="tl"><div><b>1</b>الاستكشاف<small>1–4 ديسمبر</small></div><div><b>2</b>المتطلبات<small>4–5 ديسمبر</small></div><div><b>3</b>التصميم<small>من 5 ديسمبر</small></div><div><b>4</b>التنفيذ<small>5–23 ديسمبر</small></div><div><b>5</b>الاختبار<small>مع كل دمج</small></div><div><b>6</b>التشغيل<small>من 5 ديسمبر</small></div></div>
+            <div class="h2">الفصول</div>
+            <div class="cards">
+              <div class="box"><span class="ic"></span><div><strong>1 الاستكشاف</strong>كيف يعمل المركز اليوم</div></div>
+              <div class="box"><span class="ic"></span><div><strong>2 المتطلبات</strong>ما اتفقت عليه مع المديرة</div></div>
+              <div class="box"><span class="ic"></span><div><strong>3 التصميم</strong>القرارات وسبب كل منها</div></div>
+              <div class="box"><span class="ic"></span><div><strong>4 التنفيذ</strong>المراحل طلباً بعد طلب</div></div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="verdict"><span class="score">أوصي به · 9/10</span>
+        <ul><li class="p">يجيب عن الأسئلة الثلاثة بالترتيب الذي يحتاجه القارئ الجديد.</li>
+        <li class="p">الخط الزمني يربط الفصول بتاريخ المشروع الفعلي.</li>
+        <li class="m">صفحة طويلة نسبياً، والفصول تأتي بعد تمرير.</li></ul></div>
+    </section>
+
+    <!-- 2 -->
+    <section>
+      <div class="name"><b>2</b> خريطة المراحل</div>
+      <p class="q">أين أنا من دورة المشروع، وما ملخص هذه المرحلة؟</p>
+      <div class="browser"><div class="chrome"><i></i><i></i><i></i></div>
+        <div class="top"><span class="m"></span>توثيق نظام متابعة الحلقات<span>الإصدار الثاني · 25 ديسمبر 2026</span></div>
+        <div class="body">
+          <div class="main">
+            <div class="eb">مركز الشفاء لتعليم القرآن الكريم · جبل حبشي، تعز</div>
+            <div class="h">توثيق نظام متابعة الحلقات</div>
+            <p class="lead">كل مرحلة صندوق. اختر مرحلة لترى ما فعلته فيها وأين وثقته.</p>
+            <div class="flow">
+              <div class="node">الاستكشاف<small>1–4 ديسمبر</small></div><div class="arrow"></div>
+              <div class="node on">المتطلبات<small>4–5 ديسمبر</small></div><div class="arrow"></div>
+              <div class="node">التصميم<small>من 5 ديسمبر</small></div><div class="arrow"></div>
+              <div class="node">التنفيذ<small>5–23 ديسمبر</small></div><div class="arrow"></div>
+              <div class="node">الاختبار<small>مع كل دمج</small></div><div class="arrow"></div>
+              <div class="node">التشغيل<small>من 5 ديسمبر</small></div>
+            </div>
+            <div class="detail">
+              <div class="box"><strong style="font-size:12px">2. تحليل المتطلبات</strong>
+                <p style="margin:4px 0">حوّلتُ ردود المديرة والمشرفين إلى وثيقة الإصدار الأول، واعتمدتها المديرة في 4 ديسمبر.</p>
+                <ul><li>أربعة أهداف بمقاييس نجاح</li><li>13 قصة مستخدم بمعايير قبول</li><li>12 قراراً من المديرة</li><li>المتطلبات المعمارية المهمة</li></ul>
+                <p style="margin:6px 0 0;color:var(--sys);font-weight:600">اقرأ الفصل ←</p></div>
+              <div class="box"><strong style="font-size:11px">المخرجات</strong>
+                <ul><li>وثيقة متطلبات الإصدار الأول</li><li>تحليل المتطلبات</li><li>قصص المستخدمين</li><li>سيناريوهات كل دور</li></ul>
+                <strong style="font-size:11px;display:block;margin-top:8px">المدخلات</strong>
+                <ul><li>الاستبيانات وجولتا التحقق</li><li>التقرير الورقي للحلقة</li></ul></div>
+            </div>
+            <div class="h2">المشكلة والحل</div>
+            <p style="margin:0" class="muted">تقارير شهرية متفرقة عبر واتساب، فبنيتُ تطبيقاً يعمل دون اتصال وتتولد منه التقارير.</p>
+          </div>
+        </div>
+      </div>
+      <div class="verdict"><span class="score">7/10</span>
+        <ul><li class="p">يُظهر أن المراحل سلسلة، وما يدخل كل مرحلة وما يخرج منها.</li>
+        <li class="m">يحتاج نقرة ليرى ملخص كل مرحلة، ولا يُطبع جيداً.</li>
+        <li class="m">ست صناديق في صف تضيق على الجوال.</li></ul></div>
+    </section>
+
+    <!-- 3 -->
+    <section>
+      <div class="name"><b>3</b> لوحة المشروع</div>
+      <p class="q">ما حجم المشروع وحالة كل جزء منه الآن؟</p>
+      <div class="browser"><div class="chrome"><i></i><i></i><i></i></div>
+        <div class="top"><span class="m"></span>توثيق نظام متابعة الحلقات<span>الإصدار الثاني · 25 ديسمبر 2026</span></div>
+        <div class="body">
+          <div class="side"><div class="on">الرئيسية</div><div>1 الاستكشاف</div><div>2 المتطلبات</div><div>3 التصميم</div><div>4 التنفيذ</div><div>5 الاختبار</div><div>6 التشغيل</div><div>7 الخارطة</div><div>الملاحق</div></div>
+          <div class="main">
+            <div class="h">توثيق نظام متابعة الحلقات</div>
+            <p class="lead">حالة المشروع في 25 ديسمبر 2026. النظام يعمل على بيانات وهمية، ولا مستخدمين حقيقيين بعد.</p>
+            <div class="kpis">
+              <div class="box"><b>43</b>طلب دمج</div><div class="box"><b>18</b>ترحيلاً</div>
+              <div class="box"><b>13</b>قراراً معمارياً</div><div class="box"><b>10</b>وحدات</div>
+            </div>
+            <div class="h2">حالة الفصول</div>
+            <table class="tbl"><tr><th>الفصل</th><th>ما يغطيه</th><th style="width:90px">التوثيق</th><th>الحالة</th></tr>
+              <tr><td>1 الاستكشاف</td><td>المركز والمشكلة والفجوات</td><td><div class="bar"><i style="width:20%"></i></div></td><td><span class="chip">يُكتب</span></td></tr>
+              <tr><td>2 المتطلبات</td><td>الأهداف والقصص والقواعد</td><td><div class="bar"><i style="width:70%"></i></div></td><td><span class="chip part">جزئي</span></td></tr>
+              <tr><td>3 التصميم</td><td>القرارات والبيانات والواجهات</td><td><div class="bar"><i style="width:60%"></i></div></td><td><span class="chip part">جزئي</span></td></tr>
+              <tr><td>4 التنفيذ</td><td>المراحل والترحيلات</td><td><div class="bar"><i style="width:40%"></i></div></td><td><span class="chip part">جزئي</span></td></tr>
+              <tr><td>5 الاختبار</td><td>الاختبارات والتحقق</td><td><div class="bar"><i style="width:30%"></i></div></td><td><span class="chip">يُكتب</span></td></tr>
+              <tr><td>6 التشغيل</td><td>النشر والمراقبة</td><td><div class="bar"><i style="width:50%"></i></div></td><td><span class="chip part">جزئي</span></td></tr>
+            </table>
+            <div class="h2">آخر القرارات</div>
+            <div class="box" style="margin-bottom:5px">ADR-0017 · نقاط التوسع <span class="chip ok">مقبول</span></div>
+            <div class="box">ADR-0016 · حدود الوحدات وملكية الجداول <span class="chip ok">مقبول</span></div>
+          </div>
+        </div>
+      </div>
+      <div class="verdict"><span class="score">6/10</span>
+        <ul><li class="p">يعطي المطوّر صورة سريعة عن حجم العمل وحالته.</li>
+        <li class="m">الأرقام تتقادم وتحتاج تحديثاً يدوياً في كل مرة.</li>
+        <li class="m">لا يحكي قصة المشروع ولا سبب وجوده.</li></ul></div>
+    </section>
+
+    <!-- 4 -->
+    <section>
+      <div class="name"><b>4</b> فهرس الكتاب</div>
+      <p class="q">ما كل الموضوعات، وأين أجد موضوعاً بعينه؟</p>
+      <div class="browser"><div class="chrome"><i></i><i></i><i></i></div>
+        <div class="top"><span class="m"></span>توثيق نظام متابعة الحلقات<span>الإصدار الثاني · 25 ديسمبر 2026</span></div>
+        <div class="body">
+          <div class="main">
+            <div class="eb">مركز الشفاء لتعليم القرآن الكريم · جبل حبشي، تعز</div>
+            <div class="h">توثيق نظام متابعة الحلقات</div>
+            <p class="lead">وثّقتُ المشروع في سبعة فصول وملاحق، بترتيب المراحل التي مرّ بها.</p>
+            <div class="h2">المحتويات</div>
+            <div class="book">
+              <div class="ch"><strong><span>1</span>الاستكشاف وفهم السياق</strong><ol><li>1.1 المركز</li><li>1.2 الهيكل التنظيمي</li><li>1.4 الوضع الحالي</li><li>1.5 المشكلة</li><li>1.6 تحليل الفجوات</li></ol></div>
+              <div class="ch"><strong><span>2</span>تحليل المتطلبات</strong><ol><li>2.2 الأهداف ومقاييس النجاح</li><li>2.3 النطاق</li><li>2.5 قصص المستخدمين</li><li>2.8 قواعد العمل</li><li>2.13 مصفوفة التتبع</li></ol></div>
+              <div class="ch"><strong><span>3</span>التصميم المعماري</strong><ol><li>3.2 المعمارية</li><li>3.3 سجل القرارات</li><li>3.5 تصميم البيانات</li><li>3.9 تجربة المستخدم</li></ol></div>
+              <div class="ch"><strong><span>4</span>التنفيذ</strong><ol><li>4.3 المراحل بالترتيب الزمني</li><li>4.4 تطور قاعدة البيانات</li><li>4.6 الديون التقنية</li></ol></div>
+              <div class="ch"><strong><span>5</span>الاختبار والجودة</strong><ol><li>5.1 استراتيجية الاختبار</li><li>5.6 التحقق مع المستخدمين</li></ol></div>
+              <div class="ch"><strong><span>6</span>النشر والتشغيل</strong><ol><li>6.2 النشر</li><li>6.4 الترحيل قبل الدمج</li><li>6.5 المراقبة</li></ol></div>
+              <div class="ch"><strong><span>7</span>الحالة وخارطة الطريق</strong><ol><li>7.1 ما اكتمل</li><li>7.3 الرؤية المستقبلية</li></ol></div>
+              <div class="ch"><strong><span>—</span>الملاحق</strong><ol><li>المسرد · المعرّفات · المراجع</li></ol></div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="verdict"><span class="score">7/10</span>
+        <ul><li class="p">كل موضوع ظاهر في صفحة واحدة، ومناسب للطباعة.</li>
+        <li class="p">مألوف لمن يقرأ الوثائق الهندسية.</li>
+        <li class="m">لا يقول ما المشروع ولا ما المشكلة قبل الفهرس.</li></ul></div>
+    </section>
+
+  </div>
+</div>
+</body>
+</html>

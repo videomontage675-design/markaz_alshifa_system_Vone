@@ -80,13 +80,13 @@ description: Use when analyzing software requirements, designing or updating arc
 
 ## قواعد مخططات هذا المستودع
 
-عند العمل في هذا المستودع، اتبع [فهرس المعمارية](../../../architecture/README.md)، و[فهرس ADR](../../../architecture/ADR/README.md)، و[دليل الهوية البصرية](../../../architecture/_visual-system/diagram-style-guide.md)، و[tokens.css](../../../architecture/_visual-system/tokens.css).
+عند العمل في هذا المستودع، اتبع [فهرس المعمارية](../../../docs/03-design/README.md)، و[فهرس ADR](../../../docs/03-design/ADR/README.md)، و[دليل الهوية البصرية](../../../docs/_assets/visual-system/diagram-style-guide.md)، و[tokens.css](../../../docs/_assets/visual-system/tokens.css).
 
-- احفظ المخطط داخل `HLD/diagrams/` أو `LLD/diagrams/` بحسب مستواه؛ واحفظ مصدره بجانب نسخته المعروضة.
+- احفظ المخطط داخل `docs/03-design/HLD/diagrams/` أو `docs/03-design/LLD/diagrams/` بحسب مستواه؛ واحفظ مصدره بجانب نسخته المعروضة.
 - استخدم SVG قابلًا للتحرير للمخططات البنيوية، وMermaid لمخططات Sequence وERD وState، ما لم يقرر المشروع خلاف ذلك.
 - طبّق دلالات الألوان والأشكال والموصلات والخط العربي المحددة في دليل الهوية. لا تستخدم اللون للزينة.
 - اجعل النص العربي RTL واضحًا، ولا يقل عن الحد الأدنى المحدد في الدليل. سمّ كل سهم بفعل أو بروتوكول ذي معنى.
-- صَيّر SVG بالأداة الموجودة `architecture/_visual-system/tools/render.mjs`، بعد التحقق من توفر Chrome أو Edge. لا تفترض أن هذه الأداة تصيّر Mermaid.
+- صَيّر SVG بالأداة الموجودة `docs/_assets/visual-system/tools/render.mjs`، بعد التحقق من توفر Chrome أو Edge. لا تفترض أن هذه الأداة تصيّر Mermaid.
 - استخدم أداة Mermaid الموجودة فعليًا في بيئة المشروع لمعاينة Mermaid؛ لا تضف تبعية أو أداة جديدة دون حاجة وموافقة مناسبة.
 
 مثال تسمية:

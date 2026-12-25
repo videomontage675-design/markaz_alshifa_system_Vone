@@ -1,0 +1,160 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Testing and quality · Halaqat Tracker Documentation</title>
+<link rel="stylesheet" href="../../_assets/visual-system/tokens.css">
+<link rel="stylesheet" href="../assets/site.css">
+<link rel="alternate" hreflang="ar" href="../05-testing.html">
+</head>
+<body>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="i-home" viewBox="0 0 24 24"><path d="M15 21v-8a1 1 0 0 0-1-1h-4a1 1 0 0 0-1 1v8"/><path d="M3 10a2 2 0 0 1 .709-1.528l7-5.999a2 2 0 0 1 2.582 0l7 5.999A2 2 0 0 1 21 10v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></symbol>
+  <symbol id="i-compass" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="m16.24 7.76-1.804 5.411a2 2 0 0 1-1.265 1.265L7.76 16.24l1.804-5.411a2 2 0 0 1 1.265-1.265z"/></symbol>
+  <symbol id="i-clipboard" viewBox="0 0 24 24"><rect width="8" height="4" x="8" y="2" rx="1"/><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/><path d="M12 11h4"/><path d="M12 16h4"/><path d="M8 11h.01"/><path d="M8 16h.01"/></symbol>
+  <symbol id="i-drafting" viewBox="0 0 24 24"><path d="m12.99 6.74 1.93 3.44"/><path d="M19.136 12a10 10 0 0 1-14.271 0"/><path d="m21 21-2.16-3.84"/><path d="m3 21 8.02-14.26"/><circle cx="12" cy="5" r="2"/></symbol>
+  <symbol id="i-code" viewBox="0 0 24 24"><path d="m18 16 4-4-4-4"/><path d="m6 8-4 4 4 4"/><path d="m14.5 4-5 16"/></symbol>
+  <symbol id="i-flask" viewBox="0 0 24 24"><path d="M14 2v6a2 2 0 0 0 .245.96l5.51 10.08A2 2 0 0 1 18 22H6a2 2 0 0 1-1.755-2.96l5.51-10.08A2 2 0 0 0 10 8V2"/><path d="M6.453 15h11.094"/><path d="M8.5 2h7"/></symbol>
+  <symbol id="i-server" viewBox="0 0 24 24"><rect width="20" height="8" x="2" y="2" rx="2"/><rect width="20" height="8" x="2" y="14" rx="2"/><path d="M6 6h.01"/><path d="M6 18h.01"/></symbol>
+  <symbol id="i-map" viewBox="0 0 24 24"><path d="M14.106 5.553a2 2 0 0 0 1.788 0l3.659-1.83A1 1 0 0 1 21 4.619v12.764a1 1 0 0 1-.553.894l-4.553 2.277a2 2 0 0 1-1.788 0l-4.212-2.106a2 2 0 0 0-1.788 0l-3.659 1.83A1 1 0 0 1 3 19.381V6.618a1 1 0 0 1 .553-.894l4.553-2.277a2 2 0 0 1 1.788 0z"/><path d="M15 5.764v15"/><path d="M9 3.236v15"/></symbol>
+  <symbol id="i-book" viewBox="0 0 24 24"><path d="M12 7v14"/><path d="M3 18a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h5a4 4 0 0 1 4 4 4 4 0 0 1 4-4h5a1 1 0 0 1 1 1v13a1 1 0 0 1-1 1h-6a3 3 0 0 0-3 3 3 3 0 0 0-3-3z"/></symbol>
+  <symbol id="i-alert" viewBox="0 0 24 24"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3"/><path d="M12 9v4"/><path d="M12 17h.01"/></symbol>
+  <symbol id="i-check" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="m9 12 2 2 4-4"/></symbol>
+  <symbol id="i-info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4"/><path d="M12 8h.01"/></symbol>
+  <symbol id="i-inbox" viewBox="0 0 24 24"><polyline points="22 12 16 12 14 15 10 15 8 12 2 12"/><path d="M5.45 5.11 2 12v6a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-6l-3.45-6.89A2 2 0 0 0 16.76 4H7.24a2 2 0 0 0-1.79 1.11z"/></symbol>
+  <symbol id="i-package" viewBox="0 0 24 24"><path d="M11 21.73a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73z"/><path d="M12 22V12"/><polyline points="3.29 7 12 12 20.71 7"/><path d="m7.5 4.27 9 5.15"/></symbol>
+  <symbol id="i-arrow" viewBox="0 0 24 24"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></symbol>
+  <symbol id="i-pen" viewBox="0 0 24 24"><path d="M12 20h9"/><path d="M16.376 3.622a1 1 0 0 1 3.002 3.002L7.368 18.635a2 2 0 0 1-.855.506l-2.872.838a.5.5 0 0 1-.62-.62l.838-2.872a2 2 0 0 1 .506-.854z"/></symbol>
+  <symbol id="i-lock" viewBox="0 0 24 24"><rect width="18" height="11" x="3" y="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></symbol>
+  <symbol id="i-phone" viewBox="0 0 24 24"><rect width="14" height="20" x="5" y="2" rx="2" ry="2"/><path d="M12 18h.01"/></symbol>
+  <symbol id="i-database" viewBox="0 0 24 24"><ellipse cx="12" cy="5" rx="9" ry="3"/><path d="M3 5V19A9 3 0 0 0 21 19V5"/><path d="M3 12A9 3 0 0 0 21 12"/></symbol>
+  <symbol id="i-users" viewBox="0 0 24 24"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></symbol>
+</svg>
+
+<header class="topbar">
+  <a class="brand" href="index.html">
+    <span class="mark"><svg class="icon"><use href="#i-book"/></svg></span>
+    Halaqat Tracker Documentation
+  </a>
+  <span class="meta">Last updated 25 Dec 2026</span>
+  <a class="lang" href="../05-testing.html" hreflang="ar" lang="ar">العربية</a>
+</header>
+
+<div class="layout">
+  <nav class="sidebar" aria-label="Documentation chapters">
+    <h2>Chapters</h2>
+    <ol>
+      <li><a href="index.html"><svg class="icon"><use href="#i-home"/></svg> Home</a></li>
+      <li><a href="01-discovery.html"><span class="num">1</span> Discovery and context</a></li>
+      <li><a href="02-requirements.html"><span class="num">2</span> Requirements analysis</a></li>
+      <li><a href="03-design.html"><span class="num">3</span> System design</a></li>
+      <li><a href="04-implementation.html"><span class="num">4</span> Implementation</a></li>
+      <li><a href="05-testing.html" aria-current="page"><span class="num">5</span> Testing and quality</a><ol class="toc"><li><a href="#s1"><span class="n">5.1</span>Test strategy</a></li><li><a href="#s2"><span class="n">5.2</span>Vitest tests</a></li><li><a href="#s3"><span class="n">5.3</span>Screen tests for every role</a></li><li><a href="#s4"><span class="n">5.4</span>Architecture and security tests</a></li><li><a href="#s5"><span class="n">5.5</span>Continuous integration</a></li><li><a href="#s6"><span class="n">5.6</span>Validation with users</a></li><li><a href="#s7"><span class="n">5.7</span>Quality today and the gaps</a></li></ol></li>
+      <li><a href="06-operations.html"><span class="num">6</span> Deployment and operations</a></li>
+      <li><a href="07-status.html"><span class="num">7</span> Status and roadmap</a></li>
+      <li><a href="08-appendices.html"><span class="num">—</span> Appendices</a></li>
+    </ol>
+  </nav>
+
+  <main>
+    <article class="wrap chapter">
+
+<p class="eyebrow">Chapter 5 · As of 25 December 2026</p>
+<h1>Testing and quality</h1>
+<p class="lead">This chapter covers how I make sure the system works: what I test and where, how CI checks every pull request, and what I haven't verified yet. I keep what the tests prove separate from what only a real user can prove.</p>
+<dl class="facts">
+  <div><dt>Tests</dt><dd>399 for rules and server · 36 for screens</dd></div>
+  <div><dt>CI</dt><dd>101 runs since 5 December, all green</dd></div>
+  <div><dt>Validation with users</dt><dd>Session designed, not yet run</dd></div>
+</dl>
+
+<h2 id="s1"><span class="n">5.1</span>Test strategy</h2>
+<div class="prose"><p>I test each rule where it's written. The rules for memorization, attendance and weeks live in the rules package, so they're tested there with no database and no browser. Anything that goes through the database, like locking on submission or approving the month, I test on the server against in-memory PGlite: real PostgreSQL with the same migrations. And what the user sees, I test in a real browser that presses the buttons.</p></div>
+<figure class="dia"><div class="pyr"><div class="lv ext" style="--w:52%"><b>Screens</b><span class="ct">36</span><small>Playwright · a phone-sized browser on a copy seeded fresh every run</small></div><div class="lv sys" style="--w:76%"><b>Server with the database</b><span class="ct">212</span><small>Vitest · routes and SQL on PGlite, plus the architecture checks</small></div><div class="lv data" style="--w:100%"><b>Rules and screen logic</b><span class="ct">187</span><small>Vitest · pure functions, no database or browser: 96 for the rules and 91 for screen logic</small></div></div><figcaption><b>Figure <bdi dir="ltr">5-1</bdi></b>The test layers and the number of tests in each on <code>main</code>.</figcaption></figure>
+<div class="prose"><p>My server layer is bigger than the usual pyramid's base, and that's on purpose. Most of what goes wrong in this system happens where the rules meet the data: an ambiguous Excel file, a locked sheet, a supervisor asking for a branch that isn't theirs. So that's where I put the tests.</p>
+<p>Three habits run through all the tests:</p>
+<ul>
+  <li><strong>Each test name is an Arabic sentence describing the behavior</strong>, and it cites the rule it protects, such as “a submitted sheet is locked, and the edit request reaches the director”.</li>
+  <li><strong>Time is fixed.</strong> Tests that depend on the date pin it, for example to Saturday 5 December 2026, so nothing passes today and fails tomorrow.</li>
+  <li><strong>The data is always made up</strong>, and every run starts from a fresh database.</li>
+</ul></div>
+
+<h2 id="s2"><span class="n">5.2</span>Vitest tests</h2>
+<div class="prose"><p>399 tests in 38 files, all run by <code>npm test</code> in about 40 seconds on my machine. I run them from PowerShell, because Git Bash writes the drive letter in uppercase and every file fails.</p></div>
+<h3>The rules package: 96 tests in 6 files</h3>
+<div class="table-wrap"><table class="data"><thead><tr><th>File</th><th>What it checks</th><th>Tests</th></tr></thead><tbody><tr><td><code>flow.test.ts</code></td><td>Pre-filling and “no change”, the expected week, exceptions before submission, the derived month, completed juz’, and the submission deadline</td><td>39</td></tr><tr><td><code>domain.test.ts</code></td><td>Mushaf data, name normalization and duplicate detection, the week calendar, the memorization format, record validation, attendance and drop-outs, and verse numbers</td><td>31</td></tr><tr><td><code>period.test.ts</code></td><td>Report periods (R25) and how a week is shown (R26)</td><td>9</td></tr><tr><td><code>extension.test.ts</code></td><td>Effective permissions and the position-unit registry (ADR-0017)</td><td>7</td></tr><tr><td><code>insights.test.ts</code></td><td>Statistics ratios, and what needs the director's attention in the monthly report</td><td>7</td></tr><tr><td><code>report-doc.test.ts</code></td><td>The report document</td><td>3</td></tr></tbody></table></div>
+<h3>The server: 212 tests in 17 files</h3>
+<div class="prose"><p>Each file builds the whole server on a fresh PGlite database, migrates and seeds it, then sends HTTP requests the way the phone does:</p></div>
+<div class="table-wrap"><table class="data"><thead><tr><th>File</th><th>What it checks</th><th>Tests</th></tr></thead><tbody><tr><td><code>excel-import.test.ts</code></td><td>Every case of accepting or rejecting a week file (S-04): no ambiguous file gets in, and nothing is saved before confirmation</td><td>33</td></tr><tr><td><code>workflow.test.ts</code></td><td>The full paths from entry to report, M1 to M4</td><td>27</td></tr><tr><td><code>management.test.ts</code></td><td>Management figures, approving the month in one go, reminders and the student record</td><td>23</td></tr><tr><td><code>boundaries.test.ts</code></td><td>Module boundaries and extension points (<a href="#s4">section 5.4</a>)</td><td>20</td></tr><tr><td><code>week-lock.test.ts</code></td><td>Locking on submission (R16), edit requests (R20), and the monthly report without supervisor approval (R21)</td><td>13</td></tr><tr><td><code>api.test.ts</code></td><td>Migrations, sign-in and sessions</td><td>12</td></tr><tr><td><code>auth-hardening.test.ts</code></td><td>Sign-in attempt limits and temporary passwords (<a href="#s4">section 5.4</a>)</td><td>12</td></tr><tr><td><code>extension-points.test.ts</code></td><td>The four extension scenarios (<a href="#s4">section 5.4</a>)</td><td>11</td></tr><tr><td><code>routes.test.ts</code></td><td>Sign-in, the branch, the week sheet, alerts and push subscriptions</td><td>10</td></tr><tr><td><code>monitoring.test.ts</code></td><td>Recording failures and rejections, and what only the admin sees</td><td>10</td></tr><tr><td><code>launch.test.ts</code></td><td>Each branch's start (R27): a branch isn't counted and can't submit before it</td><td>9</td></tr><tr><td><code>announcements.test.ts</code></td><td>Manual notices: who sends, to whom, and who sees who has read them</td><td>8</td></tr><tr><td><code>ayah.test.ts</code></td><td>Verse numbers from submission to statistics, and accepting an app that hasn't updated</td><td>5</td></tr><tr><td><code>daily.test.ts</code></td><td>The teacher's daily attendance and recitation</td><td>5</td></tr><tr><td><code>db-access.test.ts</code></td><td>Public database access is closed (<a href="#s4">section 5.4</a>)</td><td>5</td></tr><tr><td><code>enrollment-and-roster.test.ts</code></td><td>The enrollment date, and a first roster from a file that isn't the system template</td><td>5</td></tr><tr><td><code>pilot-reset.test.ts</code></td><td>Wiping the pilot's data without touching anything else</td><td>4</td></tr></tbody></table></div>
+<h3>Screen logic: 91 tests in 15 files</h3>
+<div class="prose"><p>I don't test the React components themselves. I move every decision out of the screen into a function in <code>apps/web/src/lib/</code> and test that on its own: which period to show, what the supervisor has waiting, when to apply an update. The largest:</p></div>
+<div class="table-wrap"><table class="data"><thead><tr><th>File</th><th>What it checks</th><th>Tests</th></tr></thead><tbody><tr><td><code>entry.test.ts</code></td><td>Choosing the surah, and the entry card</td><td>16</td></tr><tr><td><code>stats.test.ts</code></td><td>Statistics periods and their titles on the sheet</td><td>15</td></tr><tr><td><code>ops.test.ts</code></td><td>The system-health line, and operation names in the audit log</td><td>10</td></tr><tr><td><code>insights.test.ts</code></td><td>The center's rate, and the change from the previous period</td><td>9</td></tr><tr><td><code>update.test.ts</code></td><td>When to apply an app update without losing an entry</td><td>6</td></tr></tbody></table></div><div class="prose"><p>The other ten are smaller: setup readiness, the sheet's status, home sections, the students and circles pages, sync, daily storage on the device, the suggested recitation start, the sheet after submission, and the daily phrase.</p></div>
+
+<h2 id="s3"><span class="n">5.3</span>Screen tests for every role</h2>
+<div class="prose"><p>With Playwright I start the front end and the server together, then a Chromium browser the size of a Pixel 7, set to Arabic and the Aden time zone, presses the buttons the way a user would. The server runs on its own port with a PGlite database that's deleted and re-seeded before every run, so it never touches another database. The tests run one after another, because each builds on what the one before it changed.</p></div>
+<div class="table-wrap"><table class="data"><thead><tr><th>File</th><th>Role</th><th>Tests</th><th>What it covers</th></tr></thead><tbody><tr><td><code>0-every-screen</code></td><td>Supervisor, director, admin</td><td>3</td><td>Follows every link from home and opens each kind of screen once; fails on a code error or a “page not found”</td></tr><tr><td><code>1-supervisor</code></td><td>Supervisor</td><td>9</td><td>Sign-in, filtering circles, entering and submitting a week, the lock and edit request, submitting offline, being kept out of admin pages and other branches, reports, students, sign-out</td></tr><tr><td><code>2-manager</code></td><td>Director</td><td>8</td><td>Reminders, statistics and export, students, submission tracking, approving and returning the monthly report, reports, branch starts, being kept out of setup</td></tr><tr><td><code>3-admin</code></td><td>Admin</td><td>8</td><td>Adding a branch, a teacher, a circle and a supervisor who then signs in; settings and the grade scale; first rosters; being kept out of statistics</td></tr><tr><td><code>4-edit-flow</code></td><td>Supervisor and director</td><td>1</td><td>The whole edit-request journey in two sessions at once: submit, request, allow, edit, submit</td></tr><tr><td><code>5-more-cases</code></td><td>Supervisor, director, admin</td><td>6</td><td>An Excel file that isn't the template, an edited file that locks the sheet, notebook order and transfers, admin edits, a supervisor's password, and “approve them all”</td></tr><tr><td><code>6-teacher-daily</code></td><td>Teacher</td><td>1</td><td>Saves attendance and recitation offline, then syncs them when back online</td></tr></tbody></table></div><div class="prose"><p>I don't fake going offline with a function: I actually cut the browser's network, bring it back, and check that what was saved on the device reached the server. When a test fails, a screenshot and a trace of every step are kept.</p></div>
+
+<h2 id="s4"><span class="n">5.4</span>Architecture and security tests</h2>
+<div class="prose"><p>Some decisions are only protected by a test. A rule like “no module writes to a table it doesn't own” can break with one line and nobody would notice, so I wrote a fitness check that reads the code as text and fails on the first violation.</p></div>
+<h3>Module boundaries: <code>boundaries.test.ts</code></h3>
+<div class="table-wrap"><table class="data"><thead><tr><th>Group</th><th>What it prevents</th><th>Tests</th></tr></thead><tbody><tr><td>Table ownership</td><td>A table with no owner or two, a module writing to another's table, the read module writing anything</td><td>5</td></tr><tr><td>Import direction</td><td>Importing from inside another module except through <code>index.ts</code>, the application layer knowing HTTP, the rules package depending on anything else, screens importing from the server</td><td>7</td></tr><tr><td>Extension points</td><td>Asking about a role by name instead of a permission, a business module calling notifications directly, position columns outside their adapter</td><td>6</td></tr><tr><td>Single responsibility</td><td>The composition root querying anything but the health check, a file over 400 lines</td><td>2</td></tr></tbody></table></div><div class="prose"><p>One of these tests checks that the check itself can see table writes, so it can't pass by being blind.</p></div>
+<h3>Extension points: <code>extension-points.test.ts</code></h3>
+<div class="prose"><p>It runs the four ADR-0017 scenarios without opening a file in the week, month or students modules: a new notification channel, granting or revoking a permission through data, a new role such as an “exams supervisor”, and position units. If any of them ever needs a business module changed, the promise I built version 2 on is broken.</p></div>
+<h3>Public database access: <code>db-access.test.ts</code></h3>
+<div class="prose"><p>It simulates a new Supabase project inside PGlite: it creates the <code>anon</code> and <code>authenticated</code> roles with the privileges Supabase grants on every new table, then runs the migrations. It then checks that every table has row-level security, that a table added later isn't opened to those roles automatically, and that the server still works.</p></div>
+<h3>Sign-in: <code>auth-hardening.test.ts</code> and <code>routes.test.ts</code></h3>
+<div class="prose"><ul>
+  <li>After five failed attempts sign-in is refused even with the right password, and the lock ends after fifteen minutes. Ten spaced-out failures in a row lock it for an hour.</li>
+  <li>An unknown username is treated like a real one: same message, same lock, so an attacker can't tell which names exist.</li>
+  <li>Thirty attempts from one address across different names lock that address.</li>
+  <li>Attempts are written to the security log without the password.</li>
+  <li>Someone with a temporary password can do nothing except see their account, change it, and sign out; an expired one is refused with a clear message.</li>
+</ul></div>
+<div class="note warn"><svg class="icon"><use href="#i-alert"/></svg><p style="margin:0">The rule is that every new route comes with a test for the allowed case and one for the forbidden case. But nothing enforces it automatically yet: a new route could be merged without a 403 test if I missed it in review.</p></div>
+
+<h2 id="s5"><span class="n">5.5</span>Continuous integration</h2>
+<div class="prose"><p>On every pull request and every push to <code>main</code>, GitHub Actions runs two jobs in parallel on Node 22. A pull request is merged only when both pass:</p></div>
+<figure class="dia"><div class="tiers" style="gap:12px"><div class="tier"><h4>Job 1: <code>check</code> · about a minute</h4><div class="flow"><div class="node ext"><b>Install</b><span>npm ci</span></div><span class="arrow" aria-hidden="true"><svg class="icon"><use href="#i-arrow"/></svg></span><div class="node sys"><b>Type check</b><span>The three packages and the screen tests</span></div><span class="arrow" aria-hidden="true"><svg class="icon"><use href="#i-arrow"/></svg></span><div class="node data"><b>Vitest</b><span>399 tests</span></div><span class="arrow" aria-hidden="true"><svg class="icon"><use href="#i-arrow"/></svg></span><div class="node sys"><b>Build</b><span>Server and front end</span></div></div></div><div class="tier"><h4>Job 2: <code>e2e</code> · about three minutes</h4><div class="flow"><div class="node ext"><b>Install</b><span>npm ci</span></div><span class="arrow" aria-hidden="true"><svg class="icon"><use href="#i-arrow"/></svg></span><div class="node sys"><b>Install Chromium</b></div><span class="arrow" aria-hidden="true"><svg class="icon"><use href="#i-arrow"/></svg></span><div class="node data"><b>Playwright</b><span>36 tests</span></div><span class="arrow" aria-hidden="true"><svg class="icon"><use href="#i-arrow"/></svg></span><div class="node out"><b>Only on failure</b><span>Screenshots and traces, kept 7 days</span></div></div></div></div><figcaption><b>Figure <bdi dir="ltr">5-2</bdi></b>The two CI jobs in <code>.github/workflows/ci.yml</code>. Times are from the last run on <code>main</code>, 23 December.</figcaption></figure>
+<div class="prose"><p>CI started with the first job alone; I added the screen-test job in #29 on 15 December. The repository is public, so CI prints no secrets and only has permission to read the contents. Since 5 December GitHub has recorded 101 runs, 59 for pull requests and 42 for pushes to <code>main</code>, and every one passed without a re-run.</p>
+<p>When a pull request is merged into <code>main</code>, another job builds the front end and publishes it to GitHub Pages. Chapter 6 covers deployment.</p></div>
+
+<h2 id="s6"><span class="n">5.6</span>Validation with users</h2>
+<div class="prose"><p>The tests prove the system does what I decided. They don't prove that what I decided is right: that a supervisor finds her circle without help, or that the director can tell within ten seconds whether the center needs her. So I designed a validation session with two real users.</p></div>
+<div class="table-wrap"><table class="data"><thead><tr><th>Item</th><th>Design</th></tr></thead><tbody><tr><td>Participants</td><td>One supervisor and the director</td></tr><tr><td>Setting</td><td>A local test copy, a separate account for each role, made-up data only</td></tr><tr><td>Tasks</td><td>Six for the supervisor, from opening a circle to submitting and going offline; seven for the director, from tracking to approval and privacy</td></tr><tr><td>Kinds of answer</td><td>Open answers, a choice between options, a likelihood estimate from 0 to 100, and direct observation of the task</td></tr></tbody></table></div><div class="prose"><p>I phrase each question as a task, and I record the answer before explaining anything. I collect the likelihood estimates to learn how confident the user feels, not to treat them as measurements.</p></div>
+<h3>What the session measures</h3>
+<div class="table-wrap"><table class="data"><thead><tr><th>Task</th><th>What I measure</th></tr></thead><tbody><tr><td>A supervisor finds a circle and enters 20 students</td><td>Seconds, errors, success</td></tr><tr><td>A supervisor finds a mistake, fixes it and submits</td><td>Seconds, errors, success</td></tr><tr><td>A supervisor understands the connection, save and submit status</td><td>A correct answer before and after explaining</td></tr><tr><td>The director spots that she needs to step in</td><td>Within 10 seconds, and how accurate she is</td></tr><tr><td>The director reaches the late branch and circle</td><td>Taps, seconds, success</td></tr><tr><td>The director approves or returns a mock report</td><td>Seconds, errors, whether the warning works</td></tr></tbody></table></div>
+<h3>When I stop the session</h3>
+<div class="prose"><p>I stop the session, without changing the interface mid-way, if the supervisor can't finish a circle in five minutes, if the director makes a wrong call because of unclear wording, if either fears her data is lost, if she can't tell how to go back, or if the director bases a decision on a number whose basis isn't shown. The session ends with a clear decision: approve, change wording, change order, change a component, or run another session.</p></div>
+<div class="note warn"><svg class="icon"><use href="#i-alert"/></svg><p style="margin:0">I haven't run this session yet. I wrote it on 6 December against the version 1 screens, and some of what it asks about has changed since, such as the “no change for all” button and the local copy's port. I'll update its questions for the current screens before running it.</p></div>
+<div class="prose"><p>The full session script is in <a href="../../05-testing/user-verification-session.md">the validation session</a> (Arabic).</p></div>
+
+<h2 id="s7"><span class="n">5.7</span>Quality today and the gaps</h2>
+<h3>What I trust</h3>
+<div class="prose"><ul>
+  <li>The rules for memorization, attendance and weeks are tested where they're written.</li>
+  <li>Every case of accepting or rejecting an Excel file has a test, so no sheet gets locked by an ambiguous file.</li>
+  <li>Module boundaries can't erode silently, and the four extension points work without opening the business modules.</li>
+  <li>Public access to the database is closed, and a test that simulates Supabase proves it.</li>
+  <li>Saving offline and then syncing is exercised in a real browser for both the supervisor and the teacher.</li>
+  <li>CI has never failed on <code>main</code>.</li>
+</ul></div>
+<h3>The gaps</h3>
+<div class="prose"><p>Ordered by their effect on running the system with real users:</p></div>
+<div class="table-wrap"><table class="data"><thead><tr><th>Gap</th><th>Effect</th><th>What it needs</th></tr></thead><tbody><tr><td>The validation session hasn't run</td><td>Interface decisions come from my judgment and the UI research, not from a user</td><td>Update the questions for the current screens, then run it</td></tr><tr><td>The teacher role has one screen test and isn't in the every-screen walk</td><td>A broken teacher screen could get through without anything failing</td><td>Add the teacher account to the walk, and tests for its pages</td></tr><tr><td>Nothing ensures every route has a forbidden test</td><td>A new route could be merged without a 403 test</td><td>A fitness check that matches routes to tests</td></tr><tr><td>Screens are tested only in Chromium emulating a phone</td><td>Safari on iPhone isn't tested, nor a real low-end phone</td><td>The pilot on supervisors' own phones</td></tr><tr><td>No performance or load testing</td><td>The Vercel function limit is 30 seconds, and it hasn't been tried with a large Excel file</td><td>Time a large sheet upload on the deployed copy</td></tr><tr><td>No coverage measurement</td><td>I don't know which parts of the code no test reaches</td><td>Turn on coverage in Vitest, without enforcing a percentage</td></tr><tr><td>No automated accessibility check</td><td>Color contrast and touch-target sizes are checked by eye</td><td>An axe check inside the screen tests</td></tr><tr><td>No <code>npm audit</code> or secret scanning in CI</td><td>A vulnerable library or a secret written by mistake could get through</td><td>Two steps in the first job (<a href="03-design.html#s8">section 3.8</a>)</td></tr></tbody></table></div>
+
+<nav class="pager" aria-label="Chapter navigation">
+  <a href="04-implementation.html"><small>Previous</small><b>4 · Implementation</b></a>
+  <a class="next" href="06-operations.html"><small>Next</small><b>6 · Deployment and operations</b></a>
+</nav>
+<footer class="foot">
+  <span>Sources: <a href="../../05-testing/user-verification-session.md">validation session</a> (Arabic) · <code>.github/workflows/ci.yml</code> · <code>playwright.config.ts</code> · GitHub Actions history</span>
+  <span>Figures from a full Vitest run on <code>main</code>, 25 December 2026</span>
+</footer>
+
+    </article>
+  </main>
+</div>
+</body>
+</html>

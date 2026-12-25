@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Status and roadmap · Halaqat Tracker Documentation</title>
+<link rel="stylesheet" href="../../_assets/visual-system/tokens.css">
+<link rel="stylesheet" href="../assets/site.css">
+<link rel="alternate" hreflang="ar" href="../07-status.html">
+</head>
+<body>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="i-home" viewBox="0 0 24 24"><path d="M15 21v-8a1 1 0 0 0-1-1h-4a1 1 0 0 0-1 1v8"/><path d="M3 10a2 2 0 0 1 .709-1.528l7-5.999a2 2 0 0 1 2.582 0l7 5.999A2 2 0 0 1 21 10v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></symbol>
+  <symbol id="i-compass" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="m16.24 7.76-1.804 5.411a2 2 0 0 1-1.265 1.265L7.76 16.24l1.804-5.411a2 2 0 0 1 1.265-1.265z"/></symbol>
+  <symbol id="i-clipboard" viewBox="0 0 24 24"><rect width="8" height="4" x="8" y="2" rx="1"/><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/><path d="M12 11h4"/><path d="M12 16h4"/><path d="M8 11h.01"/><path d="M8 16h.01"/></symbol>
+  <symbol id="i-drafting" viewBox="0 0 24 24"><path d="m12.99 6.74 1.93 3.44"/><path d="M19.136 12a10 10 0 0 1-14.271 0"/><path d="m21 21-2.16-3.84"/><path d="m3 21 8.02-14.26"/><circle cx="12" cy="5" r="2"/></symbol>
+  <symbol id="i-code" viewBox="0 0 24 24"><path d="m18 16 4-4-4-4"/><path d="m6 8-4 4 4 4"/><path d="m14.5 4-5 16"/></symbol>
+  <symbol id="i-flask" viewBox="0 0 24 24"><path d="M14 2v6a2 2 0 0 0 .245.96l5.51 10.08A2 2 0 0 1 18 22H6a2 2 0 0 1-1.755-2.96l5.51-10.08A2 2 0 0 0 10 8V2"/><path d="M6.453 15h11.094"/><path d="M8.5 2h7"/></symbol>
+  <symbol id="i-server" viewBox="0 0 24 24"><rect width="20" height="8" x="2" y="2" rx="2"/><rect width="20" height="8" x="2" y="14" rx="2"/><path d="M6 6h.01"/><path d="M6 18h.01"/></symbol>
+  <symbol id="i-map" viewBox="0 0 24 24"><path d="M14.106 5.553a2 2 0 0 0 1.788 0l3.659-1.83A1 1 0 0 1 21 4.619v12.764a1 1 0 0 1-.553.894l-4.553 2.277a2 2 0 0 1-1.788 0l-4.212-2.106a2 2 0 0 0-1.788 0l-3.659 1.83A1 1 0 0 1 3 19.381V6.618a1 1 0 0 1 .553-.894l4.553-2.277a2 2 0 0 1 1.788 0z"/><path d="M15 5.764v15"/><path d="M9 3.236v15"/></symbol>
+  <symbol id="i-book" viewBox="0 0 24 24"><path d="M12 7v14"/><path d="M3 18a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h5a4 4 0 0 1 4 4 4 4 0 0 1 4-4h5a1 1 0 0 1 1 1v13a1 1 0 0 1-1 1h-6a3 3 0 0 0-3 3 3 3 0 0 0-3-3z"/></symbol>
+  <symbol id="i-alert" viewBox="0 0 24 24"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3"/><path d="M12 9v4"/><path d="M12 17h.01"/></symbol>
+  <symbol id="i-check" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="m9 12 2 2 4-4"/></symbol>
+  <symbol id="i-info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4"/><path d="M12 8h.01"/></symbol>
+  <symbol id="i-inbox" viewBox="0 0 24 24"><polyline points="22 12 16 12 14 15 10 15 8 12 2 12"/><path d="M5.45 5.11 2 12v6a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-6l-3.45-6.89A2 2 0 0 0 16.76 4H7.24a2 2 0 0 0-1.79 1.11z"/></symbol>
+  <symbol id="i-package" viewBox="0 0 24 24"><path d="M11 21.73a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73z"/><path d="M12 22V12"/><polyline points="3.29 7 12 12 20.71 7"/><path d="m7.5 4.27 9 5.15"/></symbol>
+  <symbol id="i-arrow" viewBox="0 0 24 24"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></symbol>
+  <symbol id="i-pen" viewBox="0 0 24 24"><path d="M12 20h9"/><path d="M16.376 3.622a1 1 0 0 1 3.002 3.002L7.368 18.635a2 2 0 0 1-.855.506l-2.872.838a.5.5 0 0 1-.62-.62l.838-2.872a2 2 0 0 1 .506-.854z"/></symbol>
+  <symbol id="i-lock" viewBox="0 0 24 24"><rect width="18" height="11" x="3" y="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></symbol>
+  <symbol id="i-phone" viewBox="0 0 24 24"><rect width="14" height="20" x="5" y="2" rx="2" ry="2"/><path d="M12 18h.01"/></symbol>
+  <symbol id="i-database" viewBox="0 0 24 24"><ellipse cx="12" cy="5" rx="9" ry="3"/><path d="M3 5V19A9 3 0 0 0 21 19V5"/><path d="M3 12A9 3 0 0 0 21 12"/></symbol>
+  <symbol id="i-users" viewBox="0 0 24 24"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></symbol>
+</svg>
+
+<header class="topbar">
+  <a class="brand" href="index.html">
+    <span class="mark"><svg class="icon"><use href="#i-book"/></svg></span>
+    Halaqat Tracker Documentation
+  </a>
+  <span class="meta">Last updated 25 Dec 2026</span>
+  <a class="lang" href="../07-status.html" hreflang="ar" lang="ar">العربية</a>
+</header>
+
+<div class="layout">
+  <nav class="sidebar" aria-label="Documentation chapters">
+    <h2>Chapters</h2>
+    <ol>
+      <li><a href="index.html"><svg class="icon"><use href="#i-home"/></svg> Home</a></li>
+      <li><a href="01-discovery.html"><span class="num">1</span> Discovery and context</a></li>
+      <li><a href="02-requirements.html"><span class="num">2</span> Requirements analysis</a></li>
+      <li><a href="03-design.html"><span class="num">3</span> System design</a></li>
+      <li><a href="04-implementation.html"><span class="num">4</span> Implementation</a></li>
+      <li><a href="05-testing.html"><span class="num">5</span> Testing and quality</a></li>
+      <li><a href="06-operations.html"><span class="num">6</span> Deployment and operations</a></li>
+      <li><a href="07-status.html" aria-current="page"><span class="num">7</span> Status and roadmap</a><ol class="toc"><li><a href="#s1"><span class="n">7.1</span>What's done</a></li><li><a href="#s2"><span class="n">7.2</span>What's left in this version</a></li><li><a href="#s3"><span class="n">7.3</span>The future vision</a></li></ol></li>
+      <li><a href="08-appendices.html"><span class="num">—</span> Appendices</a></li>
+    </ol>
+  </nav>
+
+  <main>
+    <article class="wrap chapter">
+
+<p class="eyebrow">Chapter 7 · As of 25 December 2026</p>
+<h1>Status and roadmap</h1>
+<p class="lead">I close the documentation with three questions: what works today, what's left before teachers and supervisors use the system with real data, and what could come after the current version. Throughout, I keep what I've built apart from what has proven useful, because only real use can measure the second.</p>
+<dl class="facts">
+  <div><dt>Version 1 stories</dt><dd>All built, all tested</dd></div>
+  <div><dt>The four objectives</dt><dd>Not measured yet</dd></div>
+  <div><dt>Before real data</dt><dd>Five security controls not started</dd></div>
+</dl>
+
+<h2 id="s1"><span class="n">7.1</span>What's done</h2>
+<div class="prose"><p>In three weeks, from 5 to 23 December, I built everything in the version 1 scope, and added the teacher role, the extension points and the first stage of monitoring. This is what works on the live system, with made-up data:</p></div>
+<div class="table-wrap"><table class="data"><thead><tr><th>Area</th><th>What works</th><th>Evidence</th></tr></thead><tbody><tr><td>Setup and accounts</td><td>Branches, circles and teachers; accounts created by the admin; roles and permissions that change without a deploy</td><td><code>management</code>, <code>extension-points</code></td></tr><tr><td>Students</td><td>A unique number for each student, a warning for a duplicate name in a branch, transfers that keep the record, and statuses instead of deletion</td><td><code>enrollment-and-roster</code></td></tr><tr><td>The weekly sheet</td><td>From the screen or an Excel template, prefilled from the previous week; works offline; submitting locks it, and edits go through a request</td><td><code>workflow</code>, <code>excel-import</code>, <code>week-lock</code></td></tr><tr><td>The monthly report</td><td>Generated from the weeks with no extra entry; the director approves it or sends it back</td><td><code>workflow</code>, <code>management</code></td></tr><tr><td>Reports</td><td>A dashboard per branch, reports for any period, a donor report of totals only, and PDF and Excel export</td><td><code>api</code>, the director's screen tests</td></tr><tr><td>Notifications</td><td>An in-app inbox and phone alerts, plus manual notices whose sender sees who read them</td><td><code>announcements</code></td></tr><tr><td>The teacher role</td><td>Stages 1 to 6: scoped to their circles, daily attendance and recitation, memorization paths, and offline work</td><td><code>daily</code>, <code>ayah</code>, the teacher screen test</td></tr><tr><td>Branch rollout</td><td>A start per branch set by the director, the three states, and wiping the pilot data</td><td><code>launch</code>, <code>pilot-reset</code></td></tr><tr><td>Operations</td><td>Monitoring in its first stage, the audit log, and CI on every merge</td><td><code>monitoring</code>, 101 green runs</td></tr></tbody></table></div><div class="prose"><p>The last column names test files in <code>apps/api/test/</code>. Each area is covered in detail in its own chapter: requirements in <a href="02-requirements.html">chapter 2</a>, modules in <a href="03-design.html">chapter 3</a>, and the build stages in <a href="04-implementation.html">chapter 4</a>.</p></div>
+<h3>Built isn't the same as achieved</h3>
+<div class="prose"><p>I set four measurable objectives for version 1 (<a href="02-requirements.html">chapter 2</a>). Every story behind them is built, but code doesn't achieve an objective. That happens when supervisors actually submit their weeks and the director actually approves the month. So far, no one but me has used the system:</p></div>
+<div class="table-wrap"><table class="data"><thead><tr><th>Objective</th><th>Built</th><th>Achieved</th><th>How it's measured</th></tr></thead><tbody><tr><td>G-1 Know attendance without asking anyone</td><td><span class="badge done">Works</span></td><td><span class="badge vision">Measured in the pilot</span></td><td>Share of circles that submitted their week on time</td></tr><tr><td>G-2 The monthly report in an hour</td><td><span class="badge done">Works</span></td><td><span class="badge vision">Measured in the pilot</span></td><td>Time from the end of the month to the approved report</td></tr><tr><td>G-3 One correct number</td><td><span class="badge done">Works</span></td><td><span class="badge vision">Measured in the pilot</span></td><td>The register's count against a field count at the end of the pilot</td></tr><tr><td>G-4 Used without reminders</td><td><span class="badge done">Works</span></td><td><span class="badge vision">Measured in the pilot</span></td><td>Submission times, and asking supervisors how long it takes</td></tr></tbody></table></div>
+
+<h2 id="s2"><span class="n">7.2</span>What's left in this version</h2>
+<div class="prose"><p>I've arranged what's left into three gates. None is passed before the one ahead of it is complete, and none has a date, because the director decides when the branches start (<a href="06-operations.html#s7">section 6.7</a>):</p></div>
+<figure class="dia"><div class="flow labeled"><div class="node sys"><b>Before real data</b><span>Security, backups, and validation with users</span></div><span class="arrow" aria-hidden="true"><svg class="icon"><use href="#i-arrow"/></svg><em>then</em></span><div class="node data"><b>The Anaqib pilot</b><span>Measuring what my machine can't</span></div><span class="arrow" aria-hidden="true"><svg class="icon"><use href="#i-arrow"/></svg><em>if it works</em></span><div class="node ext"><b>The common start</b><span>Every branch with real data</span></div></div><figcaption><b>Figure <bdi dir="ltr">7-1</bdi></b>The gates left in the current version. Work that doesn't block the pilot, like the rest of the teacher plan, is built alongside it.</figcaption></figure>
+<h3>Gate 1: before real data</h3>
+<div class="table-wrap"><table class="data"><thead><tr><th>Item</th><th>Status</th><th>What's needed</th></tr></thead><tbody><tr><td>Encrypted daily backups, and a successful restore test</td><td><span class="badge need">Not started</span></td><td>Automatic backups outside Supabase, and the backup script committed to the repository</td></tr><tr><td>A separate database account for the server, apart from migrations and backups</td><td><span class="badge need">Not started</span></td><td>A second database account with fewer privileges for the server</td></tr><tr><td>Verifying the database's TLS certificate</td><td><span class="badge need">Not started</span></td><td>Supabase's certificate in the configuration instead of accepting any certificate</td></tr><tr><td>Security headers and a CSP</td><td><span class="badge need">Not started</span></td><td>Headers on the server, and a policy in the front end</td></tr><tr><td><code>npm audit</code> and secret scanning</td><td><span class="badge need">Not started</span></td><td>Two steps in CI</td></tr><tr><td>A forbidden-case test for every route</td><td><span class="badge part">Partial</span></td><td>A fitness check that compares routes with tests</td></tr><tr><td>Exporting text that looks like a formula</td><td><span class="badge part">Partial</span></td><td>A test that <code>=1+1</code> comes out as text</td></tr><tr><td>A second incident owner</td><td><span class="badge part">Partial</span></td><td>Someone other than me who knows the plan</td></tr><tr><td>The user validation session</td><td><span class="badge need">Not started</span></td><td>Update its questions for the current screens, then run it</td></tr></tbody></table></div><div class="note risk"><svg class="icon"><use href="#i-alert"/></svg><p style="margin:0">This gate alone is what keeps real data out. Nothing has started on the first five controls in the table; they're covered in detail in <a href="03-design.html#s8">section 3.8</a>.</p></div>
+<h3>Gate 2: the Anaqib pilot</h3>
+<div class="prose"><p>Some questions can't be answered by a test on my machine, because they depend on supervisors' phones, the village network and people's time. I'll measure them in the pilot:</p>
+<ul>
+  <li>Whether data stays on a supervisor's phone for a week offline, and whether alerts actually reach the phone, especially in Safari on an iPhone.</li>
+  <li>How long a large Excel upload takes on Vercel, where the function limit is 30 seconds.</li>
+  <li>A full cycle (submit, request an edit, send back, approve the month) done by the supervisors and the director, not by me.</li>
+  <li>A baseline for the four objectives: a supervisor's time per week, the time to produce the monthly report, and the register's student count against a head count.</li>
+  <li>The logs: I'll review them to make sure no student data has appeared in them.</li>
+</ul></div>
+<h3>Gate 3: the common start</h3>
+<div class="prose"><p>The shortest gate, and its tools are already built: a fresh backup and a restore test, then wiping the pilot's weekly data with <code>pilot:reset</code>, then the director sets each branch's start. The WhatsApp report keeps running alongside the system in every branch until the director declares the system's report official.</p></div>
+<h3>What gets built alongside the gates</h3>
+<div class="prose"><p>None of this blocks the pilot, but it belongs to the current version. First comes the rest of the teacher plan, and each stage is waiting on a decision from me before it can be written:</p></div>
+<div class="table-wrap"><table class="data"><thead><tr><th>Stage</th><th>What it adds</th><th>The decision it's waiting on</th></tr></thead><tbody><tr><td>7. Editing past records</td><td>An edit request for a record after its window, with the value before and after</td><td>How many days can a teacher edit directly? Do daily records show in reports before approval?</td></tr><tr><td>8. The circle calendar</td><td>Study days, holidays, the circle's hours, and their effect on attendance</td><td>Gregorian or Hijri? Does a holiday reduce the days or count as an excuse?</td></tr><tr><td>9. Term setup</td><td>A required screen at the start of a term: students, parents' numbers, prior memorization</td><td>A temporary password for a new teacher, or an activation link?</td></tr><tr><td>10. Student operations</td><td>Adding, transferring and changing a student's status from the teacher, queued offline</td><td>Does the teacher do these directly, or request approval?</td></tr><tr><td>11. Notifications and reports</td><td>Attendance complete, repeated absence, daily attendance rates</td><td>When does the attendance notice go out? Is WhatsApp sent by hand or through a paid provider?</td></tr><tr><td>12. Integration test</td><td>The whole role in one test, with network drops and repeated sends</td><td>—</td></tr></tbody></table></div><div class="prose"><p>Two more decisions sit in the same handoff: whether the recitation types are fixed or set by the admin, and which mushaf edition maps a page to its surah and ayah. All ten are in <a href="../../04-implementation/03-teacher-role-handoff.md">the teacher role handoff</a> (Arabic).</p>
+<p>After that comes the rest of what I logged as debt in <a href="04-implementation.html#s6">section 4.6</a>. The three that matter most:</p>
+<ul>
+  <li><strong>How daily records relate to the monthly report:</strong> what a teacher records each day doesn't reach the monthly report, because the month is built from the weekly sheets. This is a decision before it's code.</li>
+  <li><strong>Monitoring, stages 2 and 3:</strong> an alert that reaches the admin, a liveness check from outside the system, and a timer for missing sheets.</li>
+  <li><strong>Sync:</strong> downloading only what changed since last time instead of everything, before the center outgrows supervisors' phone data plans.</li>
+</ul></div>
+
+<h2 id="s3"><span class="n">7.3</span>The future vision</h2>
+<div class="prose"><p>Before version 1, I wrote the center's full vision document, which is far larger than what I built. When I set the version 1 scope I left much of it out (<a href="01-discovery.html#s8">section 1.8</a>), and I decided not to add special extension points for it: keeping the design modular would be enough not to block it later. Here I bring together four of those items, the ones closest to the center's daily work. All four are vision, not requirements: no one has approved any of them, and nothing has been built for them except one status, which I mention under the first item.</p></div>
+<h3>Advanced memorizers and the completion cycle</h3>
+<div class="prose"><p>Students close to completing the Quran follow a separate track at the center, overseen by a supervisor of advanced memorizers. A student hasn't completed the Quran just by reaching the end of the mushaf, only once their memorization has been verified and approved. The document wants the annual report to count completions from that approval alone:</p></div>
+<figure class="dia"><div class="flow labeled"><div class="node ext"><b>Regular or advanced</b><span>in their circle</span></div><span class="arrow" aria-hidden="true"><svg class="icon"><use href="#i-arrow"/></svg></span><div class="node sys"><b>Close to completion</b><span>with their own supervisor</span></div><span class="arrow" aria-hidden="true"><svg class="icon"><use href="#i-arrow"/></svg></span><div class="node sys"><b>Finished memorizing</b><span>awaiting verification</span></div><span class="arrow" aria-hidden="true"><svg class="icon"><use href="#i-arrow"/></svg><em>verified</em></span><div class="node data"><b>Approved completion</b><span>counted in the figures</span></div></div><figcaption><b>Figure <bdi dir="ltr">7-2</bdi></b>The completion cycle from the full vision document, condensed from six states to four.</figcaption></figure>
+<div class="prose"><p>Of the four items, this is the closest to what I've built. The system already has a “Completed” student status, picked straight from the student's card, with no stage before it and no verification or approval. The donor report counts completions in a period from that status, so the count is only as good as the choice. Roles have been data since ADR-0017, and the teacher came in the same way: a row in the roles table, scoped to their circles. A supervisor of advanced memorizers would be the same, scoped to their circle. Each student's memorization position is already stored, so the system could suggest “close to completion”. Approval, though, is a person's decision, and it needs a new student status that records who approved it and when.</p></div>
+<h3>Courses and activities</h3>
+<div class="prose"><p>A record for each course or program: name, type, date, length, aim, audience, trainer, participants and results. The point is for management to know what ran in any period, and to include it in the annual achievements. In my design it fits a new module that owns its tables and reaches students and teachers through the public interface of the module that owns them, never through that module's tables (ADR-0016).</p></div>
+<h3>Documents</h3>
+<div class="prose"><p>The center's documents today are paper and photos on WhatsApp. The vision document wants every record to be a file, a photo or typed data, linked to a student, a teacher, a branch, a circle or a report. That needs something the system doesn't have at all: file storage. The browser never connects to Supabase, so every file would pass through the server, and a Vercel function has a limit on request size. And I left photos out of version 1 on purpose, because they're the most sensitive data there is. So this needs a new architecture decision first, not a new screen.</p></div>
+<h3>Salaries</h3>
+<div class="prose"><p>Today the finance officer sends a lump sum to each supervisor, who splits it among the branch's teachers, and there's no central record. The document wants, for each employee, the salary due, the payment, any deduction, the payment status and its full history, without requiring teachers to confirm receipt for now. This is financial data about people, so I won't start it until every control in gate 1 is in place, and only behind a dedicated permission held by the people the director names.</p></div>
+<div class="table-wrap"><table class="data"><thead><tr><th>Item</th><th>What the design has today</th><th>What it needs</th><th>My suggested order</th></tr></thead><tbody><tr><td>Advanced memorizers</td><td>Roles as data, the memorization position, and the “Completed” status</td><td>Completion stages and their approval</td><td>First</td></tr><tr><td>Courses</td><td>Module boundaries and their public interfaces</td><td>A new module and its tables</td><td>Second</td></tr><tr><td>Documents</td><td>Nothing</td><td>File storage, and a decision on how files get uploaded</td><td>After an architecture decision</td></tr><tr><td>Salaries</td><td>Per-user permissions</td><td>A finance module, and the full security controls</td><td>Last</td></tr></tbody></table></div><div class="note info"><svg class="icon"><use href="#i-info"/></svg><p style="margin:0">The order in the last column is my view, not a decision. None of these starts before the Anaqib pilot succeeds and shows that the current version meets its four objectives. If supervisors don't use the weekly sheet, they won't use what comes after it.</p></div>
+
+<nav class="pager" aria-label="Chapter navigation">
+  <a href="06-operations.html"><small>Previous</small><b>6 · Deployment and operations</b></a>
+  <a class="next" href="08-appendices.html"><small>Next</small><b>Appendices</b></a>
+</nav>
+<footer class="foot">
+  <span>Sources (Arabic): <a href="../../03-design/HLD/07-cross-cutting-security.md">security and protection strategy</a> · <a href="../../04-implementation/03-teacher-role-handoff.md">teacher role handoff</a> · <a href="../../02-requirements/requirements-analysis.md">requirements analysis</a> · <a href="../../00-sources/README.md">source inventory</a> · the center's full vision document (outside the repository)</span>
+</footer>
+
+    </article>
+  </main>
+</div>
+</body>
+</html>

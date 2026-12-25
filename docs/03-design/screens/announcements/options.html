@@ -1,0 +1,208 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<title>«إرسال إشعار»: أربعة أشكال</title>
+<link rel="stylesheet" href="../../../../markaz_alshifa_system_v2_clean/apps/web/src/styles/tokens.css">
+<style>
+  * { box-sizing: border-box; }
+  body { margin: 0; background: #E9E1D2; font-family: var(--font-body); color: var(--ink); }
+  .canvas { width: 1780px; padding: 36px 40px 30px; }
+  .canvas-head { display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 26px; }
+  .canvas-head h1 { margin: 0; font: 800 30px var(--font-display); color: var(--brown-900); }
+  .canvas-head p { margin: 0; color: var(--muted); font-size: 16px; }
+  .row4 { display: grid; grid-template-columns: repeat(4, 400px); gap: 40px; justify-content: space-between; }
+  .opt-name { display: flex; align-items: center; gap: 10px; margin: 0 4px 12px; font: 800 21px var(--font-display); color: var(--brown-900); }
+  .opt-name b { display: inline-grid; place-items: center; width: 34px; height: 34px; border-radius: 50%; background: var(--brown-900); color: var(--gold-2); font-size: 18px; }
+  .opt-q { margin: -6px 4px 12px; color: var(--muted); font-size: 14px; line-height: 1.55; height: 44px; overflow: hidden; }
+  .verdict { margin: 14px 4px 0; font-size: 14px; line-height: 1.7; }
+  .verdict .score { font: 800 15px var(--font-display); color: var(--brown-900); }
+  .verdict ul { margin: 4px 0 0; padding-inline-start: 18px; }
+  .verdict li.p::marker { content: "+  "; color: var(--ok); font-weight: 800; }
+  .verdict li.m::marker { content: "−  "; color: var(--warn); font-weight: 800; }
+  .pick { outline: 3px solid var(--gold); outline-offset: 10px; border-radius: 48px; }
+
+  .phone { width: 400px; height: 820px; border-radius: 44px; background: #1b1410; padding: 12px; box-shadow: 0 18px 40px -18px rgba(28,20,13,.55); }
+  .screen { position: relative; width: 100%; height: 100%; border-radius: 34px; overflow: hidden; background: var(--paper); display: flex; flex-direction: column; }
+  .ribbon { background: var(--warn-soft); color: var(--warn); font-size: 11px; font-weight: 700; text-align: center; padding: 3px 0; }
+  .statusbar { display: flex; align-items: center; gap: 12px; padding: 8px 14px; color: var(--cream); border-bottom: 2px solid var(--gold);
+    background-color: var(--brown-700); background-image: radial-gradient(circle at 18px 18px, var(--pattern-dot) 2px, transparent 2px); background-size: 36px 36px; }
+  .statusbar img { width: 36px; height: 36px; padding: 2px; border: 1.5px solid var(--gold); border-radius: 50%; background: #fff; }
+  .statusbar .sync { font-size: 12px; margin-inline-start: auto; }
+  .statusbar .me { width: 30px; height: 30px; border-radius: 50%; display: grid; place-items: center; font: 800 14px var(--font-display); background: var(--gold); color: var(--brown-900); }
+  .ico { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
+  .content { flex: 1; overflow: hidden; padding: 14px 16px; display: grid; gap: 12px; align-content: start; }
+  .nav { display: grid; grid-template-columns: repeat(4, 1fr); background: var(--cream); border-top: 1px solid var(--line); padding: 4px 6px 10px; }
+  .nav a { display: grid; justify-items: center; gap: 2px; padding: 6px 0; color: var(--muted); font-size: 12px; font-weight: 600; }
+  .nav a .ico { color: var(--gold-deep); }
+  .back { color: var(--gold-deep); font-size: 13px; font-weight: 600; }
+  h2.title { margin: 0; font: 800 23px/1.3 var(--font-display); }
+  .lbl { margin: 0; font: 800 14px var(--font-display); color: var(--brown-700); display: flex; align-items: center; gap: 8px; }
+  .step { display: inline-grid; place-items: center; width: 22px; height: 22px; border-radius: 50%; background: var(--brown-900); color: var(--gold-2); font-size: 12px; }
+  .chips { display: flex; flex-wrap: wrap; gap: 7px; }
+  .c { display: inline-flex; align-items: center; gap: 5px; padding: 6px 12px; border-radius: 999px; font-size: 13px; font-weight: 600; border: 1.5px solid var(--line); background: var(--surface); }
+  .c.on { background: var(--brown-900); color: var(--gold-2); border-color: var(--brown-900); }
+  .t-cir { border-color: var(--brown-700); } .t-dir { border-color: var(--gold-deep); } .t-warn { border-color: var(--warn); color: var(--warn); } .t-alarm { border-color: var(--error); color: var(--error); }
+  .seg { display: grid; grid-template-columns: repeat(4, 1fr); border: 1.5px solid #CDBB98; border-radius: 10px; overflow: hidden; }
+  .seg span { text-align: center; padding: 8px 0; font-size: 13px; font-weight: 700; border-inline-start: 1px solid #CDBB98; background: var(--surface); }
+  .seg span:first-child { border: 0; }
+  .seg span.on { background: var(--brown-900); color: var(--cream); }
+  .box { border: 1.5px solid #CDBB98; border-radius: 12px; background: var(--cream); padding: 12px; font-size: 14.5px; line-height: 1.7; min-height: 96px; }
+  .count { font-size: 12.5px; color: var(--muted); }
+  .count b { color: var(--ink); }
+  .btn { display: flex; align-items: center; justify-content: center; min-height: 46px; border-radius: 999px; font: 700 15px var(--font-body); background: var(--brown-900); color: var(--cream); }
+  .btn.sm { min-height: 36px; font-size: 13px; padding: 0 14px; display: inline-flex; }
+  .card { background: var(--surface); border: 1px solid var(--line); border-radius: 16px; padding: 12px 14px; display: grid; gap: 6px; }
+  .meter { height: 7px; border-radius: 4px; background: var(--cream-2); overflow: hidden; }
+  .meter i { display: block; height: 100%; background: var(--ok); }
+  .small { font-size: 12px; color: var(--muted); }
+  /* ٢ */
+  .compose { flex: 1; display: grid; grid-template-rows: auto 1fr auto; }
+  .to { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; padding: 10px 16px; border-bottom: 1px solid var(--line); font-size: 13.5px; }
+  .to b { color: var(--muted); }
+  .bigtext { padding: 16px; font-size: 16px; line-height: 1.8; }
+  .toolbar { display: flex; align-items: center; gap: 8px; padding: 10px 16px; border-top: 1px solid var(--line); background: var(--cream); }
+  .toolbar .btn { margin-inline-start: auto; padding: 0 20px; min-height: 42px; }
+  /* ٣ */
+  .quick { display: flex; gap: 6px; flex-wrap: wrap; }
+  .people { background: var(--surface); border: 1px solid var(--line); border-radius: 14px; overflow: hidden; }
+  .grp { padding: 6px 14px; background: var(--cream-2); font-size: 12px; font-weight: 800; color: var(--muted); }
+  .p { display: flex; align-items: center; gap: 10px; padding: 9px 14px; border-top: 1px solid var(--line); font-size: 14px; }
+  .chk { width: 20px; height: 20px; border-radius: 6px; border: 2px solid #CDBB98; display: grid; place-items: center; font-size: 12px; font-weight: 800; color: var(--cream); flex: none; }
+  .chk.on { background: var(--brown-900); border-color: var(--brown-900); }
+  .p small { margin-inline-start: auto; color: var(--muted); font-size: 12px; }
+  .float { position: absolute; inset-inline: 16px; bottom: 76px; }
+  /* ٤ */
+  .tabs { display: flex; border-bottom: 1px solid var(--line); margin: 0 -16px; padding: 0 16px; }
+  .tabs span { padding: 8px 14px; font-weight: 700; color: var(--muted); border-bottom: 3px solid transparent; font-size: 14px; }
+  .tabs span.on { color: var(--ink); border-color: var(--gold); }
+  .fab { position: absolute; inset-inline-start: 16px; bottom: 80px; height: 50px; padding: 0 20px; border-radius: 999px; background: var(--brown-900); color: var(--gold-2); display: flex; align-items: center; font: 800 15px var(--font-body); box-shadow: 0 8px 20px -8px rgba(0,0,0,.5); }
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute">
+  <symbol id="home" viewBox="0 0 24 24"><path d="M4 11 12 4l8 7v8a1 1 0 0 1-1 1h-4v-6H9v6H5a1 1 0 0 1-1-1z"/></symbol>
+  <symbol id="chart" viewBox="0 0 24 24"><path d="M5 20V10m7 10V4m7 16v-7M3 20h18"/></symbol>
+  <symbol id="person" viewBox="0 0 24 24"><path d="M12 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM4 21c0-4.4 3.6-7 8-7s8 2.6 8 7"/></symbol>
+  <symbol id="report" viewBox="0 0 24 24"><path d="M7 3h7l5 5v12a1 1 0 0 1-1 1H7a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1zm7 0v5h5M9 13h6M9 17h6"/></symbol>
+  <symbol id="bell" viewBox="0 0 24 24"><path d="M6 16V11a6 6 0 0 1 12 0v5l2 2H4zm4 4h4"/></symbol>
+</svg>
+<div class="canvas">
+  <div class="canvas-head">
+    <h1>«إرسال إشعار» من المديرة أو المشرف: أربعة أشكال</h1>
+    <p>بيانات وهمية · المثال: تعميم لكل مشرفي الفروع · المستلم لا يرد، والمرسِل يرى من قرأ</p>
+  </div>
+  <div class="row4">
+
+    <!-- ١ -->
+    <div>
+      <div class="opt-name"><b>1</b>ثلاث خطوات في صفحة</div>
+      <p class="opt-q">النوع، ثم إلى من، ثم النص. كل خطوة شارات أو أزرار، وعدد المستلمين ظاهر قبل الإرسال.</p>
+      <div class="phone pick"><div class="screen">
+        <div class="ribbon">نسخة تجريبية · بيانات وهمية</div>
+        <div class="statusbar"><img src="../../../../markaz_alshifa_system_v2_clean/apps/web/public/logo-96.webp" alt=""><span class="sync">محدّث</span><svg class="ico"><use href="#bell"/></svg><span class="me">م</span></div>
+        <div class="content">
+          <span class="back">→ الإشعارات</span>
+          <h2 class="title">إشعار جديد</h2>
+          <p class="lbl"><span class="step">1</span>النوع</p>
+          <div class="chips"><span class="c on">تعميم</span><span class="c">توجيه</span><span class="c">تنبيه</span><span class="c">ملاحظة</span><span class="c">رسالة</span><span class="c t-alarm">إنذار</span></div>
+          <p class="lbl"><span class="step">2</span>إلى</p>
+          <div class="seg"><span>الجميع</span><span class="on">دور</span><span>فرع</span><span>أشخاص</span></div>
+          <div class="chips"><span class="c on">مشرف الفرع ×</span><span class="c">+ دور</span></div>
+          <span class="count"><b>5</b> مستلمين</span>
+          <p class="lbl"><span class="step">3</span>النص</p>
+          <div class="box">اجتماع المشرفين الخميس بعد العصر في المقر.</div>
+          <span class="btn">إرسال</span>
+        </div>
+        <nav class="nav"><a><svg class="ico"><use href="#home"/></svg>الرئيسية</a><a><svg class="ico"><use href="#chart"/></svg>الإحصاء</a><a><svg class="ico"><use href="#person"/></svg>الطلاب</a><a><svg class="ico"><use href="#report"/></svg>التقارير</a></nav>
+      </div></div>
+      <div class="verdict"><span class="score">الأنسب · 9/10</span>
+        <ul><li class="p">ترتيب واضح لا يُنسى فيه شيء، وكله لمسات لا كتابة إلا النص</li>
+        <li class="p">عدد المستلمين يمنع الإرسال الخاطئ قبل وقوعه</li>
+        <li class="m">صفحة طويلة قليلاً حين تُختار «أشخاص»</li></ul></div>
+    </div>
+
+    <!-- ٢ -->
+    <div>
+      <div class="opt-name"><b>2</b>الكتابة أولاً</div>
+      <p class="opt-q">كتطبيق الرسائل: سطر «إلى» في الأعلى، ومساحة كتابة كبيرة، والنوع وزر الإرسال في الأسفل.</p>
+      <div class="phone"><div class="screen">
+        <div class="ribbon">نسخة تجريبية · بيانات وهمية</div>
+        <div class="statusbar"><img src="../../../../markaz_alshifa_system_v2_clean/apps/web/public/logo-96.webp" alt=""><span class="sync">محدّث</span><svg class="ico"><use href="#bell"/></svg><span class="me">م</span></div>
+        <div class="compose">
+          <div class="to"><b>إلى:</b><span class="c on">مشرف الفرع · 5 ×</span><span class="c">+</span></div>
+          <div class="bigtext">اجتماع المشرفين الخميس بعد العصر في المقر.</div>
+          <div class="toolbar"><span class="c on">تعميم ▾</span><span class="btn">إرسال</span></div>
+        </div>
+        <nav class="nav"><a><svg class="ico"><use href="#home"/></svg>الرئيسية</a><a><svg class="ico"><use href="#chart"/></svg>الإحصاء</a><a><svg class="ico"><use href="#person"/></svg>الطلاب</a><a><svg class="ico"><use href="#report"/></svg>التقارير</a></nav>
+      </div></div>
+      <div class="verdict"><span class="score">7/10</span>
+        <ul><li class="p">مألوف من واتساب والرسائل، وسريع لرسالة قصيرة</li>
+        <li class="m">اختيار المستلمين مخفي خلف «+»، وهو أهم قرار في الشاشة</li>
+        <li class="m">النوع قائمة منسدلة قد تُنسى على «رسالة»</li></ul></div>
+    </div>
+
+    <!-- ٣ -->
+    <div>
+      <div class="opt-name"><b>3</b>قائمة الأشخاص</div>
+      <p class="opt-q">كل الحسابات مجموعة بالفرع، بعلامات اختيار، واختصارات أعلاها (الكل، المشرفون، فرع)، ثم النص.</p>
+      <div class="phone"><div class="screen">
+        <div class="ribbon">نسخة تجريبية · بيانات وهمية</div>
+        <div class="statusbar"><img src="../../../../markaz_alshifa_system_v2_clean/apps/web/public/logo-96.webp" alt=""><span class="sync">محدّث</span><svg class="ico"><use href="#bell"/></svg><span class="me">م</span></div>
+        <div class="content" style="gap:10px">
+          <h2 class="title">إلى من؟</h2>
+          <div class="quick"><span class="c">الجميع</span><span class="c on">مشرفو الفروع</span><span class="c">فرع…</span></div>
+          <div class="people">
+            <div class="grp">وبرة · العين · الوادي</div>
+            <div class="p"><span class="chk on">✓</span>مشرف وبرة والعين والوادي<small>مشرف</small></div>
+            <div class="grp">الشرقي · بني جعفر</div>
+            <div class="p"><span class="chk on">✓</span>مشرف الشرقي وبني جعفر<small>مشرف</small></div>
+            <div class="grp">عناقب</div>
+            <div class="p"><span class="chk on">✓</span>مشرف عناقب<small>مشرف</small></div>
+            <div class="grp">ضية</div>
+            <div class="p"><span class="chk on">✓</span>مشرف ضية<small>مشرف</small></div>
+          </div>
+        </div>
+        <div class="float"><span class="btn">التالي: النص · 5 مستلمين</span></div>
+        <nav class="nav"><a><svg class="ico"><use href="#home"/></svg>الرئيسية</a><a><svg class="ico"><use href="#chart"/></svg>الإحصاء</a><a><svg class="ico"><use href="#person"/></svg>الطلاب</a><a><svg class="ico"><use href="#report"/></svg>التقارير</a></nav>
+      </div></div>
+      <div class="verdict"><span class="score">7/10</span>
+        <ul><li class="p">ترى بالاسم كل من سيصله الإشعار</li>
+        <li class="m">قائمة تطول مع كل حساب جديد</li>
+        <li class="m">صفحتان بدل صفحة: المستلمون ثم النص</li></ul></div>
+    </div>
+
+    <!-- ٤ -->
+    <div>
+      <div class="opt-name"><b>4</b>الوارد والمرسَل</div>
+      <p class="opt-q">صفحة «الإشعارات» تبويبان: الوارد والمرسَل. في المرسَل من قرأ كل إشعار، وزر «+ إشعار» يفتح النموذج.</p>
+      <div class="phone"><div class="screen">
+        <div class="ribbon">نسخة تجريبية · بيانات وهمية</div>
+        <div class="statusbar"><img src="../../../../markaz_alshifa_system_v2_clean/apps/web/public/logo-96.webp" alt=""><span class="sync">محدّث</span><svg class="ico"><use href="#bell"/></svg><span class="me">م</span></div>
+        <div class="content">
+          <h2 class="title">الإشعارات</h2>
+          <div class="tabs"><span>الوارد</span><span class="on">المرسَل</span></div>
+          <div class="card">
+            <div class="chips"><span class="c on" style="padding:2px 10px;font-size:12px">تعميم</span><span class="small">مشرفو الفروع · اليوم 10:30</span></div>
+            <b style="font-size:14.5px">اجتماع المشرفين الخميس بعد العصر في المقر.</b>
+            <div class="meter"><i style="width:60%"></i></div><span class="small">قرأه 3 من 5</span>
+          </div>
+          <div class="card">
+            <div class="chips"><span class="c t-alarm" style="padding:2px 10px;font-size:12px">إنذار</span><span class="small">مشرف عناقب · أمس</span></div>
+            <b style="font-size:14.5px">تأخر رفع كشوف الأسبوع الماضي.</b>
+            <div class="meter"><i style="width:100%"></i></div><span class="small">قرأه</span>
+          </div>
+        </div>
+        <span class="fab">+ إشعار</span>
+        <nav class="nav"><a><svg class="ico"><use href="#home"/></svg>الرئيسية</a><a><svg class="ico"><use href="#chart"/></svg>الإحصاء</a><a><svg class="ico"><use href="#person"/></svg>الطلاب</a><a><svg class="ico"><use href="#report"/></svg>التقارير</a></nav>
+      </div></div>
+      <div class="verdict"><span class="score">8/10</span>
+        <ul><li class="p">يُري «من قرأ» مكانه الطبيعي، ويجمع الميزة في مكان واحد</li>
+        <li class="p">يُبنى فوقه أي نموذج كتابة (1 أو 2)</li>
+        <li class="m">هذا تنظيم الصفحة لا نموذج الكتابة نفسه: يحتاج اختيار أحدهما معه</li></ul></div>
+    </div>
+
+  </div>
+</div>
+</body>
+</html>

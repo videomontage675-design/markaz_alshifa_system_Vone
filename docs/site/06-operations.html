@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>النشر والتشغيل · توثيق نظام متابعة الحلقات</title>
+<link rel="stylesheet" href="../_assets/visual-system/tokens.css">
+<link rel="stylesheet" href="assets/site.css">
+<link rel="alternate" hreflang="en" href="en/06-operations.html">
+</head>
+<body>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="i-home" viewBox="0 0 24 24"><path d="M15 21v-8a1 1 0 0 0-1-1h-4a1 1 0 0 0-1 1v8"/><path d="M3 10a2 2 0 0 1 .709-1.528l7-5.999a2 2 0 0 1 2.582 0l7 5.999A2 2 0 0 1 21 10v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></symbol>
+  <symbol id="i-compass" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="m16.24 7.76-1.804 5.411a2 2 0 0 1-1.265 1.265L7.76 16.24l1.804-5.411a2 2 0 0 1 1.265-1.265z"/></symbol>
+  <symbol id="i-clipboard" viewBox="0 0 24 24"><rect width="8" height="4" x="8" y="2" rx="1"/><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/><path d="M12 11h4"/><path d="M12 16h4"/><path d="M8 11h.01"/><path d="M8 16h.01"/></symbol>
+  <symbol id="i-drafting" viewBox="0 0 24 24"><path d="m12.99 6.74 1.93 3.44"/><path d="M19.136 12a10 10 0 0 1-14.271 0"/><path d="m21 21-2.16-3.84"/><path d="m3 21 8.02-14.26"/><circle cx="12" cy="5" r="2"/></symbol>
+  <symbol id="i-code" viewBox="0 0 24 24"><path d="m18 16 4-4-4-4"/><path d="m6 8-4 4 4 4"/><path d="m14.5 4-5 16"/></symbol>
+  <symbol id="i-flask" viewBox="0 0 24 24"><path d="M14 2v6a2 2 0 0 0 .245.96l5.51 10.08A2 2 0 0 1 18 22H6a2 2 0 0 1-1.755-2.96l5.51-10.08A2 2 0 0 0 10 8V2"/><path d="M6.453 15h11.094"/><path d="M8.5 2h7"/></symbol>
+  <symbol id="i-server" viewBox="0 0 24 24"><rect width="20" height="8" x="2" y="2" rx="2"/><rect width="20" height="8" x="2" y="14" rx="2"/><path d="M6 6h.01"/><path d="M6 18h.01"/></symbol>
+  <symbol id="i-map" viewBox="0 0 24 24"><path d="M14.106 5.553a2 2 0 0 0 1.788 0l3.659-1.83A1 1 0 0 1 21 4.619v12.764a1 1 0 0 1-.553.894l-4.553 2.277a2 2 0 0 1-1.788 0l-4.212-2.106a2 2 0 0 0-1.788 0l-3.659 1.83A1 1 0 0 1 3 19.381V6.618a1 1 0 0 1 .553-.894l4.553-2.277a2 2 0 0 1 1.788 0z"/><path d="M15 5.764v15"/><path d="M9 3.236v15"/></symbol>
+  <symbol id="i-book" viewBox="0 0 24 24"><path d="M12 7v14"/><path d="M3 18a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h5a4 4 0 0 1 4 4 4 4 0 0 1 4-4h5a1 1 0 0 1 1 1v13a1 1 0 0 1-1 1h-6a3 3 0 0 0-3 3 3 3 0 0 0-3-3z"/></symbol>
+  <symbol id="i-alert" viewBox="0 0 24 24"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3"/><path d="M12 9v4"/><path d="M12 17h.01"/></symbol>
+  <symbol id="i-check" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="m9 12 2 2 4-4"/></symbol>
+  <symbol id="i-info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4"/><path d="M12 8h.01"/></symbol>
+  <symbol id="i-inbox" viewBox="0 0 24 24"><polyline points="22 12 16 12 14 15 10 15 8 12 2 12"/><path d="M5.45 5.11 2 12v6a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-6l-3.45-6.89A2 2 0 0 0 16.76 4H7.24a2 2 0 0 0-1.79 1.11z"/></symbol>
+  <symbol id="i-package" viewBox="0 0 24 24"><path d="M11 21.73a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73z"/><path d="M12 22V12"/><polyline points="3.29 7 12 12 20.71 7"/><path d="m7.5 4.27 9 5.15"/></symbol>
+  <symbol id="i-arrow" viewBox="0 0 24 24"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></symbol>
+  <symbol id="i-pen" viewBox="0 0 24 24"><path d="M12 20h9"/><path d="M16.376 3.622a1 1 0 0 1 3.002 3.002L7.368 18.635a2 2 0 0 1-.855.506l-2.872.838a.5.5 0 0 1-.62-.62l.838-2.872a2 2 0 0 1 .506-.854z"/></symbol>
+  <symbol id="i-lock" viewBox="0 0 24 24"><rect width="18" height="11" x="3" y="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></symbol>
+  <symbol id="i-phone" viewBox="0 0 24 24"><rect width="14" height="20" x="5" y="2" rx="2" ry="2"/><path d="M12 18h.01"/></symbol>
+  <symbol id="i-database" viewBox="0 0 24 24"><ellipse cx="12" cy="5" rx="9" ry="3"/><path d="M3 5V19A9 3 0 0 0 21 19V5"/><path d="M3 12A9 3 0 0 0 21 12"/></symbol>
+  <symbol id="i-users" viewBox="0 0 24 24"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></symbol>
+</svg>
+
+<header class="topbar">
+  <a class="brand" href="index.html">
+    <span class="mark"><svg class="icon"><use href="#i-book"/></svg></span>
+    توثيق نظام متابعة الحلقات
+  </a>
+  <span class="meta">آخر تحديث 25 ديسمبر 2026</span>
+  <a class="lang" href="en/06-operations.html" hreflang="en" lang="en">English</a>
+</header>
+
+<div class="layout">
+  <nav class="sidebar" aria-label="فصول التوثيق">
+    <h2>الفصول</h2>
+    <ol>
+      <li><a href="index.html"><svg class="icon"><use href="#i-home"/></svg> الرئيسية</a></li>
+      <li><a href="01-discovery.html"><span class="num">1</span> الاستكشاف وفهم السياق</a></li>
+      <li><a href="02-requirements.html"><span class="num">2</span> تحليل المتطلبات</a></li>
+      <li><a href="03-design.html"><span class="num">3</span> التصميم المعماري</a></li>
+      <li><a href="04-implementation.html"><span class="num">4</span> التنفيذ</a></li>
+      <li><a href="05-testing.html"><span class="num">5</span> الاختبار والجودة</a></li>
+      <li><a href="06-operations.html" aria-current="page"><span class="num">6</span> النشر والتشغيل</a><ol class="toc"><li><a href="#s1"><span class="n">6.1</span>البيئات</a></li><li><a href="#s2"><span class="n">6.2</span>النشر</a></li><li><a href="#s3"><span class="n">6.3</span>الإعداد ومتغيرات البيئة</a></li><li><a href="#s4"><span class="n">6.4</span>الترحيل قبل الدمج</a></li><li><a href="#s5"><span class="n">6.5</span>المراقبة وسجل التدقيق</a></li><li><a href="#s6"><span class="n">6.6</span>الاستجابة للحوادث</a></li><li><a href="#s7"><span class="n">6.7</span>إطلاق الفروع</a></li><li><a href="#s8"><span class="n">6.8</span>دليل التبديل إلى الإصدار الثاني</a></li></ol></li>
+      <li><a href="07-status.html"><span class="num">7</span> الحالة وخارطة الطريق</a></li>
+      <li><a href="08-appendices.html"><span class="num">—</span> الملاحق</a></li>
+    </ol>
+  </nav>
+
+  <main>
+    <article class="wrap chapter">
+
+<p class="eyebrow">الفصل 6 · حالة 25 ديسمبر 2026</p>
+<h1>النشر والتشغيل</h1>
+<p class="lead">أكتب في هذا الفصل أين يعمل النظام، وكيف يصل التغيير من جهازي إلى الناس، وكيف أرحّل القاعدة دون أن أكسر النسخة المنشورة، وكيف أعرف أن النظام سليم، وكيف يدخل كل فرع إليه. وأفرّق في كل قسم بين ما يعمل اليوم وما بقي قبل البيانات الحقيقية.</p>
+<dl class="facts">
+  <div><dt>الاستضافة</dt><dd>GitHub Pages · Vercel · Supabase</dd></div>
+  <div><dt>البيانات</dt><dd>وهمية حتى الآن</dd></div>
+  <div><dt>النسخ الاحتياطي</dt><dd>يدوي قبل كل ترحيل، ولا نسخ يومي بعد</dd></div>
+</dl>
+
+<h2 id="s1"><span class="n">6.1</span>البيئات</h2>
+<div class="prose"><p>للنظام ثلاث بيئات، والفرق بينها في القاعدة وحدها. الشيفرة واحدة، وما يختار القاعدة متغير واحد هو <code>DATABASE_URL</code>:</p></div>
+<div class="table-wrap"><table class="data"><thead><tr><th>البيئة</th><th>القاعدة</th><th>كيف تبدأ</th><th>لماذا</th></tr></thead><tbody><tr><td>المحلية</td><td>PGlite في <code>.data/pglite</code></td><td><code>npm run dev:api</code> على 8787، و<code>npm run dev:web</code> على 5173</td><td>التطوير اليومي دون حساب ولا شبكة</td></tr><tr><td>الاختبار</td><td>PGlite في الذاكرة لكل ملف، وفي <code>e2e/.data</code> لاختبارات الشاشات</td><td><code>npm test</code> و<code>npm run e2e</code>، والثاني على 8792 و5198</td><td>قاعدة جديدة في كل تشغيل، لا تمس غيرها</td></tr><tr><td>الإنتاج</td><td>PostgreSQL على Supabase، في أيرلندا</td><td>ينشر وحده بعد الدمج في <code>main</code></td><td>ما يفتحه المستخدمون</td></tr></tbody></table></div><div class="prose"><p>وليس عندي بيئة تجريبية منفصلة على الإنترنت. يقوم مقامها نسخ القاعدة المنشورة واسترجاعها في PGlite على جهازي قبل كل ترحيل (<a href="#s4">القسم 6.4</a>).</p>
+<p>ووضعت حاجزاً واحداً بين البيئات: إن لم يجد الخادم <code>DATABASE_URL</code> على Vercel توقف ولم يبدأ. فالقرص هناك مؤقت، وقاعدة محلية عليه تضيع بياناتها مع أول تشغيل جديد للدالة.</p></div>
+
+<h2 id="s2"><span class="n">6.2</span>النشر</h2>
+<div class="prose"><p>ثلاث منصات على خطط مجانية، لكل واحدة دور واحد. المتصفح يكلّم الخادم وحده، ولا يعرف عنوان القاعدة:</p></div>
+<figure class="dia"><div class="tiers" style="gap:12px"><div class="tier"><h4>كل طلب من المستخدم</h4><div class="flow labeled"><div class="node sys"><b>جوال المستخدم</b><span>تطبيق PWA</span></div><span class="arrow" aria-hidden="true"><svg class="icon"><use href="#i-arrow"/></svg><em>HTTPS</em></span><div class="node sys"><b>خادم Vercel</b><span>دالة واحدة · Node 22 · دبلن</span></div><span class="arrow" aria-hidden="true"><svg class="icon"><use href="#i-arrow"/></svg><em>SQL</em></span><div class="node data"><b>Supabase</b><span>PostgreSQL · أيرلندا</span></div></div></div><div class="tier"><h4>كل دمج في <code>main</code></h4><div class="flow labeled"><div class="node ext"><b><code>main</code></b><span>على GitHub</span></div><span class="arrow" aria-hidden="true"><svg class="icon"><use href="#i-arrow"/></svg></span><div class="node sys"><b>عمل النشر</b><span>يبني الواجهة</span></div><span class="arrow" aria-hidden="true"><svg class="icon"><use href="#i-arrow"/></svg></span><div class="node sys"><b>GitHub Pages</b><span>ملفات ثابتة</span></div></div></div><div class="tier"><h4>وفي الوقت نفسه</h4><div class="flow labeled"><div class="node ext"><b><code>main</code></b><span>على GitHub</span></div><span class="arrow" aria-hidden="true"><svg class="icon"><use href="#i-arrow"/></svg></span><div class="node sys"><b>Vercel</b><span>يبني الخادم</span></div><span class="arrow" aria-hidden="true"><svg class="icon"><use href="#i-arrow"/></svg></span><div class="node sys"><b>الدالة الجديدة</b><span>تحل محل القديمة</span></div></div></div></div><figcaption><b>مخطط <bdi dir="ltr">6-1</bdi></b>أين يعمل كل جزء، وكيف يصل إليه التغيير. والخادم يصل إلى القاعدة على المنفذ 6543. الترحيلات ليست في أي من الطريقين: أطبقها أنا قبل الدمج.</figcaption></figure>
+<div class="prose"><ul>
+  <li><strong>الواجهة على GitHub Pages.</strong> يبنيها عمل <code>pages.yml</code> حين يتغير شيء في الواجهة أو الحزم، ويأخذ عنوان الخادم من متغير المستودع <code>API_URL</code>. هذا العنوان ليس سراً، فكل متصفح يراه. وإن لم يُضبط المتغير توقف البناء برسالة.</li>
+  <li><strong>الخادم على Vercel.</strong> يبنيه <code>vercel.json</code> في جذر المستودع بصيغة Build Output API، دالةً واحدة مجمّعة تستقبل كل الطلبات، مدتها القصوى 30 ثانية، في منطقة دبلن بجوار القاعدة. وما بعد الرد، كتنبيه الجوال، يُكمَل بـ <code>waitUntil</code> لأن الدالة تتوقف بعد الرد.</li>
+  <li><strong>القاعدة على Supabase.</strong> الخادم يتصل عبر Transaction pooler على المنفذ 6543، لأن المنفذ 5432 لم يستجب من شبكة المركز في 5 ديسمبر. والمفتاح العام مغلق على كل الجداول (<a href="05-testing.html#s4">القسم 5.4</a>).</li>
+</ul>
+<p>بدأ الخادم على Render، ثم نقلته إلى Vercel في 5 ديسمبر، ولم يتغير في الشيفرة إلا مدخل صغير، لأن Hono يعمل على أي منصة (ADR-0015).</p></div>
+
+<h2 id="s3"><span class="n">6.3</span>الإعداد ومتغيرات البيئة</h2>
+<div class="prose"><p>كل إعداد يأتي من متغيرات البيئة، ولا قيمة سرية في الشيفرة. والقائمة الكاملة موثقة في <code>.env.example</code>:</p></div>
+<div class="table-wrap"><table class="data"><thead><tr><th>المتغير</th><th>أين يُضبط</th><th>ما يفعله</th><th>سر؟</th></tr></thead><tbody><tr><td><code>DATABASE_URL</code></td><td>Vercel، وجهازي عند الترحيل</td><td>رابط القاعدة. فارغاً يعني PGlite محلية</td><td>نعم</td></tr><tr><td><code>ALLOWED_ORIGINS</code></td><td>Vercel</td><td>أصول الواجهة المسموح لها بمخاطبة الخادم</td><td>لا</td></tr><tr><td><code>VAPID_PUBLIC_KEY</code> و<code>VAPID_PRIVATE_KEY</code> و<code>VAPID_SUBJECT</code></td><td>Vercel</td><td>تنبيهات الجوال. فارغة تعني الصندوق الداخلي وحده</td><td>الخاص نعم</td></tr><tr><td><code>APP_URL</code></td><td>Vercel</td><td>عنوان الواجهة لروابط قناة البريد، والقناة مطفأة</td><td>لا</td></tr><tr><td><code>SEED_PASSWORD</code></td><td>جهازي، عند بذر قاعدة خارجية فقط</td><td>كلمة مرور الحسابات الوهمية، 10 أحرف على الأقل</td><td>نعم</td></tr><tr><td><code>PORT</code> و<code>LOCAL_DATA_DIR</code></td><td>جهازي واختبارات الشاشات</td><td>منفذ الخادم ومجلد PGlite</td><td>لا</td></tr><tr><td><code>SKIP_ENV_FILE</code></td><td>جهازي</td><td>1 يعني تجاهل <code>apps/api/.env</code></td><td>لا</td></tr><tr><td><code>VITE_API_URL</code> و<code>VITE_BASE</code></td><td>بناء الواجهة</td><td>عنوان الخادم، ومسار النشر على Pages</td><td>لا</td></tr></tbody></table></div><div class="note warn"><svg class="icon"><use href="#i-alert"/></svg><p style="margin:0">إن كان في <code>apps/api/.env</code> على جهازي رابط القاعدة المنشورة، اتصل بها الخادم المحلي والبذر. لهذا أعمل محلياً بـ <code>SKIP_ENV_FILE=1</code>، وأضع الرابط عند الترحيل في جلسة PowerShell وحدها، فيُمسح بإغلاقها. والملف <code>.env</code> لا يُرفع إلى المستودع أبداً.</p></div>
+
+<h2 id="s4"><span class="n">6.4</span>الترحيل قبل الدمج</h2>
+<div class="prose"><p>Vercel ينشر <code>main</code> فور الدمج، ولا يرحّل القاعدة. فإن دمجت طلباً فيه ترحيل قبل تطبيقه، عمل الخادم الجديد على قاعدة قديمة. وهذا ما حدث لي في 15 ديسمبر: دمجت طلب الدمج 20، وفيه الترحيل 0008، دون أن أرحّل، فظل الخادم المنشور نحو ساعة يسأل عن عمود غير موجود، حتى طبقت الترحيل. ومنذ ذلك اليوم ثبّتت هذا الترتيب:</p></div>
+<figure class="dia"><div class="flow labeled"><div class="node sys"><b>نسخة احتياطية</b><span>قراءة فقط</span></div><span class="arrow" aria-hidden="true"><svg class="icon"><use href="#i-arrow"/></svg><em>ثم</em></span><div class="node data"><b>تجربة الاسترجاع</b><span>في PGlite، مع الترحيل الجديد</span></div><span class="arrow" aria-hidden="true"><svg class="icon"><use href="#i-arrow"/></svg><em>ثم</em></span><div class="node sys"><b>الترحيل</b><span>بموافقتي، من جهازي</span></div><span class="arrow" aria-hidden="true"><svg class="icon"><use href="#i-arrow"/></svg><em>ثم</em></span><div class="node ext"><b>الدمج</b><span>فينشر Vercel وPages</span></div></div><figcaption><b>مخطط <bdi dir="ltr">6-2</bdi></b>طريق كل طلب دمج فيه ترحيل. لا يُتخطى منه شيء.</figcaption></figure>
+<div class="prose"><ol>
+  <li><strong>النسخة الاحتياطية:</strong> لا يوجد <code>pg_dump</code> على جهازي، فأنسخ بسكربت Node عبر <code>pg</code> داخل معاملة للقراءة فقط بعزل <code>repeatable read</code>، فتخرج الجداول كلها من لحظة واحدة. كل جدول يُحفظ JSON ومعه بصمة md5.</li>
+  <li><strong>تجربة الاسترجاع:</strong> أسترجع النسخة في PGlite بعد تعطيل المحفزات (<code>session_replication_role = replica</code>)، ثم أطبق الترحيل الجديد عليها وأتحقق من النتيجة. أول تجربة في 15 ديسمبر استرجعت 13 ميغابايت في 3 ثوانٍ.</li>
+  <li><strong>الترحيل:</strong> بعد موافقتي أشغّل <code>npm run db:migrate</code> من جهازي على القاعدة المنشورة. كل ترحيل يُطبق كاملاً أو لا يُطبق، ويُسجَّل في <code>schema_migrations</code> فلا يُطبق مرتين.</li>
+  <li><strong>الدمج:</strong> بعده مباشرة، فينشر Vercel خادماً يجد القاعدة جاهزة له.</li>
+</ol></div>
+<div class="note risk"><svg class="icon"><use href="#i-alert"/></svg><p style="margin:0">النسخ اليوم يدوي، قبل الترحيلات فقط. ولا نسخ يومي آلي مشفر خارج Supabase، ولا حساب منفصل للترحيل والنسخ عن حساب التشغيل. وسكربت النسخ نفسه ليس في المستودع بعد. هذه من ضوابط الأمن التي لم تبدأ (<a href="03-design.html#s8">القسم 3.8</a>)، ولا تدخل بيانات حقيقية قبلها.</p></div>
+
+<h2 id="s5"><span class="n">6.5</span>المراقبة وسجل التدقيق</h2>
+<div class="prose"><p>أردت أن يجيب مسؤول النظام عن سؤال واحد بنظرة: هل النظام سليم؟ فبنيت المرحلة الأولى من المراقبة في طلب الدمج 44:</p>
+<ul>
+  <li><strong>فحص الصحة:</strong> <code>GET /health</code> يسأل القاعدة <code>select 1</code>، فيفشل إن انقطعت القاعدة لا الخادم وحده.</li>
+  <li><strong>أحداث التشغيل:</strong> جدول <code>ops_events</code> (الترحيل 0018) يسجل أعطال الخادم بالمسار والمستخدم والرسالة الداخلية، وطلبات الكتابة المرفوضة بالحلقة والأسبوع وسبب الرفض. ولا يحفظ محتوى الكشف ولا بيانات الطلاب. يبقى 90 يوماً، ويُحذف الأقدم مع كل إضافة.</li>
+  <li><strong>موضع واحد للتسجيل:</strong> معالج الأخطاء في <code>app.ts</code>، فلم أعدّل حالة استخدام واحدة. ولا تُسجَّل القراءة ولا رفض الإذن ولا الدخول، فللدخول سجل الأمان.</li>
+  <li><strong>ما يراه المسؤول:</strong> ملخص آخر 24 ساعة: الأعطال، والرفض، ومحاولات الدخول الفاشلة، والإشعارات التي لم تصل، والأسماء المقفلة. ثم الأحداث، ثم سجل التدقيق من الأحدث، ويُصفّى بالعملية. والإذن <code>ops.view</code>، للمسؤول افتراضياً.</li>
+</ul>
+<p>وسجل التدقيق <code>audit_log</code> أقدم من المراقبة: تضيف إليه كل الوحدات، ولا تعدّله أي وحدة.</p></div>
+<div class="shots"><figure><a href="../03-design/screens/ops-monitoring/screens/1-admin-home.png"><img src="../03-design/screens/ops-monitoring/screens/1-admin-home.png" alt="رئيسية مسؤول النظام" loading="lazy" width="400" height="860"></a><figcaption><b>رئيسية المسؤول</b>سطر صحة النظام في أعلاها</figcaption></figure><figure><a href="../03-design/screens/ops-monitoring/screens/2-health.png"><img src="../03-design/screens/ops-monitoring/screens/2-health.png" alt="صفحة صحة النظام" loading="lazy" width="400" height="860"></a><figcaption><b>صحة النظام</b>بطاقة الحال، ثم آخر 24 ساعة</figcaption></figure></div><div class="note warn"><svg class="icon"><use href="#i-alert"/></svg><p style="margin:0">المسؤول لا يعرف بالعطل إلا حين يفتح الصفحة. التنبيهات نفسها، وفحص الحياة من خارج النظام، ومؤقت الكشوف الناقصة هي المرحلتان الثانية والثالثة، ولم تُبنيا.</p></div>
+
+<h2 id="s6"><span class="n">6.6</span>الاستجابة للحوادث</h2>
+<div class="prose"><p>كتبت في استراتيجية الأمن خطة من عشر خطوات لأي حادث. أجمعها هنا في أربع مراحل:</p></div>
+<div class="table-wrap"><table class="data"><thead><tr><th>المرحلة</th><th>ما أفعله</th><th>ما عندي اليوم</th></tr></thead><tbody><tr><td>الاكتشاف</td><td>أوثّق الوقت والأثر، وأحصر الحسابات والجلسات المتأثرة</td><td>صفحة صحة النظام، وسجل التدقيق، وسجل الأمان</td></tr><tr><td>الاحتواء</td><td>أبطل الجلسات وأدوّر السر المكشوف، وأمنع الحساب أو المصدر، وأغلق المسارات الحساسة مؤقتاً</td><td>تغيير المسؤول لكلمة المرور أو إيقافه الحساب يبطل جلساته كلها</td></tr><tr><td>الاستعادة</td><td>أحتفظ بسجل التدقيق والنسخة الأولى، ثم أسترجع إن تعذر الإصلاح</td><td>النسخ اليدوي وتجربة الاسترجاع (<a href="#s4">القسم 6.4</a>)</td></tr><tr><td>الإغلاق</td><td>أبلغ المديرة والمخوّلين، وأوثّق السبب والدرس، وأختبر أن الحادث لا يتكرر</td><td>اختبار جديد في الفحص الآلي لكل سبب</td></tr></tbody></table></div><div class="prose"><p>أقرب ما مر بي إلى حادث كان ساعة 15 ديسمبر في <a href="#s4">القسم 6.4</a>، وبياناتها وهمية. لم أكتشفها بمراقبة، فلم تكن موجودة. وكان علاجها قاعدة دائمة لا إصلاحاً واحداً.</p></div>
+<div class="note info"><svg class="icon"><use href="#i-info"/></svg><p style="margin:0">الخطة مكتوبة، ولم يُسمَّ لها مسؤول بعد. اليوم أنا المشغّل الوحيد، ولا بد من اسم ثانٍ قبل البيانات الحقيقية، حتى لا يتوقف كل شيء إن غبت.</p></div>
+
+<h2 id="s7"><span class="n">6.7</span>إطلاق الفروع</h2>
+<div class="prose"><p>لا تبدأ الفروع كلها يوم نشر النظام. قررت الإطلاق على مرحلتين:</p>
+<ol>
+  <li><strong>تجربة في فرع عناقب:</strong> يُدخل فيها المعلمون والمشرفون والإدارة بياناتهم. ومدتها غير محددة، تنتهي حين تنجح.</li>
+  <li><strong>بداية موحدة:</strong> بعد نجاح التجربة تحدد الإدارة تاريخاً واحداً تبدأ فيه الفروع كلها ببيانات حقيقية. وتُمسح بيانات التجربة الأسبوعية قبله، فيبدأ فرع عناقب من الصفر مع غيره، وتبقى الحسابات والحلقات والطلاب.</li>
+</ol>
+<p>والمسح بأمر <code>npm run pilot:reset -w @alshifa/api</code> مع اسم الفرع بعد <code>--branch</code>. يعرض أولاً ما سيُمسح دون أن يمسح شيئاً، ولا يمسح إلا بإضافة <code>--apply</code> وتأكيد اسم الفرع مرة ثانية. ولا أشغّله إلا بعد نسخة جديدة وتجربة استرجاع ناجحة.</p></div>
+<h3>أسبوع الإطلاق تحدده المديرة</h3>
+<div class="prose"><p>لكل فرع بداية، سبتٌ تختاره المديرة، وتغيّره أو تؤجله أو تلغيه متى شاءت (R27). لا تواريخ ثابتة ولا مدد في أي مكان. والقيد الوحيد ألا تقع البداية بعد أسبوع رُفع، فتقديمها مسموح دائماً، وتأخيرها حتى أول أسبوع مرفوع.</p>
+<p>وقبل البداية يغيب الفرع عن لوحة المتابعة والتذكير والشهري وتقرير الداعمين، ولا يُرفع له شيء، ويتدرب مشرفه على الحساب التجريبي. وبعدها يمر بثلاث حالات:</p></div>
+<figure class="dia"><div class="flow labeled"><div class="node ext"><b>لم يبدأ</b><span>خارج الأرقام كلها</span></div><span class="arrow" aria-hidden="true"><svg class="icon"><use href="#i-arrow"/></svg><em>البداية</em></span><div class="node sys"><b>المقارنة جارية</b><span>النظام وتقرير واتساب معاً</span></div><span class="arrow" aria-hidden="true"><svg class="icon"><use href="#i-arrow"/></svg><em>بقرارها</em></span><div class="node data"><b>رسمي</b><span>تقرير النظام وحده</span></div></div><figcaption><b>مخطط <bdi dir="ltr">6-3</bdi></b>حالات الفرع. والتعديل متاح في كل حالة.</figcaption></figure>
+<div class="prose"><p>يبقى تقرير واتساب الشهري القديم يعمل بجوار النظام حتى تقرر المديرة إيقافه لذلك الفرع، بضغطة «تقرير النظام هو الرسمي الآن»، فيصل إشعار إلى مشرفه. ولا قاعدة مثل «شهر واحد» تقرر عنها. وكل ذلك في شاشة واحدة، «الفروع في النظام»، اخترتها من أربعة أشكال (الشكل 3):</p></div>
+<figure class="dia"><img class="wide" src="../03-design/screens/branch-status/options.png" alt="أربعة أشكال مرقمة لشاشة حالة الفروع" loading="lazy"><figcaption><b>صورة <bdi dir="ltr">6-1</bdi></b>الأشكال الأربعة لشاشة «الفروع في النظام»، والمعتمد الثالث: الفروع مجمّعة بحالتها، وبجانب كل فرع إجراؤه.</figcaption></figure>
+
+<h2 id="s8"><span class="n">6.8</span>دليل التبديل إلى الإصدار الثاني</h2>
+<div class="prose"><p>في 17 ديسمبر بدّلت النسخة المنشورة من الإصدار الأول في <code>prototype/</code> إلى الثاني في <code>markaz_alshifa_system_v2_clean/</code>، مع دمج طلب الدمج 31. وكتبت قبله ورقة أتبعها خطوة خطوة، مدتها نحو عشرين دقيقة، وشرطها أن البيانات وهمية والنظام لم يستعمله غيري. أحتفظ بها لأنها نموذج لأي تبديل قادم:</p></div>
+<div class="table-wrap"><table class="data"><thead><tr><th>الخطوة</th><th>ما فيها</th></tr></thead><tbody><tr><td>قبل البدء</td><td>كل الفحوص ناجحة، وقبول ADR-0017، وتجهيز رابط Transaction pooler. والرابط فيه كلمة مرور القاعدة، فلا يُلصق في ملف ولا في محادثة</td></tr><tr><td>1. القاعدة</td><td>طريقان: ترحيل البيانات الحالية بالترحيلات 0009 إلى 0012، وهو ما نصحت به. أو مسح القاعدة ثم بذرها من جديد</td></tr><tr><td>2. الدمج</td><td>مباشرة بعد الخطوة الأولى، لأن الإصدار الأول المنشور يتوقف منذ تغيّرت قاعدته. ثم يبني Vercel وPages وحدهما في دقيقتين أو ثلاث</td></tr><tr><td>3. الفحص</td><td>سبعة فحوص بعد النشر: <code>/health</code>، ثم علامة الإصدار الثاني في الشريط، ثم شاشة لكل دور، ثم إشعار يُرسل ويُقرأ</td></tr></tbody></table></div><div class="note info"><svg class="icon"><use href="#i-info"/></svg><p style="margin:0">قسم الرجوع في الورقة لم يعد صالحاً منذ 23 ديسمبر، حين حذفت <code>prototype/</code> من المستودع. والرجوع إليه اليوم يحتاج استرجاع المجلد من سجل git أولاً.</p></div>
+<div class="prose"><p>وتعلمت منها شيئين. الأول أن الرجوع جُرّب كاملاً على PGlite لا على Supabase نفسها، فالورقة تقول ذلك صراحة. والثاني أن أكتب الناتج المتوقع لكل أمر، حتى أعرف فوراً إن خرج شيء آخر. الورقة كاملة في <a href="../06-operations/database-switch/README.md">دليل التبديل</a>.</p></div>
+
+<nav class="pager" aria-label="التنقل بين الفصول">
+  <a href="05-testing.html"><small>السابق</small><b>5 · الاختبار والجودة</b></a>
+  <a class="next" href="07-status.html"><small>التالي</small><b>7 · الحالة وخارطة الطريق</b></a>
+</nav>
+<footer class="foot">
+  <span>المصادر: <a href="../03-design/HLD/07-cross-cutting-security.md">استراتيجية الأمن والحماية</a> · <a href="../06-operations/database-switch/README.md">دليل التبديل</a> · <code>vercel.json</code> · <code>pages.yml</code> · <code>.env.example</code></span>
+</footer>
+
+    </article>
+  </main>
+</div>
+</body>
+</html>

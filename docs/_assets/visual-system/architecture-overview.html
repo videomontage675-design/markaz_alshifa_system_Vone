@@ -1,0 +1,251 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>معمارية نظام متابعة الحلقات: مركز الشفاء (الإصدار الأول)</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --ink:#0F172A;--ink-2:#334155;--muted:#64748B;--canvas:#FFFFFF;--grid:#F1F5F9;
+  --sys:#1E3A5F;--sys-soft:#E8EEF7;--sys-on:#DCE6F4;
+  --data:#0F766E;--data-soft:#E6F4F1;
+  --ext:#857E74;--ext-soft:#F5F3F0;
+  --bound:#B45309;--bound-soft:#FEF6E7;
+  --risk:#B42318;--risk-soft:#FDECEA;
+  --wire:#475569;
+}
+*{box-sizing:border-box}
+body{margin:0;font-family:"IBM Plex Sans Arabic",system-ui,sans-serif;color:var(--ink);background:var(--grid);line-height:1.6}
+.page{max-width:1240px;margin:0 auto;padding:32px 24px 64px}
+h1{font-size:28px;margin:0 0 4px}
+h2{font-size:21px;margin:48px 0 6px}
+.lead{color:var(--ink-2);margin:0 0 4px;max-width:900px}
+.q{color:var(--muted);font-size:14px;margin:0 0 16px}
+.sheet{background:var(--canvas);border-radius:14px;padding:28px;box-shadow:0 1px 3px rgba(15,23,42,.08)}
+.tag{display:inline-block;font-size:12px;padding:1px 8px;border-radius:99px;background:var(--grid);color:var(--ink-2);margin-inline-start:6px;font-weight:500}
+.mono{font-family:ui-monospace,Consolas,monospace;direction:ltr;unicode-bidi:isolate;font-size:12.5px}
+
+/* ─── عناصر المخطط ─── */
+.row{display:flex;gap:16px;align-items:stretch;justify-content:center}
+.person{flex:1;max-width:260px;background:var(--ext-soft);border:1.5px solid var(--ext);border-radius:12px;padding:12px 14px;text-align:center}
+.person b{display:block;font-size:15px}
+.person small{color:var(--muted);font-size:13px}
+.person .ic{font-size:22px;line-height:1}
+.boundary{border:2px dashed var(--bound);background:var(--bound-soft);border-radius:16px;padding:14px 16px 16px;position:relative}
+.boundary>.label{position:absolute;top:-13px;inset-inline-start:18px;background:var(--bound);color:#fff;font-size:12.5px;font-weight:600;padding:1px 10px;border-radius:99px}
+.device{border:2px dashed var(--ext);background:#fff;border-radius:16px;padding:16px;position:relative}
+.device>.label{position:absolute;top:-13px;inset-inline-start:18px;background:var(--ext);color:#fff;font-size:12.5px;font-weight:600;padding:1px 10px;border-radius:99px}
+.container{background:var(--sys);color:#fff;border-radius:12px;padding:14px 16px}
+.container h3{margin:0;font-size:17px}
+.container .tech{color:var(--sys-on);font-size:13px}
+.comp{background:var(--sys-soft);color:var(--ink);border:1px solid #C9D6EA;border-radius:9px;padding:8px 10px;font-size:13.5px}
+.comp b{display:block;font-size:14px;color:var(--sys)}
+.comp small{color:var(--muted);font-size:12px}
+.comps{display:grid;gap:8px;margin-top:10px}
+.c2{grid-template-columns:repeat(2,1fr)}.c3{grid-template-columns:repeat(3,1fr)}.c4{grid-template-columns:repeat(4,1fr)}
+.store{background:var(--data-soft);border:1.5px solid var(--data);border-radius:12px;padding:10px 12px;color:var(--ink)}
+.store b{color:var(--data)}
+.store small{color:var(--muted);font-size:12.5px}
+.cyl{border-radius:50% / 14px;padding-top:18px;padding-bottom:16px;text-align:center}
+.shared{background:#fff;border:2px solid var(--sys);border-radius:12px;padding:12px 16px;text-align:center}
+.shared b{color:var(--sys)}
+.ext{background:var(--ext-soft);border:1.5px solid var(--ext);border-radius:12px;padding:10px 12px;text-align:center}
+.ext b{color:#5c564e}
+.ext small{color:var(--muted);font-size:12.5px}
+
+.wire{display:flex;flex-direction:column;align-items:center;justify-content:center;color:var(--ink-2);font-size:13px;padding:6px 0;text-align:center}
+.wire .line{width:2px;height:26px;background:var(--wire)}
+.wire .line.dash{background:repeating-linear-gradient(to bottom,var(--wire) 0 5px,transparent 5px 9px)}
+.wire .head{width:0;height:0;border-inline:7px solid transparent;border-top:9px solid var(--wire)}
+.wire .lbl{background:#fff;border:1px solid #E2E8F0;border-radius:6px;padding:1px 8px;margin:3px 0}
+.hwire{display:flex;align-items:center;gap:6px;color:var(--ink-2);font-size:12.5px;min-width:110px;justify-content:center;flex-direction:column}
+.hwire .l{height:2px;width:100%;background:var(--wire)}
+.hwire .l.dash{background:repeating-linear-gradient(to left,var(--wire) 0 5px,transparent 5px 9px)}
+
+.legend{display:flex;flex-wrap:wrap;gap:16px;margin-top:22px;padding-top:14px;border-top:1px solid #E2E8F0;font-size:13px;color:var(--ink-2)}
+.legend span{display:inline-flex;align-items:center;gap:6px}
+.sw{width:16px;height:12px;border-radius:3px;display:inline-block}
+
+/* مراحل */
+.steps{display:grid;grid-template-columns:repeat(5,1fr);gap:10px;counter-reset:s}
+.step{background:#fff;border:1px solid #E2E8F0;border-top:4px solid var(--sys);border-radius:10px;padding:12px;font-size:13.5px;position:relative}
+.step::before{counter-increment:s;content:counter(s);position:absolute;top:-14px;inset-inline-start:10px;background:var(--sys);color:#fff;width:24px;height:24px;border-radius:50%;display:grid;place-items:center;font-size:13px;font-weight:700}
+.step b{display:block;font-size:14.5px;margin:4px 0 4px}
+.step.dev{border-top-color:var(--ext)}.step.dev::before{background:var(--ext)}
+.step.srv{border-top-color:var(--data)}.step.srv::before{background:var(--data)}
+
+table{border-collapse:collapse;width:100%;font-size:14px}
+th,td{padding:8px 10px;border-bottom:1px solid #E2E8F0;text-align:start;vertical-align:top}
+th{background:var(--grid);font-weight:600}
+.note{border-inline-start:4px solid var(--bound);background:var(--bound-soft);padding:10px 14px;border-radius:8px;font-size:14px;margin-top:10px}
+.risk{border-inline-start-color:var(--risk);background:var(--risk-soft)}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+@media (max-width:900px){.row{flex-direction:column}.c3,.c4,.steps,.grid2{grid-template-columns:1fr}.hwire{min-width:0}}
+@media print{body{background:#fff}.sheet{box-shadow:none;border:1px solid #E2E8F0;break-inside:avoid}}
+</style>
+</head>
+<body>
+<div class="page">
+
+<h1>معمارية نظام متابعة الحلقات: مركز الشفاء</h1>
+<p class="lead">الإصدار الأول كما هو مبني فعلاً في المستودع (<span class="mono">prototype/</span>)، ومطابق للقرارات المقبولة ADR-0001 إلى ADR-0015. الأسلوب: <b>تطبيق متكامل معياري (Modular Monolith)</b>، وواجهة <b>PWA</b> واحدة لكل الأدوار تعمل دون اتصال، و<b>خادم واحد هو المرجع</b>، وقاعدة <b>PostgreSQL</b> لا يصل إليها إلا الخادم.</p>
+<p class="q">مأخوذ من الشيفرة بتاريخ 9 ديسمبر 2026 (الفرع main، الالتزام 4ba98f2).</p>
+
+<!-- ═════════ 1. الحاويات ═════════ -->
+<h2>١. الحاويات: ما الذي يعمل، وكيف يتصل؟</h2>
+<p class="q">مخطط C4، المستوى الثاني (Container).</p>
+<div class="sheet">
+
+  <div class="row">
+    <div class="person"><div class="ic">👤</div><b>المشرف</b><small>يُدخل الأسبوع لحلقات فرعه، أو يرفعه بقالب Excel، ويطلب تعديل الكشف المقفل</small></div>
+    <div class="person"><div class="ic">👤</div><b>المديرة</b><small>اللوحة، والتقارير الشهرية واعتمادها أو إرجاعها، وتقرير الداعمين، وقبول طلبات التعديل</small></div>
+    <div class="person"><div class="ic">👤</div><b>مسؤول النظام</b><small>الحسابات، والفروع، والمعلمون، والحلقات، والكشوف الأولى، والإعدادات</small></div>
+  </div>
+
+  <div class="wire"><div class="line"></div><span class="lbl">يستعملون من الجوال أو الحاسوب</span><div class="head"></div></div>
+
+  <div class="device">
+    <span class="label">جهاز المستخدم (المتصفح)</span>
+    <div class="container">
+      <h3>تطبيق الويب التقدمي PWA <span class="tag">apps/web</span></h3>
+      <div class="tech">React 19 + Vite · عربي RTL · يُثبَّت على الشاشة الرئيسية · يُنشر على GitHub Pages</div>
+      <div class="comps c4">
+        <div class="comp"><b>الصفحات بحسب الدور</b><small>Home · WeekEntry · Supervisor · ManagerHome · ManagerReports · Admin · Reports · Stats</small></div>
+        <div class="comp"><b>محرك المزامنة</b><small>lib/sync.ts: طابور إرسال، أمر واحد في كل مرة، بمفتاح عدم تكرار</small></div>
+        <div class="comp"><b>عميل الخادم</b><small>lib/api.ts: رمز الجلسة Bearer، ويكتشف انقطاع الاتصال وانتهاء الجلسة</small></div>
+        <div class="comp"><b>عامل الخدمة</b><small>vite-plugin-pwa (عمل دون اتصال) + push-sw.js (الإشعارات)</small></div>
+      </div>
+      <div class="comps c3" style="margin-top:10px">
+        <div class="store"><b>IndexedDB</b> <span class="tag">lib/store.ts</span><br><small>الجلسة · بيانات النطاق (bootstrap) · مسودة لكل أسبوع حلقة · الطابور (outbox)</small></div>
+        <div class="comp" style="grid-column:span 2"><b>منطق الواجهة</b><small>entry · sheet · stats · insights · tasks · sections · update: الحساب المحلي للعرض، والتحديث الصامت للتطبيق</small></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="wire"><div class="line"></div><span class="lbl">HTTPS · JSON و multipart (Excel) · <span class="mono">Authorization: Bearer</span> · CORS على أصل الواجهة فقط</span><div class="head"></div></div>
+
+  <div class="row" style="align-items:center">
+    <div class="boundary" style="flex:1">
+      <span class="label">حدّ الثقة: كل الوصول إلى البيانات يمر من هنا (ن-1)</span>
+      <div class="container">
+        <h3>خادم التطبيق API <span class="tag">apps/api</span></h3>
+        <div class="tech">Node + Hono + TypeScript · دالة واحدة على Vercel (منطقة dub1) · ويعمل بلا تغيير على أي خادم Node (<span class="mono">index.ts</span>)</div>
+        <div class="comps c4">
+          <div class="comp"><b>الطبقة الوسيطة</b><small>CORS · حد حجم الطلب 2MB · التحقق من الجلسة · أخطاء عربية موحدة</small></div>
+          <div class="comp"><b>الدخول والجلسات</b><small>auth/: scrypt، وجلسة طويلة مخزنة في القاعدة، وسجل تدقيق</small></div>
+          <div class="comp"><b>الصلاحية</b><small>بحسب الدور والفرع، تُفرض في الخادم (ADR-0006)</small></div>
+          <div class="comp"><b>واجهة القاعدة</b><small>db/: pg للتشغيل، أو PGlite للتطوير والاختبار</small></div>
+        </div>
+        <div class="comps c4" style="margin-top:8px">
+          <div class="comp"><b>registry</b><small>بيانات العمل دون اتصال لنطاق المستخدم</small></div>
+          <div class="comp"><b>weeks</b><small>رفع الأسبوع، وقفله، وعدم التكرار</small></div>
+          <div class="comp"><b>edit-requests</b><small>طلب تعديل كشف مقفل، وقرار المديرة</small></div>
+          <div class="comp"><b>students · roster</b><small>الطلاب، والنقل، والترتيب، والكشوف الأولى</small></div>
+          <div class="comp"><b>reports</b><small>اللوحة، والشهري واعتماده، والداعمون، والتذكير</small></div>
+          <div class="comp"><b>insights</b><small>المؤشرات، وتاريخ الطالب</small></div>
+          <div class="comp"><b>excel</b><small>exceljs: القوالب، والقراءة، والتصدير بتصميم رسمي</small></div>
+          <div class="comp"><b>notify · admin</b><small>صندوق الإشعارات و Web Push · الإعداد</small></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="hwire"><span>يرسل إشعاراً</span><div class="l dash"></div><span class="mono">web-push · VAPID</span></div>
+
+    <div class="ext" style="max-width:210px"><b>خدمات الإشعارات في المتصفحات</b><br><small>Google · Apple · Mozilla (خارج النظام)، توصل الإشعار إلى الجهاز</small></div>
+  </div>
+
+  <div class="wire"><div class="line"></div><span class="lbl">سلسلة اتصال PostgreSQL قياسية <span class="mono">DATABASE_URL</span> (SQL ومعاملات)</span><div class="head"></div></div>
+
+  <div class="row">
+    <div class="store cyl" style="max-width:640px;flex:1">
+      <b style="font-size:16px">قاعدة البيانات PostgreSQL</b> <span class="tag">Supabase المجاني · eu-west-1</span><br>
+      <small>تُستعمل قاعدةً قياسيةً فقط: لا مصادقة Supabase، ولا REST التلقائي، ولا التخزين، ولا التحديث اللحظي (ن-2). كل تغيير بملف ترحيل مرقّم في <span class="mono">db/migrations/</span> (ن-3)</small>
+    </div>
+  </div>
+
+  <div class="wire"><div class="line dash"></div></div>
+  <div class="shared">
+    <b>الحزمة المشتركة <span class="mono">@alshifa/domain</span></b> <span class="tag">packages/domain</span><br>
+    <small style="color:var(--ink-2)">قواعد المجال R1–R24 تُكتب مرة واحدة وتعمل في الواجهة والخادم وقارئ Excel: السور والأجزاء ونطاقات الآيات، والتقويم والأسبوع، والحضور، والحساب الأسبوعي والشهري، ورسائل الخطأ العربية، وعقود البيانات (contracts)، ووثيقة التقرير الموحدة للطباعة والتصدير</small>
+  </div>
+
+  <div class="legend">
+    <span><i class="sw" style="background:var(--sys)"></i>النظام ومكوناته</span>
+    <span><i class="sw" style="background:var(--data)"></i>البيانات والتخزين</span>
+    <span><i class="sw" style="background:var(--ext)"></i>أشخاص وأنظمة خارجية</span>
+    <span><i class="sw" style="border:2px dashed var(--bound)"></i>حدّ الثقة</span>
+    <span><i class="sw" style="border:2px dashed var(--ext)"></i>حدّ الجهاز</span>
+    <span>── استدعاء متزامن</span>
+    <span>- - - غير متزامن أو مشترك</span>
+  </div>
+</div>
+
+<!-- ═════════ 2. المزامنة ═════════ -->
+<h2>٢. السيناريو الحرج: إدخال الأسبوع دون اتصال ثم رفعه</h2>
+<p class="q">ADR-0003: الأسبوع يُرسل أمراً كاملاً، والخادم هو المرجع.</p>
+<div class="sheet">
+  <div class="steps">
+    <div class="step dev"><b>التحميل المسبق</b><span class="mono">GET /sync/bootstrap</span> يجلب الطلاب والكشوف والإعدادات لنطاق المستخدم فقط، وتُحفظ في IndexedDB.</div>
+    <div class="step dev"><b>الإدخال والمسودة</b>يختار المشرف القيم دون كتابة. تُحفظ المسودة تلقائياً لكل أسبوع حلقة، فتبقى إن انقطعت الكهرباء أو أُغلق التطبيق.</div>
+    <div class="step dev"><b>الطابور</b>عند «رفع» يصبح الأسبوع أمراً كاملاً بمفتاح عدم تكرار في الطابور أولاً، ويُعرض للقراءة فقط (R16).</div>
+    <div class="step"><b>الإرسال عند عودة الاتصال</b><span class="mono">PUT /weeks</span> بالترتيب، أمر واحد في كل مرة. وإن رُفض لخطأ تحقق أو قفل يبقى ظاهراً للمشرف ولا يُعاد إرساله.</div>
+    <div class="step srv"><b>الخادم يقرر</b>يتحقق بقواعد domain، ويتجاهل المكرر (processed_commands)، ويحفظ ويقفل الأسبوع، ويُشعر المديرة. والشهري يُشتق آلياً.</div>
+  </div>
+  <div class="note">المسار البديل نفسه عبر Excel: تنزيل القالب، ثم <span class="mono">POST …/import</span> يفحصه ويعرض ملخصاً دون حفظ، ثم يُرفع بـ <span class="mono">final=1</span> بعد تأكيد المشرف، فيمر بالدالة نفسها <span class="mono">submitWeek</span>.</div>
+</div>
+
+<!-- ═════════ 3. النشر ═════════ -->
+<h2>٣. النشر: أين يعمل كل جزء؟</h2>
+<p class="q">ADR-0005 و ADR-0015 (المعدَّل: Vercel بدل Render).</p>
+<div class="sheet">
+  <div class="row" style="align-items:center">
+    <div class="ext" style="flex:1"><b>GitHub (مستودع عام)</b><br><small>الشيفرة والوثائق فقط: لا أسرار ولا بيانات حقيقية</small></div>
+    <div class="hwire"><span>كل دفع إلى main</span><div class="l"></div></div>
+    <div class="container" style="flex:1.2"><h3>GitHub Actions</h3><div class="tech"><span class="mono">ci.yml</span>: الأنواع والاختبارات والبناء<br><span class="mono">pages.yml</span>: بناء الواجهة ونشرها</div></div>
+    <div class="hwire"><span>ينشر</span><div class="l"></div></div>
+    <div class="container" style="flex:1"><h3>GitHub Pages</h3><div class="tech">ملفات الواجهة الثابتة</div></div>
+  </div>
+  <div class="row" style="align-items:center;margin-top:14px">
+    <div class="ext" style="flex:1"><b>Vercel (Hobby)</b><br><small>يبني من المستودع بـ <span class="mono">build-vercel.mjs</span></small></div>
+    <div class="hwire"><span>ينشر</span><div class="l"></div></div>
+    <div class="container" style="flex:1.2"><h3>دالة الخادم <span class="mono" style="color:var(--sys-on)">vercel.ts</span></h3><div class="tech">منطقة dub1 بجوار القاعدة · مهلة 30 ثانية</div></div>
+    <div class="hwire"><span>SQL</span><div class="l"></div></div>
+    <div class="store" style="flex:1;text-align:center"><b>Supabase PostgreSQL</b><br><small>eu-west-1 · الترحيلات تُطبَّق قبل النشر لا من الدالة</small></div>
+  </div>
+  <table style="margin-top:20px">
+    <tr><th>البيئة</th><th>الخادم</th><th>القاعدة</th><th>الأسرار</th></tr>
+    <tr><td>التطوير المحلي</td><td><span class="mono">npm run dev:api</span> على المنفذ 8787، والواجهة على 5173</td><td>PGlite داخل العملية، دون أي حساب</td><td><span class="mono">.env</span> مستبعد من Git</td></tr>
+    <tr><td>الاختبارات و CI</td><td>Vitest يستدعي <span class="mono">createApp</span> مباشرة</td><td>PGlite</td><td>لا أسرار</td></tr>
+    <tr><td>التشغيل</td><td>Vercel</td><td>Supabase</td><td>متغيرات بيئة Vercel، و <span class="mono">API_URL</span> متغير عام في المستودع</td></tr>
+  </table>
+</div>
+
+<!-- ═════════ 4. البيانات ═════════ -->
+<h2>٤. البيانات: الجداول مجمّعة بحسب الوحدة</h2>
+<p class="q">من ترحيلات <span class="mono">0001</span> إلى <span class="mono">0007</span>.</p>
+<div class="sheet">
+  <div class="comps c4" style="margin-top:0">
+    <div class="store"><b>الهيكل والأشخاص</b><br><small class="mono">branches · users · supervisor_branches · teachers · circles · students · student_transfers</small></div>
+    <div class="store"><b>الأسبوع</b><br><small class="mono">week_submissions · weekly_records · processed_commands · week_edit_requests</small></div>
+    <div class="store"><b>التقارير والإعداد</b><br><small class="mono">monthly_reports · grade_scale · settings</small></div>
+    <div class="store"><b>الأمان والإشعار</b><br><small class="mono">sessions · audit_log · notifications · push_subscriptions</small></div>
+  </div>
+  <p class="q" style="margin:12px 0 0">الأدوار ثلاثة فقط، مفروضة بقيد في القاعدة: <span class="mono">manager · admin · supervisor</span>، ومشرف واحد لكل فرع (0006). المخططات التفصيلية في <span class="mono">docs/03-design/LLD/diagrams/</span>.</p>
+</div>
+
+<!-- ═════════ 5. ملاحظات ═════════ -->
+<h2>٥. ما يحتاج انتباهاً</h2>
+<div class="sheet">
+  <div class="grid2">
+    <div class="note risk"><b>النسخة الاحتياطية اليومية غير موجودة بعد.</b> ADR-0015 يشترطها عبر GitHub Actions مشفّرة، ولا يوجد في <span class="mono">.github/workflows/</span> إلا <span class="mono">ci.yml</span> و <span class="mono">pages.yml</span>. وقاعدة المشروع: لا بيانات حقيقية قبل تشغيلها.</div>
+    <div class="note"><b>تعارض في الوثائق:</b> جدول الخدمات في ADR-0015 و README الـ prototype ما زالا يذكران Render، والتعديل المقبول والشيفرة على Vercel. يُقترح توحيدهما على Vercel.</div>
+    <div class="note"><b>ADR-0012 (التصدير) ما زال «مقترحاً»</b> مع أنه منفذ في الشيفرة (exceljs، والطباعة من المتصفح). يحتاج قراركم بقبوله.</div>
+    <div class="note"><b>لم يُقَس بعد:</b> زمن رفع Excel على Vercel ضمن مهلة 30 ثانية، وشروط الخطة المجانية لاستعمال مؤسسة (مذكورة في ADR-0015).</div>
+  </div>
+</div>
+
+</div>
+</body>
+</html>

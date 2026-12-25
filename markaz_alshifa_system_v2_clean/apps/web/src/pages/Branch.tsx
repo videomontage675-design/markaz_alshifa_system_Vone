@@ -1,4 +1,4 @@
-// النزول من «المتابعة» إلى الفرع ثم الحلقة (docs/ux/ux-research-and-ia.md §4): لا بيانات جديدة،
+// النزول من «المتابعة» إلى الفرع ثم الحلقة (docs/03-design/ux/ux-research-and-ia.md §4): لا بيانات جديدة،
 // بل عرض ما في الجهاز (الحلقات، ورفع آخر 12 أسبوعاً، والطلاب) بحسب سؤال المديرة: «أي حلقة في هذا الفرع تحتاجني؟»
 import { useState } from "react";
 import { currentWeekStart, isLiveIn, latestDueWeek, numbered, SIGN_MANAGER, weekLabel, type Bootstrap, type ReportSection } from "@alshifa/domain";

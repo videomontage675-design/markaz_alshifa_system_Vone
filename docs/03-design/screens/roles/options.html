@@ -1,0 +1,274 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<title>شاشة «الأدوار»: أربعة أشكال</title>
+<!-- رموز الهوية والخطوط الحقيقية للتطبيق -->
+<link rel="stylesheet" href="../../../../markaz_alshifa_system_v2_clean/apps/web/src/styles/tokens.css">
+<style>
+  * { box-sizing: border-box; }
+  body { margin: 0; background: #E9E1D2; font-family: var(--font-body); color: var(--ink); }
+  .canvas { width: 1780px; padding: 36px 40px 30px; }
+  .canvas-head { display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 26px; }
+  .canvas-head h1 { margin: 0; font: 800 30px var(--font-display); color: var(--brown-900); }
+  .canvas-head p { margin: 0; color: var(--muted); font-size: 16px; }
+  .row4 { display: grid; grid-template-columns: repeat(4, 400px); gap: 40px; justify-content: space-between; }
+  .opt-name { display: flex; align-items: center; gap: 10px; margin: 0 4px 12px; font: 800 21px var(--font-display); color: var(--brown-900); }
+  .opt-name b { display: inline-grid; place-items: center; width: 34px; height: 34px; border-radius: 50%; background: var(--brown-900); color: var(--gold-2); font-size: 18px; }
+  .opt-q { margin: -6px 4px 12px; color: var(--muted); font-size: 14px; line-height: 1.55; height: 44px; overflow: hidden; }
+  .verdict { margin: 14px 4px 0; font-size: 14px; line-height: 1.7; }
+  .verdict .score { font: 800 15px var(--font-display); color: var(--brown-900); }
+  .verdict ul { margin: 4px 0 0; padding-inline-start: 18px; }
+  .verdict li.p::marker { content: "+  "; color: var(--ok); font-weight: 800; }
+  .verdict li.m::marker { content: "−  "; color: var(--warn); font-weight: 800; }
+  .pick { outline: 3px solid var(--gold); outline-offset: 10px; border-radius: 48px; }
+
+  /* الهاتف */
+  .phone { width: 400px; height: 820px; border-radius: 44px; background: #1b1410; padding: 12px; box-shadow: 0 18px 40px -18px rgba(28,20,13,.55); }
+  .screen { position: relative; width: 100%; height: 100%; border-radius: 34px; overflow: hidden; background: var(--paper); display: flex; flex-direction: column; }
+  .ribbon { background: var(--warn-soft); color: var(--warn); font-size: 11px; font-weight: 700; text-align: center; padding: 3px 0; }
+  .statusbar { display: flex; align-items: center; gap: 10px; padding: 8px 14px; color: var(--cream); border-bottom: 2px solid var(--gold);
+    background-color: var(--brown-700);
+    background-image: radial-gradient(circle at 18px 18px, var(--pattern-dot) 2px, transparent 2px),
+      linear-gradient(45deg, var(--pattern-line) 25%, transparent 25%, transparent 75%, var(--pattern-line) 75%),
+      linear-gradient(-45deg, var(--pattern-line) 25%, transparent 25%, transparent 75%, var(--pattern-line) 75%);
+    background-size: 36px 36px; }
+  .statusbar img { width: 36px; height: 36px; padding: 2px; border: 1.5px solid var(--gold); border-radius: 50%; background: #fff; }
+  .statusbar strong { color: var(--gold-2); font: 700 15px var(--font-display); }
+  .statusbar .sync { margin-inline-start: auto; font-size: 12px; display: flex; align-items: center; gap: 4px; }
+  .statusbar .sync i { width: 7px; height: 7px; border-radius: 50%; background: var(--ok-soft); display: inline-block; }
+  .ico { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
+  .content { flex: 1; overflow: hidden; padding: 14px 16px 0; display: grid; gap: 12px; align-content: start; }
+  h2.title { margin: 0; font: 800 24px/1.3 var(--font-display); }
+  .sub { color: var(--muted); font-size: 13px; margin: 0; line-height: 1.6; }
+  .tabs { display: flex; flex-wrap: nowrap; gap: 2px; border-bottom: 1px solid var(--line); margin: 0 -16px; padding: 0 12px; min-height: 38px; white-space: nowrap; }
+  .tabs a { flex: none; padding: 8px 9px; color: var(--muted); font-weight: 600; font-size: 13px; border-bottom: 3px solid transparent; }
+  .tabs a.on { color: var(--ink); border-color: var(--gold); }
+  .nav { display: grid; grid-template-columns: repeat(4, 1fr); background: var(--cream); border-top: 1px solid var(--line); padding: 4px 6px 10px; }
+  .nav a { position: relative; display: grid; justify-items: center; gap: 2px; padding: 6px 0; color: var(--muted); font-size: 12px; font-weight: 600; }
+  .nav a .ico { color: var(--gold-deep); }
+  .nav a.on { color: var(--ink); }
+  .nav a.on .ico { color: var(--brown-900); }
+  .nav a.on::after { content: ""; position: absolute; top: -4px; width: 28px; height: 3px; border-radius: 0 0 3px 3px; background: var(--gold); }
+
+  .card { background: var(--surface); border: 1px solid var(--line); border-radius: var(--r-lg); padding: 14px; display: grid; gap: 8px; }
+  .card h3 { margin: 0; font: 700 17px var(--font-display); color: var(--brown-700); display: flex; align-items: center; gap: 8px; }
+  .btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 44px; padding: 0 18px; border-radius: 999px; font: 700 15px var(--font-body); border: 1.5px solid transparent; }
+  .btn-primary { background: var(--brown-900); color: var(--cream); }
+  .btn-quiet { background: transparent; color: var(--ink); border-color: #CDBB98; }
+  .btn-sm { min-height: 34px; padding: 0 14px; font-size: 13px; }
+  .link { color: var(--gold-deep); font-weight: 600; font-size: 13px; text-decoration: underline; }
+  .tag { display: inline-flex; align-items: center; padding: 2px 9px; border-radius: 999px; font-size: 11.5px; font-weight: 700; }
+  .tag.ok { background: var(--ok-soft); color: var(--ok); }
+  .tag.warn { background: var(--warn-soft); color: var(--warn); }
+  .tag.none { background: var(--cream-2); color: var(--muted); }
+  .chips { display: flex; flex-wrap: wrap; gap: 6px; }
+  .row { display: flex; align-items: center; gap: 8px; }
+  .spacer { margin-inline-start: auto; }
+
+  /* ١: بطاقات */
+  .role h3 small { font: 600 12px var(--font-body); color: var(--muted); }
+  .role .meta { display: flex; gap: 12px; font-size: 12.5px; color: var(--muted); }
+  .role .meta b { color: var(--ink); }
+  .role .can { font-size: 13px; line-height: 1.7; color: var(--ink); }
+  .role.new { border: 1.5px dashed var(--gold); background: #FFFCF4; }
+
+  /* ٢: خطوات */
+  .steps { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
+  .steps span { height: 5px; border-radius: 3px; background: var(--line); }
+  .steps span.on { background: var(--gold); }
+  .stepname { font-size: 12px; color: var(--muted); display: flex; justify-content: space-between; }
+  .q { font: 800 19px/1.5 var(--font-display); margin: 4px 0 0; }
+  .tick { display: grid; grid-template-columns: 24px 1fr; gap: 10px; align-items: start; padding: 10px 12px; border: 1px solid var(--line); border-radius: 12px; background: var(--surface); font-size: 14px; line-height: 1.5; }
+  .tick i { width: 22px; height: 22px; border-radius: 6px; border: 2px solid #CDBB98; display: grid; place-items: center; font-style: normal; font-weight: 800; font-size: 13px; color: var(--cream); }
+  .tick.on { border-color: var(--gold); background: #FFFAEC; }
+  .tick.on i { background: var(--brown-900); border-color: var(--brown-900); }
+  .tick small { display: block; color: var(--muted); font-size: 12px; }
+  .footer { display: flex; gap: 8px; padding: 10px 16px 12px; border-top: 1px solid var(--line); background: var(--cream); }
+  .footer .btn { flex: 1; }
+
+  /* ٣: جدول */
+  table.mx { width: 100%; border-collapse: collapse; font-size: 12px; background: var(--surface); border: 1px solid var(--line); border-radius: 12px; overflow: hidden; }
+  .mx th { font: 700 11.5px var(--font-body); color: var(--brown-700); padding: 7px 3px; background: var(--cream); border-bottom: 1px solid var(--line); vertical-align: bottom; }
+  .mx th:first-child { text-align: start; padding-inline-start: 10px; width: 46%; }
+  .mx td { padding: 6px 3px; border-bottom: 1px solid var(--line); text-align: center; }
+  .mx td:first-child { text-align: start; padding-inline-start: 10px; line-height: 1.35; }
+  .mx tr.grp td { background: #F6EFE2; font-weight: 800; color: var(--brown-700); font-size: 11.5px; padding: 4px 10px; }
+  .mx .y { color: var(--ok); font-weight: 900; font-size: 14px; }
+  .mx .n { color: #CDBB98; }
+  .mx .newcol { background: #FFFAEC; }
+
+  /* ٤: يستطيع / لا يستطيع */
+  .who { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
+  .who div { background: var(--surface); border: 1px solid var(--line); border-radius: 12px; padding: 8px; font-size: 11.5px; color: var(--muted); }
+  .who b { display: block; color: var(--ink); font-size: 13.5px; margin-top: 2px; }
+  .col h4 { margin: 2px 0 6px; font: 800 15px var(--font-display); display: flex; align-items: center; gap: 6px; }
+  .col h4.yes { color: var(--ok); }
+  .col h4.no { color: var(--muted); }
+  .line { display: flex; align-items: center; gap: 8px; padding: 8px 10px; background: var(--surface); border: 1px solid var(--line); border-radius: 10px; font-size: 13px; margin-bottom: 5px; }
+  .line .mv { margin-inline-start: auto; font-size: 12px; font-weight: 700; color: var(--gold-deep); white-space: nowrap; }
+  .line.dim { background: transparent; color: var(--muted); }
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute">
+  <symbol id="home" viewBox="0 0 24 24"><path d="M4 11 12 4l8 7v8a1 1 0 0 1-1 1h-4v-6H9v6H5a1 1 0 0 1-1-1z"/></symbol>
+  <symbol id="gear" viewBox="0 0 24 24"><path d="M12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6zM12 2v3m0 14v3M4.9 4.9 7 7m10 10 2.1 2.1M2 12h3m14 0h3M4.9 19.1 7 17M17 7l2.1-2.1"/></symbol>
+  <symbol id="chart" viewBox="0 0 24 24"><path d="M5 20V10m7 10V4m7 16v-7M3 20h18"/></symbol>
+  <symbol id="report" viewBox="0 0 24 24"><path d="M7 3h7l5 5v12a1 1 0 0 1-1 1H7a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1zm7 0v5h5M9 13h6M9 17h6"/></symbol>
+  <symbol id="key" viewBox="0 0 24 24"><path d="M8 19a5 5 0 1 1 4.6-7H21v4h-3v3h-4v-3h-1.4A5 5 0 0 1 8 19zM8 14h.01"/></symbol>
+  <symbol id="star" viewBox="0 0 24 24"><path d="M12 2.5l2.8 2.7h3.9v3.9l2.8 2.9-2.8 2.8v3.9h-3.9L12 21.5l-2.8-2.8H5.3v-3.9L2.5 12l2.8-2.9V5.2h3.9z"/></symbol>
+</svg>
+<div class="canvas">
+  <div class="canvas-head">
+    <h1>شاشة «الأدوار» عند مسؤول النظام: أربعة أشكال</h1>
+    <p>بيانات وهمية · المثال: إضافة دور «معلم» يرى فرعه ولا يرفع الكشوف</p>
+  </div>
+  <div class="row4">
+
+    <!-- ═══ ١ ═══ -->
+    <div>
+      <div class="opt-name"><b>1</b>بطاقة لكل دور</div>
+      <p class="opt-q">تبويب «الأدوار» في الإعداد: بطاقة لكل دور تقول بجملة ماذا يستطيع، ولمسة تفتح التعديل.</p>
+      <div class="phone pick"><div class="screen">
+        <div class="ribbon">نسخة تجريبية · بيانات وهمية</div>
+        <div class="statusbar"><img src="../../../../markaz_alshifa_system_v2_clean/apps/web/public/logo-96.webp" alt=""><strong>متابعة الحلقات</strong><span class="sync"><i></i>محدّث</span></div>
+        <div class="content">
+          <h2 class="title">الإعداد</h2>
+          <nav class="tabs"><a>الفروع</a><a>الحلقات</a><a>الحسابات</a><a class="on">الأدوار</a><a>الإعدادات</a></nav>
+          <div class="row"><p class="sub">من يستطيع ماذا. التغيير يسري فوراً.</p><span class="btn btn-primary btn-sm spacer">+ دور جديد</span></div>
+          <div class="card role">
+            <h3>مشرف الفرع <small>· 5 حسابات</small><span class="spacer link">تعديل</span></h3>
+            <div class="meta"><span>يرى: <b>فروعه</b></span><span>الشاشات: <b>المشرف</b></span><span><b>6</b> صلاحيات</span></div>
+            <div class="can">يرفع الكشوف، ويطلب تعديلها، ويدير طلابه، ويرى إحصاء فرعه.</div>
+          </div>
+          <div class="card role">
+            <h3>مديرة المركز <small>· حساب واحد</small><span class="spacer link">تعديل</span></h3>
+            <div class="meta"><span>ترى: <b>كل الفروع</b></span><span>الشاشات: <b>المديرة</b></span><span><b>7</b></span></div>
+            <div class="can">تعتمد الشهر، وتقرر طلبات التعديل، وتذكّر المشرفين.</div>
+          </div>
+          <div class="card role">
+            <h3>مسؤول النظام <small>· حساب واحد</small><span class="spacer link">تعديل</span></h3>
+            <div class="meta"><span>يرى: <b>كل الفروع</b></span><span>الشاشات: <b>الإعداد</b></span><span><b>7</b></span></div>
+          </div>
+          <div class="card role new">
+            <h3>معلم <span class="tag warn">جديد</span><small>· لا حساب بعد</small><span class="spacer link">تعديل</span></h3>
+            <div class="meta"><span>يرى: <b>فرعه</b></span><span>الشاشات: <b>المشرف</b></span><span><b>1</b></span></div>
+            <div class="can">يرى إحصاء فرعه فقط. لا يرفع كشفاً.</div>
+          </div>
+        </div>
+        <nav class="nav"><a><svg class="ico"><use href="#home"/></svg>الرئيسية</a><a class="on"><svg class="ico"><use href="#gear"/></svg>الإعداد</a><a><svg class="ico"><use href="#chart"/></svg>المتابعة</a><a><svg class="ico"><use href="#report"/></svg>التقارير</a></nav>
+      </div></div>
+      <div class="verdict"><span class="score">الأنسب · 9/10</span>
+        <ul><li class="p">نمط «الحسابات» نفسه: قائمة ثم تعديل في لوحة، فلا يتعلم المسؤول شيئاً جديداً</li>
+        <li class="p">الجملة تقول أثر الدور قبل فتحه</li>
+        <li class="m">قائمة الصلاحيات الكاملة تبقى في لوحة التعديل</li></ul></div>
+    </div>
+
+    <!-- ═══ ٢ ═══ -->
+    <div>
+      <div class="opt-name"><b>2</b>دور جديد بثلاث خطوات</div>
+      <p class="opt-q">إنشاء الدور سؤالاً سؤالاً: الاسم، ثم «يشبه من؟»، ثم ماذا يستطيع بعلامات صح.</p>
+      <div class="phone"><div class="screen">
+        <div class="ribbon">نسخة تجريبية · بيانات وهمية</div>
+        <div class="statusbar"><img src="../../../../markaz_alshifa_system_v2_clean/apps/web/public/logo-96.webp" alt=""><strong>متابعة الحلقات</strong><span class="sync"><i></i>محدّث</span></div>
+        <div class="content" style="gap:10px">
+          <div class="steps"><span class="on"></span><span class="on"></span><span class="on"></span></div>
+          <div class="stepname"><span>الاسم: معلم</span><span>يشبه: مشرف الفرع · فرعه</span><b style="color:var(--ink)">٣ من ٣</b></div>
+          <p class="q">ماذا يستطيع المعلم؟</p>
+          <p class="sub">بدأنا من صلاحيات المشرف. أزل ما لا يلزم.</p>
+          <div class="tick"><i></i><div>رفع كشف الأسبوع<small>يدخل الحضور والحفظ ويرفعه</small></div></div>
+          <div class="tick"><i></i><div>طلب تعديل كشف مقفل</div></div>
+          <div class="tick"><i></i><div>إضافة طالب وتعديله ونقله</div></div>
+          <div class="tick on"><i>✓</i><div>الإحصاء والمقارنات<small>لفرعه فقط</small></div></div>
+          <div class="tick"><i></i><div>تصدير التقارير إلى Excel</div></div>
+          <p class="sub" style="text-align:center"><span class="link">عرض كل الصلاحيات (16)</span></p>
+        </div>
+        <div class="footer"><span class="btn btn-quiet">رجوع</span><span class="btn btn-primary">إنشاء الدور</span></div>
+      </div></div>
+      <div class="verdict"><span class="score">7/10</span>
+        <ul><li class="p">أسهل طريقة لإنشاء دور أول مرة: «يشبه المشرف» تبدأ من صلاحياته</li>
+        <li class="m">تعالج الإنشاء فقط؛ ما زالت قائمة الأدوار وتعديلها تحتاج شاشة</li>
+        <li class="m">خطوات كثيرة لعمل يُفعل مرات قليلة في السنة</li></ul></div>
+    </div>
+
+    <!-- ═══ ٣ ═══ -->
+    <div>
+      <div class="opt-name"><b>3</b>جدول الأدوار والصلاحيات</div>
+      <p class="opt-q">كل الأدوار أعمدة، وكل صلاحية صف، والمقارنة بنظرة واحدة. لمسة الخانة تغيّرها.</p>
+      <div class="phone"><div class="screen">
+        <div class="ribbon">نسخة تجريبية · بيانات وهمية</div>
+        <div class="statusbar"><img src="../../../../markaz_alshifa_system_v2_clean/apps/web/public/logo-96.webp" alt=""><strong>متابعة الحلقات</strong><span class="sync"><i></i>محدّث</span></div>
+        <div class="content" style="gap:10px">
+          <h2 class="title">الأدوار</h2>
+          <table class="mx">
+            <thead><tr><th>الصلاحية</th><th>المديرة</th><th>المسؤول</th><th>المشرف</th><th class="newcol">معلم</th></tr></thead>
+            <tbody>
+              <tr class="grp"><td colspan="5">الأسبوع</td></tr>
+              <tr><td>رفع كشف الأسبوع</td><td class="n">—</td><td class="n">—</td><td class="y">✓</td><td class="n newcol">—</td></tr>
+              <tr><td>طلب تعديل كشف</td><td class="n">—</td><td class="n">—</td><td class="y">✓</td><td class="n newcol">—</td></tr>
+              <tr><td>قرار طلب التعديل</td><td class="y">✓</td><td class="n">—</td><td class="n">—</td><td class="n newcol">—</td></tr>
+              <tr class="grp"><td colspan="5">الطلاب</td></tr>
+              <tr><td>إضافة طالب ونقله</td><td class="n">—</td><td class="y">✓</td><td class="y">✓</td><td class="n newcol">—</td></tr>
+              <tr><td>الكشوف الأولى</td><td class="n">—</td><td class="y">✓</td><td class="n">—</td><td class="n newcol">—</td></tr>
+              <tr class="grp"><td colspan="5">الشهر والمتابعة</td></tr>
+              <tr><td>اعتماد الشهر</td><td class="y">✓</td><td class="n">—</td><td class="n">—</td><td class="n newcol">—</td></tr>
+              <tr><td>الإحصاء</td><td class="y">✓</td><td class="n">—</td><td class="y">✓</td><td class="y newcol">✓</td></tr>
+              <tr><td>تذكير المشرفين</td><td class="y">✓</td><td class="n">—</td><td class="n">—</td><td class="n newcol">—</td></tr>
+              <tr><td>تقرير الداعمين</td><td class="y">✓</td><td class="n">—</td><td class="n">—</td><td class="n newcol">—</td></tr>
+              <tr class="grp"><td colspan="5">الإعداد</td></tr>
+              <tr><td>الحسابات</td><td class="n">—</td><td class="y">✓</td><td class="n">—</td><td class="n newcol">—</td></tr>
+              <tr><td>الصلاحيات</td><td class="n">—</td><td class="y">✓</td><td class="n">—</td><td class="n newcol">—</td></tr>
+            </tbody>
+          </table>
+          <p class="sub">وخمس صلاحيات أخرى تحت الجدول</p>
+        </div>
+        <nav class="nav"><a><svg class="ico"><use href="#home"/></svg>الرئيسية</a><a class="on"><svg class="ico"><use href="#gear"/></svg>الإعداد</a><a><svg class="ico"><use href="#chart"/></svg>المتابعة</a><a><svg class="ico"><use href="#report"/></svg>التقارير</a></nav>
+      </div></div>
+      <div class="verdict"><span class="score">6/10</span>
+        <ul><li class="p">أوضح صورة لمن يستطيع ماذا، ويكشف الصلاحية التي لا يملكها أحد</li>
+        <li class="m">مزدحم على الجوال، ويضيق مع كل دور جديد (عمود)</li>
+        <li class="m">لمسة خاطئة في خانة تغيّر صلاحية حساب كامل</li></ul></div>
+    </div>
+
+    <!-- ═══ ٤ ═══ -->
+    <div>
+      <div class="opt-name"><b>4</b>يستطيع / لا يستطيع</div>
+      <p class="opt-q">صفحة الدور قائمتان بلغة عادية، وكل سطر ينتقل بين القائمتين بلمسة.</p>
+      <div class="phone"><div class="screen">
+        <div class="ribbon">نسخة تجريبية · بيانات وهمية</div>
+        <div class="statusbar"><img src="../../../../markaz_alshifa_system_v2_clean/apps/web/public/logo-96.webp" alt=""><strong>متابعة الحلقات</strong><span class="sync"><i></i>محدّث</span></div>
+        <div class="content" style="gap:10px">
+          <span class="link" style="text-decoration:none">→ الأدوار</span>
+          <h2 class="title">معلم</h2>
+          <div class="who">
+            <div>يرى<b>فرعه فقط</b></div>
+            <div>الشاشات<b>المشرف</b></div>
+            <div>الحسابات<b>لا أحد بعد</b></div>
+          </div>
+          <div class="col">
+            <h4 class="yes"><svg class="ico" style="width:18px;height:18px"><use href="#key"/></svg>يستطيع</h4>
+            <div class="line">الإحصاء والمقارنات لفرعه<span class="mv">منع ‹</span></div>
+          </div>
+          <div class="col">
+            <h4 class="no">لا يستطيع</h4>
+            <div class="line dim">رفع كشف الأسبوع<span class="mv">سماح ›</span></div>
+            <div class="line dim">طلب تعديل كشف مقفل<span class="mv">سماح ›</span></div>
+            <div class="line dim">إضافة طالب وتعديله ونقله<span class="mv">سماح ›</span></div>
+            <div class="line dim">تصدير التقارير إلى Excel<span class="mv">سماح ›</span></div>
+            <div class="line dim">اعتماد التقرير الشهري<span class="mv">سماح ›</span></div>
+            <p class="sub" style="text-align:center;margin-top:4px">وعشر صلاحيات أخرى</p>
+          </div>
+        </div>
+        <nav class="nav"><a><svg class="ico"><use href="#home"/></svg>الرئيسية</a><a class="on"><svg class="ico"><use href="#gear"/></svg>الإعداد</a><a><svg class="ico"><use href="#chart"/></svg>المتابعة</a><a><svg class="ico"><use href="#report"/></svg>التقارير</a></nav>
+      </div></div>
+      <div class="verdict"><span class="score">8/10</span>
+        <ul><li class="p">أوضح ما يكون لصفحة دور واحد: لا رموز ولا جداول</li>
+        <li class="p">يصلح لاحقاً لشاشة «أذونات الحساب» بالشكل نفسه</li>
+        <li class="m">قائمة «لا يستطيع» طويلة لدور صلاحياته قليلة</li></ul></div>
+    </div>
+
+  </div>
+</div>
+</body>
+</html>

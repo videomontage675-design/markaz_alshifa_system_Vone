@@ -6,7 +6,7 @@ Teachers record each day's attendance and recitation. Branch supervisors enter o
 
 | | |
 |---|---|
-| **Version** | 2, a restructure of version 1 for extensibility ([ADR-0017](markaz_alshifa_system_v2_clean/docs/ADR-0017-extension-points.md)) |
+| **Version** | 2, a restructure of version 1 for extensibility ([ADR-0017](docs/03-design/ADR/ADR-0017-extension-points.md)) |
 | **Code** | [`markaz_alshifa_system_v2_clean/`](markaz_alshifa_system_v2_clean/) |
 | **Status** | Running on fictional data. No real users yet (see [Project status](#project-status)) |
 | **Interface language** | Arabic, right-to-left |
@@ -39,7 +39,7 @@ Teachers record each day's attendance and recitation. Branch supervisors enter o
 
 ## Why this project exists
 
-The center runs **8 branches** and about **50 study circles**, with **5 supervisors**, about **53 teachers** and at least **1,500 students**. Before this system, student attendance and progress were written in paper notebooks and WhatsApp groups. Supervisors sent them to management once a month, each in their own format. There was no student ID, counts disagreed between sources, compiling the monthly report took one to three hours per branch, and answering a donor's question could take a day.
+The center runs **6 branches** and about **50 study circles**, with **5 supervisors**, about **53 teachers** and at least **1,500 students**. Before this system, student attendance and progress were written in paper notebooks and WhatsApp groups. Supervisors sent them to management once a month, each in their own format. There was no student ID, counts disagreed between sources, compiling the monthly report took one to three hours per branch, and answering a donor's question could take a day.
 
 The approved requirements set four goals:
 
@@ -63,7 +63,7 @@ And a set of hard constraints that shaped every design decision:
 
 ## What it does
 
-Four roles, one app. Each role gets its own home screen and navigation. Roles are data, not code: the admin can adjust a role's permissions or grant one user an extra permission without a code change ([ADR-0017](markaz_alshifa_system_v2_clean/docs/ADR-0017-extension-points.md)).
+Four roles, one app. Each role gets its own home screen and navigation. Roles are data, not code: the admin can adjust a role's permissions or grant one user an extra permission without a code change ([ADR-0017](docs/03-design/ADR/ADR-0017-extension-points.md)).
 
 ### Teacher (circle level, phone)
 
@@ -122,7 +122,7 @@ Out of scope, by decision: photos and media, salaries and expenses, sponsorship,
 Before any real data goes in:
 
 1. **Automated daily backup and a restore drill (M5).** The free Supabase plan has no automatic backup, so this is a hard prerequisite.
-2. **A verification session** with one supervisor and the director. The questions and measures are written in [user-verification-session.md](markaz_alshifa_system_v2_clean/docs/feedback/user-verification-session.md); the session has not taken place yet.
+2. **A verification session** with one supervisor and the director. The questions and measures are written in [user-verification-session.md](docs/05-testing/user-verification-session.md); the session has not taken place yet.
 3. **A pilot** in one branch, then measuring the four goals, then rollout to the other branches. The director sets each branch's start week in the system.
 
 Assumptions currently in the code, waiting for the director's decision:
@@ -249,13 +249,14 @@ npx web-push generate-vapid-keys
 ├── .github/workflows/
 │   ├── ci.yml                          ← type-check, test, build and browser tests on every push and pull request
 │   └── pages.yml                       ← deploys the web app to GitHub Pages
-├── architecture/                       ← architecture work (Arabic)
-│   ├── 00-analysis/                    ← requirements analysis: facts, rules, ASRs, open questions
-│   ├── ADR/                            ← architecture decision records
-│   ├── HLD/                            ← high-level design and its diagrams
-│   ├── LLD/                            ← data model and ERDs
-│   ├── reviews/                        ← dated architecture reviews
-│   └── _visual-system/                 ← diagram style guide, tokens and the SVG→PNG render tool
+├── docs/                               ← all project documentation (Arabic), ordered by SDLC phase
+│   ├── 00-sources/                     ← original source documents (approved v1 requirements, Word)
+│   ├── 02-requirements/                ← requirements analysis, user stories
+│   ├── 03-design/                      ← design workspace: ADR/, HLD/, LLD/, ux/, screens/, reviews/
+│   ├── 04-implementation/              ← readiness assessment, restructure report, handoffs
+│   ├── 05-testing/                     ← user verification session
+│   ├── 06-operations/                  ← runbooks (database switch)
+│   └── _assets/visual-system/          ← diagram style guide, tokens, fonts and the SVG→PNG render tool
 ├── markaz_alshifa_system_v2_clean/     ← the system itself (npm workspaces)
 │   ├── packages/domain/src/            ← shared rules, Quran reference data, calendar, units, Arabic messages
 │   ├── apps/api/src/                   ← application server (Node, Hono, TypeScript)
@@ -272,9 +273,7 @@ npx web-push generate-vapid-keys
 │   │   ├── lib/                        ← offline store, sync, router, screen logic (with tests)
 │   │   └── styles/                     ← design tokens and app styles
 │   ├── db/migrations/                  ← numbered SQL migrations
-│   ├── e2e/                            ← browser tests per role (Playwright)
-│   └── docs/                           ← design system, UX research, screen designs, user stories, ADR-0017
-└── 1.3وثيقة متطلبات الإصدار الأول - مركز الشفاء.docx   ← the approved v1 requirements (Arabic)
+│   └── e2e/                            ← browser tests per role (Playwright)
 ```
 
 Version 1 lived in `prototype/`. It was removed on 23 Dec 2026 after its code, migrations and documents were carried into version 2; it remains in the Git history.
@@ -283,15 +282,15 @@ Version 1 lived in `prototype/`. It was removed on 23 Dec 2026 after its code, m
 
 ## Architecture
 
-![System context](architecture/HLD/diagrams/01-system-context.png)
+![System context](docs/03-design/HLD/diagrams/01-system-context.png)
 
 The system is small in volume (a handful of accounts per role, about 1,500 students, roughly 78,000 weekly records a year) and large in constraints (offline phones, low data, low cost, one maintainer). **The constraints, not the data volume, drive the architecture**, so each decision picks the simplest option that meets them.
 
 The containers view shows the deployable pieces and how they talk: the PWA on each phone, the application server, the database and the push service.
 
-![Containers](architecture/HLD/diagrams/02-containers.png)
+![Containers](docs/03-design/HLD/diagrams/02-containers.png)
 
-The diagram labels the session as a cookie; the running code sends a bearer token in the `Authorization` header (see [API overview](#api-overview)). A one-page visual summary of the version 1 architecture is in [architecture-overview.html](architecture/_visual-system/architecture-overview.html). Download it and open it in a browser, because GitHub shows HTML files as source.
+The diagram labels the session as a cookie; the running code sends a bearer token in the `Authorization` header (see [API overview](#api-overview)). A one-page visual summary of the version 1 architecture is in [architecture-overview.html](docs/_assets/visual-system/architecture-overview.html). Download it and open it in a browser, because GitHub shows HTML files as source.
 
 ### Key decisions
 
@@ -299,19 +298,19 @@ Each decision is recorded as an ADR with its context, the alternatives actually 
 
 | ADR | Decision | Why |
 |---|---|---|
-| [0001](architecture/ADR/ADR-0001-architectural-style.md) | **Modular monolith**: one server, split internally by domain, one database | All rules in one place; the fewest moving parts for one maintainer |
-| [0002](architecture/ADR/ADR-0002-supervisor-client.md) | **One PWA for every role** | One codebase, no app store, updates arrive by themselves |
-| [0003](architecture/ADR/ADR-0003-offline-sync.md) | **Outbox of whole weeks** with an idempotency key; the server is the authority | One writer per circle makes conflicts rare, so no two-way database sync is needed |
-| [0004](architecture/ADR/ADR-0004-database-model.md) | **Relational, PostgreSQL** | The data and its rules are relational by nature |
-| [0005](architecture/ADR/ADR-0005-database-hosting.md) | **Supabase free plan, used as plain PostgreSQL only** | Free today, and portable: the browser never talks to Supabase and no Supabase-specific service is used |
-| [0006](architecture/ADR/ADR-0006-authentication-authorization.md) | **Accounts created by the admin**, long sessions, access by **role and scope** enforced on the server | A user sees only their branches or circles; the limit is on the data, not the UI |
-| [0007](architecture/ADR/ADR-0007-notifications.md) | **In-app notification inbox**, plus Web Push | Simpler and cheaper than WhatsApp; the inbox is the source of truth |
-| [0008](architecture/ADR/ADR-0008-memorization-position.md) | Position = unit + from + to, with **optional ayah numbers** for a single surah | Teachers write ayah numbers for some surahs only |
-| [0012](architecture/ADR/ADR-0012-export-pdf-excel.md) | Excel generated on the server (exceljs); PDF through the browser's print | Avoids broken Arabic shaping in PDF libraries. *Proposed* |
-| [0013](architecture/ADR/ADR-0013-technology-stack.md) | **TypeScript on both sides** with a shared rules package | A validation rule is written once and runs in the offline UI, the Excel reader and the server |
-| [0015](architecture/ADR/ADR-0015-application-hosting.md) | Web on **GitHub Pages**, server on **Vercel**, database on **Supabase**, all on free plans | Zero running cost today |
-| [0016](architecture/ADR/ADR-0016-module-boundaries-and-ports.md) | **Module boundaries and table ownership**, enforced by tests | One owner per table; ports only where change is expected |
-| [0017](markaz_alshifa_system_v2_clean/docs/ADR-0017-extension-points.md) | **Four extension points**: permissions, roles as data, notification channels, position units | The places where the center's needs are expected to change, without rewriting the core |
+| [0001](docs/03-design/ADR/ADR-0001-architectural-style.md) | **Modular monolith**: one server, split internally by domain, one database | All rules in one place; the fewest moving parts for one maintainer |
+| [0002](docs/03-design/ADR/ADR-0002-supervisor-client.md) | **One PWA for every role** | One codebase, no app store, updates arrive by themselves |
+| [0003](docs/03-design/ADR/ADR-0003-offline-sync.md) | **Outbox of whole weeks** with an idempotency key; the server is the authority | One writer per circle makes conflicts rare, so no two-way database sync is needed |
+| [0004](docs/03-design/ADR/ADR-0004-database-model.md) | **Relational, PostgreSQL** | The data and its rules are relational by nature |
+| [0005](docs/03-design/ADR/ADR-0005-database-hosting.md) | **Supabase free plan, used as plain PostgreSQL only** | Free today, and portable: the browser never talks to Supabase and no Supabase-specific service is used |
+| [0006](docs/03-design/ADR/ADR-0006-authentication-authorization.md) | **Accounts created by the admin**, long sessions, access by **role and scope** enforced on the server | A user sees only their branches or circles; the limit is on the data, not the UI |
+| [0007](docs/03-design/ADR/ADR-0007-notifications.md) | **In-app notification inbox**, plus Web Push | Simpler and cheaper than WhatsApp; the inbox is the source of truth |
+| [0008](docs/03-design/ADR/ADR-0008-memorization-position.md) | Position = unit + from + to, with **optional ayah numbers** for a single surah | Teachers write ayah numbers for some surahs only |
+| [0012](docs/03-design/ADR/ADR-0012-export-pdf-excel.md) | Excel generated on the server (exceljs); PDF through the browser's print | Avoids broken Arabic shaping in PDF libraries. *Proposed* |
+| [0013](docs/03-design/ADR/ADR-0013-technology-stack.md) | **TypeScript on both sides** with a shared rules package | A validation rule is written once and runs in the offline UI, the Excel reader and the server |
+| [0015](docs/03-design/ADR/ADR-0015-application-hosting.md) | Web on **GitHub Pages**, server on **Vercel**, database on **Supabase**, all on free plans | Zero running cost today |
+| [0016](docs/03-design/ADR/ADR-0016-module-boundaries-and-ports.md) | **Module boundaries and table ownership**, enforced by tests | One owner per table; ports only where change is expected |
+| [0017](docs/03-design/ADR/ADR-0017-extension-points.md) | **Four extension points**: permissions, roles as data, notification channels, position units | The places where the center's needs are expected to change, without rewriting the core |
 
 ### How a week travels
 
@@ -339,7 +338,7 @@ Each decision is recorded as an ADR with its context, the alternatives actually 
 
 ## Domain rules
 
-The business rules are written **once** in [packages/domain](markaz_alshifa_system_v2_clean/packages/domain) and used by the web app (offline), the Excel reader and the server. The full catalogue, with the source of each rule, is in [architecture/00-analysis/requirements-analysis.md](architecture/00-analysis/requirements-analysis.md). The ones that matter most day to day:
+The business rules are written **once** in [packages/domain](markaz_alshifa_system_v2_clean/packages/domain) and used by the web app (offline), the Excel reader and the server. The full catalogue, with the source of each rule, is in [docs/02-requirements/requirements-analysis.md](docs/02-requirements/requirements-analysis.md). The ones that matter most day to day:
 
 - **Every student has one unique ID** and is never registered twice. A duplicate four-part name in the same branch warns and waits for confirmation.
 - **A student is never deleted.** Only their status changes: regular, dropout, transferred, completed (*khatim*), left. Their memorization record follows them if they move circles.
@@ -400,7 +399,7 @@ The app is wired in [apps/api/src/main/app.ts](markaz_alshifa_system_v2_clean/ap
 
 ## Database and migrations
 
-The data model, with conceptual, logical and physical ERDs, is described in [architecture/LLD/02-data-model.md](architecture/LLD/02-data-model.md). A current schema summary is in [databaseschemas.md](markaz_alshifa_system_v2_clean/docs/databaseschemas.md).
+The data model, with conceptual, logical and physical ERDs, is described in [docs/03-design/LLD/02-data-model.md](docs/03-design/LLD/02-data-model.md). A current schema summary is in [databaseschemas.md](docs/03-design/LLD/databaseschemas.md).
 
 Rules for every schema change:
 
@@ -487,7 +486,7 @@ Notes:
 
 The open privacy question for the director: whether the dropout list should show the guardian's phone number to her and to the supervisor.
 
-The full strategy covers authentication, authorization, data protection, device security, backup, monitoring and incident response. It is in [Security and protection strategy](architecture/HLD/07-cross-cutting-security.md), in Arabic. Its section 16.1 tracks which pre-production items are done and which are still open, such as the daily backup, security headers and dependency scanning.
+The full strategy covers authentication, authorization, data protection, device security, backup, monitoring and incident response. It is in [Security and protection strategy](docs/03-design/HLD/07-cross-cutting-security.md), in Arabic. Its section 16.1 tracks which pre-production items are done and which are still open, such as the daily backup, security headers and dependency scanning.
 
 ---
 
@@ -497,19 +496,19 @@ Most project documents are in Arabic.
 
 | Document | What it answers |
 |---|---|
-| [Requirements v1 (Word)](<1.3وثيقة متطلبات الإصدار الأول - مركز الشفاء.docx>) | The approved problem, goals, scope, user stories, Excel template, pilot plan and decisions |
-| [Requirements analysis](architecture/00-analysis/requirements-analysis.md) | Facts with architectural impact, rules, ASRs, settled and open questions, risks |
-| [Architecture workspace](architecture/README.md) | Phases, approval gates, document plan and conventions |
-| [ADR index](architecture/ADR/README.md) | Every decision and its status |
-| [ADR-0017: extension points](markaz_alshifa_system_v2_clean/docs/ADR-0017-extension-points.md) | Why and how version 2 was restructured |
-| [Security and protection strategy](architecture/HLD/07-cross-cutting-security.md) | Authentication, authorization, data and device protection, backup, monitoring and incident response |
-| [Data model](architecture/LLD/02-data-model.md) and [schema summary](markaz_alshifa_system_v2_clean/docs/databaseschemas.md) | Tables, constraints and ERDs |
-| [User stories](markaz_alshifa_system_v2_clean/docs/user-stories.md) | What each role needs to do |
-| [UX research and information architecture](markaz_alshifa_system_v2_clean/docs/ux/ux-research-and-ia.md) | Tasks, decisions and the information each role needs; navigation per role |
-| [UI design principles](markaz_alshifa_system_v2_clean/docs/ux/ui-design-principles.md) and [design system](markaz_alshifa_system_v2_clean/docs/design-system.md) | Visual identity, components and writing style |
-| [Screen designs](markaz_alshifa_system_v2_clean/docs/design/) | The chosen layout for each reshaped screen |
-| [User verification session](markaz_alshifa_system_v2_clean/docs/feedback/user-verification-session.md) | The planned session with a supervisor and the director |
-| [Switch-day runbook](markaz_alshifa_system_v2_clean/docs/switch/README.md) | How production moved from version 1 to version 2 (historical) |
+| [Requirements v1 (Word)](docs/00-sources/1.3-وثيقة-متطلبات-الإصدار-الأول.docx) | The approved problem, goals, scope, user stories, Excel template, pilot plan and decisions |
+| [Requirements analysis](docs/02-requirements/requirements-analysis.md) | Facts with architectural impact, rules, ASRs, settled and open questions, risks |
+| [Architecture workspace](docs/03-design/README.md) | Phases, approval gates, document plan and conventions |
+| [ADR index](docs/03-design/ADR/README.md) | Every decision and its status |
+| [ADR-0017: extension points](docs/03-design/ADR/ADR-0017-extension-points.md) | Why and how version 2 was restructured |
+| [Security and protection strategy](docs/03-design/HLD/07-cross-cutting-security.md) | Authentication, authorization, data and device protection, backup, monitoring and incident response |
+| [Data model](docs/03-design/LLD/02-data-model.md) and [schema summary](docs/03-design/LLD/databaseschemas.md) | Tables, constraints and ERDs |
+| [User stories](docs/02-requirements/user-stories.md) | What each role needs to do |
+| [UX research and information architecture](docs/03-design/ux/ux-research-and-ia.md) | Tasks, decisions and the information each role needs; navigation per role |
+| [UI design principles](docs/03-design/ux/ui-design-principles.md) and [design system](docs/03-design/ux/design-system.md) | Visual identity, components and writing style |
+| [Screen designs](docs/03-design/screens/) | The chosen layout for each reshaped screen |
+| [User verification session](docs/05-testing/user-verification-session.md) | The planned session with a supervisor and the director |
+| [Switch-day runbook](docs/06-operations/database-switch/README.md) | How production moved from version 1 to version 2 (historical) |
 
 Every statement in the architecture documents is tagged **confirmed**, **inferred**, **assumption** or **decision needed**, so it is always clear what the design stands on.
 
@@ -527,7 +526,7 @@ The project follows a need-first workflow: a change starts from a user need and 
 ### Code conventions
 
 - **Rules live in `packages/domain`.** If the web app, the Excel reader and the server need the same check, it is written once there, with tests.
-- **Respect module boundaries.** Each table has one owning module; other modules go through its ports ([ADR-0016](architecture/ADR/ADR-0016-module-boundaries-and-ports.md)).
+- **Respect module boundaries.** Each table has one owning module; other modules go through its ports ([ADR-0016](docs/03-design/ADR/ADR-0016-module-boundaries-and-ports.md)).
 - **Arabic first.** Every user-facing string and error message is clear Arabic. The layout is right-to-left from the ground up. Entry is by picking, not typing.
 - **Schema changes are migrations** (see [Database and migrations](#database-and-migrations)), and every new table enables RLS.
 - **Every new endpoint checks permission and scope on the server** and has tests for both allowed and refused access.

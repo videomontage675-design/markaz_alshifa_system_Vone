@@ -104,7 +104,7 @@ export function Empty({ children }: { children: ReactNode }) {
   return <p className="empty">{children}</p>;
 }
 
-// ═══ مكونات دعم القرار (docs/design-system.md §5) ═══════════════════
+// ═══ مكونات دعم القرار (docs/03-design/ux/design-system.md §5) ═══════════════════
 
 /** التغيّر بالنقاط عن الأسبوع السابق: سهم + رقم + كلمة، لا لون وحده. */
 export function Delta({ value, unit = "نقطة" }: { value: number | null; unit?: string }) {

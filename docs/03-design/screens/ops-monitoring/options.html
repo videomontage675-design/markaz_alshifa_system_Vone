@@ -1,0 +1,273 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<title>مراقبة النظام عند مسؤول النظام: أربعة أشكال</title>
+<!-- رموز الهوية والخطوط الحقيقية للتطبيق -->
+<link rel="stylesheet" href="../../../../markaz_alshifa_system_v2_clean/apps/web/src/styles/tokens.css">
+<style>
+  * { box-sizing: border-box; }
+  body { margin: 0; background: #E9E1D2; font-family: var(--font-body); color: var(--ink); }
+  .canvas { width: 1780px; padding: 36px 40px 30px; }
+  .canvas-head { display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 26px; }
+  .canvas-head h1 { margin: 0; font: 800 30px var(--font-display); color: var(--brown-900); }
+  .canvas-head p { margin: 0; color: var(--muted); font-size: 16px; }
+  .row4 { display: grid; grid-template-columns: repeat(4, 400px); gap: 40px; justify-content: space-between; }
+  .opt-name { display: flex; align-items: center; gap: 10px; margin: 0 4px 12px; font: 800 21px var(--font-display); color: var(--brown-900); }
+  .opt-name b { display: inline-grid; place-items: center; width: 34px; height: 34px; border-radius: 50%; background: var(--brown-900); color: var(--gold-2); font-size: 18px; }
+  .opt-q { margin: -6px 4px 12px; color: var(--muted); font-size: 14px; line-height: 1.55; height: 44px; overflow: hidden; }
+  .verdict { margin: 14px 4px 0; font-size: 14px; line-height: 1.7; }
+  .verdict .score { font: 800 15px var(--font-display); color: var(--brown-900); }
+  .verdict ul { margin: 4px 0 0; padding-inline-start: 18px; }
+  .verdict li.p::marker { content: "+  "; color: var(--ok); font-weight: 800; }
+  .verdict li.m::marker { content: "−  "; color: var(--warn); font-weight: 800; }
+  .pick { outline: 3px solid var(--gold); outline-offset: 10px; border-radius: 48px; }
+
+  /* الهاتف */
+  .phone { width: 400px; height: 820px; border-radius: 44px; background: #1b1410; padding: 12px; box-shadow: 0 18px 40px -18px rgba(28,20,13,.55); }
+  .screen { position: relative; width: 100%; height: 100%; border-radius: 34px; overflow: hidden; background: var(--paper); display: flex; flex-direction: column; }
+  .ribbon { background: var(--warn-soft); color: var(--warn); font-size: 11px; font-weight: 700; text-align: center; padding: 3px 0; }
+  .statusbar { display: flex; align-items: center; gap: 10px; padding: 8px 14px; color: var(--cream); border-bottom: 2px solid var(--gold);
+    background-color: var(--brown-700);
+    background-image: radial-gradient(circle at 18px 18px, var(--pattern-dot) 2px, transparent 2px),
+      linear-gradient(45deg, var(--pattern-line) 25%, transparent 25%, transparent 75%, var(--pattern-line) 75%),
+      linear-gradient(-45deg, var(--pattern-line) 25%, transparent 25%, transparent 75%, var(--pattern-line) 75%);
+    background-size: 36px 36px; }
+  .statusbar img { width: 36px; height: 36px; padding: 2px; border: 1.5px solid var(--gold); border-radius: 50%; background: #fff; }
+  .statusbar strong { color: var(--gold-2); font: 700 15px var(--font-display); }
+  .statusbar .sync { margin-inline-start: auto; font-size: 12px; display: flex; align-items: center; gap: 4px; }
+  .statusbar .sync i { width: 7px; height: 7px; border-radius: 50%; background: var(--ok-soft); display: inline-block; }
+  .ico { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
+  .content { flex: 1; overflow: hidden; padding: 14px 16px 0; display: grid; gap: 12px; align-content: start; }
+  h2.title { margin: 0; font: 800 24px/1.3 var(--font-display); }
+  .back { color: var(--gold-deep); font-weight: 700; font-size: 13px; }
+  .sub { color: var(--muted); font-size: 13px; margin: 0; line-height: 1.6; }
+  .nav { display: grid; grid-template-columns: repeat(4, 1fr); background: var(--cream); border-top: 1px solid var(--line); padding: 4px 6px 10px; }
+  .nav a { position: relative; display: grid; justify-items: center; gap: 2px; padding: 6px 0; color: var(--muted); font-size: 12px; font-weight: 600; }
+  .nav a .ico { color: var(--gold-deep); }
+  .nav a.on { color: var(--ink); }
+  .nav a.on .ico { color: var(--brown-900); }
+  .nav a.on::after { content: ""; position: absolute; top: -4px; width: 28px; height: 3px; border-radius: 0 0 3px 3px; background: var(--gold); }
+
+  /* أنماط الرئيسية (glance-card · mr-kpis · decide-rows · Tiles) */
+  .praise { font-size: 12.5px; color: var(--muted); text-align: center; margin: 0; }
+  .glance { background: var(--brown-900); color: var(--cream); border-radius: 18px; padding: 14px; display: grid; gap: 10px; }
+  .glance .top { display: flex; justify-content: space-between; align-items: center; font-size: 12.5px; color: var(--gold-2); font-weight: 700; }
+  .glance .mid { display: flex; align-items: center; gap: 12px; }
+  .glance h3 { margin: 0; font: 800 21px var(--font-display); color: #fff; }
+  .glance p { margin: 2px 0 0; font-size: 12.5px; color: var(--cream-2); }
+  .glance .foot { display: flex; justify-content: space-between; border-top: 1px solid rgba(228,204,142,.25); padding-top: 8px; font-size: 13px; font-weight: 700; color: var(--gold-2); }
+  .dot { width: 46px; height: 46px; border-radius: 50%; display: grid; place-items: center; flex: none; }
+  .dot.ok { background: var(--ok-soft); color: var(--ok); }
+  .dot.err { background: var(--error-soft); color: var(--error); }
+  .dot.warn { background: var(--warn-soft); color: var(--warn); }
+  .kpis { display: grid; grid-template-columns: repeat(3, 1fr); background: var(--surface); border: 1px solid var(--line); border-radius: 14px; }
+  .kpis div { text-align: center; padding: 8px 2px; }
+  .kpis div + div { border-inline-start: 1px solid var(--line); }
+  .kpis b { display: block; font: 800 22px var(--font-display); }
+  .kpis span { font-size: 11.5px; color: var(--muted); }
+  .kpis b.err { color: var(--error); }
+  .home-title { margin: 2px 0 -4px; font: 800 16px var(--font-display); color: var(--brown-700); }
+  .home-title small { color: var(--muted); font-weight: 600; }
+  .rows { display: grid; gap: 6px; }
+  .rowi { display: grid; grid-template-columns: 34px 1fr auto; gap: 10px; align-items: center; padding: 9px 10px; background: var(--surface); border: 1px solid var(--line); border-radius: 12px; }
+  .rowi .ic { width: 34px; height: 34px; border-radius: 10px; display: grid; place-items: center; }
+  .rowi .ic .ico { width: 18px; height: 18px; }
+  .ic.err { background: var(--error-soft); color: var(--error); }
+  .ic.warn { background: var(--warn-soft); color: var(--warn); }
+  .ic.ok { background: var(--ok-soft); color: var(--ok); }
+  .ic.n { background: var(--cream-2); color: var(--brown-700); }
+  .rowi b { display: block; font-size: 13.5px; }
+  .rowi small { display: block; font-size: 11.5px; color: var(--muted); line-height: 1.4; }
+  .rowi time { font-size: 11px; color: var(--muted); white-space: nowrap; }
+  .tiles { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+  .tile { background: var(--surface); border: 1px solid var(--line); border-radius: 14px; padding: 10px 6px; display: grid; justify-items: center; gap: 4px; font-size: 12.5px; font-weight: 700; position: relative; }
+  .tile .ico { color: var(--gold-deep); }
+  .tile .cnt { position: absolute; top: 6px; inset-inline-start: 8px; background: var(--error); color: #fff; font-size: 10.5px; border-radius: 999px; padding: 0 6px; }
+  .badge { display: inline-flex; align-items: center; padding: 2px 9px; border-radius: 999px; font-size: 11.5px; font-weight: 700; }
+  .badge.err { background: var(--error-soft); color: var(--error); }
+  .badge.warn { background: var(--warn-soft); color: var(--warn); }
+  .badge.ok { background: var(--ok-soft); color: var(--ok); }
+  .seg { display: grid; grid-template-columns: 1fr 1fr; background: var(--cream-2); border-radius: 999px; padding: 3px; font-size: 13px; font-weight: 700; text-align: center; }
+  .seg span { padding: 6px 0; border-radius: 999px; color: var(--muted); }
+  .seg span.on { background: var(--surface); color: var(--ink); box-shadow: 0 1px 2px rgba(0,0,0,.08); }
+  .fchips { display: flex; gap: 6px; flex-wrap: nowrap; overflow: hidden; min-height: 30px; flex: none; }
+  .fchip { flex: none; padding: 5px 11px; border-radius: 999px; border: 1px solid var(--line); background: var(--surface); font-size: 12.5px; font-weight: 700; color: var(--muted); }
+  .fchip.on { background: var(--brown-900); color: var(--cream); border-color: var(--brown-900); }
+  .day { font-size: 11.5px; font-weight: 800; color: var(--muted); margin: 2px 2px -2px; }
+  .feed { display: grid; gap: 0; background: var(--surface); border: 1px solid var(--line); border-radius: 14px; }
+  .feed .fi { display: grid; grid-template-columns: 10px 1fr auto; gap: 10px; padding: 9px 12px; align-items: start; }
+  .feed .fi + .fi { border-top: 1px solid var(--line); }
+  .feed .fi i { width: 9px; height: 9px; border-radius: 50%; margin-top: 6px; }
+  .feed i.err { background: var(--error); } .feed i.warn { background: var(--gold); } .feed i.n { background: #CDBB98; } .feed i.ok { background: var(--ok); }
+  .feed b { font-size: 13px; } .feed small { display: block; font-size: 11.5px; color: var(--muted); }
+  .feed time { font-size: 11px; color: var(--muted); }
+  .sect { background: var(--surface); border: 1px solid var(--line); border-radius: 14px; padding: 4px 12px; }
+  .sect .li { display: flex; align-items: center; gap: 10px; padding: 9px 0; font-size: 13.5px; font-weight: 600; }
+  .sect .li + .li { border-top: 1px solid var(--line); }
+  .sect .li .ico { width: 18px; height: 18px; color: var(--gold-deep); }
+  .sect .li .end { margin-inline-start: auto; }
+  .status-line { display: flex; align-items: center; gap: 10px; padding: 10px 12px; border-radius: 12px; background: var(--error-soft); color: var(--error); font-weight: 700; font-size: 13.5px; }
+  .status-line .end { margin-inline-start: auto; font-size: 12px; }
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute">
+  <symbol id="home" viewBox="0 0 24 24"><path d="M4 11 12 4l8 7v8a1 1 0 0 1-1 1h-4v-6H9v6H5a1 1 0 0 1-1-1z"/></symbol>
+  <symbol id="building" viewBox="0 0 24 24"><path d="M4 21V5a1 1 0 0 1 1-1h9a1 1 0 0 1 1 1v16M15 10h4a1 1 0 0 1 1 1v10M3 21h18M8 8h3M8 12h3M8 16h3"/></symbol>
+  <symbol id="person" viewBox="0 0 24 24"><path d="M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM4 21a8 8 0 0 1 16 0"/></symbol>
+  <symbol id="gear" viewBox="0 0 24 24"><path d="M12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6zM12 2v3m0 14v3M4.9 4.9 7 7m10 10 2.1 2.1M2 12h3m14 0h3M4.9 19.1 7 17M17 7l2.1-2.1"/></symbol>
+  <symbol id="pulse" viewBox="0 0 24 24"><path d="M3 12h4l3-7 4 14 3-7h4"/></symbol>
+  <symbol id="alert" viewBox="0 0 24 24"><path d="M12 3 2 20h20zM12 10v4m0 3h.01"/></symbol>
+  <symbol id="block" viewBox="0 0 24 24"><path d="M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18zM5.6 5.6l12.8 12.8"/></symbol>
+  <symbol id="lock" viewBox="0 0 24 24"><path d="M6 11h12v9H6zM8 11V8a4 4 0 0 1 8 0v3"/></symbol>
+  <symbol id="bell" viewBox="0 0 24 24"><path d="M6 16V11a6 6 0 0 1 12 0v5l2 2H4zM10 21h4"/></symbol>
+  <symbol id="list" viewBox="0 0 24 24"><path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/></symbol>
+  <symbol id="check" viewBox="0 0 24 24"><path d="m5 12 5 5L20 7"/></symbol>
+  <symbol id="sheet" viewBox="0 0 24 24"><path d="M7 3h7l5 5v12a1 1 0 0 1-1 1H7a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1zm7 0v5h5M12 18v-6m-3 3 3-3 3 3"/></symbol>
+  <symbol id="report" viewBox="0 0 24 24"><path d="M7 3h7l5 5v12a1 1 0 0 1-1 1H7a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1zm7 0v5h5M9 13h6M9 17h6"/></symbol>
+  <symbol id="shield" viewBox="0 0 24 24"><path d="M12 3 4 6v6c0 5 3.5 8 8 9 4.5-1 8-4 8-9V6z"/></symbol>
+  <symbol id="history" viewBox="0 0 24 24"><path d="M3 12a9 9 0 1 0 3-6.7L3 8M3 3v5h5M12 7v5l3 2"/></symbol>
+</svg>
+<div class="canvas">
+  <div class="canvas-head">
+    <h1>مراقبة النظام عند مسؤول النظام: أربعة أشكال</h1>
+    <p>بيانات وهمية · آخر 24 ساعة: عطل واحد، وكشفان رُفضا، وحساب مقفل</p>
+  </div>
+  <div class="row4">
+
+    <!-- ═══ ١ ═══ -->
+    <div>
+      <div class="opt-name"><b>1</b>صحة النظام: بطاقة ثم صفوف</div>
+      <p class="opt-q">صفحة بنمط الرئيسية: بطاقة حالة واحدة، ثم ثلاثة أرقام، ثم ما يحتاج نظرك، وتحتها سجل التدقيق. تُفتح من بلاطة.</p>
+      <div class="phone pick"><div class="screen">
+        <div class="ribbon">نسخة تجريبية · بيانات وهمية</div>
+        <div class="statusbar"><img src="../../../../markaz_alshifa_system_v2_clean/apps/web/public/logo-96.webp" alt=""><strong>مسؤول النظام</strong><span class="sync"><i></i>محدّث</span></div>
+        <div class="content">
+          <span class="back">→ الرئيسية</span>
+          <div class="glance">
+            <div class="top"><span>آخر 24 ساعة</span><span class="badge err">عطل</span></div>
+            <div class="mid"><span class="dot err"><svg class="ico"><use href="#alert"/></svg></span>
+              <div><h3>عطل واحد في الخادم</h3><p>قبل ساعتين · فتح «الإشعارات المرسلة»</p></div></div>
+            <div class="foot"><span>آخر عطل</span><span>10:42 ص</span></div>
+          </div>
+          <div class="kpis"><div><b class="err">1</b><span>أعطال</span></div><div><b>2</b><span>رفض</span></div><div><b>6</b><span>دخول فاشل</span></div></div>
+          <h4 class="home-title">يحتاج نظرك <small>(3)</small></h4>
+          <div class="rows">
+            <div class="rowi"><span class="ic err"><svg class="ico"><use href="#alert"/></svg></span><span><b>عطل: الإشعارات المرسلة</b><small>المديرة · رسالة داخلية</small></span><time>10:42</time></div>
+            <div class="rowi"><span class="ic warn"><svg class="ico"><use href="#block"/></svg></span><span><b>رُفض كشف حلقة النور</b><small>مشرف عناقب · الأسبوع مقفل</small></span><time>09:15</time></div>
+            <div class="rowi"><span class="ic warn"><svg class="ico"><use href="#lock"/></svg></span><span><b>sup.wadi مقفل</b><small>5 محاولات فاشلة · يُفتح 11:05</small></span><time>10:50</time></div>
+          </div>
+          <h4 class="home-title">سجل التدقيق</h4>
+          <div class="rows">
+            <div class="rowi"><span class="ic n"><svg class="ico"><use href="#sheet"/></svg></span><span><b>رفع كشف الأسبوع</b><small>مشرف ضية · حلقة الفرقان</small></span><time>08:30</time></div>
+          </div>
+        </div>
+        <nav class="nav"><a class="on"><svg class="ico"><use href="#home"/></svg>الرئيسية</a><a><svg class="ico"><use href="#building"/></svg>الفروع</a><a><svg class="ico"><use href="#person"/></svg>الأشخاص</a><a><svg class="ico"><use href="#gear"/></svg>الإعدادات</a></nav>
+      </div></div>
+      <div class="verdict"><span class="score">الأنسب · 9/10</span>
+        <ul><li class="p">نمط رئيسية المديرة نفسه (بطاقة، أرقام، صفوف)، فلا مكوّن جديد</li>
+        <li class="p">الحالة أولاً: «سليم» أو «عطل» بنظرة، ثم التفاصيل</li>
+        <li class="m">بلاطة رابعة تكسر صف الثلاث؛ الحل: يُفتح من سطر الحالة في الخيار 2 بدل بلاطة</li></ul></div>
+    </div>
+
+    <!-- ═══ ٢ ═══ -->
+    <div>
+      <div class="opt-name"><b>2</b>سطر حالة في الرئيسية</div>
+      <p class="opt-q">لا صفحة جديدة أولاً: سطر أحمر في رئيسية المسؤول يظهر فقط عند وجود مشكلة، ولمسته تفتح القائمة.</p>
+      <div class="phone"><div class="screen">
+        <div class="ribbon">نسخة تجريبية · بيانات وهمية</div>
+        <div class="statusbar"><img src="../../../../markaz_alshifa_system_v2_clean/apps/web/public/logo-96.webp" alt=""><strong>مسؤول النظام</strong><span class="sync"><i></i>محدّث</span></div>
+        <div class="content">
+          <p class="praise">«خيركم من تعلّم القرآن وعلّمه»</p>
+          <div class="status-line"><svg class="ico"><use href="#pulse"/></svg>عطل واحد · كشفان رُفضا<span class="end">عرض ‹</span></div>
+          <div class="glance">
+            <div class="top"><span>جاهزية الفروع</span></div>
+            <div class="mid"><span class="dot ok"><svg class="ico"><use href="#check"/></svg></span>
+              <div><h3>الفروع جاهزة</h3><p>8 من 8</p></div></div>
+            <div class="foot"><span>الفروع</span><span>8</span></div>
+          </div>
+          <div class="kpis"><div><b>24</b><span>حلقة</span></div><div><b>312</b><span>طالباً</span></div><div><b>14</b><span>حساباً</span></div></div>
+          <h4 class="home-title">بقي للتجهيز</h4>
+          <p class="sub" style="color:var(--ok);font-weight:700">✓ اكتمل التجهيز</p>
+          <div class="tiles">
+            <div class="tile"><svg class="ico"><use href="#sheet"/></svg>الكشوف الأولى</div>
+            <div class="tile"><svg class="ico"><use href="#report"/></svg>التقارير</div>
+            <div class="tile"><svg class="ico"><use href="#shield"/></svg>الأدوار</div>
+          </div>
+        </div>
+        <nav class="nav"><a class="on"><svg class="ico"><use href="#home"/></svg>الرئيسية</a><a><svg class="ico"><use href="#building"/></svg>الفروع</a><a><svg class="ico"><use href="#person"/></svg>الأشخاص</a><a><svg class="ico"><use href="#gear"/></svg>الإعدادات</a></nav>
+      </div></div>
+      <div class="verdict"><span class="score">7/10</span>
+        <ul><li class="p">يرى المسؤول المشكلة دون أن يبحث عنها، والرئيسية هادئة حين لا مشكلة</li>
+        <li class="p">لا يغيّر عدد البلاطات</li>
+        <li class="m">يحتاج صفحة قائمة خلفه على أي حال، وسجل التدقيق لا مكان له</li></ul></div>
+    </div>
+
+    <!-- ═══ ٣ ═══ -->
+    <div>
+      <div class="opt-name"><b>3</b>قسم في الإعدادات</div>
+      <p class="opt-q">«المراقبة» قسم في الإعدادات بجانب المركز والحسابات، وفيه مقطعان: الأحداث وسجل التدقيق.</p>
+      <div class="phone"><div class="screen">
+        <div class="ribbon">نسخة تجريبية · بيانات وهمية</div>
+        <div class="statusbar"><img src="../../../../markaz_alshifa_system_v2_clean/apps/web/public/logo-96.webp" alt=""><strong>مسؤول النظام</strong><span class="sync"><i></i>محدّث</span></div>
+        <div class="content">
+          <h2 class="title">الإعدادات</h2>
+          <div class="sect">
+            <div class="li"><svg class="ico"><use href="#building"/></svg>المركز</div>
+            <div class="li"><svg class="ico"><use href="#person"/></svg>الحسابات</div>
+            <div class="li"><svg class="ico"><use href="#pulse"/></svg>المراقبة<span class="end badge err">1 عطل</span></div>
+          </div>
+          <div class="seg"><span class="on">الأحداث</span><span>سجل التدقيق</span></div>
+          <div class="rows">
+            <div class="rowi"><span class="ic err"><svg class="ico"><use href="#alert"/></svg></span><span><b>عطل: الإشعارات المرسلة</b><small>المديرة · GET /announcements/sent</small></span><time>10:42</time></div>
+            <div class="rowi"><span class="ic warn"><svg class="ico"><use href="#block"/></svg></span><span><b>رُفض كشف حلقة النور</b><small>مشرف عناقب · الأسبوع مقفل</small></span><time>09:15</time></div>
+            <div class="rowi"><span class="ic warn"><svg class="ico"><use href="#block"/></svg></span><span><b>رُفض حضور يوم</b><small>معلم · التاريخ خارج الأسبوع</small></span><time>أمس</time></div>
+            <div class="rowi"><span class="ic err"><svg class="ico"><use href="#alert"/></svg></span><span><b>عطل: رفع الكشوف الأولى</b><small>المسؤول · ملف تالف</small></span><time>الأحد</time></div>
+          </div>
+        </div>
+        <nav class="nav"><a><svg class="ico"><use href="#home"/></svg>الرئيسية</a><a><svg class="ico"><use href="#building"/></svg>الفروع</a><a><svg class="ico"><use href="#person"/></svg>الأشخاص</a><a class="on"><svg class="ico"><use href="#gear"/></svg>الإعدادات</a></nav>
+      </div></div>
+      <div class="verdict"><span class="score">6/10</span>
+        <ul><li class="p">مكان منطقي لأداة تقنية، ولا يزاحم الرئيسية</li>
+        <li class="m">مدفونة: لا يعرف المسؤول أن هناك عطلاً حتى يفتح الإعدادات</li>
+        <li class="m">لا ملخص ولا أرقام؛ قائمة فقط</li></ul></div>
+    </div>
+
+    <!-- ═══ ٤ ═══ -->
+    <div>
+      <div class="opt-name"><b>4</b>خط زمني واحد</div>
+      <p class="opt-q">كل ما حدث في قائمة واحدة مرتبة بالوقت ومجمّعة باليوم: أعطال ورفض ودخول وتعديلات، مع شرائح للتصفية.</p>
+      <div class="phone"><div class="screen">
+        <div class="ribbon">نسخة تجريبية · بيانات وهمية</div>
+        <div class="statusbar"><img src="../../../../markaz_alshifa_system_v2_clean/apps/web/public/logo-96.webp" alt=""><strong>مسؤول النظام</strong><span class="sync"><i></i>محدّث</span></div>
+        <div class="content">
+          <span class="back">→ الرئيسية</span>
+          <h2 class="title">ما حدث</h2>
+          <div class="fchips"><span class="fchip on">الكل</span><span class="fchip">أعطال 1</span><span class="fchip">رفض 2</span><span class="fchip">دخول</span><span class="fchip">تعديلات</span></div>
+          <div class="day">اليوم</div>
+          <div class="feed">
+            <div class="fi"><i class="warn"></i><div><b>sup.wadi مقفل</b><small>5 محاولات فاشلة</small></div><time>10:50</time></div>
+            <div class="fi"><i class="err"></i><div><b>عطل: الإشعارات المرسلة</b><small>المديرة</small></div><time>10:42</time></div>
+            <div class="fi"><i class="warn"></i><div><b>رُفض كشف حلقة النور</b><small>مشرف عناقب · الأسبوع مقفل</small></div><time>09:15</time></div>
+            <div class="fi"><i class="ok"></i><div><b>رفع كشف الأسبوع</b><small>مشرف ضية · حلقة الفرقان</small></div><time>08:30</time></div>
+            <div class="fi"><i class="n"></i><div><b>دخول</b><small>المديرة</small></div><time>08:02</time></div>
+          </div>
+          <div class="day">أمس</div>
+          <div class="feed">
+            <div class="fi"><i class="n"></i><div><b>تعديل حساب</b><small>المسؤول · معلم الوادي</small></div><time>16:20</time></div>
+            <div class="fi"><i class="warn"></i><div><b>رُفض حضور يوم</b><small>معلم · التاريخ خارج الأسبوع</small></div><time>12:05</time></div>
+          </div>
+        </div>
+        <nav class="nav"><a class="on"><svg class="ico"><use href="#home"/></svg>الرئيسية</a><a><svg class="ico"><use href="#building"/></svg>الفروع</a><a><svg class="ico"><use href="#person"/></svg>الأشخاص</a><a><svg class="ico"><use href="#gear"/></svg>الإعدادات</a></nav>
+      </div></div>
+      <div class="verdict"><span class="score">8/10</span>
+        <ul><li class="p">يجيب «ماذا حدث صباح اليوم؟» بقراءة واحدة، ويجمع الأحداث وسجل التدقيق</li>
+        <li class="p">الشرائح تكفي للتصفية دون شاشات إضافية</li>
+        <li class="m">لا يقول بنظرة «هل النظام سليم؟»؛ العطل المهم يغرق بين العمليات العادية</li></ul></div>
+    </div>
+
+  </div>
+</div>
+</body>
+</html>

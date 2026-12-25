@@ -39,10 +39,8 @@ def mods(lang):
         else:
             t = "لا جداول: قراءة فقط" if lang == "ar" else "No tables: read only"
         routes = (("مساران" if n == 2 else f"{n} مسارات" if 3 <= n <= 10 else f"{n} مساراً") if lang == "ar" else f"{n} routes")
-        cls = "out" if code == "monitoring" else "sys"
+        cls = "sys"
         extra = ""
-        if code == "monitoring":
-            extra = " · " + ("في فرع لم يُدمج" if lang == "ar" else "on an unmerged branch")
         out.append(f'<div class="node {cls}"><b>{name} <code>{code}</code></b><span>{desc}</span><small>{t}<br>{routes}{extra}</small></div>')
     return '<div class="mods">' + "".join(out) + "</div>"
 
@@ -74,7 +72,7 @@ def ar_body():
 <dl class="facts">
   <div><dt>القرارات</dt><dd>13 قراراً معمارياً، 12 منها مقبول</dd></div>
   <div><dt>الخادم</dt><dd>10 وحدات · 77 مساراً</dd></div>
-  <div><dt>البيانات</dt><dd>32 جدولاً في 17 ترحيلاً</dd></div>
+  <div><dt>البيانات</dt><dd>33 جدولاً في 18 ترحيلاً</dd></div>
 </dl>''')
 
     # 3.1
@@ -169,7 +167,7 @@ def ar_body():
     s.append('''<h2 id="s5"><span class="n">3.5</span>تصميم البيانات</h2>
 <div class="prose">
 <p>صممت البيانات في الأسبوع الأول على ثلاثة مستويات، مفاهيمي ومنطقي وفيزيائي، ورسمت لها ثلاثة مخططات في <a href="../03-design/LLD/02-data-model.md">نموذج البيانات</a>. والمرجع اليوم الترحيلات لا المخططات: ملفات SQL مرقّمة في <code>db/migrations/</code>، لا يُعدَّل منها ما طُبّق، وكل تغيير في الجداول ترحيل جديد.</p>
-<p>أنشأت الترحيلات الثمانية عشر 34 جدولاً، وحذف الترحيل 0009 منها <code>supervisor_branches</code> حين صار ربط المستخدم بفروعه عاماً لكل دور. فالفرع الرئيسي، وآخر ترحيل فيه 0017، فيه 32 جدولاً، و33 مع ترحيل المراقبة الذي لم يُدمج بعد. هكذا نمت البيانات:</p>
+<p>أنشأت الترحيلات الثمانية عشر 34 جدولاً، وحذف الترحيل 0009 منها <code>supervisor_branches</code> حين صار ربط المستخدم بفروعه عاماً لكل دور. فبقي في الفرع الرئيسي 33 جدولاً. هكذا نمت البيانات:</p>
 </div>
 ''' + table(["الترحيل","ما أضافه","جداول جديدة"], [
         ["0001","النواة: الفروع، والحسابات، والمعلمون، والحلقات، والطلاب، والأسبوع، وسجل العمليات","13"],
@@ -189,7 +187,7 @@ def ar_body():
         ["0015","إعداد تغيير كلمة المرور","—"],
         ["0016","الحضور والتسميع اليومي","4"],
         ["0017","سلّم التقدير، وأنواع التسميع","—"],
-        ["0018","أحداث المراقبة، في فرع لم يُدمج","1"],
+        ["0018","أحداث المراقبة","1"],
     ]) + '''<h3>من القاعدة إلى القيد</h3>
 <div class="prose"><p>كل قاعدة مجال أفرضها مرتين: في حزمة القواعد التي تعمل على الجوال والخادم، ثم قيداً في القاعدة نفسها بوصفه خط الدفاع الأخير. أمثلة:</p></div>
 ''' + table(["القاعدة","في حزمة القواعد","في القاعدة"], [
@@ -267,7 +265,7 @@ def ar_body():
 ''' + table(["الضابط","الحالة","الملاحظة"], [
         ["التحقق من شهادة TLS لقاعدة البيانات",X,"الاتصال مشفّر، لكن دون التحقق من الشهادة"],
         ["HTTPS إلزامي",D,"تفرضه Vercel وGitHub Pages"],
-        ["تحديد محاولات الدخول",D,"التنبيه عند القفل ينتظر المراقبة"],
+        ["تحديد محاولات الدخول",D,"التنبيه عند القفل ينتظر مرحلة التنبيهات في المراقبة"],
         ["رؤوس الأمان وسياسة CSP",X,"لا رؤوس في الخادم، ولا CSP في الواجهة"],
         ["إبطال الجلسات عند تغيير كلمة المرور والإيقاف",D,"—"],
         ["فصل حساب التشغيل عن حساب الترحيل والنسخ",X,"اتصال واحد للجميع"],
@@ -312,7 +310,7 @@ def ar_body():
         ["أذونات الحساب","الشكل 3: مفتاح لكل صلاحية","كإعدادات الجوال، ونقطة ذهبية حيث يختلف الحساب عن دوره"],
         ["إرسال إشعار","الشكلان 1 و4 معاً: ثلاث خطوات، وتبويبا الوارد والمرسَل","عدد المستلمين ظاهر قبل الإرسال، و«من قرأ» في مكانه الطبيعي"],
         ["حالة الفرع","الشكل 3: كل الفروع في قائمة واحدة","المديرة ترى كل فرع في مرحلته وإجراءه بجانبه"],
-        ["مراقبة النظام","الشكل 1: بطاقة صحة ثم صفوف","يجيب «هل النظام سليم؟» بنظرة. في فرع لم يُدمج"],
+        ["مراقبة النظام","الشكل 1: بطاقة صحة ثم صفوف","يجيب «هل النظام سليم؟» بنظرة"],
     ]) + shots(AR, [
         ("roles/screens/2-role-supervisor.png", "الأدوار", "صفحة دور المشرف", "صفحة دور المشرف كما بُنيت"),
         ("account/screens/1-supervisor.png", "حسابي", "حساب مشرف", "صفحة حسابي لمشرف"),
@@ -362,7 +360,7 @@ def en_body():
 <dl class="facts">
   <div><dt>Decisions</dt><dd>13 architecture decisions, 12 accepted</dd></div>
   <div><dt>Server</dt><dd>10 modules · 77 routes</dd></div>
-  <div><dt>Data</dt><dd>32 tables in 17 migrations</dd></div>
+  <div><dt>Data</dt><dd>33 tables in 18 migrations</dd></div>
 </dl>''')
 
     s.append('''<h2 id="s1"><span class="n">3.1</span>Design principles and constraints</h2>
@@ -452,7 +450,7 @@ def en_body():
     s.append('''<h2 id="s5"><span class="n">3.5</span>Data design</h2>
 <div class="prose">
 <p>In the first week I designed the data at three levels, conceptual, logical and physical, and drew three diagrams for them in the <a href="../../03-design/LLD/02-data-model.md">data model</a> (Arabic). Today the reference is the migrations, not the diagrams: numbered SQL files in <code>db/migrations/</code>. An applied migration is never edited, and every table change is a new migration.</p>
-<p>The eighteen migrations created 34 tables, and migration 0009 dropped one of them, <code>supervisor_branches</code>, when linking a user to branches became general for every role. So the main branch, whose last migration is 0017, has 32 tables, or 33 with the monitoring migration that hasn't been merged yet. This is how the data grew:</p>
+<p>The eighteen migrations created 34 tables, and migration 0009 dropped one of them, <code>supervisor_branches</code>, when linking a user to branches became general for every role. That leaves 33 tables on the main branch. This is how the data grew:</p>
 </div>
 ''' + table(["Migration","What it added","New tables"], [
         ["0001","The core: branches, accounts, teachers, circles, students, the week, the audit log","13"],
@@ -472,7 +470,7 @@ def en_body():
         ["0015","A setting for password changes","—"],
         ["0016","Daily attendance and recitation","4"],
         ["0017","The grade scale, recitation types","—"],
-        ["0018","Monitoring events, on an unmerged branch","1"],
+        ["0018","Monitoring events","1"],
     ]) + '''<h3>From rule to constraint</h3>
 <div class="prose"><p>I enforce every domain rule twice: in the rules package that runs on the phone and the server, and again as a constraint in the database itself, the last line of defense. Some examples:</p></div>
 ''' + table(["Rule","In the rules package","In the database"], [
@@ -547,7 +545,7 @@ def en_body():
 ''' + table(["Control","Status","Note"], [
         ["Verifying the database's TLS certificate",X,"The connection is encrypted, but the certificate isn't verified"],
         ["HTTPS enforced",D,"Vercel and GitHub Pages enforce it"],
-        ["Limiting sign-in attempts",D,"An alert on lockout waits for monitoring"],
+        ["Limiting sign-in attempts",D,"An alert on lockout waits for the alerting stage of monitoring"],
         ["Security headers and CSP",X,"No headers on the server, no CSP in the front end"],
         ["Revoking sessions on password change and deactivation",D,"—"],
         ["Separate database accounts for runtime, migrations and backups",X,"One connection for everything"],
@@ -590,7 +588,7 @@ def en_body():
         ["Account permissions","Layout 3: a switch per permission","Like phone settings, with a gold dot where the account differs from its role"],
         ["Send a notice","Layouts 1 and 4 combined: three steps, with inbox and sent tabs","The recipient count shows before sending, and “who read it” sits where you'd look for it"],
         ["Branch status","Layout 3: every branch in one list","The director sees each branch at its stage with its action beside it"],
-        ["System monitoring","Layout 1: a health card, then rows","Answers “is the system healthy?” at a glance. On an unmerged branch"],
+        ["System monitoring","Layout 1: a health card, then rows","Answers “is the system healthy?” at a glance"],
     ]) + shots(EN, [
         ("roles/screens/2-role-supervisor.png", "Roles", "The supervisor role page", "The supervisor role page as built"),
         ("account/screens/1-supervisor.png", "My account", "A supervisor's account", "My account page for a supervisor"),

@@ -31,8 +31,6 @@ def perm_rows(lang):
     rows = []
     for key, ar, en, *r in PERMS:
         label = (ar if lang == "ar" else en)
-        if key == "ops.view":
-            label += "<small>" + ("في فرع المراقبة، لم يُدمج بعد" if lang == "ar" else "On the monitoring branch, not merged yet") + "</small>"
         rows.append([f"{label}<small><code>{key}</code></small>"] + [Y if x else N for x in r])
     return rows
 

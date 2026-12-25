@@ -45,8 +45,8 @@ def ar_body():
 <p class="lead">في هذا الفصل أروي كيف بنيت النظام طلب دمج بعد طلب: بأي أدوات، وكيف رتبت الشيفرة، وما الذي بنيته في كل مرحلة ولماذا، وكيف نمت قاعدة البيانات. وأختم بما تركته دون حل، حتى يعرفه من يكمل بعدي.</p>
 <dl class="facts">
   <div><dt>المدة</dt><dd>19 يوماً، من 5 إلى 23 ديسمبر</dd></div>
-  <div><dt>طلبات الدمج</dt><dd>43 طلباً مدموجاً · 105 commits</dd></div>
-  <div><dt>قاعدة البيانات</dt><dd>17 ترحيلاً مدموجاً، والـ18 في فرع</dd></div>
+  <div><dt>طلبات الدمج</dt><dd>44 طلباً مدموجاً · 106 commits</dd></div>
+  <div><dt>قاعدة البيانات</dt><dd>18 ترحيلاً، آخرها المراقبة</dd></div>
 </dl>''')
 
     # 4.1
@@ -83,11 +83,11 @@ def ar_body():
     s.append('''<h2 id="s2"><span class="n">4.2</span>هيكل الشيفرة</h2>
 <div class="prose"><p>الشيفرة كلها في مجلد واحد، <code>markaz_alshifa_system_v2_clean/</code>. أما النسخة الأولى في <code>prototype/</code> فحذفتها في 23 ديسمبر، وبقيت في سجل git:</p></div>
 ''' + fig(tree, "مخطط 4-1", "شجرة المستودع. داخل كل وحدة الطبقات الثلاث التي في <a href=\"03-design.html#s4\">القسم 3.4</a>.") + '''<div class="prose"><p>والواجهة لا تستورد شيئاً من الخادم ولا الخادم من الواجهة. يلتقيان في حزمة القواعد وحدها، وفي العقود المعرّفة فيها. وهذا حجم كل جزء اليوم:</p></div>
-''' + table(["المجلد","الملفات","الأسطر"], [[f"<code>{a}</code>", str(b), c] for a, b, c in SIZE]) + '''<div class="prose"><p>عددت ملفات <code>ts</code> و<code>tsx</code> و<code>sql</code> و<code>css</code> على فرع التوثيق في 25 ديسمبر، وفيه شيفرة المراقبة التي لم تُدمج.</p></div>''')
+''' + table(["المجلد","الملفات","الأسطر"], [[f"<code>{a}</code>", str(b), c] for a, b, c in SIZE]) + '''<div class="prose"><p>عددت ملفات <code>ts</code> و<code>tsx</code> و<code>sql</code> و<code>css</code> على فرع التوثيق في 25 ديسمبر، وشيفرته هي شيفرة <code>main</code> نفسها.</p></div>''')
 
     # 4.3
     s.append('''<h2 id="s3"><span class="n">4.3</span>المراحل بالترتيب الزمني</h2>
-<div class="prose"><p>بنيت النظام في تسع مراحل. كل مرحلة طلب دمج أو أكثر، ولكل طلب فرع خاص به. دخل <code>main</code> منها 41 طلباً، ودُمج اثنان في فرع ميزة قبل ذلك:</p></div>
+<div class="prose"><p>بنيت النظام في تسع مراحل. كل مرحلة طلب دمج أو أكثر، ولكل طلب فرع خاص به. دخل <code>main</code> منها 42 طلباً، ودُمج اثنان في فرع ميزة قبل ذلك:</p></div>
 ''' + table(["المرحلة","التاريخ","طلبات الدمج","الترحيلات"], [
         ["1. الأساس","5 ديسمبر","<bdi>#1</bdi>","0001"],
         ["2. الأسبوع والتقارير والنشر","5 ديسمبر","<bdi>#2</bdi>، <bdi>#3</bdi>","0002"],
@@ -97,7 +97,7 @@ def ar_body():
         ["6. الإصدار الثاني","16 – 17 ديسمبر","<bdi>#31</bdi>","0009 – 0012"],
         ["7. دور المعلم","19 – 20 ديسمبر","<bdi>#32</bdi> إلى <bdi>#35</bdi>","0013 – 0017"],
         ["8. واجهات الأدوار بالتصميم المعتمد","22 – 23 ديسمبر","<bdi>#36</bdi> إلى <bdi>#41</bdi>","—"],
-        ["9. تقوية الأمن والمراقبة","23 ديسمبر","<bdi>#42</bdi>، <bdi>#43</bdi>، وفرع المراقبة","0018 في فرع"],
+        ["9. تقوية الأمن والمراقبة","23 ديسمبر","<bdi>#42</bdi> إلى <bdi>#44</bdi>","0018"],
     ]) + phases([
         ("1. الأساس", "5 ديسمبر",
          "بعد قبول قرارات المستوى العالي بدأت مباشرة: نموذج البيانات في الترحيل الأول، وحزمة القواعد R1 إلى R19 برسائلها العربية، وخادم بمسار الدخول، وواجهة فارغة. بدأت قبل اكتمال وثائق التصميم التفصيلي، لأن الشيفرة كانت أسرع طريق للتحقق من النموذج.",
@@ -122,10 +122,10 @@ def ar_body():
          "<bdi>#32</bdi> و<bdi>#34</bdi> الحضور اليومي للمعلم · <bdi>#33</bdi> تقرير الطلاب · <bdi>#35</bdi> عبارة التقدير والاسم في الشريط"),
         ("8. واجهات الأدوار بالتصميم المعتمد", "22 – 23 ديسمبر",
          "بنيت هيكلاً مشتركاً للشاشات، شريطاً علوياً ثابتاً ورجوعاً بأيقونة، ثم أعدت واجهات المديرة كلها على التصميم الذي اخترته. وبنيت شاشات المشرف الثلاث عشرة في <bdi>#37</bdi>، وشاشات مسؤول النظام في <bdi>#38</bdi>، ودمجتهما في فرع مشترك بعد جولات مراجعة، ثم دخلا <code>main</code> معاً في <bdi>#39</bdi> مع شاشة الدخول. ثم نظفت المستودع: الإصدار الثاني وحده، وحذف <code>prototype/</code>.",
-         "<bdi>#36</bdi> واجهات المديرة والهيكل المشترك · <bdi>#37</bdi> و<bdi>#38</bdi> شاشات المشرف والمسؤول · <bdi>#39</bdi> دمجها في <code>main</code> مع الدخول · <bdi>#40</bdi> الإصدار الثاني وحده · <bdi>#41</bdi> ترقية الفحص الآلي إلى Node 24"),
+         "<bdi>#36</bdi> واجهات المديرة والهيكل المشترك · <bdi>#37</bdi> و<bdi>#38</bdi> شاشات المشرف والمسؤول · <bdi>#39</bdi> دمجها في <code>main</code> مع الدخول · <bdi>#40</bdi> الإصدار الثاني وحده · <bdi>#41</bdi> ترقية actions الفحص الآلي إلى Node 24"),
         ("9. تقوية الأمن والمراقبة", "23 ديسمبر",
-         "راجعت استراتيجية الأمن مقابل الشيفرة بنداً بنداً، وبدأت بأقربها خطراً: حد محاولات الدخول، وفرض تغيير الكلمة المؤقتة. ثم بنيت مراقبة النظام لمسؤول النظام، وهي في فرع لم يُدمج لأن فيها ترحيلاً.",
-         "<bdi>#42</bdi> حد المحاولات والكلمة المؤقتة · <bdi>#43</bdi> حالة تنفيذ الأمن · فرع <code>feature/ops-monitoring</code>"),
+         "راجعت استراتيجية الأمن مقابل الشيفرة بنداً بنداً، وبدأت بأقربها خطراً: حد محاولات الدخول، وفرض تغيير الكلمة المؤقتة. ثم بنيت مراقبة النظام لمسؤول النظام: صحة النظام وسجل التدقيق.",
+         "<bdi>#42</bdi> حد المحاولات والكلمة المؤقتة · <bdi>#43</bdi> حالة تنفيذ الأمن · <bdi>#44</bdi> صحة النظام وسجل التدقيق"),
     ]))
 
     # 4.4
@@ -149,7 +149,7 @@ def ar_body():
         ["0015","19 ديسمبر","<bdi>#32</bdi>","يتحكم مسؤول النظام في السماح بتغيير كلمة المرور ذاتياً"],
         ["0016","19 ديسمبر","<bdi>#32</bdi>","الحضور والتسميع اليومي، بطابوره وعدم تكراره"],
         ["0017","20 ديسمبر","<bdi>#34</bdi>","سلّم تقدير بأربع درجات، وأنواع التسميع اليومي"],
-        ["0018","23 ديسمبر","فرع","أحداث التشغيل منفصلة عن سجل التدقيق: «ما الذي تعطّل» لا «من فعل ماذا»"],
+        ["0018","23 ديسمبر","<bdi>#44</bdi>","أحداث التشغيل منفصلة عن سجل التدقيق: «ما الذي تعطّل» لا «من فعل ماذا»"],
     ]) + '''<div class="prose"><p>لم أعدّل ترحيلاً بعد تطبيقه قط. وكل ترحيل يبدأ بتعليق يذكر سببه والقرار الذي جاء منه، ومعظمها يصرّح بأنه لا يحذف أي سجل.</p></div>''')
 
     # 4.5
@@ -187,11 +187,11 @@ def ar_body():
 <div class="prose"><p>هذا ما أعرف أنه ناقص أو مؤجل. رتبته بأثره على تشغيل النظام ببيانات حقيقية:</p></div>
 ''' + table(["القضية","أثرها","ما يلزم"], [
         ["خمسة ضوابط أمن لم تبدأ، أولها النسخ الاحتياطي اليومي","لا تدخل بيانات حقيقية قبلها","التفصيل في <a href=\"03-design.html#s8\">القسم 3.8</a>"],
-        ["المراقبة في فرع لم يُدمج","مسؤول النظام لا يرى الأعطال ولا سجل التدقيق","نسخ واسترجاع، ثم الترحيل 0018، ثم الدمج"],
         ["قراءة Excel بـ exceljs مباشرة، دون منفذ","المكتبة مصدر ثغرات متوسطة في تبعياتها، واستبدالها يمس عدة وحدات","تنفيذ منفذ القراءة (الخطوة 6 في ADR-0016)"],
         ["السحب يحمّل كل البيانات في كل مرة","استهلاك أكبر للبيانات مع نمو المركز","تحميل ما تغيّر منذ آخر مزامنة فقط"],
         ["حزمة الواجهة فوق 500 كيلوبايت بعد التصغير","تحميل أول أبطأ على جوال ضعيف","تقسيم الحزمة بحسب الدور"],
         ["الشهري يُبنى من الكشوف الأسبوعية لا من السجل اليومي","ما يسجّله المعلم يومياً لا يصل إلى تقرير الشهر","قرار في علاقة اليومي بالأسبوعي"],
+        ["المراقبة بلا تنبيهات","لا يعرف مسؤول النظام بالعطل إلا حين يفتح صفحة الصحة","المرحلتان 2 و3: التنبيهات، وفحص حياة من خارج النظام، ومؤقت الكشوف الناقصة"],
         ["خطة المعلم من المرحلة 7 إلى 12 لم تُنفذ","لا تعديل لسجل قديم، ولا تقويم للحلقة، ولا طلبات طلابية","عشرة قرارات تنتظرني في <a href=\"../04-implementation/03-teacher-role-handoff.md\">حزمة التسليم</a>"],
         ["شاشة تفضيل القنوات غير مبنية، وما فشل تسليمه لا يُعاد","المستخدم لا يختار قنواته، والإشعار الفاشل يبقى فاشلاً","شاشة فوق المسار الموجود، ومهمة إعادة إرسال"],
         ["الصفحة وحدةً للحفظ بلا بيانات","لا يمكن تسجيل الحفظ بالصفحة بعد","جدول صفحات المصحف، واختيار طبعته"],
@@ -219,8 +219,8 @@ def en_body():
 <p class="lead">This chapter tells how I built the system one pull request at a time: with which tools, how I organized the code, what I built at each stage and why, and how the database grew. It ends with what I've left unsolved, so whoever continues after me knows about it.</p>
 <dl class="facts">
   <div><dt>Duration</dt><dd>19 days, 5 to 23 December</dd></div>
-  <div><dt>Pull requests</dt><dd>43 merged · 105 commits</dd></div>
-  <div><dt>Database</dt><dd>17 migrations merged, the 18th on a branch</dd></div>
+  <div><dt>Pull requests</dt><dd>44 merged · 106 commits</dd></div>
+  <div><dt>Database</dt><dd>18 migrations, the last for monitoring</dd></div>
 </dl>''')
 
     s.append('''<h2 id="s1"><span class="n">4.1</span>Technologies and development setup</h2>
@@ -255,10 +255,10 @@ def en_body():
     s.append('''<h2 id="s2"><span class="n">4.2</span>Code structure</h2>
 <div class="prose"><p>All the code lives in one folder, <code>markaz_alshifa_system_v2_clean/</code>. I deleted the first version in <code>prototype/</code> on 23 December; it remains in git history:</p></div>
 ''' + fig(tree, "Figure 4-1", "The repository tree. Each module holds the three layers described in <a href=\"03-design.html#s4\">section 3.4</a>.") + '''<div class="prose"><p>The front end imports nothing from the server and the server nothing from the front end. They meet only in the rules package and the contracts defined there. This is the size of each part today:</p></div>
-''' + table(["Folder","Files","Lines"], [[f"<code>{a}</code>", str(b), c] for a, b, c in SIZE]) + '''<div class="prose"><p>I counted <code>ts</code>, <code>tsx</code>, <code>sql</code> and <code>css</code> files on the docs branch on 25 December, which includes the unmerged monitoring code.</p></div>''')
+''' + table(["Folder","Files","Lines"], [[f"<code>{a}</code>", str(b), c] for a, b, c in SIZE]) + '''<div class="prose"><p>I counted <code>ts</code>, <code>tsx</code>, <code>sql</code> and <code>css</code> files on the docs branch on 25 December; its code is the same as <code>main</code>.</p></div>''')
 
     s.append('''<h2 id="s3"><span class="n">4.3</span>Stages in order</h2>
-<div class="prose"><p>I built the system in nine stages. Each stage is one or more pull requests, and each pull request has its own branch. Forty-one of them went into <code>main</code>; two were merged into a feature branch first:</p></div>
+<div class="prose"><p>I built the system in nine stages. Each stage is one or more pull requests, and each pull request has its own branch. Forty-two of them went into <code>main</code>; two were merged into a feature branch first:</p></div>
 ''' + table(["Stage","Dates","Pull requests","Migrations"], [
         ["1. Foundation","5 December","#1","0001"],
         ["2. The week, reports and deployment","5 December","#2, #3","0002"],
@@ -268,7 +268,7 @@ def en_body():
         ["6. Version 2","16 – 17 December","#31","0009 – 0012"],
         ["7. The teacher role","19 – 20 December","#32 to #35","0013 – 0017"],
         ["8. Role screens in the approved design","22 – 23 December","#36 to #41","—"],
-        ["9. Security hardening and monitoring","23 December","#42, #43, and the monitoring branch","0018 on a branch"],
+        ["9. Security hardening and monitoring","23 December","#42 to #44","0018"],
     ]) + phases([
         ("1. Foundation", "5 December",
          "Once the high-level decisions were accepted I started straight away: the data model in the first migration, the rules package R1 to R19 with its Arabic messages, a server with a sign-in route, and an empty front end. I started before the detailed-design documents were finished, because code was the fastest way to test the model.",
@@ -293,10 +293,10 @@ def en_body():
          "#32 and #34 Teacher daily attendance · #33 Student report · #35 Daily phrase and name in the bar"),
         ("8. Role screens in the approved design", "22 – 23 December",
          "I built a shared shell for the screens, a fixed top bar and an icon back button, then rebuilt all of the director's screens in the design I had chosen. Next came the supervisor's thirteen screens in #37 and the admin screens in #38. After rounds of review I merged both into a shared branch, and they reached <code>main</code> together in #39 along with the sign-in screen. Then I cleaned up the repository: version 2 only, and <code>prototype/</code> deleted.",
-         "#36 Director screens and shared shell · #37 and #38 Supervisor and admin screens · #39 Bringing them into <code>main</code> with sign-in · #40 Version 2 only · #41 CI upgraded to Node 24"),
+         "#36 Director screens and shared shell · #37 and #38 Supervisor and admin screens · #39 Bringing them into <code>main</code> with sign-in · #40 Version 2 only · #41 CI actions moved to Node 24"),
         ("9. Security hardening and monitoring", "23 December",
-         "I checked the security strategy against the code item by item and started with the most pressing: limiting sign-in attempts and forcing a change of temporary passwords. Then I built system monitoring for the admin; it's on an unmerged branch because it contains a migration.",
-         "#42 Attempt limits and temporary passwords · #43 Security implementation status · branch <code>feature/ops-monitoring</code>"),
+         "I checked the security strategy against the code item by item and started with the most pressing: limiting sign-in attempts and forcing a change of temporary passwords. Then I built system monitoring for the admin: system health and the audit log.",
+         "#42 Attempt limits and temporary passwords · #43 Security implementation status · #44 System health and the audit log"),
     ]))
 
     s.append('''<h2 id="s4"><span class="n">4.4</span>How the database grew</h2>
@@ -319,7 +319,7 @@ def en_body():
         ["0015","19 December","#32","The admin controls whether users may change their own passwords"],
         ["0016","19 December","#32","Daily attendance and recitation, with their own queue and de-duplication"],
         ["0017","20 December","#34","A four-level grade scale, and daily recitation types"],
-        ["0018","23 December","Branch","Operational events kept apart from the audit log: “what broke”, not “who did what”"],
+        ["0018","23 December","#44","Operational events kept apart from the audit log: “what broke”, not “who did what”"],
     ]) + '''<div class="prose"><p>I have never edited a migration after applying it. Every migration opens with a comment giving its reason and the decision behind it, and most state that they delete no records.</p></div>''')
 
     s.append('''<h2 id="s5"><span class="n">4.5</span>Development practices</h2>
@@ -355,11 +355,11 @@ def en_body():
 <div class="prose"><p>This is what I know is missing or deferred, ordered by its effect on running the system with real data:</p></div>
 ''' + table(["Issue","Effect","What it needs"], [
         ["Five security controls not started, daily backups first among them","No real data can go in before them","Details in <a href=\"03-design.html#s8\">section 3.8</a>"],
-        ["Monitoring sits on an unmerged branch","The admin can't see failures or the audit log","Backup and restore, then migration 0018, then the merge"],
         ["Excel is read with exceljs directly, with no port","The library brings moderate vulnerabilities through its dependencies, and replacing it touches several modules","Build the read port (step 6 of ADR-0016)"],
         ["Every pull downloads all the data","More data usage as the center grows","Download only what changed since the last sync"],
         ["The front-end bundle is over 500 KB minified","A slower first load on a weak phone","Split the bundle by role"],
         ["The monthly report is built from weekly sheets, not daily records","What a teacher records each day doesn't reach the monthly report","A decision on how daily and weekly relate"],
+        ["Monitoring has no alerts","The admin only learns of a failure by opening the health page","Stages 2 and 3: alerts, a liveness check from outside, and a timer for missing sheets"],
         ["Stages 7 to 12 of the teacher plan aren't built","No editing of old records, no circle calendar, no student requests","Ten decisions waiting for me in the <a href=\"../../04-implementation/03-teacher-role-handoff.md\">handoff package</a> (Arabic)"],
         ["No channel-preference screen, and failed deliveries aren't retried","Users can't choose their channels, and a failed notice stays failed","A screen on top of the existing route, and a retry job"],
         ["The page as a memorization unit has no data","Memorization can't be recorded by page yet","A table of the mushaf's pages and a choice of edition"],

@@ -128,7 +128,7 @@ PH = [
    done=["أغلقتُ وصول العامة إلى القاعدة، وثبّتُ ذلك باختبار.",
          "بدّلتُ النشر إلى الإصدار الثاني بدليل مكتوب خطوة بخطوة.",
          "كتبتُ استراتيجية الأمن والحماية، وأتابع حالة تنفيذ كل ضابط فيها.",
-         "صحة النظام وسجل التدقيق لمسؤول النظام، في فرع لم يُدمج بعد."],
+         "بنيتُ صحة النظام وسجل التدقيق لمسؤول النظام."],
    ins=["الشيفرة بعد اجتياز الاختبارات", "قرار الاستضافة (ADR-0015)"],
    outs=[("دليل التبديل إلى الإصدار الثاني", "sw"), ("استراتيجية الأمن والحماية", "sec")]),
   en=dict(name="Operations", time="From 5 Dec", what="GitHub Pages · Vercel · Supabase",
@@ -137,7 +137,7 @@ PH = [
    done=["I closed public access to the database and locked that in with a test.",
          "I switched production to version 2 with a written, step-by-step runbook.",
          "I wrote the security and protection strategy, and I track the status of each control in it.",
-         "System health and an audit log for the system admin, on a branch not merged yet."],
+         "I built system health and an audit log for the system admin."],
    ins=["Code that passed its tests", "The hosting decision (ADR-0015)"],
    outs=[("Switch-to-version-2 runbook (Arabic)", "sw"), ("Security and protection strategy (Arabic)", "sec")])),
 ]
@@ -183,7 +183,7 @@ SCRIPT = '''<script>
 def build(lang, prefix):
     u = UI[lang]
     out = [f'<div class="timeline" role="tablist" aria-label="{u["tablist"]}">']
-    CHAPTERS = {1: "01-discovery.html", 2: "02-requirements.html", 3: "03-design.html", 4: "04-implementation.html"}  # الفصول المكتوبة: رقم المرحلة ← الصفحة
+    CHAPTERS = {1: "01-discovery.html", 2: "02-requirements.html", 3: "03-design.html", 4: "04-implementation.html", 5: "05-testing.html"}  # الفصول المكتوبة: رقم المرحلة ← الصفحة
     for k, p in enumerate(PH, 1):
         d = p[lang]; first = k == 1
         li = lambda xs: "".join(f"<li>{x}</li>" for x in xs)

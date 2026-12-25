@@ -13,6 +13,7 @@
 | `build_ch5.py` | الفصل الخامس: `05-testing.html` بالعربية والإنجليزية |
 | `build_ch6.py` | الفصل السادس: `06-operations.html` بالعربية والإنجليزية |
 | `build_ch7.py` | الفصل السابع: `07-status.html` بالعربية والإنجليزية |
+| `build_appx.py` | الملاحق: `08-appendices.html` بالعربية والإنجليزية. يقرأ صفحات الفصول المبنية لفهرس المخططات، فيُشغَّل بعدها |
 
 ## التشغيل
 
@@ -25,6 +26,7 @@ python docs/site/_build/build_ch4.py
 python docs/site/_build/build_ch5.py
 python docs/site/_build/build_ch6.py
 python docs/site/_build/build_ch7.py
+python docs/site/_build/build_appx.py
 ```
 
 على Windows أضف `PYTHONIOENCODING=utf-8` إن ظهر خطأ ترميز في الطرفية.

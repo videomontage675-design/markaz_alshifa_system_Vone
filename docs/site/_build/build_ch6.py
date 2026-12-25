@@ -123,7 +123,7 @@ def ar_body():
 ''' + fig(flow([("ext", "لم يبدأ", "خارج الأرقام كلها"), ("sys", "المقارنة جارية", "النظام وتقرير واتساب معاً"), ("data", "رسمي", "تقرير النظام وحده")], ["البداية", "بقرارها"]).replace('class="flow"', 'class="flow labeled"'),
         "مخطط 6-3", "حالات الفرع. والتعديل متاح في كل حالة.") + '''
 <div class="prose"><p>يبقى تقرير واتساب الشهري القديم يعمل بجوار النظام حتى تقرر المديرة إيقافه لذلك الفرع، بضغطة «تقرير النظام هو الرسمي الآن»، فيصل إشعار إلى مشرفه. ولا قاعدة مثل «شهر واحد» تقرر عنها. وكل ذلك في شاشة واحدة، «الفروع في النظام»، اخترتها من أربعة أشكال (الشكل 3):</p></div>
-''' + fig(f'<img class="wide" src="../03-design/screens/branch-status/options.png" alt="أربعة أشكال مرقمة لشاشة حالة الفروع" loading="lazy">', "الشكل 6-4", "الأشكال الأربعة لشاشة «الفروع في النظام»، والمعتمد الثالث: الفروع مجمّعة بحالتها، وبجانب كل فرع إجراؤه."))
+''' + fig(f'<img class="wide" src="../03-design/screens/branch-status/options.png" alt="أربعة أشكال مرقمة لشاشة حالة الفروع" loading="lazy">', "صورة 6-1", "الأشكال الأربعة لشاشة «الفروع في النظام»، والمعتمد الثالث: الفروع مجمّعة بحالتها، وبجانب كل فرع إجراؤه."))
 
     # 6.8
     s.append('''<h2 id="s8"><span class="n">6.8</span>دليل التبديل إلى الإصدار الثاني</h2>
@@ -251,7 +251,7 @@ def en_body():
 ''' + fig(flow([("ext", "Not started", "Left out of every figure"), ("sys", "Comparison running", "The system and the WhatsApp report side by side"), ("data", "Official", "The system's report alone")], ["start", "her call"]).replace('class="flow"', 'class="flow labeled"'),
         "Figure 6-3", "A branch's states. Editing is available in every state.") + '''
 <div class="prose"><p>The old monthly WhatsApp report keeps running alongside the system until the director decides to stop it for that branch, with one tap on “the system's report is now official”, which notifies the branch's supervisor. No rule like “one month” decides for her. All of this sits on one screen, “branches in the system”, which I picked from four layouts (layout 3):</p></div>
-''' + fig(f'<img class="wide" src="../../03-design/screens/branch-status/options.png" alt="Four numbered layouts for the branch status screen" loading="lazy">', "Figure 6-4", "The four layouts for the “branches in the system” screen; the third was chosen: branches grouped by state, each with its action beside it."))
+''' + fig(f'<img class="wide" src="../../03-design/screens/branch-status/options.png" alt="Four numbered layouts for the branch status screen" loading="lazy">', "Image 6-1", "The four layouts for the “branches in the system” screen; the third was chosen: branches grouped by state, each with its action beside it."))
 
     # 6.8
     s.append('''<h2 id="s8"><span class="n">6.8</span>The switch-to-version-2 runbook</h2>

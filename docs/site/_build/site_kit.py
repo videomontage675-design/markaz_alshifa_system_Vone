@@ -4,7 +4,7 @@ import re, io, os
 # مجلد الموقع: docs/site/ (أب هذا المجلد).
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__))).replace("\\", "/") + "/"
 # الفصول المكتوبة: رقم الفصل ← اسم الملف. يُحدَّث مع كل فصل جديد.
-WRITTEN = {1: "01-discovery.html", 2: "02-requirements.html", 3: "03-design.html", 4: "04-implementation.html", 5: "05-testing.html", 6: "06-operations.html", 7: "07-status.html"}
+WRITTEN = {1: "01-discovery.html", 2: "02-requirements.html", 3: "03-design.html", 4: "04-implementation.html", 5: "05-testing.html", 6: "06-operations.html", 7: "07-status.html", 8: "08-appendices.html"}
 
 ICONS = {
  "i-arrow": '<path d="M5 12h14"/><path d="m12 5 7 7-7 7"/>',
@@ -67,7 +67,14 @@ def page(L, num, body, spr):
             side.append(f'<li><a href="{WRITTEN[i]}"><span class="num">{i}</span> {c}</a></li>')
         else:
             side.append(f'<li><span class="soon"><span class="num">{i}</span> {c}</span></li>')
-    side.append(f'<li><span class="soon"><span class="num">—</span> {L["appx"]}</span></li>')
+    # الملاحق: الرقم 8 في WRITTEN، وتُرقَّم أقسامها بالحروف (L["tocnums"]).
+    if num == 8:
+        toc = "".join(f'<li><a href="#s{k+1}"><span class="n">{L["tocnums"][k]}</span>{t}</a></li>' for k, t in enumerate(L["toc"]))
+        side.append(f'<li><a href="{WRITTEN[8]}" aria-current="page"><span class="num">—</span> {L["appx"]}</a><ol class="toc">{toc}</ol></li>')
+    elif 8 in WRITTEN:
+        side.append(f'<li><a href="{WRITTEN[8]}"><span class="num">—</span> {L["appx"]}</a></li>')
+    else:
+        side.append(f'<li><span class="soon"><span class="num">—</span> {L["appx"]}</span></li>')
     me = WRITTEN[num]
     other = f"../{me}" if L["lang"] == "en" else f"en/{me}"
     olang = "ar" if L["lang"] == "en" else "en"
@@ -120,7 +127,9 @@ def pager(L, num, prev_label, next_label):
     prev_href = "index.html" if num == 1 else WRITTEN[num - 1]
     out = [f'<nav class="pager" aria-label="{L["pagerlabel"]}">',
            f'  <a href="{prev_href}"><small>{L["prev"]}</small><b>{prev_label}</b></a>']
-    if num + 1 in WRITTEN:
+    if next_label is None:
+        pass
+    elif num + 1 in WRITTEN:
         out.append(f'  <a class="next" href="{WRITTEN[num+1]}"><small>{L["next"]}</small><b>{next_label}</b></a>')
     else:
         out.append(f'  <span class="next"><small>{L["next"]} · {L["drafting"]}</small><b>{next_label}</b></span>')

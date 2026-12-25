@@ -49,7 +49,7 @@
       <li><a href="02-requirements.html"><span class="num">2</span> Requirements analysis</a></li>
       <li><a href="03-design.html"><span class="num">3</span> System design</a></li>
       <li><a href="04-implementation.html"><span class="num">4</span> Implementation</a></li>
-      <li><span class="soon"><span class="num">5</span> Testing and quality</span></li>
+      <li><a href="05-testing.html"><span class="num">5</span> Testing and quality</a></li>
       <li><span class="soon"><span class="num">6</span> Deployment and operations</span></li>
       <li><span class="soon"><span class="num">7</span> Status and roadmap</span></li>
       <li><span class="soon"><span class="num">&mdash;</span> Appendices</span></li>
@@ -68,7 +68,7 @@
         <div><dt>Status</dt><dd>Running on fictional data, no real users yet</dd></div>
         <div><dt>Work period</dt><dd>1 to 23 December 2026</dd></div>
         <div><dt>Roles</dt><dd>System admin, director, supervisor, teacher</dd></div>
-        <div><dt>Size</dt><dd>43 merged pull requests · 18 migrations</dd></div>
+        <div><dt>Size</dt><dd>44 merged pull requests · 18 migrations</dd></div>
         <div><dt>Stack</dt><dd>TypeScript · React · Hono · PostgreSQL</dd></div>
       </dl>
 
@@ -171,7 +171,7 @@
         <h3>5. Testing and quality</h3>
         <p>I merge nothing until it passes CI: type checking, the rule and server tests, the build, and screen tests in a real browser.</p>
         <ul><li>Tests for the rules, the server and the screen logic (Vitest).</li><li>Screen tests for every role (Playwright).</li><li>Tests that stop a module crossing its boundary and stop the database opening to the public.</li><li>A verification session with a supervisor and the director: I wrote its questions and measures, and it has not taken place yet.</li></ul>
-        <span class="more"><svg class="icon"><use href="#i-pen"/></svg> Chapter in progress</span>
+        <a class="more" href="05-testing.html">Read the chapter <svg class="icon"><use href="#i-arrow"/></svg></a>
       </div>
       <aside>
         <h4><svg class="icon"><use href="#i-inbox"/></svg> Inputs</h4>
@@ -189,7 +189,7 @@
       <div>
         <h3>6. Deployment and operations</h3>
         <p>I deployed the system from the first days on free plans: the web app on GitHub Pages, the server on Vercel and the database on Supabase. Every pull request with a migration goes through a backup and a restore test before I migrate.</p>
-        <ul><li>I closed public access to the database and locked that in with a test.</li><li>I switched production to version 2 with a written, step-by-step runbook.</li><li>I wrote the security and protection strategy, and I track the status of each control in it.</li><li>System health and an audit log for the system admin, on a branch not merged yet.</li></ul>
+        <ul><li>I closed public access to the database and locked that in with a test.</li><li>I switched production to version 2 with a written, step-by-step runbook.</li><li>I wrote the security and protection strategy, and I track the status of each control in it.</li><li>I built system health and an audit log for the system admin.</li></ul>
         <span class="more"><svg class="icon"><use href="#i-pen"/></svg> Chapter in progress</span>
       </div>
       <aside>
@@ -220,10 +220,10 @@
           <h3><small>4</small>Implementation</h3>
           <p>The stages as I built them, one pull request at a time, how the database grew, and the technical debt I left behind.</p>
           <span class="badge done">Written</span></div></a>
-        <div class="card"><span class="ic"><svg class="icon"><use href="#i-flask"/></svg></span><div>
+        <a class="card" href="05-testing.html"><span class="ic"><svg class="icon"><use href="#i-flask"/></svg></span><div>
           <h3><small>5</small>Testing and quality</h3>
-          <p>How I check that the rules hold on every merge, the verification session with users, and what is still untested.</p>
-          <span class="badge draft">Drafting</span></div></div>
+          <p>How I check that the rules hold on every merge, the validation session with users, and what is still untested.</p>
+          <span class="badge done">Written</span></div></a>
         <div class="card"><span class="ic"><svg class="icon"><use href="#i-server"/></svg></span><div>
           <h3><small>6</small>Deployment and operations</h3>
           <p>Where the system runs, how I migrate and back up the database, and how I monitor it and roll it out to the branches.</p>

@@ -4,7 +4,7 @@ import re, io, os
 # مجلد الموقع: docs/site/ (أب هذا المجلد).
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__))).replace("\\", "/") + "/"
 # الفصول المكتوبة: رقم الفصل ← اسم الملف. يُحدَّث مع كل فصل جديد.
-WRITTEN = {1: "01-discovery.html", 2: "02-requirements.html", 3: "03-design.html", 4: "04-implementation.html"}
+WRITTEN = {1: "01-discovery.html", 2: "02-requirements.html", 3: "03-design.html", 4: "04-implementation.html", 5: "05-testing.html"}
 
 ICONS = {
  "i-arrow": '<path d="M5 12h14"/><path d="m12 5 7 7-7 7"/>',

@@ -10,6 +10,7 @@
 | `build_ch2.py` | الفصل الثاني: `02-requirements.html` بالعربية والإنجليزية |
 | `build_ch3.py` | الفصل الثالث: `03-design.html` بالعربية والإنجليزية |
 | `build_ch4.py` | الفصل الرابع: `04-implementation.html` بالعربية والإنجليزية |
+| `build_ch5.py` | الفصل الخامس: `05-testing.html` بالعربية والإنجليزية |
 
 ## التشغيل
 
@@ -19,6 +20,7 @@ python docs/site/_build/build_ch1.py
 python docs/site/_build/build_ch2.py
 python docs/site/_build/build_ch3.py
 python docs/site/_build/build_ch4.py
+python docs/site/_build/build_ch5.py
 ```
 
 على Windows أضف `PYTHONIOENCODING=utf-8` إن ظهر خطأ ترميز في الطرفية.

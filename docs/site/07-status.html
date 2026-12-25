@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>الحالة وخارطة الطريق · توثيق نظام متابعة الحلقات</title>
+<link rel="stylesheet" href="../_assets/visual-system/tokens.css">
+<link rel="stylesheet" href="assets/site.css">
+<link rel="alternate" hreflang="en" href="en/07-status.html">
+</head>
+<body>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="i-home" viewBox="0 0 24 24"><path d="M15 21v-8a1 1 0 0 0-1-1h-4a1 1 0 0 0-1 1v8"/><path d="M3 10a2 2 0 0 1 .709-1.528l7-5.999a2 2 0 0 1 2.582 0l7 5.999A2 2 0 0 1 21 10v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></symbol>
+  <symbol id="i-compass" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="m16.24 7.76-1.804 5.411a2 2 0 0 1-1.265 1.265L7.76 16.24l1.804-5.411a2 2 0 0 1 1.265-1.265z"/></symbol>
+  <symbol id="i-clipboard" viewBox="0 0 24 24"><rect width="8" height="4" x="8" y="2" rx="1"/><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/><path d="M12 11h4"/><path d="M12 16h4"/><path d="M8 11h.01"/><path d="M8 16h.01"/></symbol>
+  <symbol id="i-drafting" viewBox="0 0 24 24"><path d="m12.99 6.74 1.93 3.44"/><path d="M19.136 12a10 10 0 0 1-14.271 0"/><path d="m21 21-2.16-3.84"/><path d="m3 21 8.02-14.26"/><circle cx="12" cy="5" r="2"/></symbol>
+  <symbol id="i-code" viewBox="0 0 24 24"><path d="m18 16 4-4-4-4"/><path d="m6 8-4 4 4 4"/><path d="m14.5 4-5 16"/></symbol>
+  <symbol id="i-flask" viewBox="0 0 24 24"><path d="M14 2v6a2 2 0 0 0 .245.96l5.51 10.08A2 2 0 0 1 18 22H6a2 2 0 0 1-1.755-2.96l5.51-10.08A2 2 0 0 0 10 8V2"/><path d="M6.453 15h11.094"/><path d="M8.5 2h7"/></symbol>
+  <symbol id="i-server" viewBox="0 0 24 24"><rect width="20" height="8" x="2" y="2" rx="2"/><rect width="20" height="8" x="2" y="14" rx="2"/><path d="M6 6h.01"/><path d="M6 18h.01"/></symbol>
+  <symbol id="i-map" viewBox="0 0 24 24"><path d="M14.106 5.553a2 2 0 0 0 1.788 0l3.659-1.83A1 1 0 0 1 21 4.619v12.764a1 1 0 0 1-.553.894l-4.553 2.277a2 2 0 0 1-1.788 0l-4.212-2.106a2 2 0 0 0-1.788 0l-3.659 1.83A1 1 0 0 1 3 19.381V6.618a1 1 0 0 1 .553-.894l4.553-2.277a2 2 0 0 1 1.788 0z"/><path d="M15 5.764v15"/><path d="M9 3.236v15"/></symbol>
+  <symbol id="i-book" viewBox="0 0 24 24"><path d="M12 7v14"/><path d="M3 18a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h5a4 4 0 0 1 4 4 4 4 0 0 1 4-4h5a1 1 0 0 1 1 1v13a1 1 0 0 1-1 1h-6a3 3 0 0 0-3 3 3 3 0 0 0-3-3z"/></symbol>
+  <symbol id="i-alert" viewBox="0 0 24 24"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3"/><path d="M12 9v4"/><path d="M12 17h.01"/></symbol>
+  <symbol id="i-check" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="m9 12 2 2 4-4"/></symbol>
+  <symbol id="i-info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4"/><path d="M12 8h.01"/></symbol>
+  <symbol id="i-inbox" viewBox="0 0 24 24"><polyline points="22 12 16 12 14 15 10 15 8 12 2 12"/><path d="M5.45 5.11 2 12v6a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-6l-3.45-6.89A2 2 0 0 0 16.76 4H7.24a2 2 0 0 0-1.79 1.11z"/></symbol>
+  <symbol id="i-package" viewBox="0 0 24 24"><path d="M11 21.73a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73z"/><path d="M12 22V12"/><polyline points="3.29 7 12 12 20.71 7"/><path d="m7.5 4.27 9 5.15"/></symbol>
+  <symbol id="i-arrow" viewBox="0 0 24 24"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></symbol>
+  <symbol id="i-pen" viewBox="0 0 24 24"><path d="M12 20h9"/><path d="M16.376 3.622a1 1 0 0 1 3.002 3.002L7.368 18.635a2 2 0 0 1-.855.506l-2.872.838a.5.5 0 0 1-.62-.62l.838-2.872a2 2 0 0 1 .506-.854z"/></symbol>
+  <symbol id="i-lock" viewBox="0 0 24 24"><rect width="18" height="11" x="3" y="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></symbol>
+  <symbol id="i-phone" viewBox="0 0 24 24"><rect width="14" height="20" x="5" y="2" rx="2" ry="2"/><path d="M12 18h.01"/></symbol>
+  <symbol id="i-database" viewBox="0 0 24 24"><ellipse cx="12" cy="5" rx="9" ry="3"/><path d="M3 5V19A9 3 0 0 0 21 19V5"/><path d="M3 12A9 3 0 0 0 21 12"/></symbol>
+  <symbol id="i-users" viewBox="0 0 24 24"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></symbol>
+</svg>
+
+<header class="topbar">
+  <a class="brand" href="index.html">
+    <span class="mark"><svg class="icon"><use href="#i-book"/></svg></span>
+    توثيق نظام متابعة الحلقات
+  </a>
+  <span class="meta">آخر تحديث 25 ديسمبر 2026</span>
+  <a class="lang" href="en/07-status.html" hreflang="en" lang="en">English</a>
+</header>
+
+<div class="layout">
+  <nav class="sidebar" aria-label="فصول التوثيق">
+    <h2>الفصول</h2>
+    <ol>
+      <li><a href="index.html"><svg class="icon"><use href="#i-home"/></svg> الرئيسية</a></li>
+      <li><a href="01-discovery.html"><span class="num">1</span> الاستكشاف وفهم السياق</a></li>
+      <li><a href="02-requirements.html"><span class="num">2</span> تحليل المتطلبات</a></li>
+      <li><a href="03-design.html"><span class="num">3</span> التصميم المعماري</a></li>
+      <li><a href="04-implementation.html"><span class="num">4</span> التنفيذ</a></li>
+      <li><a href="05-testing.html"><span class="num">5</span> الاختبار والجودة</a></li>
+      <li><a href="06-operations.html"><span class="num">6</span> النشر والتشغيل</a></li>
+      <li><a href="07-status.html" aria-current="page"><span class="num">7</span> الحالة وخارطة الطريق</a><ol class="toc"><li><a href="#s1"><span class="n">7.1</span>ما اكتمل</a></li><li><a href="#s2"><span class="n">7.2</span>ما بقي من الإصدار الحالي</a></li><li><a href="#s3"><span class="n">7.3</span>الرؤية المستقبلية</a></li></ol></li>
+      <li><span class="soon"><span class="num">—</span> الملاحق</span></li>
+    </ol>
+  </nav>
+
+  <main>
+    <article class="wrap chapter">
+
+<p class="eyebrow">الفصل 7 · حالة 25 ديسمبر 2026</p>
+<h1>الحالة وخارطة الطريق</h1>
+<p class="lead">أختم التوثيق بثلاثة أسئلة: ماذا يعمل اليوم، وماذا بقي قبل أن يستعمل النظامَ المعلمون والمشرفون ببيانات حقيقية، وماذا يمكن أن يأتي بعد الإصدار الحالي. وأفصل في الجواب بين ما بنيته وما ثبت أنه نافع، فالثاني لا يقيسه إلا الاستعمال.</p>
+<dl class="facts">
+  <div><dt>قصص الإصدار الأول</dt><dd>كلها مبنية ولها اختبارات</dd></div>
+  <div><dt>الأهداف الأربعة</dt><dd>لم تُقس بعد</dd></div>
+  <div><dt>قبل البيانات الحقيقية</dt><dd>خمسة ضوابط أمن لم تبدأ</dd></div>
+</dl>
+
+<h2 id="s1"><span class="n">7.1</span>ما اكتمل</h2>
+<div class="prose"><p>بنيت في ثلاثة أسابيع، من 5 إلى 23 ديسمبر، كل ما دخل نطاق الإصدار الأول، وزدت عليه دور المعلم ونقاط التوسع والمرحلة الأولى من المراقبة. هذا ما يعمل على النسخة المنشورة، ببيانات وهمية:</p></div>
+<div class="table-wrap"><table class="data"><thead><tr><th>المجال</th><th>ما يعمل</th><th>الدليل</th></tr></thead><tbody><tr><td>الإعداد والحسابات</td><td>الفروع والحلقات والمعلمون، وحسابات ينشئها مسؤول النظام، وأدوار وأذونات تُعدَّل دون نشر</td><td><code>management</code>، <code>extension-points</code></td></tr><tr><td>الطلاب</td><td>رقم فريد لكل طالب، وتنبيه بالاسم المكرر في الفرع، والنقل مع السجل، والحالات دون حذف</td><td><code>enrollment-and-roster</code></td></tr><tr><td>الكشف الأسبوعي</td><td>من الواجهة أو بقالب Excel، معبأ من الأسبوع السابق، يعمل دون اتصال، والرفع يقفله، والتعديل بطلب</td><td><code>workflow</code>، <code>excel-import</code>، <code>week-lock</code></td></tr><tr><td>التقرير الشهري</td><td>يتولد من الأسابيع دون إدخال، وتعتمده المديرة أو تعيده</td><td><code>workflow</code>، <code>management</code></td></tr><tr><td>التقارير</td><td>لوحة لكل فرع، وتقارير لأي فترة، وتقرير الداعمين بأرقام مجمّعة، وتصدير PDF وExcel</td><td><code>api</code>، اختبارات شاشات المديرة</td></tr><tr><td>الإشعارات</td><td>صندوق داخلي وتنبيه على الجوال، وإشعارات يدوية يرى مرسلها من قرأ</td><td><code>announcements</code></td></tr><tr><td>دور المعلم</td><td>المراحل 1 إلى 6: نطاقه حلقاته، والحضور والتسميع اليومي، ومسارات الحفظ، والعمل دون اتصال</td><td><code>daily</code>، <code>ayah</code>، اختبار شاشة المعلم</td></tr><tr><td>إطلاق الفروع</td><td>بداية لكل فرع تحددها المديرة، والحالات الثلاث، ومسح بيانات التجربة</td><td><code>launch</code>، <code>pilot-reset</code></td></tr><tr><td>التشغيل</td><td>المراقبة في مرحلتها الأولى، وسجل التدقيق، وفحص آلي على كل دمج</td><td><code>monitoring</code>، 101 تشغيل ناجح</td></tr></tbody></table></div><div class="prose"><p>والعمود الأخير أسماء ملفات الاختبار في <code>apps/api/test/</code>. وتفصيل كل مجال في فصله: المتطلبات في <a href="02-requirements.html">الفصل 2</a>، والوحدات في <a href="03-design.html">الفصل 3</a>، ومراحل البناء في <a href="04-implementation.html">الفصل 4</a>.</p></div>
+<h3>ما بُني ليس ما تحقق</h3>
+<div class="prose"><p>وضعت للإصدار الأول أربعة أهداف لها مقاييس (<a href="02-requirements.html">الفصل 2</a>). كل قصة تخدمها مبنية، لكن الهدف لا يتحقق بالشيفرة. يتحقق حين يرفع المشرفون أسابيعهم فعلاً، وتعتمد المديرة الشهر فعلاً. ولم يستعمل النظام أحد غيري حتى الآن:</p></div>
+<div class="table-wrap"><table class="data"><thead><tr><th>الهدف</th><th>البناء</th><th>التحقق</th><th>كيف يُقاس</th></tr></thead><tbody><tr><td>هـ-1 معرفة الحضور دون سؤال أحد</td><td><span class="badge done">يعمل</span></td><td><span class="badge vision">يُقاس في التجربة</span></td><td>نسبة الحلقات التي رفعت أسبوعها في موعده</td></tr><tr><td>هـ-2 تقرير الشهر في ساعة</td><td><span class="badge done">يعمل</span></td><td><span class="badge vision">يُقاس في التجربة</span></td><td>الوقت من نهاية الشهر إلى اعتماد التقرير</td></tr><tr><td>هـ-3 رقم واحد صحيح</td><td><span class="badge done">يعمل</span></td><td><span class="badge vision">يُقاس في التجربة</span></td><td>مقارنة عدد السجل بالعدّ الميداني في نهاية التجربة</td></tr><tr><td>هـ-4 يُستعمل دون تذكير</td><td><span class="badge done">يعمل</span></td><td><span class="badge vision">يُقاس في التجربة</span></td><td>سجل مواعيد الرفع، وسؤال المشرف عن وقته</td></tr></tbody></table></div>
+
+<h2 id="s2"><span class="n">7.2</span>ما بقي من الإصدار الحالي</h2>
+<div class="prose"><p>رتبت الباقي في ثلاث بوابات. لا تُعبر بوابة قبل أن يكتمل ما قبلها، ولا يُحدَّد لأي منها تاريخ، فالمديرة هي من يقرر متى تبدأ الفروع (<a href="06-operations.html#s7">القسم 6.7</a>):</p></div>
+<figure class="dia"><div class="flow labeled"><div class="node sys"><b>قبل البيانات الحقيقية</b><span>الأمن، والنسخ، والتحقق مع المستخدمين</span></div><span class="arrow" aria-hidden="true"><svg class="icon"><use href="#i-arrow"/></svg><em>ثم</em></span><div class="node data"><b>تجربة عناقب</b><span>قياس ما لا يُقاس على جهازي</span></div><span class="arrow" aria-hidden="true"><svg class="icon"><use href="#i-arrow"/></svg><em>بنجاحها</em></span><div class="node ext"><b>البداية الموحدة</b><span>كل الفروع ببيانات حقيقية</span></div></div><figcaption><b>مخطط <bdi dir="ltr">7-1</bdi></b>بوابات ما بقي من الإصدار الحالي. وما لا يمنع التجربة، كبقية خطة المعلم، يُبنى بجوارها.</figcaption></figure>
+<h3>البوابة الأولى: قبل البيانات الحقيقية</h3>
+<div class="table-wrap"><table class="data"><thead><tr><th>البند</th><th>الحالة</th><th>ما يلزم</th></tr></thead><tbody><tr><td>النسخ المشفر اليومي، واستعادة تجريبية ناجحة</td><td><span class="badge need">لم يبدأ</span></td><td>نسخ آلي خارج Supabase، وإدخال سكربت النسخ إلى المستودع</td></tr><tr><td>فصل حساب التشغيل عن حساب الترحيل والنسخ</td><td><span class="badge need">لم يبدأ</span></td><td>حساب قاعدة ثانٍ بصلاحيات أقل للخادم</td></tr><tr><td>التحقق من شهادة TLS لقاعدة البيانات</td><td><span class="badge need">لم يبدأ</span></td><td>شهادة Supabase في الإعداد بدل قبول أي شهادة</td></tr><tr><td>رؤوس الأمان وسياسة CSP</td><td><span class="badge need">لم يبدأ</span></td><td>رؤوس في الخادم، وسياسة في الواجهة</td></tr><tr><td><code>npm audit</code> وفحص الأسرار</td><td><span class="badge need">لم يبدأ</span></td><td>خطوتان في الفحص الآلي</td></tr><tr><td>اختبار الممنوع لكل مسار</td><td><span class="badge part">جزئي</span></td><td>فحص لياقة يقارن المسارات بالاختبارات</td></tr><tr><td>تصدير النص الذي يشبه معادلة</td><td><span class="badge part">جزئي</span></td><td>اختبار أن <code dir="ltr">=1+1</code> يخرج نصاً</td></tr><tr><td>مسؤول ثانٍ عن الحوادث</td><td><span class="badge part">جزئي</span></td><td>اسم غيري يعرف الخطة</td></tr><tr><td>جلسة التحقق مع المستخدمين</td><td><span class="badge need">لم يبدأ</span></td><td>تحديث أسئلتها على الشاشات الحالية، ثم إجراؤها</td></tr></tbody></table></div><div class="note risk"><svg class="icon"><use href="#i-alert"/></svg><p style="margin:0">هذه البوابة وحدها تمنع البيانات الحقيقية. الضوابط الخمسة الأولى في الجدول لم يبدأ منها شيء، وتفصيلها في <a href="03-design.html#s8">القسم 3.8</a>.</p></div>
+<h3>البوابة الثانية: تجربة عناقب</h3>
+<div class="prose"><p>بعض الأسئلة لا يجيب عنها اختبار على جهازي، لأنها تتعلق بجوالات المشرفين وشبكة القرية ووقت الناس. أقيسها في التجربة:</p>
+<ul>
+  <li>هل تبقى البيانات على جوال المشرف أسبوعاً دون اتصال، وهل يصل التنبيه إلى جواله فعلاً، وعلى Safari في iPhone خاصة.</li>
+  <li>كم يستغرق رفع كشف Excel كبير على Vercel، وحد الدالة 30 ثانية.</li>
+  <li>دورة كاملة: رفع، ثم طلب تعديل، ثم إعادة، ثم اعتماد الشهر، بأيدي المشرفين والمديرة لا بيدي.</li>
+  <li>نقطة البداية للأهداف الأربعة: وقت المشرف في الأسبوع، ووقت تقرير الشهر، وعدد الطلاب في السجل مقابل العدّ.</li>
+  <li>السجلات: أراجعها لأتأكد أن لا بيانات طلاب ظهرت فيها.</li>
+</ul></div>
+<h3>البوابة الثالثة: البداية الموحدة</h3>
+<div class="prose"><p>أقصر البوابات، وأدواتها مبنية: نسخة جديدة وتجربة استرجاع، ثم مسح بيانات التجربة الأسبوعية بأمر <code>pilot:reset</code>، ثم تحدد المديرة البداية لكل فرع. ويبقى تقرير واتساب بجوار النظام في كل فرع حتى تعلن المديرة أن تقرير النظام هو الرسمي.</p></div>
+<h3>ما يُبنى بجوار البوابات</h3>
+<div class="prose"><p>هذه لا تمنع التجربة، لكنها من الإصدار الحالي. أولها بقية خطة المعلم، وكل مرحلة فيها تنتظر قراراً مني قبل أن تُكتب:</p></div>
+<div class="table-wrap"><table class="data"><thead><tr><th>المرحلة</th><th>ما تضيفه</th><th>القرار الذي تنتظره</th></tr></thead><tbody><tr><td>7. تعديل السجلات القديمة</td><td>طلب تعديل للسجل بعد فترته، بالقيمة قبله وبعده</td><td>كم يوماً يعدّل المعلم مباشرة؟ وهل يظهر السجل اليومي في التقارير قبل الاعتماد؟</td></tr><tr><td>8. تقويم الحلقة</td><td>أيام الدراسة، والعطل، ووقت الحلقة، وأثرها على الحضور</td><td>ميلادي أم هجري؟ وهل العطلة تُنقص الأيام أم تُحسب عذراً؟</td></tr><tr><td>9. تهيئة الدورة</td><td>شاشة إلزامية في أول الدورة: الطلاب، وأرقام أولياء الأمور، والحفظ السابق</td><td>كلمة مرور مؤقتة للمعلم الجديد، أم رابط تفعيل؟</td></tr><tr><td>10. العمليات الطلابية</td><td>إضافة الطالب ونقله وتعديل حالته من المعلم، وطابورها دون اتصال</td><td>يفعلها المعلم مباشرة، أم يطلب الموافقة؟</td></tr><tr><td>11. الإشعارات والتقارير</td><td>اكتمال الحضور، والغياب المتكرر، ونسب الحضور اليومية</td><td>متى يصل إشعار الحضور؟ وهل يُرسل واتساب يدوياً أم عبر مزود مدفوع؟</td></tr><tr><td>12. اختبار التكامل</td><td>الدور كله في اختبار واحد، مع انقطاع الشبكة والإرسال المتكرر</td><td>—</td></tr></tbody></table></div><div class="prose"><p>وقراران آخران في الحزمة نفسها: هل أنواع التسميع ثابتة أم يعدّلها المسؤول، وأي مصحف يربط الصفحة بالسورة والآية. والعشرة كلها في <a href="../04-implementation/03-teacher-role-handoff.md">حزمة تسليم دور المعلم</a>.</p>
+<p>وبعدها بقية ما سجّلته ديوناً في <a href="04-implementation.html#s6">القسم 4.6</a>، وأهمها ثلاثة:</p>
+<ul>
+  <li><strong>علاقة اليومي بالشهري:</strong> ما يسجّله المعلم كل يوم لا يصل إلى تقرير الشهر، لأن الشهر يُبنى من الكشوف الأسبوعية. هذا قرار قبل أن يكون شيفرة.</li>
+  <li><strong>المراقبة، المرحلتان 2 و3:</strong> تنبيه يصل إلى المسؤول، وفحص حياة من خارج النظام، ومؤقت للكشوف الناقصة.</li>
+  <li><strong>المزامنة:</strong> تحميل ما تغيّر منذ آخر مرة بدل كل البيانات، قبل أن يكبر المركز على باقات الجوال.</li>
+</ul></div>
+
+<h2 id="s3"><span class="n">7.3</span>الرؤية المستقبلية</h2>
+<div class="prose"><p>قبل الإصدار الأول كتبت وثيقة الرؤية الكاملة للمركز، وهي أوسع بكثير مما بنيت. وحين حددت نطاق الإصدار الأول أخرجت منها أشياء كثيرة (<a href="01-discovery.html#s8">القسم 1.8</a>)، وقررت ألا أضيف لها نقاط توسع خاصة، وأن يكفي أن يبقى التصميم معيارياً حتى لا يمنعها لاحقاً. أجمع هنا أربعة منها، هي أقرب ما في الوثيقة إلى عمل المركز اليومي. وكلها رؤية لا متطلبات: لم يعتمد أحد منها شيئاً، ولم يُبنَ لها شيء إلا حالة واحدة أذكرها في أول بند.</p></div>
+<h3>مشرف الحافظين ودورة الختم</h3>
+<div class="prose"><p>للطلاب القريبين من الختم في المركز مسار خاص يشرف عليه مشرف الحافظين. والطالب لا يصير خاتماً لأنه وصل إلى آخر المصحف، بل حين يُتحقق من حفظه ويُعتمد. وتريد الوثيقة أن تُعدّ الخاتمين في التقرير السنوي من هذا الاعتماد وحده:</p></div>
+<figure class="dia"><div class="flow labeled"><div class="node ext"><b>عادي أو متقدم</b><span>في حلقته</span></div><span class="arrow" aria-hidden="true"><svg class="icon"><use href="#i-arrow"/></svg></span><div class="node sys"><b>قريب من الختم</b><span>بإشراف مشرف الحافظين</span></div><span class="arrow" aria-hidden="true"><svg class="icon"><use href="#i-arrow"/></svg></span><div class="node sys"><b>أكمل الحفظ</b><span>ينتظر التحقق</span></div><span class="arrow" aria-hidden="true"><svg class="icon"><use href="#i-arrow"/></svg><em>التحقق</em></span><div class="node data"><b>خاتم معتمد</b><span>يدخل الإحصاء</span></div></div><figcaption><b>مخطط <bdi dir="ltr">7-2</bdi></b>دورة الختم كما في وثيقة الرؤية الكاملة، مختصرة من ست حالات إلى أربع.</figcaption></figure>
+<div class="prose"><p>وهذا أقرب البنود الأربعة إلى ما بنيت. في النظام اليوم حالة «خاتم» للطالب، تُختار من بطاقته مباشرة، بلا مرحلة قبلها ولا تحقق ولا اعتماد. ومنها يَعُدّ تقرير الداعمين من ختموا في الفترة، فالعدد يصح بقدر ما يصح الاختيار. والأدوار بيانات منذ ADR-0017، وقد دخل المعلم بالطريقة نفسها: صف في جدول الأدوار، ونطاقه حلقاته. ومشرف الحافظين مثله، ونطاقه حلقة الحافظين. وموضع الحفظ محفوظ لكل طالب، فيستطيع النظام أن يقترح «قريب من الختم». أما الاعتماد فقرار إنسان، يحتاج حالة جديدة للطالب مع من اعتمدها ومتى.</p></div>
+<h3>الدورات والأنشطة</h3>
+<div class="prose"><p>سجل لكل دورة أو برنامج: الاسم، والنوع، والتاريخ، والمدة، والهدف، والفئة، والمدرب، والمشاركون، والنتائج. والغرض أن تعرف الإدارة ما نُفّذ في أي فترة، وأن يدخل في الإنجازات السنوية. ويناسبه في تصميمي وحدة جديدة تملك جداولها، وتصل إلى الطلاب والمعلمين من واجهة وحدتهم العامة لا من جداولها (ADR-0016).</p></div>
+<h3>الوثائق</h3>
+<div class="prose"><p>وثائق المركز اليوم ورق وصور في واتساب. ووثيقة الرؤية تريد كل مستند ملفاً أو صورة أو بيانات مكتوبة، مربوطاً بطالب أو معلم أو فرع أو حلقة أو تقرير. وهذا يحتاج ما ليس في النظام أصلاً: تخزين ملفات. والمتصفح لا يتصل بـ Supabase، فكل ملف يمر بالخادم، ولدالة Vercel حد لحجم الطلب. ثم إن الصور أخرجتها من الإصدار الأول عمداً لأنها أكثر البيانات حساسية. فقبله قرار معماري جديد، لا شاشة جديدة.</p></div>
+<h3>الرواتب</h3>
+<div class="prose"><p>اليوم يرسل المسؤول المالي مبلغاً إجمالياً إلى المشرف، فيوزعه على معلمي فرعه، ولا سجل مركزياً. والوثيقة تريد لكل موظف: الراتب المستحق، والدفعة، والخصم إن وُجد، وحالة الصرف، وتاريخها كله، دون أن يُشترط تأكيد المعلم لاستلامه الآن. وهي بيانات مالية عن أشخاص، فلا أبدأها قبل أن تكتمل ضوابط البوابة الأولى كلها، وبإذن خاص لا يملكه إلا من تحدده المديرة.</p></div>
+<div class="table-wrap"><table class="data"><thead><tr><th>البند</th><th>ما في التصميم اليوم</th><th>ما يحتاجه</th><th>ترتيبي المقترح</th></tr></thead><tbody><tr><td>مشرف الحافظين</td><td>الأدوار بيانات، وموضع الحفظ، وحالة «خاتم»</td><td>مراحل الختم واعتمادها</td><td>الأول</td></tr><tr><td>الدورات</td><td>حدود الوحدات وواجهاتها العامة</td><td>وحدة جديدة وجداولها</td><td>الثاني</td></tr><tr><td>الوثائق</td><td>لا شيء</td><td>تخزين ملفات، وقرار في طريق رفعها</td><td>بعد قرار معماري</td></tr><tr><td>الرواتب</td><td>الأذونات لكل مستخدم</td><td>وحدة مالية، وضوابط الأمن كاملة</td><td>الأخير</td></tr></tbody></table></div><div class="note info"><svg class="icon"><use href="#i-info"/></svg><p style="margin:0">الترتيب في العمود الأخير رأيي، لا قرار. ولا يبدأ أي بند منها قبل أن تنجح تجربة عناقب ويثبت أن الإصدار الحالي يحقق أهدافه الأربعة، فإن لم يستعمل المشرفون الكشف الأسبوعي فلن يستعملوا ما بعده.</p></div>
+
+<nav class="pager" aria-label="التنقل بين الفصول">
+  <a href="06-operations.html"><small>السابق</small><b>6 · النشر والتشغيل</b></a>
+  <span class="next"><small>التالي · يُكتب</small><b>الملاحق</b></span>
+</nav>
+<footer class="foot">
+  <span>المصادر: <a href="../03-design/HLD/07-cross-cutting-security.md">استراتيجية الأمن والحماية</a> · <a href="../04-implementation/03-teacher-role-handoff.md">حزمة تسليم دور المعلم</a> · <a href="../02-requirements/requirements-analysis.md">تحليل المتطلبات</a> · <a href="../00-sources/README.md">جرد المصادر</a> · وثيقة الرؤية الكاملة للمركز (خارج المستودع)</span>
+</footer>
+
+    </article>
+  </main>
+</div>
+</body>
+</html>

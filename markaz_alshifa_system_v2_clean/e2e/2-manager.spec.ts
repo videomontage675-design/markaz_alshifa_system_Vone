@@ -4,9 +4,19 @@ import { download, LAST_MONTH, login, notFound, open, WEEK } from "./helpers";
 
 test.describe.configure({ mode: "serial" });
 
+// قبل تذكير الرئيسية: بعد موعد الرفع يصير أسبوع الرئيسية هو الأسبوع الحالي، فلو ذكّرت الرئيسية أولاً لم يبقَ مشرف يُذكَّر هنا.
+test("متابعة الرفع: تذكير مشرف واحد", async ({ page }) => {
+  await login(page, "manager");
+  await open(page, `uploads/${WEEK}`);
+  await expect(page.getByRole("heading", { name: "متابعة الرفع" })).toBeVisible();
+  await page.getByRole("button", { name: /^ذكّري مشرف/ }).first().click();
+  await expect(page.getByText(/وصل التذكير|ذُكّر/).first()).toBeVisible();
+});
+
 test("الرئيسية: تذكير المشرفين بما لم يُرفع", async ({ page }) => {
   await login(page, "manager");
-  const remind = page.getByRole("button", { name: /^ذكّري المشرفين/ });
+  // بعد الموعد يكون مشرف قد ذُكّر في الاختبار السابق، فيسمّي الزر الباقين أو واحداً منهم
+  const remind = page.getByRole("button", { name: /^ذكّري / });
   await remind.click();
   await expect(page.getByText(/وصل التذكير|ذُكّر/).first()).toBeVisible();
   await expect(page.getByText("✓ ذُكّر المشرفون اليوم")).toBeVisible();
@@ -39,14 +49,6 @@ test("الطلاب: البحث بالاسم، وقوائم المتابعة", as
     await expect(page.getByRole("heading", { level: 1 })).toHaveText(title);
   }
   expect(await download(page, () => page.getByRole("button", { name: "ملف Excel" }).click())).toMatch(/\.xlsx$/);
-});
-
-test("متابعة الرفع: تذكير مشرف واحد", async ({ page }) => {
-  await login(page, "manager");
-  await open(page, `uploads/${WEEK}`);
-  await expect(page.getByRole("heading", { name: "متابعة الرفع" })).toBeVisible();
-  await page.getByRole("button", { name: /^ذكّري مشرف/ }).first().click();
-  await expect(page.getByText(/وصل التذكير|ذُكّر/).first()).toBeVisible();
 });
 
 test("التقرير الشهري: الاعتماد، والإعادة إلى المشرف", async ({ page }) => {
